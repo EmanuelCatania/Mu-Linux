@@ -15,7 +15,6 @@
 #include "EffectManager.h"
 #include "EventSpawnMonster.h"
 #include "ExperienceTable.h"
-#include "Filter.h"
 #include "GameMaster.h"
 #include "Gate.h"
 #include "GoldenArcher.h"
@@ -542,8 +541,6 @@ void CServerInfo::ReadSkillInfo()
 void CServerInfo::ReadUtilInfo()
 {
 	gExperienceTable.Load(gPath.GetFullPath("Util\\ExperienceTable.txt"));
-
-	gFilter.Load(gPath.GetFullPath("Util\\Filter.txt"));
 
 	gGameMaster.Load(gPath.GetFullPath("Util\\GameMaster.txt"));
 
@@ -1725,6 +1722,11 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 	this->m_ShopItemBlockSellOnMaxMoney = GetPrivateProfileInt(section, "ShopItemBlockSellOnMaxMoney", 0, path);
 
 	this->m_ShopItemBlockExc = GetPrivateProfileInt(section, "ShopItemBlockExc", 0, path);
+
+	// Sin las claves queda el impuesto del 0.97k.
+	this->m_WarehouseTaxRate = GetPrivateProfileInt(section, "WarehouseTaxRate", 40, path);
+
+	this->m_WarehouseLockTax = GetPrivateProfileInt(section, "WarehouseLockTax", 2, path);
 
 	this->m_MaxCharacterLevel = GetPrivateProfileInt(section, "MaxCharacterLevel", 400, path);
 

@@ -40,6 +40,7 @@ void CNetwork::ResetCharacterData()
     gHeroVitals.Reset();
     gHealthBar.Clear();
     gChaosMixRates.Reset();
+    WarehouseTax_Reset();
     ItemServerInfo::Reset();
     GoldenArcher_ResetCharacter();
     // DSProtocol::DGCharacterInfoRecv reenvía M y las tablas para el personaje.
