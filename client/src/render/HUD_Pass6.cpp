@@ -52,6 +52,7 @@ static constexpr DWORD kBuffBonusColor = 0xFF64E664u;
 #include "structs.h"
 #include "functions.h"
 #include "net/Net.h"      // gNetwork.Send (C3 + serial + chain-XOR)
+#include "net/ServerCharacterStats.h"
 extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int option);
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
 
@@ -980,6 +981,13 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     if ((CA[40] & 2) != 0) {
         v61 += 15;
         v62 += 15;
+    }
+    // DESVIACION (0.97.50): el daño que calcula el server (F3:E1), si lo mandó.
+    // La cuenta de arriba es la del 0.97k y sólo queda para un server anterior.
+    DWORD serverMin, serverMax;
+    if (gServerCharacterStats.GetPhysicalDamage(serverMin, serverMax)) {
+        v61 = (int)serverMin;
+        v62 = (int)serverMax;
     }
 
     if (*(unsigned short*)(CA + 58)) {
