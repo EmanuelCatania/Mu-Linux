@@ -9,7 +9,6 @@
 #include "DevilSquare.h"
 #include "DSProtocol.h"
 #include "EffectManager.h"
-#include "Filter.h"
 #include "Fruit.h"
 #include "GoldenArcher.h"
 #include "GuardLink.h"
@@ -577,6 +576,13 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 					break;
 				}
+
+				case 0xEB:
+				{
+					gItemManager.CGItemInfoQueryRecv((PMSG_ITEM_INFO_QUERY_RECV*)lpMsg, size, aIndex);
+
+					break;
+				}
 			}
 
 			break;
@@ -605,8 +611,6 @@ void CGChatRecv(PMSG_CHAT_RECV* lpMsg, int aIndex)
 	lpMsg->message[(sizeof(lpMsg->message) - 1)] = 0;
 
 	gLog.Output(LOG_CHAT, "[General][%s][%s] - (Message: %s)", lpObj->Account, lpObj->Name, lpMsg->message);
-
-	gFilter.CheckSyntax(lpMsg->message);
 
 	if (lpMsg->message[0] == '/')
 	{
@@ -723,8 +727,6 @@ void CGChatWhisperRecv(PMSG_CHAT_WHISPER_RECV* lpMsg, int aIndex)
 	lpMsg->message[(sizeof(lpMsg->message) - 1)] = 0;
 
 	gLog.Output(LOG_CHAT, "[Whisper][%s][%s] - (Name: %s, Message: %s)", lpObj->Account, lpObj->Name, name, lpMsg->message);
-
-	gFilter.CheckSyntax(lpMsg->message);
 
 	GCChatWhisperSend(lpTarget->Index, lpObj->Name, lpMsg->message);
 }

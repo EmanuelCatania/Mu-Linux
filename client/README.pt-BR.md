@@ -488,8 +488,7 @@ iniciar, cada arquivo dessas pastas passa a responder por
 O resto de `Content/`:
 
 - `text/<idioma>/` (`spn`, `eng`, `por`, `kor`): `Text.bmd`, `Dialog.bmd` e
-  `NPCName.txt` de cada idioma, sem sufixo no nome. `text/filter/` tem os
-  filtros de palavras do chat e de nomes.
+  `NPCName.txt` de cada idioma, sem sufixo no nome.
 - As tabelas ficam com o seu tema: `item/item.bmd`, `skill/skill.bmd`,
   `map/Gate.bmd` e `quest/quest.bmd`. As três primeiras também são o fallback
   do que o server manda no catálogo.
@@ -666,6 +665,11 @@ effects = [
 	{ on = "equipped", type = "particle", particle = 1230, bones = [13, 31], chance = 2, color = [0.8, 0.8, 0.3], scale = 0.5 },
 ]
 ```
+
+`on` diz onde o efeito aparece: `"equipped"` (equipado, o padrão), `"ground"`
+(largado no chão) ou `"inventory"` (no inventário, baú, loja ou trade). Também
+aceita uma lista, por exemplo `on = ["equipped", "ground"]`. Em `inventory` só
+vão sprites: as partículas são desenhadas no mundo e não apareceriam na grade.
 
 No repositório do server há um caso real: `[000]` de `03-spears.toml` corrige a
 posição da Light Spear (vanilla) na sua casa, com a correção do 5.2.

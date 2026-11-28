@@ -118,6 +118,7 @@ set(MU_SOURCES
     src/net/Ping.cpp
     src/net/ServerCharacterStats.cpp
     src/game/item/ChaosMixRates.cpp
+    src/game/item/ItemServerInfo.cpp
     src/ui/HealthBar.cpp
     src/net/Recv/Recv_Account.cpp
     src/net/Recv/Recv_Character.cpp
@@ -238,7 +239,6 @@ set(MU_SOURCES
     src/scenes/Scene_LegacyCleanup.cpp
     src/render/Terrain_LegacyRender.cpp
     src/ui/UI_LegacyText.cpp
-    src/render/BMD_FilterData.cpp
     src/ui/Quest_UIState.cpp
     src/game/physics/Cloth_Simulation.cpp
     src/render/BMD_LegacyEffects.cpp
@@ -328,7 +328,6 @@ set(MU_SOURCES
     src/assets/data/ContentCatalog.cpp
     src/assets/data/Skill_Data.cpp
     src/assets/data/Gate_Data.cpp
-    src/assets/data/Filter_Data.cpp
     src/assets/data/Dialog_Data.cpp
     src/assets/data/Quest_Data.cpp
     src/assets/data/NPC_Data.cpp
@@ -552,6 +551,7 @@ set(MU_HEADERS
     src/net/Ping.h
     src/net/ServerCharacterStats.h
     src/game/item/ChaosMixRates.h
+    src/game/item/ItemServerInfo.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h
     src/game/combat/Combat.h

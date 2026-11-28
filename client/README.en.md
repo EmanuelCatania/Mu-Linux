@@ -490,8 +490,7 @@ alias has to be written by hand.
 The rest of `Content/`:
 
 - `text/<language>/` (`spn`, `eng`, `por`, `kor`): `Text.bmd`, `Dialog.bmd` and
-  `NPCName.txt` for each language, without a suffix in the name. `text/filter/`
-  holds the chat and character-name word filters.
+  `NPCName.txt` for each language, without a suffix in the name.
 - Tables live with their topic: `item/item.bmd`, `skill/skill.bmd`,
   `map/Gate.bmd` and `quest/quest.bmd`. The first three are also the fallback
   for what the server sends in the catalog.
@@ -667,6 +666,12 @@ effects = [
 	{ on = "equipped", type = "particle", particle = 1230, bones = [13, 31], chance = 2, color = [0.8, 0.8, 0.3], scale = 0.5 },
 ]
 ```
+
+`on` says where the effect shows: `"equipped"` (worn, the default), `"ground"`
+(dropped on the floor) or `"inventory"` (in the inventory, vault, shop or
+trade). It takes a list too, for example `on = ["equipped", "ground"]`.
+`inventory` only takes sprites: particles are drawn in the world and would not
+show in the grid.
 
 The server repo has a real case: `[000]` in `03-spears.toml` fixes the position
 of the (vanilla) Light Spear in its slot, with the 5.2 correction.
