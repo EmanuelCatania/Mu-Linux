@@ -841,6 +841,23 @@ struct CATALOG_MAP_MUSIC
 };
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "F3:F7 entrada");
 
+// F3:E4 (0.97.50) — lo que el server pide en cada quest (Quest.txt y
+// QuestObjective.txt).  Se aplica sobre quest.bmd, que sigue dando los diálogos.
+// Kind 0: requisitos para aceptarla; Kind 1: un item que hay que juntar.
+struct CATALOG_QUEST
+{
+    std::uint8_t Quest;
+    std::uint8_t Kind;
+    std::uint8_t ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+    std::uint8_t ItemLevel;
+    std::uint16_t MinLevel;      // 0 = sin mínimo
+    std::uint16_t MaxLevel;      // 0 = sin máximo
+    std::uint32_t Money;
+    std::uint16_t Item;          // sección * 32 + índice
+    std::uint16_t Count;
+};
+static_assert(sizeof(CATALOG_QUEST) == 16, "F3:E4 entrada");
+
 // F3:FD — opciones de los items (Fase 5, ItemOption.txt del server).  Index:
 // 0 skill, 1 suerte, 2 adicional, 3..8 excelente 1..6.  0xFF / 0xFFFF en las
 // condiciones = "cualquiera" (el "*" del txt).  ItemMin/ItemMax comparan contra
