@@ -36,7 +36,9 @@ CHANNELS = [
     {
         "channel": "mu-linux/base",
         "include": ["Content/**", "System/**"],
-        "exclude": ["Content/**/*-hd.*", "Content/audio/music/**"],
+        # Los .toml van en Content/content.mupak (mu-patch content-pack, paso
+        # anterior del workflow), cifrados: no se publican sueltos.
+        "exclude": ["Content/**/*-hd.*", "Content/audio/music/**", "Content/**/*.toml"],
         "optional": [],
     },
     {

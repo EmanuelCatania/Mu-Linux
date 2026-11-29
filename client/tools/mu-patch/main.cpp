@@ -15,10 +15,13 @@
 //   publish y watch, además (launcher.json, ver update/Announce.h):
 //                       [--connect-server <host:puerto>]... [--url <url de los parches>]...
 //                       [--news <texto>] [--web <url>] [--base-source <dueño/repo|url>] [--base-tag <x.y.z>] [--base-key <hex>]
+//   mu-patch content-pack   --in <Content> --out <content.mupak>
+//   mu-patch content-unpack --in <content.mupak> --out <carpeta>
 
 #include "PatchBuilder.h"
 #include "Publish.h"
 
+#include "update/ContentPack.h"
 #include "update/FileUtil.h"
 #include "update/Hash.h"
 
@@ -60,6 +63,10 @@ const char kUsage[] =
 	"             publish y watch arman además launcher.json si se pasa alguna de:\n"
 	"             [--connect-server <host:puerto>]... [--url <url de los parches>]... [--news <texto>] [--web <url>]\n"
 	"             [--base-source <dueño/repo|url>] [--base-tag <x.y.z>] [--base-key <hex>]\n"
+	"  content-pack   --in <Content> --out <content.mupak>\n"
+	"             junta los .toml de Content en el pack cifrado de fábrica (update/ContentPack.h)\n"
+	"  content-unpack --in <content.mupak> --out <carpeta>\n"
+	"             saca los .toml de un pack de fábrica (para revisarlos)\n"
 	"\n"
 	"El overlay de un server se firma con su Data/Keys/ServerIdentity.key.\n";
 
@@ -332,6 +339,74 @@ int CmdWatch(Args& a)
 	}
 }
 
+bool EndsWithToml(const std::string& path)
+{
+	if (path.size() < 5) return false;
+	std::string ext = path.substr(path.size() - 5);
+	for (char& ch : ext) if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+	return ext == ".toml";
+}
+
+int CmdContentPack(Args& a)
+{
+	std::string in, out;
+	while (a.HasMore())
+	{
+		const std::string opt = a.Next();
+		if (opt == "--in" && a.HasMore()) in = a.Next();
+		else if (opt == "--out" && a.HasMore()) out = a.Next();
+		else return Error("opción desconocida: " + opt);
+	}
+	if (in.empty() || out.empty()) return Error("faltan --in y --out");
+	std::vector<std::string> paths;
+	std::string error;
+	if (!Update::ListFiles(in, paths, &error)) return Error(in + ": " + error);
+	std::vector<ContentPack::File> files;
+	for (const std::string& path : paths)
+	{
+		if (!EndsWithToml(path)) continue;
+		ContentPack::File file{path, {}};
+		if (!Update::ReadWholeFile(Update::JoinPath(in, path), file.data)) return Error("no se pudo leer " + path);
+		files.push_back(std::move(file));
+	}
+	std::vector<std::uint8_t> pack;
+	if (!ContentPack::Encode(files, ContentPack::kFactoryKey, pack, &error)) return Error(error);
+	if (!Update::WriteFileAtomic(out, pack.data(), pack.size())) return Error("no se pudo escribir " + out);
+	Print(std::to_string(files.size()) + " .toml en " + out + " (" + std::to_string(pack.size()) + " bytes)");
+	return 0;
+}
+
+int CmdContentUnpack(Args& a)
+{
+	std::string in, out;
+	while (a.HasMore())
+	{
+		const std::string opt = a.Next();
+		if (opt == "--in" && a.HasMore()) in = a.Next();
+		else if (opt == "--out" && a.HasMore()) out = a.Next();
+		else return Error("opción desconocida: " + opt);
+	}
+	if (in.empty() || out.empty()) return Error("faltan --in y --out");
+	std::vector<std::uint8_t> raw;
+	if (!Update::ReadWholeFile(in, raw)) return Error("no se pudo leer " + in);
+	std::vector<ContentPack::File> files;
+	std::string error;
+	if (!ContentPack::Decode(raw.data(), raw.size(), ContentPack::kFactoryKey, files, &error))
+		return Error(in + ": " + error);
+	for (const ContentPack::File& file : files)
+	{
+		if (!Update::IsSafeRelativePath(file.path)) return Error("ruta inválida en el pack: " + file.path);
+		const std::string target = Update::JoinPath(out, file.path);
+		const std::size_t slash = target.find_last_of("/\\");
+		if (slash != std::string::npos && !Update::MakeDirs(target.substr(0, slash)))
+			return Error("no se pudo crear la carpeta de " + file.path);
+		if (!Update::WriteFileAtomic(target, file.data.data(), file.data.size()))
+			return Error("no se pudo escribir " + target);
+	}
+	Print(std::to_string(files.size()) + " .toml en " + out);
+	return 0;
+}
+
 int CmdVerify(Args& a)
 {
 	MuPatch::VerifyOptions o;
@@ -412,6 +487,8 @@ int main(int argc, char** argv)
 	if (cmd == "verify") return CmdVerify(a);
 	if (cmd == "publish") return CmdPublish(a);
 	if (cmd == "watch") return CmdWatch(a);
+	if (cmd == "content-pack") return CmdContentPack(a);
+	if (cmd == "content-unpack") return CmdContentUnpack(a);
 	std::fputs(kUsage, stderr);
 	return Error("comando desconocido: " + cmd);
 }
