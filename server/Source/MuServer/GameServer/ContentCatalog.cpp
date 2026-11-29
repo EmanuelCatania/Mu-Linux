@@ -44,8 +44,10 @@ static_assert(sizeof(CATALOG_GATE) == 16, "catalog gate");
 static_assert(sizeof(CATALOG_SKILL) == 12, "catalog skill");
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "catalog map music");
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "catalog cache entry");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) == 8 + 12 * CATALOG_CACHE_MAX, "catalog sync");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) <= 255, "catalog sync entra en un C1");
+static_assert(sizeof(PMSG_CATALOG_CACHE_LIST) == CATALOG_CACHE_LIST_OFFSET + 12 * CATALOG_CACHE_MAX, "catalog cache list");
+static_assert(sizeof(PSWMSG_HEAD) + 3 == CATALOG_CACHE_LIST_OFFSET, "catalog cache list C2");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheSub) == CATALOG_CACHE_MAX, "User.h: CatalogCacheSub");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheHash) == CATALOG_CACHE_MAX * 8, "User.h: CatalogCacheHash");
 
 bool IsSafeModelPath(const char* path);
 
@@ -1246,31 +1248,39 @@ void CContentCatalog::MarkSection(BYTE subh, size_t begin)
 	this->m_Sections.push_back(range);
 }
 
-void CContentCatalog::SetClientCache(int aIndex, const PMSG_CATALOG_CACHE_RECV* lpMsg)
+void CContentCatalog::SetClientCache(int aIndex, const BYTE* lpMsg, int size)
 {
 	LPOBJ lpObj = &gObj[aIndex];
 
 	lpObj->CatalogCacheCount = 0;
 
-	const int size = lpMsg->header.size;
+	if (size < CATALOG_CACHE_LIST_OFFSET)
+	{
+		return;
+	}
 
-	int count = lpMsg->count;
+	// C1: [C1][size][F1][06][count]...   C2: [C2][hi][lo][F1][06][count]...
+	int count = (lpMsg[0] == 0xC1) ? lpMsg[4] : lpMsg[5];
 
 	if (count > CATALOG_CACHE_MAX)
 	{
 		count = CATALOG_CACHE_MAX;
 	}
 
-	if (size < (int)(8 + count * sizeof(CATALOG_CACHE_ENTRY)))
+	if (size < (int)(CATALOG_CACHE_LIST_OFFSET + count * sizeof(CATALOG_CACHE_ENTRY)))
 	{
-		count = (size < 8) ? 0 : (int)((size - 8) / sizeof(CATALOG_CACHE_ENTRY));
+		count = (int)((size - CATALOG_CACHE_LIST_OFFSET) / sizeof(CATALOG_CACHE_ENTRY));
 	}
 
 	for (int n = 0; n < count; n++)
 	{
-		lpObj->CatalogCacheSub[n] = lpMsg->entry[n].subh;
+		CATALOG_CACHE_ENTRY entry;
 
-		memcpy(lpObj->CatalogCacheHash[n], lpMsg->entry[n].hash, sizeof(lpObj->CatalogCacheHash[n]));
+		memcpy(&entry, lpMsg + CATALOG_CACHE_LIST_OFFSET + n * sizeof(entry), sizeof(entry));
+
+		lpObj->CatalogCacheSub[n] = entry.subh;
+
+		memcpy(lpObj->CatalogCacheHash[n], entry.hash, sizeof(lpObj->CatalogCacheHash[n]));
 	}
 
 	lpObj->CatalogCacheCount = (BYTE)count;
@@ -1339,7 +1349,7 @@ void CContentCatalog::Send(int aIndex)
 
 	// Lista de secciones con su hash: las que el cliente ya tiene con el mismo
 	// hash las toma de su caché y no se mandan.
-	PMSG_CATALOG_SYNC_SEND sync;
+	PMSG_CATALOG_CACHE_LIST sync;
 
 	memset(&sync, 0, sizeof(sync));
 
@@ -1372,9 +1382,33 @@ void CContentCatalog::Send(int aIndex)
 
 	lpObj->CatalogCacheCount = 0;
 
-	const BYTE syncSize = (BYTE)(8 + sync.count * sizeof(CATALOG_CACHE_ENTRY));
+	// La cabecera C2 pisa el campo count (byte 4): de acá en más se usa listCount.
+	const int listCount = sync.count;
 
-	sync.header.set(0xF3, 0xF6, syncSize);
+	const int syncSize = CATALOG_CACHE_LIST_OFFSET + listCount * (int)sizeof(CATALOG_CACHE_ENTRY);
+
+	if (syncSize <= 255)
+	{
+		sync.header.set(0xF3, 0xF6, (BYTE)syncSize);
+	}
+	else
+	{
+		// No entra en un C1: misma lista con cabecera C2.  Las entradas siguen
+		// en el byte 8; la cantidad pasa al byte 5.
+		PSWMSG_HEAD head;
+
+		head.set(0xF3, 0xF6, (WORD)syncSize);
+
+		BYTE* raw = (BYTE*)&sync;
+
+		memcpy(raw, &head, sizeof(head));
+
+		raw[sizeof(head)] = (BYTE)listCount;
+
+		raw[sizeof(head) + 1] = 0;
+
+		raw[sizeof(head) + 2] = 0;
+	}
 
 	// Firma del manifiesto (C3), antes del F3:F6 que el cliente verifica con ella.
 	if (gServerIdentity.IsLoaded())
@@ -1385,9 +1419,9 @@ void CContentCatalog::Send(int aIndex)
 
 		memcpy(message, CATALOG_SIGNATURE_CONTEXT, length);
 
-		message[length++] = sync.count;
+		message[length++] = (BYTE)listCount;
 
-		for (int n = 0; n < sync.count; n++)
+		for (int n = 0; n < listCount; n++)
 		{
 			message[length++] = sync.entry[n].subh;
 

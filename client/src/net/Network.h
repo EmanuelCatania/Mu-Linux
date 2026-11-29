@@ -31,6 +31,10 @@ public:
     void Send(const BYTE* pkt, int len);     // prefiere C3 (encriptado + serial)
     void SendC1(const BYTE* pkt, int len);   // prefiere C1 (plano)
     void SendLarge(const BYTE* pkt, int len);// C4, para paquetes de más de 255 bytes
+    // C4 a partir de un paquete ya armado como C2 ([C2][hi][lo][head][sub]...),
+    // que es como lo ve el server al descifrarlo.  SendLarge recibe un C1 y no
+    // corre los bytes, así que el server lee el subcódigo y el XOR corridos.
+    void SendFrameC4(const BYTE* pkt, int len);
 
     // Bytes ya enmarcados: aplica el cifrado de MuEmu y encola el resto si el
     // socket devuelve WSAEWOULDBLOCK. 0 = ok, -1 = error.

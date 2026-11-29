@@ -441,6 +441,33 @@ void CNetwork::SendC1(const BYTE* pkt, int totalLen)
     SendResolved(pkt, totalLen, false, "SendC1");
 }
 
+// C4 con el paquete ya en formato C2.  El server lo descifra a
+// [C2][hi][lo][head][sub]... con el serial en el byte 2 (antes de pisarlo con el
+// tamaño) y corre XorData desde el final hasta el byte 4: el chain-XOR va de
+// i = 4 en adelante con XorKey[i & 0x1f].
+void CNetwork::SendFrameC4(const BYTE* pkt, int totalLen)
+{
+    if (!pkt || totalLen < 5 || totalLen > 0x400) return;
+
+    BYTE plain[0x402];
+    char buf[0x802];
+    memcpy(plain, pkt, totalLen);
+
+    for (int i = 4; i < totalLen; i++) {
+        plain[i] ^= plain[i - 1] ^ XorKey[i & 0x1f];
+    }
+
+    plain[2] = m_SendSerial++;           // el byte bajo del tamaño pasa a ser el serial
+    const int bodyLen = totalLen - 2;
+    const int encLen  = CSimpleModulus_Encode(0, plain + 2, bodyLen);
+    const int total   = encLen + 3;
+    buf[0] = (char)0xC4;
+    buf[1] = (char)((total >> 8) & 0xFF);
+    buf[2] = (char)(total & 0xFF);
+    CSimpleModulus_Encode(reinterpret_cast<BYTE*>(buf + 3), plain + 2, bodyLen);
+    SendRaw(buf, total);
+}
+
 // Send a large packet: input is plaintext [0xC1][len][opcode][payload].
 // Encrypts pkt[1..totalLen-1] and wraps with [0xC4][hi][lo] framing.
 // Same serial-stomp rationale as gNetwork.Send above (companion uses
