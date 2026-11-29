@@ -278,10 +278,12 @@ uint RenderBugs(void)
 void __cdecl Entity_SetGravity(intptr_t param_1, void* model)
 {
   float bodyHeight = 0.0f;
-  if (param_1 >= 624 && param_1 < 656)      bodyHeight = -156.0f;  // cascos
-  else if (param_1 >= 656 && param_1 < 688) bodyHeight = -96.0f;   // armaduras
-  else if (param_1 >= 688 && param_1 < 720) bodyHeight = -48.0f;   // pantalones
-  else if (param_1 >= 720 && param_1 < 752) bodyHeight = -72.0f;   // guantes
+  // Valores de IDA (y de ItemHeight en 5.2), no los de RenderObjectScreen
+  // (-156/-96/-48/-72), que son los del inventario y estaban copiados acá.
+  if (param_1 >= 624 && param_1 < 656)      bodyHeight = -160.0f;  // cascos
+  else if (param_1 >= 656 && param_1 < 688) bodyHeight = -100.0f;  // armaduras
+  else if (param_1 >= 688 && param_1 < 720) bodyHeight = -50.0f;   // pantalones
+  else if (param_1 >= 720 && param_1 < 752) bodyHeight = -70.0f;   // guantes
   AsModel(model)->BodyHeight = bodyHeight;
 }
 
