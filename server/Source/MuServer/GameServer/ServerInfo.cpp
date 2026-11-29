@@ -497,6 +497,10 @@ void CServerInfo::ReadQuestInfo()
 
 	gQuestReward.Load(gPath.GetFullPath("Quest\\QuestReward.txt"));
 
+	// Lo que piden las quests viaja en el catálogo (F3:E4): lo reciben los que
+	// entren desde ahora.
+	gContentCatalog.Invalidate();
+
 	LogAdd(LOG_BLUE, "[ServerInfo] Quest loaded successfully");
 }
 

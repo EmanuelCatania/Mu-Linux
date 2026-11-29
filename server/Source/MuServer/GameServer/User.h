@@ -344,8 +344,8 @@ struct OBJECTSTRUCT
 	bool WebClient;
 	char HardwareID[36];
 	BYTE CatalogCacheCount; // secciones del catálogo que el cliente tiene en caché (F1:06)
-	BYTE CatalogCacheSub[16];
-	BYTE CatalogCacheHash[16][8];
+	BYTE CatalogCacheSub[32];     // CATALOG_CACHE_MAX (ContentCatalog.h)
+	BYTE CatalogCacheHash[32][8];
 	BYTE ClassCode;
 	BYTE ClassFlag;
 	DWORD AutoSaveTime;

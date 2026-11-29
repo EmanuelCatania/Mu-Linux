@@ -431,29 +431,48 @@ void CNetwork::SendC1(const BYTE* pkt, int totalLen)
     SendResolved(pkt, totalLen, false, "SendC1");
 }
 
-// Paquete largo: la entrada es [0xC1][len][opcode][payload] y sale como
-// [0xC4][hi][lo][serial][opcode][payload...].  Mismo chain-XOR y serial que
-// SendFrameC3.  Modifica `pkt` (aplica el XOR sobre el buffer del caller).
+// C4 con el paquete ya en formato C2 ([C2][hi][lo][opcode][sub]...), que es como
+// lo arma el server al recibirlo: copia el cuerpo a partir del byte 2 y pisa el
+// serial con el byte bajo del tamaño.  Sale [C4][hi][lo][serial][opcode]...; el
+// chain-XOR va de i = 4 en adelante con XorKey[i & 0x1f], porque el server corre
+// XorData sobre el C2 desde el final hasta el byte 4.
 //
 // DESVIACION (protocolo 15): sin CSimpleModulus, el cuerpo va en claro dentro
 // del canal cifrado.
-void CNetwork::SendLarge(const BYTE* pkt, int totalLen)
+void CNetwork::SendFrameC4(const BYTE* pkt, int totalLen)
 {
     char buf[0x802];
-    if (totalLen < 3 || totalLen + 2 > (int)sizeof(buf)) return;
+    if (!pkt || totalLen < 5 || totalLen + 1 > (int)sizeof(buf)) return;
 
-    {
-        BYTE* mp = (BYTE*)pkt;
-        for (int i = 3; i < totalLen; i++) {
-            mp[i] ^= mp[i - 1] ^ XorKey[i & 0x1f];
-        }
+    BYTE plain[0x802];
+    memcpy(plain, pkt, totalLen);
+    for (int i = 4; i < totalLen; i++) {
+        plain[i] ^= plain[i - 1] ^ XorKey[i & 0x1f];
     }
 
-    const int total = totalLen + 2;
+    const int total = totalLen + 1;
     buf[0] = (char)0xC4;
     buf[1] = (char)(total >> 8);
     buf[2] = (char)total;
     buf[3] = (char)m_SendSerial++;
-    memcpy(buf + 4, pkt + 2, totalLen - 2);
+    memcpy(buf + 4, plain + 3, totalLen - 3);
     SendRaw(buf, total);
+}
+
+// Paquete largo a partir de un C1 ([0xC1][len][opcode][payload]): lo pasa a
+// formato C2 y lo manda con SendFrameC4.  Antes se mandaba el C1 tal cual con
+// cabecera C4, y el server lo leía un byte corrido (subcódigo y chain-XOR).
+// El handler del server tiene que aceptar ese opcode en C2: los cuerpos C1
+// quedan un byte más adelante.
+void CNetwork::SendLarge(const BYTE* pkt, int totalLen)
+{
+    BYTE c2[0x802];
+    if (!pkt || totalLen < 3 || totalLen + 1 > (int)sizeof(c2)) return;
+
+    const int size = totalLen + 1;
+    c2[0] = 0xC2;
+    c2[1] = (BYTE)(size >> 8);
+    c2[2] = (BYTE)size;
+    memcpy(c2 + 3, pkt + 2, totalLen - 2);
+    SendFrameC4(c2, size);
 }

@@ -841,6 +841,23 @@ struct CATALOG_MAP_MUSIC
 };
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "F3:F7 entrada");
 
+// F3:E4 (0.97.50) — lo que el server pide en cada quest (Quest.txt y
+// QuestObjective.txt).  Se aplica sobre quest.bmd, que sigue dando los diálogos.
+// Kind 0: requisitos para aceptarla; Kind 1: un item que hay que juntar.
+struct CATALOG_QUEST
+{
+    std::uint8_t Quest;
+    std::uint8_t Kind;
+    std::uint8_t ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+    std::uint8_t ItemLevel;
+    std::uint16_t MinLevel;      // 0 = sin mínimo
+    std::uint16_t MaxLevel;      // 0 = sin máximo
+    std::uint32_t Money;
+    std::uint16_t Item;          // sección * 32 + índice
+    std::uint16_t Count;
+};
+static_assert(sizeof(CATALOG_QUEST) == 16, "F3:E4 entrada");
+
 // F3:FD — opciones de los items (Fase 5, ItemOption.txt del server).  Index:
 // 0 skill, 1 suerte, 2 adicional, 3..8 excelente 1..6.  0xFF / 0xFFFF en las
 // condiciones = "cualquiera" (el "*" del txt).  ItemMin/ItemMax comparan contra
@@ -886,7 +903,13 @@ static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "F3:FE entrada");
 // secciones que el cliente tiene guardadas de este server con su hash.
 // F3:F6 (server -> cliente, antes de las secciones): todas las secciones con su
 // hash; `cached` = 1 si el cliente la toma de su caché y el server no la manda.
-const int CATALOG_CACHE_MAX = 16;
+//
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 sale como C4 y el F3:F6 llega como
+// C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
+// dónde está la cantidad (byte 4 en C1, byte 5 en C2).
+const int CATALOG_CACHE_MAX = 32;
+const int CATALOG_CACHE_LIST_OFFSET = 8;
 
 // hash: SHA-256 truncado a 8 bytes del tamaño de registro + los registros
 // (CatalogSectionHash, Util/Sha256.h).  El cliente lo recalcula al leer la
@@ -899,7 +922,7 @@ struct CATALOG_CACHE_ENTRY
     std::uint8_t hash[8];
 };
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "F1:06 / F3:F6 entrada");
-static_assert(8 + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 255, "F1:06 / F3:F6 entran en un C1");
+static_assert(CATALOG_CACHE_LIST_OFFSET + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 0x400, "F1:06 entra en el buffer de envío");
 
 // F3:FC — firma del manifiesto (Fase 5, C3), justo antes del F3:F6.  El server
 // firma con su clave de identidad CATALOG_SIGNATURE_CONTEXT + count + por cada

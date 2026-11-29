@@ -16,6 +16,8 @@
 #include "ItemValue.h"
 #include "Log.h"
 #include "MonsterManager.h"
+#include "Quest.h"
+#include "QuestObjective.h"
 #include "ReadScript.h"
 #include "TextName.h"
 #include "Util.h"
@@ -42,8 +44,10 @@ static_assert(sizeof(CATALOG_GATE) == 16, "catalog gate");
 static_assert(sizeof(CATALOG_SKILL) == 12, "catalog skill");
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "catalog map music");
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "catalog cache entry");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) == 8 + 12 * CATALOG_CACHE_MAX, "catalog sync");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) <= 255, "catalog sync entra en un C1");
+static_assert(sizeof(PMSG_CATALOG_CACHE_LIST) == CATALOG_CACHE_LIST_OFFSET + 12 * CATALOG_CACHE_MAX, "catalog cache list");
+static_assert(sizeof(PSWMSG_HEAD) + 3 == CATALOG_CACHE_LIST_OFFSET, "catalog cache list C2");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheSub) == CATALOG_CACHE_MAX, "User.h: CatalogCacheSub");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheHash) == CATALOG_CACHE_MAX * 8, "User.h: CatalogCacheHash");
 
 bool IsSafeModelPath(const char* path);
 
@@ -862,6 +866,100 @@ void CContentCatalog::Build()
 
 	this->MarkSection(0xF4, sectionBegin);
 
+	// Quests (F3:E4): nivel, zen e items que pide el server.
+	std::vector<CATALOG_QUEST> quests;
+
+	for (int n = 0; n < MAX_QUEST; n++)
+	{
+		QUEST_INFO* lpInfo = gQuest.GetInfo(n);
+
+		if (lpInfo == 0)
+		{
+			break;
+		}
+
+		if (lpInfo->Index < 0 || lpInfo->Index >= MAX_CATALOG_QUEST || lpInfo->CurrentState != QUEST_NORMAL)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpInfo->Index;
+
+		entry.Kind = 0;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpInfo->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.MinLevel = (WORD)((lpInfo->RequireMinLevel < 0) ? 0 : ((lpInfo->RequireMinLevel > 65535) ? 65535 : lpInfo->RequireMinLevel));
+
+		entry.MaxLevel = (WORD)((lpInfo->RequireMaxLevel < 0) ? 0 : ((lpInfo->RequireMaxLevel > 65535) ? 65535 : lpInfo->RequireMaxLevel));
+
+		for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+		{
+			QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+			if (lpObjective == 0)
+			{
+				break;
+			}
+
+			if (lpObjective->Type == QUEST_OBJECTIVE_MONEY && lpObjective->RequireIndex == lpInfo->Index && lpObjective->RequireState == QUEST_NORMAL && lpObjective->Value > 0)
+			{
+				entry.Money = (DWORD)lpObjective->Value;
+			}
+		}
+
+		quests.push_back(entry);
+	}
+
+	for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+	{
+		QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+		if (lpObjective == 0)
+		{
+			break;
+		}
+
+		if (lpObjective->Type != QUEST_OBJECTIVE_ITEM || lpObjective->RequireState != QUEST_ACCEPT || lpObjective->RequireIndex < 0 || lpObjective->RequireIndex >= MAX_CATALOG_QUEST || lpObjective->Index < 0)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpObjective->RequireIndex;
+
+		entry.Kind = 1;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpObjective->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.ItemLevel = ClampByte(lpObjective->Level);
+
+		entry.Item = (WORD)lpObjective->Index;
+
+		entry.Count = (WORD)((lpObjective->Value < 1) ? 1 : ((lpObjective->Value > 65535) ? 65535 : lpObjective->Value));
+
+		quests.push_back(entry);
+	}
+
+	sectionBegin = this->m_Packets.size();
+
+	this->BuildSection(0xE4, quests.empty() ? 0 : (const BYTE*)&quests[0], sizeof(CATALOG_QUEST), (int)quests.size(), this->m_Packets);
+
+	this->MarkSection(0xE4, sectionBegin);
+
 	std::vector<CATALOG_MAP_MUSIC> music;
 
 	for (const std::pair<const int, MAP_MANAGER_INFO>& it : gMapManager.m_MapManagerInfo)
@@ -1150,31 +1248,39 @@ void CContentCatalog::MarkSection(BYTE subh, size_t begin)
 	this->m_Sections.push_back(range);
 }
 
-void CContentCatalog::SetClientCache(int aIndex, const PMSG_CATALOG_CACHE_RECV* lpMsg)
+void CContentCatalog::SetClientCache(int aIndex, const BYTE* lpMsg, int size)
 {
 	LPOBJ lpObj = &gObj[aIndex];
 
 	lpObj->CatalogCacheCount = 0;
 
-	const int size = lpMsg->header.size;
+	if (size < CATALOG_CACHE_LIST_OFFSET)
+	{
+		return;
+	}
 
-	int count = lpMsg->count;
+	// C1: [C1][size][F1][06][count]...   C2: [C2][hi][lo][F1][06][count]...
+	int count = (lpMsg[0] == 0xC1) ? lpMsg[4] : lpMsg[5];
 
 	if (count > CATALOG_CACHE_MAX)
 	{
 		count = CATALOG_CACHE_MAX;
 	}
 
-	if (size < (int)(8 + count * sizeof(CATALOG_CACHE_ENTRY)))
+	if (size < (int)(CATALOG_CACHE_LIST_OFFSET + count * sizeof(CATALOG_CACHE_ENTRY)))
 	{
-		count = (size < 8) ? 0 : (int)((size - 8) / sizeof(CATALOG_CACHE_ENTRY));
+		count = (int)((size - CATALOG_CACHE_LIST_OFFSET) / sizeof(CATALOG_CACHE_ENTRY));
 	}
 
 	for (int n = 0; n < count; n++)
 	{
-		lpObj->CatalogCacheSub[n] = lpMsg->entry[n].subh;
+		CATALOG_CACHE_ENTRY entry;
 
-		memcpy(lpObj->CatalogCacheHash[n], lpMsg->entry[n].hash, sizeof(lpObj->CatalogCacheHash[n]));
+		memcpy(&entry, lpMsg + CATALOG_CACHE_LIST_OFFSET + n * sizeof(entry), sizeof(entry));
+
+		lpObj->CatalogCacheSub[n] = entry.subh;
+
+		memcpy(lpObj->CatalogCacheHash[n], entry.hash, sizeof(lpObj->CatalogCacheHash[n]));
 	}
 
 	lpObj->CatalogCacheCount = (BYTE)count;
@@ -1243,7 +1349,7 @@ void CContentCatalog::Send(int aIndex)
 
 	// Lista de secciones con su hash: las que el cliente ya tiene con el mismo
 	// hash las toma de su caché y no se mandan.
-	PMSG_CATALOG_SYNC_SEND sync;
+	PMSG_CATALOG_CACHE_LIST sync;
 
 	memset(&sync, 0, sizeof(sync));
 
@@ -1276,9 +1382,33 @@ void CContentCatalog::Send(int aIndex)
 
 	lpObj->CatalogCacheCount = 0;
 
-	const BYTE syncSize = (BYTE)(8 + sync.count * sizeof(CATALOG_CACHE_ENTRY));
+	// La cabecera C2 pisa el campo count (byte 4): de acá en más se usa listCount.
+	const int listCount = sync.count;
 
-	sync.header.set(0xF3, 0xF6, syncSize);
+	const int syncSize = CATALOG_CACHE_LIST_OFFSET + listCount * (int)sizeof(CATALOG_CACHE_ENTRY);
+
+	if (syncSize <= 255)
+	{
+		sync.header.set(0xF3, 0xF6, (BYTE)syncSize);
+	}
+	else
+	{
+		// No entra en un C1: misma lista con cabecera C2.  Las entradas siguen
+		// en el byte 8; la cantidad pasa al byte 5.
+		PSWMSG_HEAD head;
+
+		head.set(0xF3, 0xF6, (WORD)syncSize);
+
+		BYTE* raw = (BYTE*)&sync;
+
+		memcpy(raw, &head, sizeof(head));
+
+		raw[sizeof(head)] = (BYTE)listCount;
+
+		raw[sizeof(head) + 1] = 0;
+
+		raw[sizeof(head) + 2] = 0;
+	}
 
 	// Firma del manifiesto (C3), antes del F3:F6 que el cliente verifica con ella.
 	if (gServerIdentity.IsLoaded())
@@ -1289,9 +1419,9 @@ void CContentCatalog::Send(int aIndex)
 
 		memcpy(message, CATALOG_SIGNATURE_CONTEXT, length);
 
-		message[length++] = sync.count;
+		message[length++] = (BYTE)listCount;
 
-		for (int n = 0; n < sync.count; n++)
+		for (int n = 0; n < listCount; n++)
 		{
 			message[length++] = sync.entry[n].subh;
 

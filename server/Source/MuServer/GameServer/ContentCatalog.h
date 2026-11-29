@@ -244,7 +244,13 @@ struct CATALOG_SKILL
 // qué secciones tiene guardadas de este server (F1:06); al aceptar el login el
 // server manda la lista de secciones con su hash (F3:F6), marcando cuáles puede
 // tomar de su caché, y después sólo las que cambiaron.
-#define CATALOG_CACHE_MAX 16
+//
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 llega como C4 y el F3:F6 sale como
+// C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
+// dónde está la cantidad (byte 4 en C1, byte 5 en C2).
+#define CATALOG_CACHE_MAX 32
+#define CATALOG_CACHE_LIST_OFFSET 8
 
 // hash: SHA-256 truncado a 8 bytes del tamaño de registro + los registros de
 // la sección (CatalogSectionHash en Common/Sha256.h).  Lo recalcula el cliente
@@ -257,17 +263,11 @@ struct CATALOG_CACHE_ENTRY
 	BYTE hash[8];
 };
 
-struct PMSG_CATALOG_CACHE_RECV
+// F1:06 y F3:F6 en formato C1.  En C2 la cabecera es PSWMSG_HEAD (5 bytes) +
+// count + Reserved[2], y las entradas quedan en el mismo byte 8.
+struct PMSG_CATALOG_CACHE_LIST
 {
-	PSBMSG_HEAD header; // C1:F1:06
-	BYTE count;
-	BYTE Reserved[3];
-	CATALOG_CACHE_ENTRY entry[CATALOG_CACHE_MAX];
-};
-
-struct PMSG_CATALOG_SYNC_SEND
-{
-	PSBMSG_HEAD header; // C1:F3:F6
+	PSBMSG_HEAD header; // C1:F1:06 / C1:F3:F6
 	BYTE count;
 	BYTE Reserved[3];
 	CATALOG_CACHE_ENTRY entry[CATALOG_CACHE_MAX];
@@ -329,6 +329,28 @@ struct CATALOG_MAP_MUSIC
 	BYTE Reserved[3];
 	char Music[28];     // nombre de Data/Music del cliente, sin extensión
 };
+
+// F3:E4 (0.97.50): lo que el server pide en cada quest, de Quest.txt y
+// QuestObjective.txt.  El cliente lo pone encima de su quest.bmd, que sigue
+// dando los diálogos y la estructura de la quest.
+//   Kind 0: requisitos para aceptarla (nivel y zen, estado QUEST_NORMAL).
+//   Kind 1: un item que hay que juntar (estado QUEST_ACCEPT).
+#define MAX_CATALOG_QUEST 200
+
+struct CATALOG_QUEST
+{
+	BYTE Quest;          // 0..199 (las que tiene quest.bmd)
+	BYTE Kind;
+	BYTE ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+	BYTE ItemLevel;      // Kind 1
+	WORD MinLevel;       // Kind 0; 0 = sin mínimo
+	WORD MaxLevel;       // Kind 0; 0 = sin máximo
+	DWORD Money;         // Kind 0
+	WORD Item;           // Kind 1: sección * 32 + índice
+	WORD Count;          // Kind 1
+};
+
+static_assert(sizeof(CATALOG_QUEST) == 16, "CATALOG_QUEST");
 
 struct CATALOG_ITEM_OPTION
 {
@@ -437,7 +459,8 @@ public:
 	void SendMoveList(int aIndex);
 
 	// F1:06: secciones que el cliente tiene en caché.
-	void SetClientCache(int aIndex, const PMSG_CATALOG_CACHE_RECV* lpMsg);
+	// lpMsg puede venir como C1 (C3 descifrado) o C2 (C4 descifrado).
+	void SetClientCache(int aIndex, const BYTE* lpMsg, int size);
 
 	const ITEM_POSE_INFO* GetPose(int index) const;
 

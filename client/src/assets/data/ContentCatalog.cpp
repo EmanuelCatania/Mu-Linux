@@ -80,6 +80,61 @@ void ClearSkillDamage()
     s_SkillDamageInit = true;
 }
 PendingSection s_PendingSkills;
+
+// Quests (F3/E4).  quest.bmd: 200 registros de 0x248 bytes desde g_csQuest + 8.
+constexpr int MAX_CATALOG_QUEST = 200;
+constexpr int QUEST_RECORD = 0x248;
+constexpr int QUEST_MAX_ENTRIES = 16;      // +0x26 + 18 * i, antes de las condiciones
+constexpr int QUEST_MAX_CONDITIONS = 15;   // +0x14C + 16 * k, dentro del registro
+PendingSection s_PendingQuests;
+std::vector<BYTE> s_VanillaQuests;          // quest.bmd, para volver a él en Clear()
+bool s_HasQuests = false;
+
+BYTE* QuestTable()
+{
+    return g_csQuest ? (BYTE*)g_csQuest + 8 : nullptr;
+}
+
+// Condiciones del registro (16 bytes desde +0x14C; CSQuest::CheckRequestCondition):
+// -3 grupo de clases (0xFF = todas), +0 nivel mínimo, +2 nivel máximo, +4 zen,
+// +8 diálogo de rechazo.  El zen se pisa en todas; el nivel sólo en las de
+// todas las clases: las de un grupo cierran la quest a una clase (nivel 10000).
+void ApplyQuestRequirements(BYTE* quest, const Proto::CATALOG_QUEST& row)
+{
+    const int conditions = (std::min)((int)*(const short*)(quest + 2), QUEST_MAX_CONDITIONS);
+    for (int k = 0; k < conditions; ++k) {
+        BYTE* const cond = quest + 0x14C + 16 * k;
+        std::uint32_t money;
+        memcpy(&money, cond + 4, sizeof(money));
+        if (money != 0) memcpy(cond + 4, &row.Money, sizeof(row.Money));
+        if (cond[-3] != 0xFF) continue;
+        std::uint16_t level;
+        memcpy(&level, cond, sizeof(level));
+        if (level != 0) memcpy(cond, &row.MinLevel, sizeof(row.MinLevel));
+        memcpy(&level, cond + 2, sizeof(level));
+        if (level != 0) memcpy(cond + 2, &row.MaxLevel, sizeof(row.MaxLevel));
+    }
+}
+
+// Entradas del registro (18 bytes desde +0x26; sub_403150): +1 pide un item,
+// +2 sección, +3 índice, +4 cantidad, +6..+9 clases (0 DW .. 3 MG).  El item
+// del server va en la primera entrada de item de una de sus clases.
+void ApplyQuestItem(BYTE* quest, const Proto::CATALOG_QUEST& row)
+{
+    if (row.Item / 32 > 255) return;
+    const int entries = (std::min)((int)*(const short*)quest, QUEST_MAX_ENTRIES);
+    for (int i = 0; i < entries; ++i) {
+        BYTE* const e = quest + 0x26 + 18 * i;
+        if (e[1] != 1) continue;
+        for (int c = 0; c < 4; ++c) {
+            if (e[6 + c] == 0 || (row.ClassMask & (1 << c)) == 0) continue;
+            e[2] = (BYTE)(row.Item / 32);
+            e[3] = (BYTE)(row.Item % 32);
+            e[4] = (BYTE)(std::min)((int)row.Count, 255);
+            break;
+        }
+    }
+}
 PendingSection s_PendingMapMusic;
 PendingSection s_PendingItemStacks;
 PendingSection s_PendingItemValues;
@@ -323,7 +378,7 @@ SectionHash HashOf(std::uint16_t recordSize, const std::vector<BYTE>& records)
     return hash;
 }
 
-const BYTE kCachedSections[] = { 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE };
+const BYTE kCachedSections[] = { 0xE4, 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE };
 std::string s_CacheDir;                   // "Cache/<ip>_<puerto>", vacío = sin caché
 std::map<int, SectionHash> s_SyncHash;    // hash de cada sección del último F3:F6
 
@@ -409,6 +464,7 @@ PendingSection* PendingFor(BYTE subh)
         case 0xEF: return &s_PendingTooltips;
         case 0xF3: return &s_PendingGates;
         case 0xF4: return &s_PendingSkills;
+        case 0xE4: return &s_PendingQuests;
         case 0xF5: return &s_PendingMoveList;
         case 0xF7: return &s_PendingMapMusic;
         case 0xF8: return &s_PendingItemStacks;
@@ -645,6 +701,41 @@ void CContentCatalog::ApplySkills()
     Log("ContentCatalog: %d skills", count);
 }
 
+void CContentCatalog::ReceiveQuests(const BYTE* msg, int size)
+{
+    if (ReceiveSection(s_PendingQuests, 0xE4, msg, size)) ApplyQuests();
+}
+
+void CContentCatalog::ApplyQuests()
+{
+    if (!SectionComplete(s_PendingQuests)) return;
+    BYTE* const table = QuestTable();
+    if (!table) {
+        Log("ContentCatalog: quests del server sin quest.bmd cargado, se ignoran");
+        s_PendingQuests = PendingSection();
+        return;
+    }
+    const size_t bytes = (size_t)MAX_CATALOG_QUEST * QUEST_RECORD;
+    // El server manda todas las quests juntas: se parte siempre de quest.bmd.
+    if (s_VanillaQuests.empty()) s_VanillaQuests.assign(table, table + bytes);
+    else memcpy(table, s_VanillaQuests.data(), bytes);
+    const int rowSize = s_PendingQuests.recordSize;
+    int count = 0;
+    for (size_t off = 0; rowSize > 0 && off + rowSize <= s_PendingQuests.records.size(); off += rowSize) {
+        Proto::CATALOG_QUEST row = {};
+        memcpy(&row, &s_PendingQuests.records[off], (std::min)((int)sizeof(row), rowSize));
+        if (row.Quest >= MAX_CATALOG_QUEST) continue;
+        BYTE* const quest = table + row.Quest * QUEST_RECORD;
+        if (row.Kind == 0) ApplyQuestRequirements(quest, row);
+        else if (row.Kind == 1) ApplyQuestItem(quest, row);
+        else continue;
+        ++count;
+    }
+    s_HasQuests = true;
+    s_PendingQuests = PendingSection();
+    Log("ContentCatalog: %d filas de quests", count);
+}
+
 std::string CContentCatalog::CacheId(const char* ip, unsigned int port)
 {
     std::string id;
@@ -668,28 +759,50 @@ void CContentCatalog::SetServer(const char* ip, unsigned int port)
     Platform::ContentLayers::SetServer(id);
 }
 
+// El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1).  En el protocolo
+// 15 el C3 lleva el paquete en claro más el serial, con el tamaño en un solo
+// byte: entra hasta 20 secciones.  Si no entra va como C4, con la misma lista en
+// formato C2.
+constexpr int CacheListC3Size(int entries)
+{
+    return Proto::CATALOG_CACHE_LIST_OFFSET + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) + 1;
+}
+
 void CContentCatalog::SendCacheList()
 {
-    BYTE pkt[8 + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
+    BYTE pkt[Proto::CATALOG_CACHE_LIST_OFFSET + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
     int count = 0;
     for (BYTE subh : kCachedSections) {
+        if (count >= Proto::CATALOG_CACHE_MAX) break;
         CacheFileHead head;
         std::vector<BYTE> records;
         if (!CacheRead(subh, head, records)) continue;
         Proto::CATALOG_CACHE_ENTRY entry = {};
         entry.subh = subh;
         memcpy(entry.hash, head.Hash, sizeof(entry.hash));
-        memcpy(pkt + 8 + count * sizeof(entry), &entry, sizeof(entry));
+        memcpy(pkt + Proto::CATALOG_CACHE_LIST_OFFSET + count * sizeof(entry), &entry, sizeof(entry));
         ++count;
     }
     if (count == 0) return;
-    pkt[0] = 0xC1;
-    pkt[1] = (BYTE)(8 + count * sizeof(Proto::CATALOG_CACHE_ENTRY));
-    pkt[2] = 0xF1;
-    pkt[3] = 0x06;
-    pkt[4] = (BYTE)count;
-    gNetwork.Send(pkt, pkt[1]);
-    Log("ContentCatalog: F1/06 con %d secciones en caché (%s)", count, s_CacheDir.c_str());
+    const int size = Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY);
+    if (CacheListC3Size(count) <= 0xFF) {
+        pkt[0] = 0xC1;
+        pkt[1] = (BYTE)size;
+        pkt[2] = 0xF1;
+        pkt[3] = 0x06;
+        pkt[4] = (BYTE)count;
+        gNetwork.Send(pkt, size);
+    } else {
+        pkt[0] = 0xC2;
+        pkt[1] = (BYTE)(size >> 8);
+        pkt[2] = (BYTE)size;
+        pkt[3] = 0xF1;
+        pkt[4] = 0x06;
+        pkt[5] = (BYTE)count;
+        gNetwork.SendFrameC4(pkt, size);
+    }
+    Log("ContentCatalog: F1/06 con %d secciones en caché, %s (%s)", count,
+        CacheListC3Size(count) <= 0xFF ? "C3" : "C4", s_CacheDir.c_str());
 }
 
 namespace {
@@ -747,9 +860,11 @@ void CContentCatalog::ReceiveSignature(const BYTE* msg, int size)
 void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
 {
     s_SyncHash.clear();
-    if (size < 8) return;
-    int count = msg[4];
-    if (count > Proto::CATALOG_CACHE_MAX || 8 + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
+    if (size < Proto::CATALOG_CACHE_LIST_OFFSET) return;
+    // C1: [C1][size][F3][F6][count]...   C2: [C2][hi][lo][F3][F6][count]...
+    const int count = (msg[0] == 0xC2) ? msg[5] : msg[4];
+    if (count > Proto::CATALOG_CACHE_MAX ||
+        Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
     const bool trusted = ManifestIsTrusted(msg, count);
     s_HasSignature = false;
     if (!trusted) {
@@ -786,6 +901,7 @@ void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
         section->total = 1;
         if (entry.subh == 0xF3) ApplyGates();
         if (entry.subh == 0xF4) ApplySkills();
+        if (entry.subh == 0xE4) ApplyQuests();
         if (entry.subh == 0xF7) ApplyMapMusic();
         if (entry.subh == 0xF5) ApplyMoveList();
         if (entry.subh == 0xF8) ApplyItemStacks();
@@ -970,8 +1086,14 @@ void CContentCatalog::ReceiveEnd(const BYTE* msg, int size)
     const int items = SectionComplete(s_PendingItems) ? (int)(s_PendingItems.records.size() / s_PendingItems.recordSize) : -1;
     const int monsters = SectionComplete(s_PendingMonsters) ? (int)(s_PendingMonsters.records.size() / s_PendingMonsters.recordSize) : -1;
     if (items != end.itemCount || monsters != end.monsterCount || !SectionComplete(s_PendingFog)) {
-        Log("ContentCatalog: catálogo incompleto (items %d/%d, monstruos %d/%d); se sigue con item.bmd",
+        // 0.97.50: con item.bmd el cliente no coincide con el server (items y
+        // monstruos agregados, requisitos, precios): no se entra al juego.  Si
+        // faltó algo de la caché, el F3/F6 ya la borró y el próximo login la
+        // pide entera.
+        Log("ContentCatalog: catálogo incompleto (items %d/%d, monstruos %d/%d); se cierra",
             items, end.itemCount, monsters, end.monsterCount);
+        Platform::GetWindow().ShowError(gClientText.Get(ClientTextId::CatalogIncomplete), "Mu Online", true, true);
+        gWindow.RequestCloseApplication();
         return;
     }
     Publish();
@@ -1013,6 +1135,11 @@ void CContentCatalog::Clear()
     }
     s_HasSkills = false;
     ClearSkillDamage();
+    s_PendingQuests = PendingSection();
+    if (s_HasQuests && !s_VanillaQuests.empty()) {
+        if (BYTE* const table = QuestTable()) memcpy(table, s_VanillaQuests.data(), s_VanillaQuests.size());
+    }
+    s_HasQuests = false;
     s_PendingMapMusic = PendingSection();
     s_PendingItemOptions = PendingSection();
     s_PendingCombatRates = PendingSection();
