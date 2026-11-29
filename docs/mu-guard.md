@@ -188,7 +188,10 @@ desafío).
 `mu-guard` puede verificar que los datos del juego sean los de tu cliente: los
 `.bmd`, `.toml` y `.att` de `Content/` (items, skills, terreno, modelos), que son
 los que dan ventaja si se tocan. Las texturas y el sonido no se verifican: son
-muchos y el pack HD los reemplaza.
+muchos y el pack HD los reemplaza. Si el cliente trae `Content/content.mupak`
+(los `.toml` cifrados que arma la Release), se verifica ese archivo en lugar de
+los `.toml` sueltos. Los `.toml` que reparte el ConnectServer quedan en
+`User/Cache`, fuera de `Content/`, así que no chocan con esta lista.
 
 `Files.txt` es la lista de la **base** del cliente: se arma una vez, desde el
 cliente que repartís, y otra vez cuando cambia la versión base. Los parches no

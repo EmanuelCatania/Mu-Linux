@@ -152,6 +152,22 @@ struct PMSG_CLIENT_POLICY_SEND
 	BYTE guardPort[2];  // little-endian; 0 sin CLIENT_POLICY_GUARD
 };
 
+// Clave del pack del operador en el cliente (User/Cache/content.mupak,
+// client/src/update/ContentPack.h).  Sale de la identidad del server
+// (CSecureLink::ContentKey): no hay otro archivo que guardar, y si la identidad
+// rota los clientes vuelven a bajar el contenido una vez.
+struct PMSG_CONTENT_KEY_RECV
+{
+	PSBMSG_HEAD header; // C1:F4:18
+};
+
+struct PMSG_CONTENT_KEY_SEND
+{
+	PSBMSG_HEAD header; // C1:F4:19
+	BYTE result;        // CONTENT_OK o CONTENT_NOT_SECURE (entonces key va en cero)
+	BYTE key[32];
+};
+
 // Seguido de `length` bytes desde `offset` de: la firma (64 bytes, contexto
 // MuLauncher1) y después launcher.json tal cual.  El ConnectServer no lo
 // interpreta: el launcher verifica la firma con la identidad del server.
@@ -175,6 +191,8 @@ static_assert(sizeof(PMSG_LAUNCHER_CONFIG_RECV) == 8, "F4:14");
 static_assert(sizeof(PMSG_LAUNCHER_CONFIG_SEND) == 16, "F4:15");
 static_assert(sizeof(PMSG_CLIENT_POLICY_RECV) == 4, "F4:16");
 static_assert(sizeof(PMSG_CLIENT_POLICY_SEND) == 8, "F4:17");
+static_assert(sizeof(PMSG_CONTENT_KEY_RECV) == 4, "F4:18");
+static_assert(sizeof(PMSG_CONTENT_KEY_SEND) == 37, "F4:19");
 
 // Bytes de archivo por paquete: entra con el encabezado en MAX_PACKET_SIZE.
 #define CONTENT_FILE_CHUNK 2000
@@ -197,6 +215,8 @@ void CCCustomServerListSend(int index);
 void CCServerInitSend(int index, int result);
 
 void CCContentManifestRecv(PMSG_CONTENT_MANIFEST_RECV* lpMsg, int size, int index);
+
+void CCContentKeyRecv(PMSG_CONTENT_KEY_RECV* lpMsg, int size, int index);
 
 void CCContentFileRecv(PMSG_CONTENT_FILE_RECV* lpMsg, int size, int index);
 
