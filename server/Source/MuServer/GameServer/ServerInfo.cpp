@@ -293,10 +293,6 @@ void CServerInfo::ReadHackInfo()
 
 	gHackPacketCheck.Load(gPath.GetFullPath("Hack\\HackPacketCheck.txt"));
 
-	gPacketManager.LoadEncryptionKey(gPath.GetFullPath("Hack\\Enc2.dat"));
-
-	gPacketManager.LoadDecryptionKey(gPath.GetFullPath("Hack\\Dec1.dat"));
-
 	// Clave de identidad (Fase 5, C3): se genera en el primer arranque.
 	gServerIdentity.Load(gPath.GetFullPath("Keys"));
 

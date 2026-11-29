@@ -291,7 +291,6 @@ void GameGuard_TickCheck(void)
 // (DbgLog_Finish).  Si el cliente se cierra de golpe o crashea, queda.  En
 // Debug se conserva siempre.
 extern "C" void DbgLogPublic(const char* msg);
-extern "C" void CsmWatchdog(const char *tag);
 static char s_DbgLogPath[80] = {};
 static volatile LONG s_DbgLogHadError = 0;
 static volatile LONG s_DbgLogClosed = 0;   // después de DbgLog_Finish no se escribe más
@@ -636,14 +635,9 @@ int main(int, [[maybe_unused]] char** argv)
     // if (hExisting): SendMessageA(hExisting, WM_CLOSE, 0, 0);
     // App_SingleInstanceCheck();
 
-    // 9: carga de claves CSimpleModulus — tiene que pasar ANTES de que se envíe
-    // el primer paquete. Sin estas claves, el cuerpo de cada paquete C3/C4 va
-    // encriptado con ceros, el server no lo puede desencriptar, y responde con
-    // FD_CLOSE (síntoma: diálogo vacío y vuelta al login).
-    extern BOOL __cdecl CSimpleModulus_LoadEncryptionKey(DWORD *self, const char *fn);
-    extern BOOL __cdecl CSimpleModulus_LoadDecryptionKey(DWORD *self, const char *fn);
-    BOOL okEnc = CSimpleModulus_LoadEncryptionKey(g_SimpleModulusCS, "Data\\Enc1.dat");
-    BOOL okDec = CSimpleModulus_LoadDecryptionKey(g_SimpleModulusSC, "Data\\Dec2.dat");
+    // 9: el original cargaba acá las claves de CSimpleModulus (Enc1.dat y
+    // Dec2.dat).  Desde el protocolo 15 no se usan: los C3/C4 van en claro dentro
+    // del canal cifrado.
 
     if (!Config_Load()) { DbgLog("Config_Load FAILED"); return 0; }
     StartDataPrefetch("Data");   // DESVIACION: precarga de Data/ (Core/DataPrefetch.cpp)

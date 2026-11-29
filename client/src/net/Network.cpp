@@ -30,7 +30,6 @@
 #include "game/item/Item_ServerValue.h"
 
 extern "C" void DbgLogPublic(const char* msg);
-extern "C" void CsmWatchdog(const char *tag);
 
 CNetwork gNetwork;
 
@@ -91,7 +90,6 @@ void CNetwork::OnSocketEvent(WORD evt, WORD err)
         // Fase 5, C4: si el canal descifró más de lo que entraba en el buffer de
         // recepción, lo que sobró se entrega sin esperar otro FD_READ.
         while (NetChannel::PendingPlain() > 0 && CWsctlc_nRecv((void*)(uintptr_t)SocketClient) == 0) {}
-        CsmWatchdog("after-Recv");        // catches any future trample regression
         // Durante OpenWorld el pump de AccessModel reentra aca.
         // Se drena el socket (arriba) para que el server no cierre por
         // backpressure, pero NO se despachan los paquetes: quedan en la cola
@@ -227,9 +225,8 @@ void CNetwork::SendLogin(const char* account, const char* password)
     // (Protocol.cpp ExtractPacket).
     int totalLen = pos;
 
-    // Compute CRC and build final send buffer
-    int crc = CSimpleModulus_Encode(0, pkt + 1, totalLen - 1);
-    if (crc < 0x100) {
+    // Con el serial delante, un C3 entra en el byte de tamaño hasta 255.
+    if (totalLen + 1 <= 0xFF) {
         gNetwork.Send(pkt, totalLen);
     } else {
         gNetwork.SendLarge(pkt, totalLen);
@@ -345,25 +342,31 @@ void CNetwork::SendFrameC1(const BYTE* pkt, int totalLen)
     SendRaw((char*)buf, totalLen);
 }
 
-// Net_SendFrameC3 — frame encriptado: chain-XOR + serial + CSimpleModulus.
+// Net_SendFrameC3 — frame C3: chain-XOR + serial.
 //
 // El companion (Mu-linux-97K Source/Client/Main/Protocol.cpp:983) llama
-// gPacketManager.ExtractPacket(EncBuff) DENTRO de DataSend antes del CSM
-// encrypt, y ExtractPacket aplica XorData sobre todos los bytes del paquete.
-// El server (GameServer/PacketManager.cpp XorData) lo reversa en sentido
-// inverso. Sin este chain el server ve basura (subh corrupto): para F1/05 HWID
-// veia subh=0x7D en vez de 0x05, nunca despachaba CGSetHwidRecv, y
-// lpObj->HardwareID quedaba "" -> F1/01 LoginResult code=05.
+// gPacketManager.ExtractPacket(EncBuff) DENTRO de DataSend, y ExtractPacket
+// aplica XorData sobre todos los bytes del paquete.  El server
+// (GameServer/PacketManager.cpp XorData) lo reversa en sentido inverso.
 //
-// El chain va ANTES del serial-stomp, en el mismo orden que el companion.
+// Serial: el original pisa el byte de tamaño con el contador rodante
+// (g_byPacketSerialSend / DAT_05826ceb) y encripta desde ahí, así que el primer
+// byte del cuerpo es el serial.  El server lo lee como DecSerial y exige la
+// secuencia 0,1,2,... via CheckSerial; cualquier salto -> CloseClient.
 //
-// Serial: CProtocol::DataSend pisa el byte de tamano con el contador rodante
-// (g_byPacketSerialSend / DAT_05826ceb) justo antes de encriptar, asi que el
-// primer byte DESENCRIPTADO del lado del server es el serial, no el tamano.
-// El server lo lee como DecSerial y exige la secuencia 0,1,2,... via
-// CheckSerial; cualquier salto -> CloseClient.
+// DESVIACION (protocolo 15): sin CSimpleModulus.  El frame queda
+// [C3][size][serial][opcode][payload...] en claro; el canal cifrado
+// (Common/SecureChannel) lo protege entero.  Si con el serial no entra en el
+// byte de tamaño sale como C4, igual que hace el server.
 void CNetwork::SendFrameC3(const BYTE* pkt, int totalLen)
 {
+    if (totalLen + 1 > 0xFF) {
+        BYTE copy[0x402];
+        memcpy(copy, pkt, totalLen);
+        SendLarge(copy, totalLen);
+        return;
+    }
+
     BYTE plain[0x402];
     char buf[0x402];
     memcpy(plain, pkt, totalLen);
@@ -372,13 +375,11 @@ void CNetwork::SendFrameC3(const BYTE* pkt, int totalLen)
         plain[i] ^= plain[i - 1] ^ XorKey[i & 0x1f];
     }
 
-    plain[1] = m_SendSerial++;           // el byte de tamano pasa a ser el serial
-    int  bodyLen = totalLen - 1;
-    int  encLen  = CSimpleModulus_Encode(0, plain + 1, bodyLen);
-    int  total   = encLen + 2;
+    const int total = totalLen + 1;
     buf[0] = (char)0xC3;
     buf[1] = (char)total;
-    CSimpleModulus_Encode(reinterpret_cast<BYTE*>(buf + 2), plain + 1, bodyLen);
+    buf[2] = (char)m_SendSerial++;
+    memcpy(buf + 3, plain + 2, totalLen - 2);
     SendRaw(buf, total);
 }
 
@@ -430,18 +431,17 @@ void CNetwork::SendC1(const BYTE* pkt, int totalLen)
     SendResolved(pkt, totalLen, false, "SendC1");
 }
 
-// Send a large packet: input is plaintext [0xC1][len][opcode][payload].
-// Encrypts pkt[1..totalLen-1] and wraps with [0xC4][hi][lo] framing.
-// Same serial-stomp rationale as gNetwork.Send above (companion uses
-// EncBuff[2] for C4 — the byte right after the 2-byte wire size), but our
-// input format has 1-byte size at pkt[1] so we stomp there for consistency.
+// Paquete largo: la entrada es [0xC1][len][opcode][payload] y sale como
+// [0xC4][hi][lo][serial][opcode][payload...].  Mismo chain-XOR y serial que
+// SendFrameC3.  Modifica `pkt` (aplica el XOR sobre el buffer del caller).
+//
+// DESVIACION (protocolo 15): sin CSimpleModulus, el cuerpo va en claro dentro
+// del canal cifrado.
 void CNetwork::SendLarge(const BYTE* pkt, int totalLen)
 {
     char buf[0x802];
+    if (totalLen < 3 || totalLen + 2 > (int)sizeof(buf)) return;
 
-    // Chain XOR universal — ver gNetwork.Send arriba para detalles.
-    // Mismo formato de input (pkt[0]=C1 placeholder, pkt[1]=size, pkt[2]=head,
-    // pkt[3]=subh) → chain desde i=3 igual que el path C3.
     {
         BYTE* mp = (BYTE*)pkt;
         for (int i = 3; i < totalLen; i++) {
@@ -449,13 +449,11 @@ void CNetwork::SendLarge(const BYTE* pkt, int totalLen)
         }
     }
 
-    ((BYTE*)pkt)[1] = m_SendSerial++;    // replace size byte with serial
-    int  bodyLen = totalLen - 1;
-    int  encLen  = CSimpleModulus_Encode(0, (unsigned char*)(pkt + 1), bodyLen);
-    int  total   = encLen + 3;
+    const int total = totalLen + 2;
     buf[0] = (char)0xC4;
-    buf[1] = (char)((total + ((total >> 31) & 0xff)) >> 8);
+    buf[1] = (char)(total >> 8);
     buf[2] = (char)total;
-    CSimpleModulus_Encode(reinterpret_cast<BYTE*>(buf + 3), (unsigned char*)(pkt + 1), bodyLen);
+    buf[3] = (char)m_SendSerial++;
+    memcpy(buf + 4, pkt + 2, totalLen - 2);
     SendRaw(buf, total);
 }

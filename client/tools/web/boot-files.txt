@@ -2,8 +2,6 @@
 # make-files-index.py los marca en files.txt y la página los baja de fondo
 # mientras el jugador está en el menú previo.  Para rehacerla: llegar al login
 # en el navegador y copiar Module.muRequested.
-System/Enc1.dat
-System/Dec2.dat
 Content/text/spn/Text.bmd
 System/Font/LiberationSans-Regular.ttf
 System/Font/LiberationSans-Bold.ttf
