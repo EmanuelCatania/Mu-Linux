@@ -759,21 +759,57 @@ void CContentCatalog::SetServer(const char* ip, unsigned int port)
     Platform::ContentLayers::SetServer(id);
 }
 
+// El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1) y SimpleModulus
+// convierte cada bloque de 8 bytes en 11: con el tamaño en un solo byte, el
+// frame cifrado tiene que quedar en 255 o menos.  Con 15 secciones son 266 y el
+// byte se desborda a 10: el server lee un frame corto, el resto le llega como
+// basura ("Protocol header error") y corta la conexión.
+constexpr int CacheListC3Size(int entries)
+{
+    return ((8 + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) - 1 + 7) / 8) * 11 + 2;
+}
+
+constexpr int CacheListMaxEntries()
+{
+    int n = 0;
+    while (n < Proto::CATALOG_CACHE_MAX && CacheListC3Size(n + 1) <= 255) ++n;
+    return n;
+}
+
 void CContentCatalog::SendCacheList()
 {
-    BYTE pkt[8 + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
-    int count = 0;
+    struct Cached { BYTE subh; std::uint8_t hash[8]; std::uint32_t bytes; };
+    std::vector<Cached> cached;
     for (BYTE subh : kCachedSections) {
         CacheFileHead head;
         std::vector<BYTE> records;
         if (!CacheRead(subh, head, records)) continue;
+        Cached c = { subh, {}, head.Bytes };
+        memcpy(c.hash, head.Hash, sizeof(c.hash));
+        cached.push_back(c);
+    }
+    if (cached.empty()) return;
+
+    // Si no entran todas, se anuncian las más grandes: las que quedan afuera las
+    // vuelve a mandar el server en cada entrada, y conviene que sean las chicas.
+    const int maxEntries = CacheListMaxEntries();
+    if ((int)cached.size() > maxEntries) {
+        std::stable_sort(cached.begin(), cached.end(),
+                         [](const Cached& a, const Cached& b) { return a.bytes > b.bytes; });
+        Log("ContentCatalog: F1/06 con %d de %d secciones (el C3 no entra con más)",
+            maxEntries, (int)cached.size());
+        cached.resize(maxEntries);
+    }
+
+    BYTE pkt[8 + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
+    int count = 0;
+    for (const Cached& c : cached) {
         Proto::CATALOG_CACHE_ENTRY entry = {};
-        entry.subh = subh;
-        memcpy(entry.hash, head.Hash, sizeof(entry.hash));
+        entry.subh = c.subh;
+        memcpy(entry.hash, c.hash, sizeof(entry.hash));
         memcpy(pkt + 8 + count * sizeof(entry), &entry, sizeof(entry));
         ++count;
     }
-    if (count == 0) return;
     pkt[0] = 0xC1;
     pkt[1] = (BYTE)(8 + count * sizeof(Proto::CATALOG_CACHE_ENTRY));
     pkt[2] = 0xF1;
