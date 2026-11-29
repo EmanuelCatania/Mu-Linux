@@ -6,6 +6,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -38,12 +39,31 @@ struct Line {
     int         entry = 0; // [[sección]]: número de la tabla dentro del archivo (1, 2, ...); 0 en [sección]
 };
 
+// De dónde salen los .toml.  Sin lector (pruebas, herramientas) se abre el
+// archivo; el cliente instala el de ContentStore, que los lee del pack cifrado
+// (update/ContentPack.h).  `path` es la ruta pedida ("Content/...").
+using TextReader = bool (*)(const char* path, std::string& text);
+inline TextReader& Reader()
+{
+    static TextReader reader = nullptr;
+    return reader;
+}
+
 // Devuelve false si el archivo no se pudo abrir. `bad` recibe las líneas que no
 // son ni sección ni clave = valor.
 inline bool Read(const char* path, std::vector<Line>& lines, std::vector<Line>* bad = nullptr)
 {
-    std::ifstream file(path);
-    if (!file) return false;
+    std::string content;
+    if (Reader()) {
+        if (!Reader()(path, content)) return false;
+    } else {
+        std::ifstream disk(path, std::ios::binary);
+        if (!disk) return false;
+        std::ostringstream all;
+        all << disk.rdbuf();
+        content = all.str();
+    }
+    std::istringstream file(content);
     std::string text, section;
     int number = 0, entries = 0, entry = 0;
     while (std::getline(file, text)) {

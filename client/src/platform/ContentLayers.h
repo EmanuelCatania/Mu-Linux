@@ -25,6 +25,15 @@
 namespace Platform::ContentLayers {
 // Arma las capas desde el directorio actual (Packs/*, Content/ y su alias.toml).
 void Init();
+// De dónde salen los .toml de Content (alias.toml y el de cada entidad).  Sin
+// funciones se leen del disco; el cliente instala las de ContentStore, que los
+// saca del pack cifrado.  Rutas relativas a Content/, con '/'.  Se llama antes
+// de Init.
+struct TomlSource {
+    bool (*read)(const std::string& path, std::string& text) = nullptr;
+    void (*list)(std::vector<std::string>& paths) = nullptr;   // todos los .toml
+};
+void SetTomlSource(const TomlSource& source);
 // Capa del server ("" = ninguna). El id es el mismo de User/Cache/<id>.
 void SetServer(const std::string& id);
 // Un lugar donde buscar `path`: la ruta y su capa (0 = la que más gana; Data

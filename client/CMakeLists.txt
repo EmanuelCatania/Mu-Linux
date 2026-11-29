@@ -110,6 +110,7 @@ set(MU_SOURCES
     src/net/ContentSync.cpp
     src/net/LauncherPolicy.cpp
     src/net/ContentSyncCore.cpp
+    src/update/ContentPack.cpp
     src/net/SecureChannel.cpp
     src/net/ServerTrust.cpp
     src/net/ServerTrustCore.cpp
@@ -336,6 +337,7 @@ set(MU_SOURCES
     src/game/monster/Monster.cpp
     src/game/monster/MonsterSpawnTable.cpp
     src/assets/data/AssetList.cpp
+    src/assets/data/ContentStore.cpp
     src/assets/model/MonsterModelTable.cpp
     src/assets/model/NpcModelTable.cpp
     src/render/InventoryPoseTable.cpp
@@ -533,6 +535,7 @@ set(MU_HEADERS
     src/game/monster/MonsterSpawnTable.h
     src/assets/data/TomlLines.h
     src/assets/data/AssetList.h
+    src/assets/data/ContentStore.h
     src/assets/model/MonsterModelTable.h
     src/assets/model/NpcModelTable.h
     src/render/InventoryPoseTable.h
@@ -543,6 +546,7 @@ set(MU_HEADERS
     src/net/ContentSync.h
     src/net/LauncherPolicy.h
     src/net/ContentSyncCore.h
+    src/update/ContentPack.h
     src/net/SecureChannel.h
     src/net/crypto/SecureRandom.h
     src/net/ServerTrust.h
@@ -712,7 +716,7 @@ target_compile_options(mu97k PRIVATE
 # target_precompile_headers porque ése fuerza un /FI propio; el .vcxproj
 # depende de que cada .cpp haga #include "stdafx.h".
 set(MU_PCH_USERS ${MU_SOURCES})
-list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/platform/RunningLock.cpp src/game/item/ItemOptionTable.cpp)
+list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/update/ContentPack.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/platform/RunningLock.cpp src/game/item/ItemOptionTable.cpp)
 set_source_files_properties(${MU_PCH_USERS} PROPERTIES
     COMPILE_OPTIONS "/Yustdafx.h")
 # La sonda gráfica compila el backend real sin depender del PCH del ejecutable.
@@ -913,6 +917,15 @@ if(MSVC)
     target_compile_options(mu_content_sync_test PRIVATE /utf-8)
 endif()
 add_test(NAME content_sync COMMAND mu_content_sync_test)
+
+# Pack cifrado de los .toml (content.mupak): armar, abrir, clave y cambios.
+add_executable(mu_content_pack_test EXCLUDE_FROM_ALL tests/ContentPack.cpp src/update/ContentPack.cpp src/net/crypto/monocypher.c)
+target_include_directories(mu_content_pack_test PRIVATE src)
+target_compile_features(mu_content_pack_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_content_pack_test PRIVATE /utf-8)
+endif()
+add_test(NAME content_pack COMMAND mu_content_pack_test)
 
 # Listado de carpetas por las capas de datos (Fase 5, E2).
 add_executable(mu_content_layers_list_test EXCLUDE_FROM_ALL tests/ContentLayersList.cpp src/platform/ContentLayers.cpp)
