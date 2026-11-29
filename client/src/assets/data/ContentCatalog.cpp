@@ -761,62 +761,50 @@ void CContentCatalog::SetServer(const char* ip, unsigned int port)
 
 // El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1) y SimpleModulus
 // convierte cada bloque de 8 bytes en 11: con el tamaño en un solo byte, el
-// frame cifrado tiene que quedar en 255 o menos.  Con 15 secciones son 266 y el
-// byte se desborda a 10: el server lee un frame corto, el resto le llega como
-// basura ("Protocol header error") y corta la conexión.
+// frame cifrado tiene que quedar en 255 o menos (hasta 14 secciones).  Si no
+// entra va como C4, con la misma lista en formato C2.  Un server anterior ignora
+// el F1 en C2 y manda el catálogo entero: no se puede mandar recortado como C3,
+// porque el byte de tamaño desbordado le corta la conexión.
 constexpr int CacheListC3Size(int entries)
 {
-    return ((8 + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) - 1 + 7) / 8) * 11 + 2;
-}
-
-constexpr int CacheListMaxEntries()
-{
-    int n = 0;
-    while (n < Proto::CATALOG_CACHE_MAX && CacheListC3Size(n + 1) <= 255) ++n;
-    return n;
+    return ((Proto::CATALOG_CACHE_LIST_OFFSET + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) - 1 + 7) / 8) * 11 + 2;
 }
 
 void CContentCatalog::SendCacheList()
 {
-    struct Cached { BYTE subh; std::uint8_t hash[8]; std::uint32_t bytes; };
-    std::vector<Cached> cached;
+    BYTE pkt[Proto::CATALOG_CACHE_LIST_OFFSET + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
+    int count = 0;
     for (BYTE subh : kCachedSections) {
+        if (count >= Proto::CATALOG_CACHE_MAX) break;
         CacheFileHead head;
         std::vector<BYTE> records;
         if (!CacheRead(subh, head, records)) continue;
-        Cached c = { subh, {}, head.Bytes };
-        memcpy(c.hash, head.Hash, sizeof(c.hash));
-        cached.push_back(c);
-    }
-    if (cached.empty()) return;
-
-    // Si no entran todas, se anuncian las más grandes: las que quedan afuera las
-    // vuelve a mandar el server en cada entrada, y conviene que sean las chicas.
-    const int maxEntries = CacheListMaxEntries();
-    if ((int)cached.size() > maxEntries) {
-        std::stable_sort(cached.begin(), cached.end(),
-                         [](const Cached& a, const Cached& b) { return a.bytes > b.bytes; });
-        Log("ContentCatalog: F1/06 con %d de %d secciones (el C3 no entra con más)",
-            maxEntries, (int)cached.size());
-        cached.resize(maxEntries);
-    }
-
-    BYTE pkt[8 + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
-    int count = 0;
-    for (const Cached& c : cached) {
         Proto::CATALOG_CACHE_ENTRY entry = {};
-        entry.subh = c.subh;
-        memcpy(entry.hash, c.hash, sizeof(entry.hash));
-        memcpy(pkt + 8 + count * sizeof(entry), &entry, sizeof(entry));
+        entry.subh = subh;
+        memcpy(entry.hash, head.Hash, sizeof(entry.hash));
+        memcpy(pkt + Proto::CATALOG_CACHE_LIST_OFFSET + count * sizeof(entry), &entry, sizeof(entry));
         ++count;
     }
-    pkt[0] = 0xC1;
-    pkt[1] = (BYTE)(8 + count * sizeof(Proto::CATALOG_CACHE_ENTRY));
-    pkt[2] = 0xF1;
-    pkt[3] = 0x06;
-    pkt[4] = (BYTE)count;
-    gNetwork.Send(pkt, pkt[1]);
-    Log("ContentCatalog: F1/06 con %d secciones en caché (%s)", count, s_CacheDir.c_str());
+    if (count == 0) return;
+    const int size = Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY);
+    if (CacheListC3Size(count) <= 0xFF) {
+        pkt[0] = 0xC1;
+        pkt[1] = (BYTE)size;
+        pkt[2] = 0xF1;
+        pkt[3] = 0x06;
+        pkt[4] = (BYTE)count;
+        gNetwork.Send(pkt, size);
+    } else {
+        pkt[0] = 0xC2;
+        pkt[1] = (BYTE)(size >> 8);
+        pkt[2] = (BYTE)size;
+        pkt[3] = 0xF1;
+        pkt[4] = 0x06;
+        pkt[5] = (BYTE)count;
+        gNetwork.SendFrameC4(pkt, size);
+    }
+    Log("ContentCatalog: F1/06 con %d secciones en caché, %s (%s)", count,
+        CacheListC3Size(count) <= 0xFF ? "C3" : "C4", s_CacheDir.c_str());
 }
 
 namespace {
@@ -874,9 +862,11 @@ void CContentCatalog::ReceiveSignature(const BYTE* msg, int size)
 void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
 {
     s_SyncHash.clear();
-    if (size < 8) return;
-    int count = msg[4];
-    if (count > Proto::CATALOG_CACHE_MAX || 8 + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
+    if (size < Proto::CATALOG_CACHE_LIST_OFFSET) return;
+    // C1: [C1][size][F3][F6][count]...   C2: [C2][hi][lo][F3][F6][count]...
+    const int count = (msg[0] == 0xC2) ? msg[5] : msg[4];
+    if (count > Proto::CATALOG_CACHE_MAX ||
+        Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
     const bool trusted = ManifestIsTrusted(msg, count);
     s_HasSignature = false;
     if (!trusted) {

@@ -903,7 +903,14 @@ static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "F3:FE entrada");
 // secciones que el cliente tiene guardadas de este server con su hash.
 // F3:F6 (server -> cliente, antes de las secciones): todas las secciones con su
 // hash; `cached` = 1 si el cliente la toma de su caché y el server no la manda.
-const int CATALOG_CACHE_MAX = 16;
+//
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño (el F1:06
+// cifrado como C3, que crece 8 -> 11 por bloque: hasta 14 secciones; el F3:F6
+// plano: hasta 20).  Si no entran, el F1:06 sale como C4 y el F3:F6 llega como
+// C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
+// dónde está la cantidad (byte 4 en C1, byte 5 en C2).
+const int CATALOG_CACHE_MAX = 32;
+const int CATALOG_CACHE_LIST_OFFSET = 8;
 
 // hash: SHA-256 truncado a 8 bytes del tamaño de registro + los registros
 // (CatalogSectionHash, Util/Sha256.h).  El cliente lo recalcula al leer la
@@ -916,7 +923,7 @@ struct CATALOG_CACHE_ENTRY
     std::uint8_t hash[8];
 };
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "F1:06 / F3:F6 entrada");
-static_assert(8 + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 255, "F1:06 / F3:F6 entran en un C1");
+static_assert(CATALOG_CACHE_LIST_OFFSET + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 0x400, "F1:06 entra en el buffer de envío");
 
 // F3:FC — firma del manifiesto (Fase 5, C3), justo antes del F3:F6.  El server
 // firma con su clave de identidad CATALOG_SIGNATURE_CONTEXT + count + por cada
