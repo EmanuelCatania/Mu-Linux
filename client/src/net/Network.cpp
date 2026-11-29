@@ -376,6 +376,17 @@ void CNetwork::SendFrameC3(const BYTE* pkt, int totalLen)
     int  bodyLen = totalLen - 1;
     int  encLen  = CSimpleModulus_Encode(0, plain + 1, bodyLen);
     int  total   = encLen + 2;
+    if (total > 0xFF) {
+        // El tamaño del C3 es un byte: truncado, el server lee un frame corto y
+        // toma el resto como cabeceras inválidas.  Mejor no mandarlo y dejarlo
+        // escrito; el serial no se consumió del lado del server.
+        --m_SendSerial;
+        char line[128];
+        Platform::TextFormat(line, "NET: C3 0x%02X/%02X de %d bytes cifrado no entra en un byte de tamaño: no se envía",
+                             pkt[2], totalLen > 3 ? pkt[3] : 0, total);
+        DbgLogPublic(line);
+        return;
+    }
     buf[0] = (char)0xC3;
     buf[1] = (char)total;
     CSimpleModulus_Encode(reinterpret_cast<BYTE*>(buf + 2), plain + 1, bodyLen);

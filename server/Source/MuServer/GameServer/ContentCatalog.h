@@ -330,6 +330,28 @@ struct CATALOG_MAP_MUSIC
 	char Music[28];     // nombre de Data/Music del cliente, sin extensión
 };
 
+// F3:E4 (0.97.50): lo que el server pide en cada quest, de Quest.txt y
+// QuestObjective.txt.  El cliente lo pone encima de su quest.bmd, que sigue
+// dando los diálogos y la estructura de la quest.
+//   Kind 0: requisitos para aceptarla (nivel y zen, estado QUEST_NORMAL).
+//   Kind 1: un item que hay que juntar (estado QUEST_ACCEPT).
+#define MAX_CATALOG_QUEST 200
+
+struct CATALOG_QUEST
+{
+	BYTE Quest;          // 0..199 (las que tiene quest.bmd)
+	BYTE Kind;
+	BYTE ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+	BYTE ItemLevel;      // Kind 1
+	WORD MinLevel;       // Kind 0; 0 = sin mínimo
+	WORD MaxLevel;       // Kind 0; 0 = sin máximo
+	DWORD Money;         // Kind 0
+	WORD Item;           // Kind 1: sección * 32 + índice
+	WORD Count;          // Kind 1
+};
+
+static_assert(sizeof(CATALOG_QUEST) == 16, "CATALOG_QUEST");
+
 struct CATALOG_ITEM_OPTION
 {
 	BYTE Index;          // 0 skill, 1 suerte, 2 adicional, 3..8 excelente 1..6

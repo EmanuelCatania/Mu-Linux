@@ -61,6 +61,8 @@ public:
     void ReceiveGates(const BYTE* msg, int size);
     // F3/F4: igual que las gates, se aplica apenas llega completa.
     void ReceiveSkills(const BYTE* msg, int size);
+    // F3/E4: requisitos de las quests; se aplica al llegar.
+    void ReceiveQuests(const BYTE* msg, int size);
     // F3/F7: música por mapa (Map.toml del server); se aplica al llegar.
     void ReceiveMapMusic(const BYTE* msg, int size);
     // F3/F8 y F3/F9: apilado y precios fijos de los items; se aplican al llegar.
@@ -195,6 +197,7 @@ private:
     void Publish();
     void ApplyGates();
     void ApplySkills();
+    void ApplyQuests();
     void ApplyMapMusic();
     void ApplyItemStacks();
     void ApplyItemValues();
