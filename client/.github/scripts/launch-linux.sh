@@ -30,9 +30,29 @@ done
 if [ -L "$MU_CLIENT_ROOT/Data" ]; then
     rm -f "$MU_CLIENT_ROOT/Data"
 fi
-# Crear preferencias sólo en el primer arranque; nunca copiar las del build.
-if [ ! -e "$MU_CLIENT_ROOT/Config.ini" ] && [ ! -e "$MU_CLIENT_ROOT/config.ini" ]; then
-    printf '[Window]\nWindowMode=1\nBorderless=0\nResolution=2\n' > "$MU_CLIENT_ROOT/Config.ini"
+# Steam Deck (Jupiter = LCD, Galileo = OLED).  Steam exporta SteamDeck=1 sólo a
+# los juegos que lanza; desde el modo escritorio se marca acá, así el cliente
+# abre el teclado de Steam en los campos de texto.
+deck=0
+product=$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null || true)
+case "$product" in Jupiter|Galileo) deck=1 ;; esac
+[ "${SteamDeck:-0}" = 1 ] && deck=1
+if [ "$deck" = 1 ]; then
+    export SteamDeck=1
 fi
+# Crear preferencias sólo en el primer arranque; nunca copiar las del build.
+# En la Deck: pantalla completa a 1280x800 (índice 9 de kResolutions).
+if [ ! -e "$MU_CLIENT_ROOT/Config.ini" ] && [ ! -e "$MU_CLIENT_ROOT/config.ini" ]; then
+    if [ "$deck" = 1 ]; then
+        printf '[Window]\nWindowMode=0\nBorderless=0\nResolution=9\n' > "$MU_CLIENT_ROOT/Config.ini"
+    else
+        printf '[Window]\nWindowMode=1\nBorderless=0\nResolution=2\n' > "$MU_CLIENT_ROOT/Config.ini"
+    fi
+elif [ "$deck" = 1 ] && [ ! -e "$MU_CLIENT_ROOT/.deck-pantalla" ] && [ -e "$MU_CLIENT_ROOT/Config.ini" ]; then
+    # Paquetes anteriores creaban la ventana de 1024x768 también en la Deck: se
+    # pasa una sola vez a pantalla completa; después manda lo que elija el jugador.
+    sed -i -e 's/^WindowMode=.*/WindowMode=0/' -e 's/^Resolution=.*/Resolution=9/' "$MU_CLIENT_ROOT/Config.ini"
+fi
+[ "$deck" = 1 ] && : > "$MU_CLIENT_ROOT/.deck-pantalla"
 cd "$MU_CLIENT_ROOT"
 exec "$package_dir/main" "$@"

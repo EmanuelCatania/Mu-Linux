@@ -37,6 +37,8 @@ enum eUserResolution {
     RES_1600x900,
     RES_1920x1080,
     RES_3440x1440,              // Pantalla ultrawide; conserva los índices anteriores.
+    RES_1280x800,               // Steam Deck.
+    RES_1920x1200,
     MAX_USER_RESOLUTION
 };
 
