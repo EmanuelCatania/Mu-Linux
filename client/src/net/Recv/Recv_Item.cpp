@@ -887,7 +887,12 @@ void NetRecv_23(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     //  - result!=0 (drop OK): el server removió el item; sólo hay que soltar el
     //    cursor (el slot ya está vacío desde el pickup).
     if (result == 0) {
-        ItemMove_RestoreSlot(OffsetInventoryItems, (int)DAT_07ea5b18,
+        // IDA: el rechazo llama a sub_4CD3B0, que devuelve el item al pool
+        // del que salió (dword_7EA9800).  Restaurarlo siempre en el
+        // inventario dejaba un item del baúl en la celda del inventario con
+        // el mismo número.
+        BYTE* sourcePool = DAT_07ea9800 ? DAT_07ea9800 : OffsetInventoryItems;
+        ItemMove_RestoreSlot(sourcePool, (int)DAT_07ea5b18,
                              (BYTE*)pPickedItem);
     } else {
         PlayBuffer(29, 0, 0);
