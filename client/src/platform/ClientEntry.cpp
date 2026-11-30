@@ -858,6 +858,12 @@ int main(int, [[maybe_unused]] char** argv)
             }
             // No hay mensajes pendientes: ejecutar frame
             Scene_Dispatch(gWindow.GetHdc());
+            // Campo de texto con foco: el cuadro de usuario y contraseña, o el
+            // chat / creación de personaje (InputEnable).  Abre el teclado de
+            // Steam en la Deck.
+            Platform::GetWindow().SetTextFieldActive(
+                (SceneFlag == 2 && LoginSubState == 2 && ErrorMessage == MESSAGE_NONE) ||
+                ((SceneFlag == 4 || SceneFlag == 5) && (InputEnable || TabInputEnable)));
 #ifdef __EMSCRIPTEN__
             // Navegador: el bucle no puede quedarse con el hilo principal; se
             // cede una vez por cuadro del navegador (eventos, red, presentación).

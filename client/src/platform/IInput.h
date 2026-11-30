@@ -26,6 +26,8 @@ public:
     virtual std::string ClipboardText() = 0;
     // Estado del mando; sin mando, todo en cero.
     virtual PadState Pad() { return {}; }
+    // Opción de controles: en clásico el mando no se lee (ver eControlMode).
+    virtual void SetGamepadEnabled(bool) {}
 };
 IInput& GetInput();
 } // namespace Platform

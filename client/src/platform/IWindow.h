@@ -32,6 +32,9 @@ public:
     virtual void QuitLoop() = 0;
     virtual void CloseWindow() = 0;
     virtual void RequestCloseApplication() = 0;
+    // El juego avisa si hay un campo de texto con foco (login, chat).  En la
+    // Steam Deck abre y cierra el teclado en pantalla de Steam.
+    virtual void SetTextFieldActive(bool) {}
 };
 IWindow& GetWindow();
 } // namespace Platform
