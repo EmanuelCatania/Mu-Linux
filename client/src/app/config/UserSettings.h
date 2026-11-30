@@ -49,6 +49,15 @@ enum eUserLanguage {
     MAX_USER_LANGUAGE
 };
 
+// [Input] ControlMode, en el orden de UserOptionTable::kControlMode.
+enum eControlMode {
+    CONTROL_AUTO = 0,
+    CONTROL_CLASSIC,   // mouse y teclado; el mando no se lee
+    CONTROL_GAMEPAD,   // interfaz clásica + mando
+    CONTROL_TOUCH,     // interfaz táctil de la página + mando (sólo web)
+    MAX_CONTROL_MODE
+};
+
 // DESVIACION (DLL OptionsMenu.cpp ApplyAntilagDefaults, WeaponView.cpp,
 // HealthBar.cpp): el DLL apagaba funciones de render parcheando bytes; acá
 // cada función consulta su opción.
@@ -158,6 +167,14 @@ public:
     // un pet chico en vez de quedar debajo de él.
     bool GetMountAsPet() const { return m_MountAsPet; }
     void SetMountAsPet(bool enabled);
+    // DESVIACION: [Input] ControlMode (ver eControlMode).  Se aplica en
+    // caliente: el mando se habilita o no al cambiarlo, y en el navegador la
+    // página pasa entre la interfaz táctil y la clásica (WebPage::Tick).
+    int GetControlMode() const { return m_ControlMode; }
+    void SetControlMode(int mode);
+    // El modo que vale ahora: resuelve el automático y descarta el táctil fuera
+    // del navegador.  Nunca devuelve CONTROL_AUTO.
+    int GetEffectiveControlMode() const;
     // [Window] Underwater: efectos bajo el agua en Atlans. 0 apagados, 1 sin
     // ondulación de la imagen (a algunos marea), 2 completos.
     int GetUnderwater() const { return m_Underwater; }
@@ -243,6 +260,7 @@ private:
     int m_Bloom = 1;
     bool m_Sky = true;
     bool m_MountAsPet = true;
+    int m_ControlMode = 0;
     int m_Underwater = 2;
     bool m_WorldWater = true;
     int m_DrawDistance = 0;

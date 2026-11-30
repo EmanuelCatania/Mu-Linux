@@ -50,6 +50,12 @@ constexpr IntOption kEnableMusic{ "Sound", "EnableMusic", 0, 1, 1 };
 constexpr IntOption kSoundLevel{ "Sound", "SoundLevel", 0, 9, 8 };
 constexpr IntOption kMusicLevel{ "Sound", "MusicLevel", 0, 9, 6 };
 
+// [Input] ControlMode: 0 automático (táctil si la página web detectó pantalla
+// táctil; si no, mouse y teclado con el mando habilitado), 1 clásico (mouse y
+// teclado, el mando no se lee), 2 joystick (interfaz clásica + mando), 3
+// táctil (interfaz táctil de la página + mando; sólo en el cliente web).
+constexpr IntOption kControlMode{ "Input", "ControlMode", 0, 3, 0 };
+
 // [MiniMap] (defaults del DLL)
 constexpr IntOption kMiniMapAlpha{ "MiniMap", "Alpha", 3, 10, 10 };
 constexpr IntOption kMiniMapZoom{ "MiniMap", "ZoomLevel", 0, 6, 0 };

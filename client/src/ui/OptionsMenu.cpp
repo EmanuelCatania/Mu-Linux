@@ -327,6 +327,26 @@ bool COptionsMenu::UpdateMain()
 // música y Volver. La selección local no requiere una conexión al GameServer.
 namespace {
 bool LanguageRowVisible() { return SceneFlag == 2 || SceneFlag == 4 || SceneFlag == 5; }
+// DESVIACION: modo de control.  Táctil sólo existe en el navegador (la
+// interfaz la dibuja la página); un táctil guardado se ve como joystick, que es
+// lo que vale fuera de ella.
+int MaxControlMode() { return WebPage::IsWeb() ? CONTROL_TOUCH : CONTROL_GAMEPAD; }
+int ShownControlMode()
+{
+    const int mode = gUserSettings.GetControlMode();
+    return mode > MaxControlMode() ? CONTROL_GAMEPAD : mode;
+}
+}
+
+void COptionsMenu::RenderControlMode(float y) const
+{
+    static const ClientTextId names[MAX_CONTROL_MODE] = {
+        ClientTextId::ControlAuto, ClientTextId::ControlClassic,
+        ClientTextId::ControlGamepad, ClientTextId::ControlTouch };
+    const int mode = ShownControlMode();
+    char text[96];
+    Platform::TextFormatSecure(text, gClientText.Get(ClientTextId::ControlMode), gClientText.Get(names[mode]));
+    RenderSelector(y, text, mode > CONTROL_AUTO, mode < MaxControlMode());
 }
 
 void COptionsMenu::RenderGeneral()
@@ -337,6 +357,7 @@ void COptionsMenu::RenderGeneral()
     if (LanguageRowVisible()) RenderLanguage((float)RowY(row++));
     RenderToggle((float)RowY(row++), GlobalText[936], gUserSettings.GetPvPWithoutControl());
     RenderToggle((float)RowY(row++), gClientText.Get(ClientTextId::MountAsPet), gUserSettings.GetMountAsPet());
+    RenderControlMode((float)RowY(row++));
     RenderToggle((float)RowY(row++), GlobalText[386], m_bAutoAttack != 0);
     RenderToggle((float)RowY(row++), GlobalText[387], m_bWhisperSound != 0);
     RenderLevelBar((float)RowY(row++), GlobalText[922], g_EnableSound != 0, gSound.GetSoundLevel());
@@ -367,6 +388,14 @@ bool COptionsMenu::UpdateGeneral()
     if (UpdateToggle(RowY(row++), clicked)) {
         if (clicked) gUserSettings.SetMountAsPet(!gUserSettings.GetMountAsPet());
         return true;
+    }
+    {
+        const int mode = ShownControlMode();
+        const int step = UpdateSelector(RowY(row++), mode > CONTROL_AUTO, mode < MaxControlMode());
+        if (step != INT_MIN) {
+            if (step) gUserSettings.SetControlMode(mode + (step > 0 ? 1 : -1));
+            return true;
+        }
     }
     int y = RowY(row++);
     if (Inside(x, y, width, height)) {
