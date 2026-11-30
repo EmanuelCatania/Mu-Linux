@@ -1428,6 +1428,17 @@ void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
                 }
             }
 
+            // DESVIACION: sólo se tira al suelo lo que sale del inventario.
+            // El 0x23 lleva el número de casilla y el server lo lee como
+            // casilla del INVENTARIO; IDA lo manda igual con un item del
+            // baúl, del Trade o del Chaos, y el server podía tirar el item
+            // del inventario que tuviera ese número.  El item vuelve a su
+            // casilla, como cuando se suelta sobre un panel.
+            if (dword_7EA9800 != &OffsetInventoryItems[0]) {
+                Item_ReturnPickedItem();
+                return;
+            }
+
             // Plain ground drop — [C1][05][23][tileX][tileY][slot], C3.
             BYTE dx, dy;
             if (!GetHeroDropTile(&dx, &dy)) return;   // sin terreno: sigue en la mano
