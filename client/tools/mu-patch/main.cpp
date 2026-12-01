@@ -15,7 +15,9 @@
 //   publish y watch, además (launcher.json, ver update/Announce.h):
 //                       [--connect-server <host:puerto>]... [--url <url de los parches>]...
 //                       [--news <texto>] [--web <url>] [--base-source <dueño/repo|url>] [--base-tag <x.y.z>] [--base-key <hex>]
+//                       [--config <Data/Launcher.json>]   lo que se cambia desde el panel web (OperatorConfig.h)
 
+#include "OperatorConfig.h"
 #include "PatchBuilder.h"
 #include "Publish.h"
 
@@ -25,6 +27,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <cstdlib>
 #include <string>
 #include <thread>
@@ -60,6 +63,7 @@ const char kUsage[] =
 	"             publish y watch arman además launcher.json si se pasa alguna de:\n"
 	"             [--connect-server <host:puerto>]... [--url <url de los parches>]... [--news <texto>] [--web <url>]\n"
 	"             [--base-source <dueño/repo|url>] [--base-tag <x.y.z>] [--base-key <hex>]\n"
+	"             [--config <Data/Launcher.json>]  (lo que se cambia desde el panel web; watch lo relee)\n"
 	"\n"
 	"El overlay de un server se firma con su Data/Keys/ServerIdentity.key.\n";
 
@@ -234,7 +238,8 @@ std::string UnescapeNewlines(const std::string& s)
 }
 
 // publish y watch comparten opciones.  *announce: si hay que armar launcher.json.
-int ParsePublish(Args& a, MuPatch::PublishOptions& o, unsigned* interval, MuPatch::AnnounceOptions& an, bool* announce)
+int ParsePublish(Args& a, MuPatch::PublishOptions& o, unsigned* interval, MuPatch::AnnounceOptions& an, bool* announce,
+	std::string* config)
 {
 	o.log = Print;
 	an.log = Print;
@@ -260,6 +265,7 @@ int ParsePublish(Args& a, MuPatch::PublishOptions& o, unsigned* interval, MuPatc
 		else if (opt == "--base-source") { an.content.baseSource = v; *announce = true; }
 		else if (opt == "--base-tag") { an.content.baseTag = v; *announce = true; }
 		else if (opt == "--base-key") { an.content.baseKey = v; *announce = true; }
+		else if (opt == "--config") *config = v;
 		else if (opt == "--interval" && interval) { if (!ParseUint(v, n) || n == 0 || n > 86400) return Error("--interval no válido"); *interval = static_cast<unsigned>(n); }
 		else return Error("opción desconocida: " + opt);
 	}
@@ -284,8 +290,16 @@ int CmdPublish(Args& a)
 	MuPatch::PublishOptions o;
 	MuPatch::AnnounceOptions an;
 	bool announce = false;
-	if (const int rc = ParsePublish(a, o, nullptr, an, &announce)) return rc;
+	std::string config;
+	if (const int rc = ParsePublish(a, o, nullptr, an, &announce, &config)) return rc;
 	std::string error;
+	std::string text;
+	if (!config.empty() && Update::FileExists(config))
+	{
+		if (!Update::ReadWholeFile(config, text)) return Error("no se pudo leer " + config);
+		if (!MuPatch::ApplyOperatorConfig(text, an.content, &error)) return Error(config + ": " + error);
+		announce = true;
+	}
 	if (announce && !MuPatch::PublishAnnounce(an, nullptr, &error)) return Error(error);
 	if (!MuPatch::PublishPatches(o, nullptr, &error)) return Error(error);
 	return 0;
@@ -295,39 +309,115 @@ int CmdPublish(Args& a)
 // si hace falta y después cada vez que Data/Patches cambia y se queda quieto
 // entre dos pasadas (una carpeta a medio subir cambia entre pasadas).  Un
 // error no lo cierra: lo avisa y vuelve a intentar con el próximo cambio.
+//
+// Con --config relee Data/Launcher.json en cada pasada (un cambio desde el
+// panel web se publica en la vuelta siguiente), y deja en <published>/status.json
+// lo que hizo, para que el panel lo muestre.
 int CmdWatch(Args& a)
 {
 	MuPatch::PublishOptions o;
 	MuPatch::AnnounceOptions an;
 	bool announce = false;
 	unsigned interval = 30;
-	if (const int rc = ParsePublish(a, o, &interval, an, &announce)) return rc;
+	std::string config;
+	if (const int rc = ParsePublish(a, o, &interval, an, &announce, &config)) return rc;
 	const std::string out = o.out.empty() ? Update::JoinPath(o.patches, "published") : o.out;
+	const Update::Announce fromArgs = an.content;   // lo de la línea de comandos
+	const bool announceFromArgs = announce;
+	std::string lastLine;                           // el último mensaje de la publicación
+	o.log = [&lastLine](const std::string& line) { Print(line); lastLine = line; };
+	MuPatch::WatchStatus status;
+	std::string configText;  // lo último que se leyó (vacío: sin archivo)
+	bool configRead = false;
 	std::string done;        // lo que había en la última publicación
 	std::string previous;    // lo de la pasada anterior
 	std::string announceError;
+	std::string lastStatus;
 	for (;;)
 	{
+		if (!config.empty())
+		{
+			std::string text;
+			const bool exists = Update::FileExists(config);
+			if (exists && !Update::ReadWholeFile(config, text))
+			{
+				status.configState = "error";
+				status.configMessage = "no se pudo leer " + config;
+			}
+			else if (!configRead || text != configText)
+			{
+				configRead = true;
+				configText = text;
+				Update::Announce next = fromArgs;
+				std::string why;
+				if (!exists)
+				{
+					an.content = fromArgs;
+					announce = announceFromArgs;
+					status.configState = "none";
+					status.configMessage.clear();
+				}
+				else if (MuPatch::ApplyOperatorConfig(text, next, &why))
+				{
+					an.content = next;
+					announce = true;
+					status.configState = "ok";
+					status.configMessage.clear();
+				}
+				else
+				{
+					// Se sigue publicando lo último que estaba bien.
+					status.configState = "error";
+					status.configMessage = why;
+					Print("ERROR: " + config + ": " + why);
+				}
+			}
+		}
 		// launcher.json no depende de los parches: se escribe aunque no haya
 		// ninguno, y se vuelve a firmar si la identidad rotó.
 		if (announce)
 		{
 			std::string error;
-			if (!MuPatch::PublishAnnounce(an, nullptr, &error) && error != announceError) Print("ERROR: " + error);
-			announceError = error;
+			const bool ok = MuPatch::PublishAnnounce(an, nullptr, &error);
+			if (!ok && error != announceError) Print("ERROR: " + error);
+			announceError = ok ? std::string() : error;
+			status.launcherState = ok ? "ok" : "error";
+			status.launcherMessage = announceError;
+		}
+		else
+		{
+			status.launcherState = "off";
+			status.launcherMessage.clear();
 		}
 		const std::string now = MuPatch::SnapshotPatches(o.patches, out);
 		if (now != done && now == previous && !now.empty())
 		{
 			std::string error;
-			if (MuPatch::PublishPatches(o, nullptr, &error)) done = now;
+			bool published = false;
+			lastLine.clear();
+			if (MuPatch::PublishPatches(o, &published, &error))
+			{
+				status.patchesState = published ? "published" : "unchanged";
+				status.patchesMessage = lastLine;
+			}
 			else
 			{
 				Print("ERROR: " + error);
-				done = now;   // no reintentar hasta que algo cambie
+				status.patchesState = "error";
+				status.patchesMessage = error;
 			}
+			status.patchesTime = static_cast<std::int64_t>(std::time(nullptr));
+			done = now;   // un error no se reintenta hasta que algo cambie
 		}
 		previous = now;
+		// Se reescribe sólo si cambió algo (la hora de "updated" no cuenta).
+		const std::string current = MuPatch::DumpWatchStatus(status, 0);
+		if (current != lastStatus && Update::MakeDirs(out))
+		{
+			const std::string text = MuPatch::DumpWatchStatus(status, static_cast<std::int64_t>(std::time(nullptr)));
+			if (Update::WriteFileAtomic(Update::JoinPath(out, "status.json"), text.data(), text.size()))
+				lastStatus = current;
+		}
 		std::this_thread::sleep_for(std::chrono::seconds(interval));
 	}
 }
