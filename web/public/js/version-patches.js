@@ -11,8 +11,7 @@
 
   let state = null;
   let releases = [];
-  let busy = false;
-  let editingConfig = false;
+  let busy = false;        // una subida en curso o escribiendo la subcarpeta
 
   function size(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -215,19 +214,36 @@
       </div>`;
   }
 
-  function render() {
+  // Tres partes: el estado y los parches se refrescan solos; el formulario de
+  // configuración sólo se dibuja al cargar y al guardar, así un refresco no
+  // borra lo que se está escribiendo.
+  function part(name) {
+    let el = root.querySelector(`.vp-part-${name}`);
+    if (!el) {
+      root.innerHTML = '<div class="vp-message alert hidden"></div><div class="vp-part-status"></div>'
+        + '<div class="vp-part-config"></div><div class="vp-part-patches"></div>';
+      el = root.querySelector(`.vp-part-${name}`);
+    }
+    return el;
+  }
+
+  function render({ config = false } = {}) {
     if (!state) return;
-    root.innerHTML = `<div class="vp-message alert hidden"></div>${renderStatus()}${renderConfig()}${renderPatches()}`;
+    part('status').innerHTML = renderStatus();
+    part('patches').innerHTML = renderPatches();
+    if (config || !part('config').innerHTML) part('config').innerHTML = renderConfig();
     showMessage();
   }
 
-  async function load() {
-    if (busy || editingConfig) return;
+  // auto: el refresco periódico, que se saltea durante una subida o mientras se
+  // escribe la subcarpeta.  Lo que hace el usuario recarga siempre.
+  async function load({ config = false, auto = false } = {}) {
+    if (auto && busy) return;
     try {
       state = await api('GET', API);
-      render();
+      render({ config });
     } catch (err) {
-      root.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+      message(err.message);
     }
   }
 
@@ -236,7 +252,8 @@
       const source = (state && state.config.base && state.config.base.source) || '';
       const data = await api('GET', `${API}/releases${source ? `?source=${encodeURIComponent(source)}` : ''}`);
       releases = data.releases || [];
-      if (!editingConfig) render();
+      // Sólo si no se está escribiendo en el formulario.
+      if (!part('config').contains(document.activeElement)) render({ config: true });
     } catch {
       releases = [];
     }
@@ -415,10 +432,6 @@
     }
   });
 
-  root.addEventListener('focusin', (event) => {
-    if (event.target.closest('.vp-config')) editingConfig = true;
-  });
-
   root.addEventListener('submit', async (event) => {
     if (!event.target.matches('.vp-config')) return;
     event.preventDefault();
@@ -426,15 +439,14 @@
     const body = Object.fromEntries(form.entries());
     try {
       await api('POST', `${API}/config`, body);
-      editingConfig = false;
-      await load();
+      await load({ config: true });
       message(T('Configuración guardada. El server la publica en menos de un minuto.'), 'success');
     } catch (err) {
       message(err.message);
     }
   });
 
-  load().then(loadReleases);
+  load({ config: true }).then(loadReleases);
   // El estado de la publicación cambia solo (mu-patch watch): se refresca.
-  setInterval(load, 15000);
+  setInterval(() => load({ auto: true }), 15000);
 }());
