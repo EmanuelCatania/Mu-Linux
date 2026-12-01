@@ -32,6 +32,14 @@ bool CServerCharacterStats::Apply(void* attribute) const
     return true;
 }
 
+bool CServerCharacterStats::GetPhysicalDamage(DWORD& minimum, DWORD& maximum) const
+{
+    if (!m_Attribute || m_Attribute != (void*)(uintptr_t)CharacterAttribute) return false;
+    minimum = m_Values.ViewPhysiDamageMin;
+    maximum = m_Values.ViewPhysiDamageMax;
+    return true;
+}
+
 bool CServerCharacterStats::GetSpeeds(WORD& physical, WORD& magic) const
 {
     if (!m_Attribute || m_Attribute != (void*)(uintptr_t)CharacterAttribute) return false;
