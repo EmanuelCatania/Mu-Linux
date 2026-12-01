@@ -66,6 +66,14 @@ enum class ClientTextId {
     GuardRequired,
     // Opciones > General.
     MountAsPet,
+    // El catálogo del server (F3/E7..EA) no llegó completo: no se entra al juego.
+    CatalogIncomplete,
+    // Opciones > General: modo de control (ControlMode).
+    ControlMode,
+    ControlAuto,
+    ControlClassic,
+    ControlGamepad,
+    ControlTouch,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

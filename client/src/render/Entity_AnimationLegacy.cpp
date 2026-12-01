@@ -119,7 +119,6 @@ void __cdecl Skeleton_Transform(void* this_, float* boneMatrices, float* param_2
     int  diag_this_call = s_xform_dbg;
     bool diagInGame = (SceneFlag == 5);
     if (diagInGame && s_xform_dbg < 200) {
-        char b[256];
         float sc = *(float*)&((BMD*)(uintptr_t)(this_))->BodyScale;
         float px = *(float*)&((BMD*)(uintptr_t)(this_))->BodyOrigin[0];
         float py = *(float*)&((BMD*)(uintptr_t)(this_))->BodyOrigin[1];

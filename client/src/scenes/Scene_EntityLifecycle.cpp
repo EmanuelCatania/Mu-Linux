@@ -213,7 +213,7 @@ void __cdecl CreateBug(int param_1, void *param_2_v, void *param_3_v, int param_
         pcVar5[0xcc]=pcVar5[0xcd]=pcVar5[0xce]='\0'; pcVar5[0xcf]='?';
         short sVar4 = (short)param_1;
         if (sVar4 == 0x330) {
-            UINT u; int v;
+            UINT u;
             u=_rand()&0x800001ff; if((int)u<0)u=(u-1|0xfffffe00)+1; AsObject(pcVar5)->Position[0]=(float)(int)(u-0x100)+*(float*)(param_3+0x10);
             u=_rand()&0x800001ff; if((int)u<0)u=(u-1|0xfffffe00)+1; AsObject(pcVar5)->Position[1]=(float)(int)(u-0x100)+*(float*)(param_3+0x14);
             u=_rand()&0x8000007f; if((int)u<0)u=(u-1|0xffffff80)+1; AsObject(pcVar5)->Position[2]=(float)(int)(u+0x80)+*(float*)(param_3+0x18);

@@ -1173,9 +1173,9 @@ extern "C" void __cdecl RenderGuildList(int StartX, int StartY)
     // Hero+474 holds the player's guild-mark index (-1 if no guild).
     short guildIdx = AsCharacter((char*)Hero)->GuildMarkIndex;
     if (guildIdx == -1) {
-        sprintf(Text, "%s", GlobalText[180]);
+        snprintf(Text, sizeof(Text), "%s", GlobalText[180]);
     } else {
-        sprintf(Text, "%s (Score:%d)",
+        snprintf(Text, sizeof(Text), "%s (Score:%d)",
                 Guild_GetMarkName(guildIdx), GuildTotalScore);
     }
     RenderText(StartX + 35, StartY + 12, Text, 120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
@@ -1395,7 +1395,7 @@ extern "C" void __cdecl RenderTrade(void)
     }
 
     const DWORD gold[2] = { m_nYourTradeGold, m_nMyTradeGold };
-    const int goldY[2] = { TradeInventoryStartY + 160, TradeInventoryStartY + 360 };
+    const int goldY[2] = { (int)(TradeInventoryStartY + 160), (int)(TradeInventoryStartY + 360) };
     for (int i = 0; i < 2; ++i) {
         const int x = TradeInventoryStartX + 50;
         GL_DrawTexture(271, (float)x, (float)goldY[i], 113, 18, 0, 0, .8828125f, .5625f, 1, 1);

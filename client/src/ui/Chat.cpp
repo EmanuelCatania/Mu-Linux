@@ -218,7 +218,6 @@ void UI_RenderNotices(void)
   int iVar1;
   LPCSTR lpString;
   int iVar2;
-  longlong lVar3;
   tagSIZE *lpsz;
   LPSIZE lpsz_00;
   tagSIZE local_8;
@@ -273,7 +272,6 @@ void UI_RenderChatLogOverlay(void)
   byte *pbVar6;
   int iVar7;
   bool bVar8;
-  longlong lVar9;
   tagSIZE *lpsz;
   LPSIZE lpsz_00;
   int local_10c;
@@ -353,7 +351,7 @@ void UI_RenderChatLogOverlay(void)
       *(LONG *)((char *)&DAT_07df9494 + iVar5 * 0x118) = local_108.cx;
       uVar2 = SetBackgroundTextColor;
       if (((((bVar8) && (iVar3 < (int)((uint)(local_108.cx * 0x280) / gWindow.GetWidth()) + gWindow.PanelOrigin(Ui::WindowLeft))) &&
-           (iVar7 <= MouseY)) && ((MouseY < iVar7 + 0xd && (InputEnable != '\0')))) &&
+           ((DWORD)iVar7 <= MouseY)) && ((MouseY < (DWORD)(iVar7 + 0xd) && (InputEnable != '\0')))) &&
          (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0')) {
         pbVar4 = (byte *)EntityName::Get(Hero);
         do {
@@ -425,9 +423,9 @@ void UI_TickHoverBubbles(void)
     }
     // Click derecho sobre el nombre de otro jugador (estando en zona segura):
     // lo copia al campo de destinatario del whisper.
-    if ((c->x <= MouseX) &&
+    if (((DWORD)c->x <= MouseX) &&
         (MouseX < (int)((uint)(c->Width * 0x280) / gWindow.GetWidth() + c->x)) &&
-        (c->y <= MouseY) &&
+        ((DWORD)c->y <= MouseY) &&
         (MouseY < (int)((uint)(c->Height * 0x1e0) / gWindow.GetHeight() + c->y)) &&
         (InputEnable != '\0') && (AsCharacter(Hero)->SafeZone != '\0') &&
         strcmp(ChatDisplayName(c), EntityName::Get(Hero)) != 0 &&

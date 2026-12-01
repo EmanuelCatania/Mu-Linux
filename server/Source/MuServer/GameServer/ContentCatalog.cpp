@@ -16,6 +16,8 @@
 #include "ItemValue.h"
 #include "Log.h"
 #include "MonsterManager.h"
+#include "Quest.h"
+#include "QuestObjective.h"
 #include "ReadScript.h"
 #include "TextName.h"
 #include "Util.h"
@@ -861,6 +863,100 @@ void CContentCatalog::Build()
 	this->m_Packets.insert(this->m_Packets.end(), this->m_SkillPackets.begin(), this->m_SkillPackets.end());
 
 	this->MarkSection(0xF4, sectionBegin);
+
+	// Quests (F3:E4): nivel, zen e items que pide el server.
+	std::vector<CATALOG_QUEST> quests;
+
+	for (int n = 0; n < MAX_QUEST; n++)
+	{
+		QUEST_INFO* lpInfo = gQuest.GetInfo(n);
+
+		if (lpInfo == 0)
+		{
+			break;
+		}
+
+		if (lpInfo->Index < 0 || lpInfo->Index >= MAX_CATALOG_QUEST || lpInfo->CurrentState != QUEST_NORMAL)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpInfo->Index;
+
+		entry.Kind = 0;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpInfo->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.MinLevel = (WORD)((lpInfo->RequireMinLevel < 0) ? 0 : ((lpInfo->RequireMinLevel > 65535) ? 65535 : lpInfo->RequireMinLevel));
+
+		entry.MaxLevel = (WORD)((lpInfo->RequireMaxLevel < 0) ? 0 : ((lpInfo->RequireMaxLevel > 65535) ? 65535 : lpInfo->RequireMaxLevel));
+
+		for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+		{
+			QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+			if (lpObjective == 0)
+			{
+				break;
+			}
+
+			if (lpObjective->Type == QUEST_OBJECTIVE_MONEY && lpObjective->RequireIndex == lpInfo->Index && lpObjective->RequireState == QUEST_NORMAL && lpObjective->Value > 0)
+			{
+				entry.Money = (DWORD)lpObjective->Value;
+			}
+		}
+
+		quests.push_back(entry);
+	}
+
+	for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+	{
+		QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+		if (lpObjective == 0)
+		{
+			break;
+		}
+
+		if (lpObjective->Type != QUEST_OBJECTIVE_ITEM || lpObjective->RequireState != QUEST_ACCEPT || lpObjective->RequireIndex < 0 || lpObjective->RequireIndex >= MAX_CATALOG_QUEST || lpObjective->Index < 0)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpObjective->RequireIndex;
+
+		entry.Kind = 1;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpObjective->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.ItemLevel = ClampByte(lpObjective->Level);
+
+		entry.Item = (WORD)lpObjective->Index;
+
+		entry.Count = (WORD)((lpObjective->Value < 1) ? 1 : ((lpObjective->Value > 65535) ? 65535 : lpObjective->Value));
+
+		quests.push_back(entry);
+	}
+
+	sectionBegin = this->m_Packets.size();
+
+	this->BuildSection(0xE4, quests.empty() ? 0 : (const BYTE*)&quests[0], sizeof(CATALOG_QUEST), (int)quests.size(), this->m_Packets);
+
+	this->MarkSection(0xE4, sectionBegin);
 
 	std::vector<CATALOG_MAP_MUSIC> music;
 

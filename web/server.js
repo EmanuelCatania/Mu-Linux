@@ -23,6 +23,7 @@ const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
 const gatesLib = require('./lib/gates');
 const summonsLib = require('./lib/summons');
+const launcherPanel = require('./lib/launcher-panel');
 const chaosRecipes = require('./lib/chaos-recipes');
 const zonesLib = require('./lib/zones');
 const mapFoldersLib = require('./lib/map-folders');
@@ -1973,6 +1974,168 @@ app.post('/admin/server-editor/api/summons', requireAdmin, requireAdminPasswordC
   } catch (err) {
     const status = err instanceof summonsLib.SummonError ? 400 : (err.status || 502);
     return res.status(status).json({ error: err.message });
+  }
+});
+
+// Versión y parches del launcher (lib/launcher-panel.js): qué base baja el
+// launcher, launcher.json y las carpetas de Data/Patches.  Publicar lo hace
+// `mu-patch watch` en el server; acá sólo se arman los archivos.
+const UPDATES_ENABLED = process.env.MU_UPDATE_ENABLED === '1';
+const DEFAULT_RELEASE_SOURCE = process.env.MU_LAUNCHER_BASE_SOURCE || 'EmanuelCatania/Mu-Linux';
+const releaseCache = new Map();
+
+async function readEditorFileOptional(rel) {
+  try {
+    return await readEditorFile(rel);
+  } catch {
+    return '';
+  }
+}
+
+async function editorRaw(method, endpoint, init = {}) {
+  if (!editorEnabled) {
+    const error = new Error('Editor disabled');
+    error.status = 503;
+    throw error;
+  }
+  const response = await fetch(`${EDITOR_API_URL}${endpoint}`, { method, ...init });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || 'Editor API error');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+app.get('/admin/server-editor/version-patches', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_version_patches', { updatesEnabled: UPDATES_ENABLED });
+});
+
+app.get('/admin/server-editor/api/version-patches', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const [configText, statusText, manifestText, announceText, startup, patches] = await Promise.all([
+      readEditorFileOptional(launcherPanel.CONFIG_PATH),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/status.json`),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/manifest.json`),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/launcher.json`),
+      readEditorFileOptional(launcherPanel.STARTUP_DAT),
+      editorRaw('GET', '/api/patches')
+    ]);
+    const config = launcherPanel.parseJson(configText);
+    const status = launcherPanel.parseJson(statusText);
+    const manifest = launcherPanel.parseJson(manifestText);
+    const announce = launcherPanel.parseJson(announceText);
+    return res.json({
+      updatesEnabled: UPDATES_ENABLED,
+      config: config || {},
+      status,
+      manifest: manifest ? {
+        version: manifest.version || '',
+        sequence: manifest.sequence || 0,
+        requires: manifest.requires || {},
+        files: Array.isArray(manifest.files) ? manifest.files.length : 0
+      } : null,
+      announce,
+      serverVersion: launcherPanel.parseServerVersion(startup),
+      patches,
+      checks: launcherPanel.buildChecks({ updatesEnabled: UPDATES_ENABLED, config, configText, status, manifest, announce })
+    });
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/config', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const config = launcherPanel.buildConfig(req.body);
+    await editorRequest('POST', '/api/file', { path: launcherPanel.CONFIG_PATH, content: launcherPanel.serializeConfig(config) });
+    return res.json({ ok: true, config });
+  } catch (err) {
+    const status = err instanceof launcherPanel.LauncherPanelError ? 400 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+// Las versiones publicadas del cliente (Releases de GitHub), para el selector.
+app.get('/admin/server-editor/api/version-patches/releases', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const source = String(req.query.source || DEFAULT_RELEASE_SOURCE).trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(source)) {
+    return res.json({ source, releases: [] });
+  }
+  const cached = releaseCache.get(source);
+  if (cached && Date.now() - cached.time < 10 * 60 * 1000) {
+    return res.json({ source, releases: cached.releases });
+  }
+  try {
+    const response = await fetch(`https://api.github.com/repos/${source}/releases?per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'mu-linux-panel' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error(`GitHub respondió ${response.status}`);
+    const releases = launcherPanel.summarizeReleases(await response.json());
+    releaseCache.set(source, { time: Date.now(), releases });
+    return res.json({ source, releases });
+  } catch (err) {
+    return res.json({ source, releases: [], error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/new', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    return res.json(await editorRaw('POST', '/api/patches/new', {
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/delete', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const { folder, path: file } = req.body || {};
+    return res.json(await editorRaw('POST', '/api/patches/delete', {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder, path: file || undefined })
+    }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// Subida de un archivo: el cuerpo pasa tal cual al editor, sin cargarlo en
+// memoria (un main.exe pesa decenas de MB).
+app.put('/admin/server-editor/api/version-patches/file', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const query = new URLSearchParams({ folder: String(req.query.folder || ''), path: String(req.query.path || '') });
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
+    return res.json(await editorRaw('PUT', `/api/patches/file?${query}`, { headers, body: req, duplex: 'half' }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// Un zip, rar, 7z o tar: el editor lo descomprime dentro de la carpeta del parche.
+app.put('/admin/server-editor/api/version-patches/archive', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const query = new URLSearchParams({
+      folder: String(req.query.folder || ''),
+      name: String(req.query.name || ''),
+      dest: String(req.query.dest || '')
+    });
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
+    return res.json(await editorRaw('PUT', `/api/patches/archive?${query}`, { headers, body: req, duplex: 'half' }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
   }
 });
 

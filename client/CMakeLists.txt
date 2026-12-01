@@ -905,7 +905,7 @@ add_executable(mu_secure_channel_test EXCLUDE_FROM_ALL tests/SecureChannel.cpp s
 target_include_directories(mu_secure_channel_test PRIVATE src)
 target_compile_features(mu_secure_channel_test PRIVATE cxx_std_17)
 if(MSVC)
-    target_compile_options(mu_secure_channel_test PRIVATE /utf-8)
+    target_compile_options(mu_secure_channel_test PRIVATE /utf-8 /EHsc)
 endif()
 add_test(NAME secure_channel COMMAND mu_secure_channel_test)
 
@@ -1039,3 +1039,14 @@ if(MSVC)
     target_compile_options(mu_update_test PRIVATE /utf-8 /EHsc)
 endif()
 add_test(NAME update COMMAND mu_update_test)
+
+# Los tests usan la STL, que lanza excepciones: sin /EHsc MSVC avisa C4530.
+if(MSVC)
+    foreach(test mu_frame_pointer_set_test mu_server_trust_test mu_content_sync_test
+            mu_item_option_table_test mu_text_core_test mu_render_profile_test
+            mu_render_profile_flow_test mu_terrain_draw_flow_test mu_panel_anchor_test)
+        if(TARGET ${test})
+            target_compile_options(${test} PRIVATE /EHsc)
+        endif()
+    endforeach()
+endif()

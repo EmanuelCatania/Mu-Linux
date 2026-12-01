@@ -45,10 +45,10 @@ void __cdecl Matrix_BuildFromEuler(float *param_1,float *param_2)
 
   fVar6 = (float10)fsin((float10)param_1[2] * (float10)Math_DegreesToRadians);
   fVar1 = (float)fVar6;
-  fVar7 = (float10)fcos((float10)param_1[2] * (float10)Math_DegreesToRadians);
+  fVar7 = (float10)fcos((float)((float10)param_1[2] * (float10)Math_DegreesToRadians));
   fVar6 = (float10)fsin((float10)param_1[1] * (float10)Math_DegreesToRadians);
   fVar2 = (float)fVar6;
-  fVar6 = (float10)fcos((float10)param_1[1] * (float10)Math_DegreesToRadians);
+  fVar6 = (float10)fcos((float)((float10)param_1[1] * (float10)Math_DegreesToRadians));
   fVar3 = (float)fVar6;
   fVar4 = *param_1;
   fVar6 = (float10)Math_DegreesToRadians;
@@ -57,7 +57,7 @@ void __cdecl Matrix_BuildFromEuler(float *param_1,float *param_2)
   param_2[7] = 0.0;
   param_2[0xb] = 0.0;
   fVar5 = (float)fVar8;
-  fVar6 = (float10)fcos((float10)fVar4 * fVar6);
+  fVar6 = (float10)fcos((float)((float10)fVar4 * fVar6));
   fVar4 = (float)fVar6;
   *param_2 = (float)((float10)fVar3 * fVar7);
   param_2[4] = fVar3 * fVar1;

@@ -14,7 +14,11 @@ void Tick();
 // Le devuelve el control al navegador hasta su próximo cuadro (refresco del
 // monitor), así presenta lo dibujado y atiende eventos y red.
 void WaitFrame();
-// La página detectó pantalla táctil (argumento --mobile).
+constexpr bool IsWeb() { return true; }
+// La página detectó pantalla táctil al cargar (argumento --mobile).
+bool DetectedTouch();
+// Interfaz táctil activa: la opción de controles (ControlMode) en táctil, o en
+// automático con pantalla táctil detectada.
 bool IsTouch();
 // Pantalla completa de la página.  Pedirla necesita un click reciente del
 // jugador: se llama desde el click en Opciones, que lo es.
@@ -24,6 +28,8 @@ void SetFullscreen(bool on);
 // al inicio del sitio.
 void Exited();
 #else
+constexpr bool IsWeb() { return false; }
+inline bool DetectedTouch() { return false; }
 inline bool IsTouch() { return false; }
 #endif
 }

@@ -29,7 +29,7 @@ void Timer_UpdateFrameTiming(void)
 {
   double dVar1;
   DWORD DVar2;
-  undefined8 local_8;
+  double local_8;
 
   if (FpsTimerInitialized == 0) {
     DAT_05826e10 = 0;
@@ -73,7 +73,7 @@ void Timer_UpdateFrameTiming(void)
   }
   DeltaT = (float)(int)(FrameTimeCurrentMs - FrameTimePreviousMs) * 0.001f;
   if (FrameTimeCurrentMs == FrameTimePreviousMs) {
-    DeltaT = 0.000100000005;
+    DeltaT = 0.000100000005f;
   }
   FrameTimePreviousMs = FrameTimeCurrentMs;
   FPS = (float)local_8;

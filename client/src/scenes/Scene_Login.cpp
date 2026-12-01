@@ -172,8 +172,8 @@ uint Scene_Login(void)
         // OK button hit-test
         tStack_74.cx = iVar3 + 0x5f;
         if ((0x142 < MouseX) &&
-            ((MouseX < 0x189) && (tStack_74.cx <= MouseY)) &&
-            (MouseY < iVar3 + 0x72))
+            ((MouseX < 0x189) && ((DWORD)tStack_74.cx <= MouseY)) &&
+            (MouseY < (DWORD)(iVar3 + 0x72)))
         {
             GL_DrawTexture(0xd, 323.0f, (float)tStack_74.cx, 70.0f, 19.0f,
                          0.0f, 0.0f, 0.546875f, 0.59375f, '\x01', '\x01');
@@ -187,7 +187,7 @@ uint Scene_Login(void)
         // Exit/Cancel button hit-test
         tStack_74.cx = iVar3 + 0xb4;
         if (((0x11c < MouseX) && (MouseX < 0x163)) &&
-            ((tStack_74.cx <= MouseY) && (MouseY < iVar3 + 200)))
+            (((DWORD)tStack_74.cx <= MouseY) && (MouseY < (DWORD)(iVar3 + 200))))
         {
             GL_DrawTexture(0xe, 285.0f, (float)tStack_74.cx, 70.0f, 20.0f,
                          0.0f, 0.0f, 0.546875f, 0.625f, '\x01', '\x01');

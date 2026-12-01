@@ -86,7 +86,7 @@ void Scene_LoadAccountResources(void)
 void Scene_LoadCharSelectResources(void)
 {
   int iVar1;
-  intptr_t iVar2;
+  int iVar2;
 
   TextureList_Load("char_select");   // Content/interface/textures.toml [char_select]
   // El diorama clásico termina en los bordes del encuadre 4:3. La variante

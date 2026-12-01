@@ -125,7 +125,7 @@ void CBuffBar::Render()
             Gfx::Color4f(0.2f, 0.2f, 0.2f, 0.8f);
             GL_DrawRect((float)x, (float)BarY, (float)IconW, (float)IconH);
         }
-        if (MouseX >= x && MouseX < x + IconW && MouseY >= BarY && MouseY < BarY + IconH) {
+        if (MouseX >= (DWORD)x && MouseX < (DWORD)(x + IconW) && MouseY >= (DWORD)BarY && MouseY < (DWORD)(BarY + IconH)) {
             hovered = &buff;
             hoveredX = x;
         }

@@ -119,6 +119,10 @@ std::vector<OptionTab> BuildOptionTabs()
 		              { "Español", Opt::kLanguageSuffixes[1] }, { "Português", Opt::kLanguageSuffixes[2] } };
 		general.rows.push_back(r);
 	}
+	// Táctil no figura: la interfaz táctil existe sólo en el cliente web.  Los
+	// toques en pantalla funcionan como mouse en cualquier modo.
+	general.rows.push_back(Values("Controles", Opt::kControlMode,
+	                              { { 0, "Automático" }, { 1, "Clásico (mouse y teclado)" }, { 2, "Joystick + mouse y teclado" } }));
 	general.rows.push_back(LauncherRow("Tamaño del launcher", "Scale",
 	                                   { { "Automático", "0" }, { "100%", "100" }, { "125%", "125" }, { "150%", "150" },
 	                                     { "175%", "175" }, { "200%", "200" } }, 0));

@@ -319,7 +319,7 @@ int __cdecl FUN_004f98c0(int a1, int a2, int a3, int a4, int a5)
   v5 = a3;
   v6 = a1;
   v16 = (char *)&DAT_0814b2e0 + 0x40000 * a5;
-  v17 = 1024.0 / (double)a3 * (1024.0 / (double)a3);
+  v17 = (float)(1024.0 / (double)a3 * (1024.0 / (double)a3));
   if ( a1 < 0 )
   {
     v6 = rand() % (255 - 2 * a3) + a3 + 1;

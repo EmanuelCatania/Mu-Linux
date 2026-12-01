@@ -205,7 +205,7 @@ float __cdecl Vec3_Length(float *a1)
     v1 = v1 + v4;
   }
   while ( v3 );
-  return sqrt(v1);
+  return (float)sqrt(v1);
 }
 
 
@@ -362,7 +362,7 @@ char __fastcall VerletSystem_Flush(uintptr_t a1)
     result = static_cast<std::int32_t>(node.CorrectionCount);
     if (result > 0) {
       float* cursor = node.Correction;
-      for (int i=0;i<3;++i) cursor[i] = cursor[i] / (double)static_cast<std::int32_t>(node.CorrectionCount);
+      for (int i=0;i<3;++i) cursor[i] = (float)(cursor[i] / (double)static_cast<std::int32_t>(node.CorrectionCount));
       result = reinterpret_cast<intptr_t>(cursor + 3);
       double v4 = cursor[0] + node.Position[0];
       cursor[0] = 0;

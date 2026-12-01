@@ -54,6 +54,10 @@ function normalizeRelativePath(input) {
   if (!hasPrefix) {
     throw new Error('Path not allowed');
   }
+  // La clave privada del server (Data/Keys) no sale nunca por el editor.
+  if (/^Data\/Keys(\/|$)/i.test(raw)) {
+    throw new Error('Path not allowed');
+  }
 
   const abs = path.resolve(MU_ROOT, raw);
   const muRootAbs = path.resolve(MU_ROOT) + path.sep;
@@ -376,6 +380,293 @@ app.post('/api/backup/restore', async (req, res) => {
     const { name } = req.body || {};
     const snapshots = await restoreSnapshot(name);
     res.json({ ok: true, snapshots });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ── Parches del launcher (panel web, "Versión y parches") ────────────────────
+// Data/Patches es el volumen mu_patches, el mismo que mu-server publica con
+// `mu-patch watch` (docs/parches-del-launcher.md).  Acá sólo se arman las
+// carpetas DDMMAAAA-N: publicarlas lo hace watch solo, en la pasada siguiente
+// a que la carpeta deje de cambiar.  published/ es de mu-patch: no se toca.
+const PATCHES_REL = 'Data/Patches';
+const PATCH_FOLDER = /^(\d{2})(\d{2})(\d{4})-(\d{1,4})$/;
+const MAX_UPLOAD = Math.max(1, Number.parseInt(process.env.EDITOR_MAX_UPLOAD_MB || '1024', 10) || 1024) * 1024 * 1024;
+
+function patchesRoot() {
+  return path.resolve(MU_ROOT, PATCHES_REL);
+}
+
+function patchFolder(name) {
+  const folder = String(name || '');
+  if (!PATCH_FOLDER.test(folder)) {
+    throw new Error('Invalid patch folder');
+  }
+  return path.join(patchesRoot(), folder);
+}
+
+// Ruta de un archivo dentro de la carpeta de un parche: relativa, con '/' y
+// sin '..', igual que la valida mu-patch (Update::IsSafeRelativePath).
+function patchFile(folder, rel) {
+  const raw = String(rel || '').replace(/\\/g, '/');
+  const parts = raw.split('/');
+  if (!raw || raw.length > 260 || raw.startsWith('/') || raw.includes('\u0000') ||
+      parts.some((p) => !p || p === '.' || p === '..' || /[:*?"<>|]/.test(p)) ||
+      parts[parts.length - 1].endsWith('.part')) {
+    throw new Error('Invalid file path');
+  }
+  const base = patchFolder(folder);
+  const abs = path.resolve(base, ...parts);
+  if (!abs.startsWith(base + path.sep)) {
+    throw new Error('Path escapes patch folder');
+  }
+  return { abs, rel: parts.join('/') };
+}
+
+async function listTree(dir, prefix = '') {
+  const out = [];
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      out.push(...await listTree(full, rel));
+    } else if (entry.isFile()) {
+      const stat = await fsp.stat(full);
+      out.push({ path: rel, size: stat.size, mtime: stat.mtimeMs });
+    }
+  }
+  return out;
+}
+
+// Orden de mu-patch: por fecha y número, no alfabético.
+function patchOrder(name) {
+  const m = PATCH_FOLDER.exec(name);
+  return m ? Number(`${m[3]}${m[2]}${m[1]}`) * 10000 + Number(m[4]) : 0;
+}
+
+app.get('/api/patches', async (req, res) => {
+  try {
+    const root = patchesRoot();
+    await fsp.mkdir(root, { recursive: true });
+    const entries = await fsp.readdir(root, { withFileTypes: true });
+    const folders = [];
+    const ignored = [];
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name === 'published') continue;
+      if (!PATCH_FOLDER.test(entry.name)) {
+        ignored.push(entry.name);
+        continue;
+      }
+      const files = await listTree(path.join(root, entry.name));
+      folders.push({
+        name: entry.name,
+        files,
+        size: files.reduce((sum, f) => sum + f.size, 0),
+        mtime: files.reduce((max, f) => Math.max(max, f.mtime), 0)
+      });
+    }
+    folders.sort((a, b) => patchOrder(a.name) - patchOrder(b.name));
+    res.json({ folders, ignored });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Carpeta nueva con la fecha de hoy y el número siguiente.  Si ya hay una
+// vacía (otro clic, o una que se creó y nunca se usó) se devuelve esa: así no
+// se acumulan carpetas sin archivos.
+app.post('/api/patches/new', async (req, res) => {
+  try {
+    const root = patchesRoot();
+    await fsp.mkdir(root, { recursive: true });
+    const existing = (await fsp.readdir(root, { withFileTypes: true }))
+      .filter((e) => e.isDirectory() && PATCH_FOLDER.test(e.name))
+      .map((e) => e.name)
+      .sort((a, b) => patchOrder(b) - patchOrder(a));
+    for (const name of existing) {
+      if (!(await listTree(path.join(root, name))).length) {
+        return res.json({ ok: true, name, reused: true });
+      }
+    }
+    const now = new Date();
+    const day = `${String(now.getDate()).padStart(2, '0')}${String(now.getMonth() + 1).padStart(2, '0')}${now.getFullYear()}`;
+    const used = (await fsp.readdir(root))
+      .map((name) => PATCH_FOLDER.exec(name))
+      .filter((m) => m && `${m[1]}${m[2]}${m[3]}` === day)
+      .map((m) => Number(m[4]));
+    const name = `${day}-${used.length ? Math.max(...used) + 1 : 1}`;
+    await fsp.mkdir(path.join(root, name));
+    res.json({ ok: true, name });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Sube un archivo crudo (el cuerpo del pedido) a <carpeta>/<ruta>.  Se escribe
+// en un .part y se renombra al final: watch nunca ve un archivo a medias.
+app.put('/api/patches/file', async (req, res) => {
+  let tmp = '';
+  try {
+    const { abs, rel } = patchFile(req.query.folder, req.query.path);
+    await fsp.access(patchFolder(req.query.folder));
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > MAX_UPLOAD) {
+      throw new Error('File too large');
+    }
+    await fsp.mkdir(path.dirname(abs), { recursive: true });
+    tmp = `${abs}.part`;
+    let size = 0;
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(tmp);
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_UPLOAD) {
+          req.destroy();
+          reject(new Error('File too large'));
+        }
+      });
+      req.on('error', reject);
+      req.on('aborted', () => reject(new Error('Upload aborted')));
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+    await fsp.rename(tmp, abs);
+    tmp = '';
+    res.json({ ok: true, folder: req.query.folder, path: rel, size });
+  } catch (err) {
+    if (tmp) await fsp.rm(tmp, { force: true }).catch(() => {});
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Sube un comprimido (zip, rar, 7z, tar…) y lo descomprime dentro de la carpeta
+// del parche, opcionalmente bajo una subcarpeta (`dest`).  Lo lee bsdtar
+// (libarchive), que no extrae rutas absolutas ni con '..'.  Se descomprime en
+// un temporal fuera de Data/Patches (watch no lo ve), se descartan los enlaces,
+// se controla el tamaño total y recién ahí se copia al parche.  Si el
+// comprimido trae todo adentro de una sola carpeta que no es del cliente
+// ("MiParche/Data/..."), esa carpeta se saca.
+const ARCHIVE_TOOL = process.env.EDITOR_ARCHIVE_TOOL || 'bsdtar';
+const ARCHIVE_NAME = /\.(zip|rar|7z|tar|tgz|tar\.gz|tar\.bz2|tar\.xz)$/i;
+const MAX_EXTRACTED = Math.max(1, Number.parseInt(process.env.EDITOR_MAX_EXTRACT_MB || '4096', 10) || 4096) * 1024 * 1024;
+const CLIENT_ROOTS = new Set(['data', 'content', 'launcher', 'system', 'user', 'music']);
+
+function runArchiveTool(args) {
+  return new Promise((resolve, reject) => {
+    execFile(ARCHIVE_TOOL, args, { maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) return reject(new Error((stderr || err.message).toString().trim().split('\n')[0]));
+      return resolve(stdout);
+    });
+  });
+}
+
+function patchSubfolder(dest) {
+  const raw = String(dest || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  if (!raw) return '';
+  // Misma validación que un archivo del parche.
+  patchFile('01011970-1', `${raw}/x`);
+  return raw;
+}
+
+async function collectExtracted(dir, prefix, out) {
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const stat = await fsp.lstat(full);
+    if (stat.isSymbolicLink()) {
+      out.skipped.push(rel);
+    } else if (stat.isDirectory()) {
+      await collectExtracted(full, rel, out);
+    } else if (stat.isFile()) {
+      out.size += stat.size;
+      if (out.size > MAX_EXTRACTED) throw new Error('Extracted archive too large');
+      out.files.push({ full, rel });
+    }
+  }
+}
+
+app.put('/api/patches/archive', async (req, res) => {
+  let work = '';
+  try {
+    const folder = String(req.query.folder || '');
+    await fsp.access(patchFolder(folder));
+    const name = path.basename(String(req.query.name || ''));
+    if (!ARCHIVE_NAME.test(name)) throw new Error('Unsupported archive type');
+    const dest = patchSubfolder(req.query.dest);
+    if (Number(req.headers['content-length'] || 0) > MAX_UPLOAD) throw new Error('File too large');
+
+    work = await fsp.mkdtemp(path.join(require('os').tmpdir(), 'mu-patch-'));
+    const archive = path.join(work, `upload${name.slice(name.search(ARCHIVE_NAME))}`);
+    let size = 0;
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(archive);
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_UPLOAD) {
+          req.destroy();
+          reject(new Error('File too large'));
+        }
+      });
+      req.on('error', reject);
+      req.on('aborted', () => reject(new Error('Upload aborted')));
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+
+    const outDir = path.join(work, 'out');
+    await fsp.mkdir(outDir);
+    await runArchiveTool(['-x', '-f', archive, '-C', outDir]);
+
+    // Una sola carpeta envolviendo todo y que no es del cliente: se saca.
+    let base = outDir;
+    for (;;) {
+      const top = await fsp.readdir(base, { withFileTypes: true });
+      if (top.length !== 1 || !top[0].isDirectory() || CLIENT_ROOTS.has(top[0].name.toLowerCase())) break;
+      base = path.join(base, top[0].name);
+    }
+
+    const found = { files: [], skipped: [], size: 0 };
+    await collectExtracted(base, '', found);
+    if (!found.files.length) throw new Error('The archive has no files');
+
+    const added = [];
+    for (const file of found.files) {
+      const rel = dest ? `${dest}/${file.rel}` : file.rel;
+      let target;
+      try {
+        target = patchFile(folder, rel);
+      } catch {
+        found.skipped.push(rel);
+        continue;
+      }
+      await fsp.mkdir(path.dirname(target.abs), { recursive: true });
+      await fsp.copyFile(file.full, `${target.abs}.part`);
+      await fsp.rename(`${target.abs}.part`, target.abs);
+      added.push(target.rel);
+    }
+    res.json({ ok: true, folder, files: added, skipped: found.skipped });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  } finally {
+    if (work) await fsp.rm(work, { recursive: true, force: true }).catch(() => {});
+  }
+});
+
+app.post('/api/patches/delete', async (req, res) => {
+  try {
+    const { folder, path: rel } = req.body || {};
+    if (rel) {
+      const { abs } = patchFile(folder, rel);
+      await fsp.rm(abs, { force: true });
+    } else {
+      await fsp.rm(patchFolder(folder), { recursive: true, force: true });
+    }
+    res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

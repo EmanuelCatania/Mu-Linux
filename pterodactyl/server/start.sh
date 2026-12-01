@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "MU Linux server 0.97.46 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.46"
+echo "MU Linux server 0.97.50 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.50"
 
 DB_HOST=${DB_HOST:-mysql}
 DB_PORT=${DB_PORT:-3306}
@@ -261,6 +261,9 @@ if [ "${MU_UPDATE_ENABLED:-0}" = "1" ]; then
   [ -n "${MU_LAUNCHER_BASE_SOURCE:-}" ] && announce+=(--base-source "$MU_LAUNCHER_BASE_SOURCE")
   [ -n "${MU_LAUNCHER_BASE_TAG:-}" ] && announce+=(--base-tag "$MU_LAUNCHER_BASE_TAG")
   [ -n "${MU_LAUNCHER_BASE_KEY:-}" ] && announce+=(--base-key "$MU_LAUNCHER_BASE_KEY")
+  # Data/Launcher.json (panel web, "Versión y parches"): pisa las variables de
+  # arriba y mu-patch lo relee en cada pasada.
+  announce+=(--config "$MU_ROOT/Data/Launcher.json")
   (
     for _ in $(seq 1 120); do
       [ -f "$key" ] && break

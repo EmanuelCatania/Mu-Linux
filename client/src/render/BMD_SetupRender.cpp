@@ -263,7 +263,7 @@ void __cdecl BMD_SetupRenderByType(void *model, uintptr_t param_2, int param_3, 
   // fVar9 es reuso de registro de Hex-Rays: en los dos caminos que llegan aca
   // vale `unusedHiddenMeshBits` (HiddenMesh, bit-pattern).  Se pasa el
   // entero directo para no depender de esa reinterpretacion.
-  BMD__RenderBody(param_1, uVar5, fVar6, fVar7, fVar8, fVar10, fVar11,
+  BMD__RenderBody(param_1, uVar5, fVar6, (int)fVar7, fVar8, fVar10, fVar11,
                owner->HiddenMesh, 0x493);
 LAB_00504925:
   { const std::uint32_t bits = 0x3f800000; memcpy(&param_1->BodyLight[0], &bits, sizeof(bits)); }

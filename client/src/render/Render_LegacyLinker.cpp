@@ -411,10 +411,10 @@ LABEL_9:
     {
       v3 = (float *)(a1 + 28);
       *(float *)(a1 + 28) = DAT_0055a7bc + *(float *)(a1 + 28);
-      DAT_0055a7bc = DAT_0055a7bc + 1.5;
+      DAT_0055a7bc = (float)(DAT_0055a7bc + 1.5);
       if ( *(float *)(a1 + 28) >= 90.0 )
       {
-        *v3 = *v3 - (double)DAT_0055a7b8;
+        *v3 = (float)(*v3 - (double)DAT_0055a7b8);
         DAT_0055a7bc = 2.0;
         v4 = *(float *)(a1 + 20);
         v5 = *(float *)(a1 + 24);
@@ -427,8 +427,8 @@ LABEL_9:
           v7 = 10;
           do
           {
-            Position[0] = (double)(rand() % 300) - 150.0 + *(float *)(a1 + 16);
-            Position[1] = *(float *)(a1 + 20) - ((double)(rand() % 20) + 600.0);
+            Position[0] = (float)((double)(rand() % 300) - 150.0 + *(float *)(a1 + 16));
+            Position[1] = (float)(*(float *)(a1 + 20) - ((double)(rand() % 20) + 600.0));
             Particle_Spawn(BITMAP_SMOKE + 1, Position, (float *)(a1 + 28), (float *)(a1 + 232), 0, 1.0, 0);
             --v7;
           }

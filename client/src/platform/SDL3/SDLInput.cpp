@@ -123,11 +123,20 @@ void PadClick(bool down, bool& state, InputEventType downType, InputEventType up
     SetKey(key, down);
     DeliverSDLInput(event);
 }
+// Opción de controles en clásico: el mando no se lee (ni mueve el cursor).
+bool gamepadEnabled = true;
+// Suelta lo que el mando tuviera apretado y lo cierra.
+void ReleaseGamepad() {
+    static const int keys[] = {27, 13, 'V', 'C', 'Q', 'W', 'E', 'M'};
+    for (const int key : keys) SetKey(key, false);
+    PadClick(false, padLeftClick, InputEventType::LeftDown, InputEventType::LeftUp, 1);
+    PadClick(false, padRightClick, InputEventType::RightDown, InputEventType::RightUp, 2);
+    if (gamepad) SDL_CloseGamepad(gamepad);
+    gamepad = nullptr; padState = {}; padHeld.fill(false);
+}
 void ServiceGamepad() {
-    if (gamepad && !SDL_GamepadConnected(gamepad)) {
-        SDL_CloseGamepad(gamepad);
-        gamepad = nullptr; padState = {}; padHeld.fill(false);
-    }
+    if (!gamepadEnabled) { if (gamepad) ReleaseGamepad(); return; }
+    if (gamepad && !SDL_GamepadConnected(gamepad)) ReleaseGamepad();
     if (!gamepad) {
         // Buscar un mando cuesta poco, pero no hace falta en cada cuadro.
         if (pumpSerial % 120 != 1) return;
@@ -156,6 +165,8 @@ void ServiceGamepad() {
     PadKey(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, 'W');
     PadKey(SDL_GAMEPAD_BUTTON_DPAD_UP, 'E');
     PadKey(SDL_GAMEPAD_BUTTON_DPAD_DOWN, 'M');
+    // Palanca izquierda apretada: Enter (abre y manda el chat).
+    PadKey(SDL_GAMEPAD_BUTTON_LEFT_STICK, 13, true);
     // Palanca derecha: mueve el cursor del sistema (los paneles se manejan
     // igual que con mouse).  Se acumula la fracción: a baja velocidad el paso
     // por cuadro es menor que un píxel.
@@ -301,6 +312,7 @@ public:
 #endif
         return result;
     }
+    void SetGamepadEnabled(bool enabled) override { gamepadEnabled = enabled; }
     std::string ClipboardText() override {
         std::string result;
         if (char* text = SDL_GetClipboardText()) { result = text; SDL_free(text); }

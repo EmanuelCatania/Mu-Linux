@@ -60,7 +60,8 @@ int __cdecl ConvertGold64(int Zen, char* Buffer) {
 // SkillAttribute).  Con nuestra tabla en claro el resultado es el mismo.
 //
 // Desviación: donde IDA hace `sprintf(String, GlobalText[N])` (una cadena de
-// datos usada como formato) nosotros usamos `sprintf(String, "%s", GlobalText[N])`.
+// datos usada como formato) nosotros usamos `snprintf(String, sizeof(String), "%s", GlobalText[N])`, porque las
+// entradas de GlobalText son de 300 bytes y String de 256.
 void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int ItemOption, bool Sort) {
     (void)i;
     const BYTE* o = reinterpret_cast<const BYTE*>(object);
@@ -102,58 +103,58 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
     switch (v7) {
     case 863:                                   // Zen / dinero
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        sprintf(String, "%s %d", name, v5);
+        snprintf(String, sizeof(String), "%s %d", name, v5);
         goto renderLabel;
 
     case 861: case 862: case 864:               // joyas
     case 799: case 870: case 830:
         gFont.SelectFont(gFont.GetTextDC(), (HGDIOBJ)gFont.GetFont(FONT_BOLD));
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        sprintf(String, "%s", name);
+        snprintf(String, sizeof(String), "%s", name);
         goto renderLabel;
 
     case 865: case 866: case 867:               // Devil (Chaos) items
         gFont.SelectFont(gFont.GetTextDC(), (HGDIOBJ)gFont.GetFont(FONT_BOLD));
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        if ((v5 & 0x78) != 0) sprintf(String, "%s +%d", name, v6);
-        else                  sprintf(String, "%s", name);
+        if ((v5 & 0x78) != 0) snprintf(String, sizeof(String), "%s +%d", name, v6);
+        else                  snprintf(String, sizeof(String), "%s", name);
         goto renderLabel;
     }
 
     if (v7 == 859 && v6 == 7) {
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        sprintf(String, "%s", GlobalText[111]);
+        snprintf(String, sizeof(String), "%s", GlobalText[111]);
         goto renderLabel;
     }
 
     switch (v7) {
     case 860:                                   // Event item
-        if (v6 == 0)      sprintf(String, "%s", GlobalText[100]);
-        else if (v6 == 1) sprintf(String, "%s", GlobalText[101]);
-        else if (v6 == 2) sprintf(String, "%s", GlobalText[104]);
+        if (v6 == 0)      snprintf(String, sizeof(String), "%s", GlobalText[100]);
+        else if (v6 == 1) snprintf(String, sizeof(String), "%s", GlobalText[101]);
+        else if (v6 == 2) snprintf(String, sizeof(String), "%s", GlobalText[104]);
         goto renderLabel;
 
     case 831:                                   // alas: prefijo por sub-tipo
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
         switch (v6) {
-        case 0: sprintf(String, "%s %s", GlobalText[168], name); break;
-        case 1: sprintf(String, "%s %s", GlobalText[169], name); break;
-        case 2: sprintf(String, "%s %s", GlobalText[167], name); break;
-        case 3: sprintf(String, "%s %s", GlobalText[166], name); break;
+        case 0: snprintf(String, sizeof(String), "%s %s", GlobalText[168], name); break;
+        case 1: snprintf(String, sizeof(String), "%s %s", GlobalText[169], name); break;
+        case 2: snprintf(String, sizeof(String), "%s %s", GlobalText[167], name); break;
+        case 3: snprintf(String, sizeof(String), "%s %s", GlobalText[166], name); break;
         default: break;
         }
         goto renderLabel;
 
-    case 951: sprintf(String, "%s", GlobalText[105]); goto renderLabel;
-    case 952: sprintf(String, "%s", GlobalText[106]); goto renderLabel;
-    case 953: sprintf(String, "%s", GlobalText[107]); goto renderLabel;
-    case 954: sprintf(String, "%s", GlobalText[108]); goto renderLabel;
-    case 955: sprintf(String, "%s", GlobalText[109]); goto renderLabel;
-    case 956: sprintf(String, "%s", GlobalText[110]); goto renderLabel;
-    case 957: sprintf(String, "%s +%d", GlobalText[115], v6 - 7); goto renderLabel;
+    case 951: snprintf(String, sizeof(String), "%s", GlobalText[105]); goto renderLabel;
+    case 952: snprintf(String, sizeof(String), "%s", GlobalText[106]); goto renderLabel;
+    case 953: snprintf(String, sizeof(String), "%s", GlobalText[107]); goto renderLabel;
+    case 954: snprintf(String, sizeof(String), "%s", GlobalText[108]); goto renderLabel;
+    case 955: snprintf(String, sizeof(String), "%s", GlobalText[109]); goto renderLabel;
+    case 956: snprintf(String, sizeof(String), "%s", GlobalText[110]); goto renderLabel;
+    case 957: snprintf(String, sizeof(String), "%s +%d", GlobalText[115], v6 - 7); goto renderLabel;
     case 958:
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        sprintf(String, "%s", GlobalText[810]);
+        snprintf(String, sizeof(String), "%s", GlobalText[810]);
         goto renderLabel;
 
     case 795: {                                 // pergamino de skill
@@ -164,7 +165,7 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         int v45 = 8 * (5 * v6 + 150);
         const char* skillName = (const char*)((const char*)&SkillAttribute + v45);
         if (const char* longName = gContentCatalog.GetLongSkillName(30 + v6)) skillName = longName;
-        sprintf(String, "%s %s", skillName, GlobalText[102]);
+        snprintf(String, sizeof(String), "%s %s", skillName, GlobalText[102]);
         goto renderLabel;
     }
     }
@@ -202,11 +203,11 @@ LABEL_115:
 LABEL_118:
         Gfx::Color3f(v38[0], v38[1], v38[2]);
         if (v6 != 0) {
-            sprintf(String, "%s +%d", name, v6);
+            snprintf(String, sizeof(String), "%s +%d", name, v6);
             goto LABEL_121;
         }
 LABEL_119:
-        sprintf(String, "%s", name);
+        snprintf(String, sizeof(String), "%s", name);
 LABEL_121:
         if ((v5 & 0x80) != 0) {
             // IDA escribe " +" (word_55A6B0) sobre el NUL y luego concatena
@@ -230,7 +231,7 @@ LABEL_121:
             int target = SommonTable[v6];
             for (int m = 0; m < MAX_MONSTER; ++m) {
                 if (ms[m].Type == target) {
-                    sprintf(String, "%s %s", ms[m].Name, GlobalText[103]);
+                    snprintf(String, sizeof(String), "%s %s", ms[m].Name, GlobalText[103]);
                     break;
                 }
             }

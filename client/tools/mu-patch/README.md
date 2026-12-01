@@ -102,6 +102,13 @@ dos pasadas, así una carpeta a medio subir no se publica.
 mu-patch watch --patches Data/Patches --channel miserver/overlay --key Data/Keys/ServerIdentity.key --interval 30
 ```
 
+Con `--config Data/Launcher.json`, `publish` y `watch` toman además la
+configuración que el operador cambia desde el panel web (ver
+`OperatorConfig.h`): cada campo que trae el archivo pisa la opción de línea de
+comandos equivalente. `watch` lo relee en cada pasada y deja lo que hizo en
+`<published>/status.json`; si el archivo tiene un error, lo informa ahí y sigue
+publicando la última configuración buena.
+
 ### Opciones de `build`
 
 | Opción | |

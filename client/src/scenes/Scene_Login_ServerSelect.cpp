@@ -168,11 +168,10 @@ int Scene_Login_ServerSelect(void)
     byte       *pbVar11, *pbVar14;
     LPCSTR      lpString;
     bool        bVar15;
-    undefined8  uVar16;
     // float (en el decomp era undefined4): glColor3f recibe el valor, no el bit-pattern.
     float       uVar17;
     int         iStack00000004;
-    float       fStack00000008, fStack0000000c, fStack00000014;
+    float       fStack00000008, fStack0000000c;
     int         iStack0000001c, iStack00000020;
     LPSIZE      ptVar19;
     undefined1 *puStack00000010;
@@ -464,7 +463,7 @@ LAB_0051f314:
 LAB_0051f8b4:
         if (iVar8 == 0) {
             // Currently connected to this server → show IP
-            UI_RenderText(0x96, (intptr_t)puStack00000010 - 0x2e, (char*)&DAT_07d530e8, (LPSIZE)0x0, '\0', 0);
+            UI_RenderText(0x96, (int)((intptr_t)puStack00000010 - 0x2e), (char*)&DAT_07d530e8, (LPSIZE)0x0, '\0', 0);
             UI_RenderText(0x96, (int)fVar4 - 0x1f, (char*)&DAT_07d53214, (LPSIZE)0x0, '\0', 0);
             iVar8  = 0;
         }

@@ -339,7 +339,7 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
         double t  = (double)AsJoint(param_1)->LifeTime            // lifetime
                   + (double)AsJoint(param_1)->Direction[1];         // fase random
         double a  = (pk == -1) ? (t * 0.1) : (t / (double)pk);
-        *jposX                     = (float)(fcos(a) * 40.0 + (double)tgtX);
+        *jposX                     = (float)(fcos((float)a) * 40.0 + (double)tgtX);
         AsJoint(param_1)->Position[1] = (float)((double)tgtY - fsin(a) * 40.0);
         float rise = AsJoint(param_1)->Direction[2];
         AsJoint(param_1)->Position[2] = (jsub != 0)
@@ -359,7 +359,7 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
         const double t = (double)life + (double)AsJoint(param_1)->Direction[1];
         const double a = (pk == -1) ? t * 0.1 : t / (double)pk;
         const float approach = (float)(100 - life) * 0.011111111f;
-        *jposX = (float)(fcos(a) * 15.0) +
+        *jposX = (float)(fcos((float)a) * 15.0) +
                   approach * tgtX + AsJoint(param_1)->StartPosition[0];
         AsJoint(param_1)->Position[1] = AsJoint(param_1)->StartPosition[1] -
                                       (float)(fsin(a) * 15.0) + approach * tgtY;
@@ -405,22 +405,22 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
             if (c <= 10) c = 10;
             const double r = (double)c * 0.64999998;
             const double a = ((double)life + (double)phase) * 0.1;
-            lateral  = (float)(-fcos(a) * r);
+            lateral  = (float)(-fcos((float)a) * r);
             vertical = (float)( fsin(a) * r);
         } else if (jsub == 6) {
             const float radius = (float)((life <= 1) ? 1 : life);
             const double a = (double)life * 0.5 + (double)phase;
-            lateral = (float)(-fcos(a) * ((double)radius + (double)radius));
+            lateral = (float)(-fcos((float)a) * ((double)radius + (double)radius));
             vertical = (float)(fsin(a) * ((double)radius + (double)radius));
         } else {
             const double a = ((double)life + (double)phase) * 0.1;
-            lateral = (float)(fcos(a) * -26.0);
+            lateral = (float)(fcos((float)a) * -26.0);
             vertical = (float)(fsin(a) * 26.0 - (double)(90 - life) * 0.3);
         }
         AsJoint(param_1)->TargetPosition[0] += AsJoint(param_1)->Direction[1];
         AsJoint(param_1)->TargetPosition[1] += AsJoint(param_1)->Direction[2];
         const float heading = (90.0f - AsJoint(param_1)->Angle[2]) * 0.017453292f;
-        *jposX = fsin(heading) * lateral + AsJoint(param_1)->TargetPosition[0];
+        *jposX = (float)(fsin(heading) * lateral + AsJoint(param_1)->TargetPosition[0]);
         AsJoint(param_1)->Position[1] = fcos(heading) * lateral + AsJoint(param_1)->TargetPosition[1];
         AsJoint(param_1)->Position[2] = vertical + AsJoint(param_1)->TargetPosition[2];
         return MoveJoint_Finish(param_1, param_2, local_30, true);
@@ -490,11 +490,11 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
         const int    life = AsJoint(param_1)->LifeTime;
         const double v209 = fsin(v207);
         const double v210 = (double)v205 * (double)a1;
-        const float  out0 = (float)(fcos(v210) * v209);
+        const float  out0 = (float)(fcos((float)v210) * v209);
         const float  out1 = (float)(fsin(v210) * v209);
-        const double v211 = fcos(v207);
+        const double v211 = fcos((float)v207);
         const double v212 = (double)(v205 + 11111) * (double)a2;
-        const double s212 = fsin(v212), c212 = fcos(v212);
+        const double s212 = fsin(v212), c212 = fcos((float)v212);
         const float  A1 = (float)(c212 * v211 + s212 * (double)out1);
         const float  A0 = (float)(c212 * (double)out1 - s212 * v211);
 
@@ -556,7 +556,7 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
             const float* src = (jsub == 11) ? AsObject(jowner)->StartPosition : AsObject(jowner)->Position;
             for (int v228 = 16; v228 < 28; v228 += 4) {
                 const int    k    = iIndex + v226 + 51230 * iIndex + msf / 10;
-                const double v229 = fcos((double)k * 0.0099999998) * 25.0
+                const double v229 = fcos((float)((double)k * 0.0099999998)) * 25.0
                                   + (double)src[(v228 - 16) / 4];
                 float *dst = (float *)(param_1 + v228);
                 *dst = (float)(((double)w * (double)*dst
@@ -613,14 +613,14 @@ static char* MoveJoint_Orbit(undefined1 *param_1, uint param_2, float* const loc
     int radius = life + 40;                                  // IDA: v240
     if (radius <= 10) radius = 10;                           // IDA: v296 = 10
     const double r65 = (double)radius * 0.64999998;
-    const float lateral  = (float)(-(fcos(a) * r65));        // IDA: v234
+    const float lateral  = (float)(-(fcos((float)a) * r65));        // IDA: v234
     const float vertical = (float)(fsin(a) * r65);           // IDA: v239 = v235 * v236
 
     // IDA LABEL_439 (compartido con los subtipos 6 y 12).
     AsJoint(param_1)->TargetPosition[0] += AsJoint(param_1)->Direction[1];
     AsJoint(param_1)->TargetPosition[1] += AsJoint(param_1)->Direction[2];
     const float heading = (90.0f - AsJoint(param_1)->Angle[2]) * 0.017453292f;
-    AsJoint(param_1)->Position[0] = fsin(heading) * lateral + AsJoint(param_1)->TargetPosition[0];
+    AsJoint(param_1)->Position[0] = (float)(fsin(heading) * lateral + AsJoint(param_1)->TargetPosition[0]);
     AsJoint(param_1)->Position[1] = fcos(heading) * lateral + AsJoint(param_1)->TargetPosition[1];
     AsJoint(param_1)->Position[2] = vertical + AsJoint(param_1)->TargetPosition[2];
     return MoveJoint_Finish(param_1, param_2, local_30, true);
@@ -939,14 +939,14 @@ LAB_0047036e:
     float ang0 = (float)iVar13 * fFreq;
     fVar24 = (double)fScale * (double)(iVar13 + 0xd903);
     fVar22 = fsin(fVar24);
-    fVar23 = fcos((double)ang0);
+    fVar23 = fcos((float)(double)ang0);
     local_a8[3] = (float)(fVar23 * fVar22);
     fVar23 = fsin((double)ang0);
     local_a8[4] = (float)(fVar23 * fVar22);
-    fVar24 = fcos(fVar24);
+    fVar24 = fcos((float)fVar24);
     fVar22 = fsin((double)seed1 * (double)local_a8[2]);
     float sin_s1 = (float)fVar22;
-    fVar22 = fcos((double)seed1 * (double)local_a8[2]);
+    fVar22 = fcos((float)((double)seed1 * (double)local_a8[2]));
     local_a8[1] = (float)(sin_s1 * (double)local_a8[4] + fVar22 * fVar24);
     fVar24 = fVar22 * (double)local_a8[4] - (double)sin_s1 * fVar24;
 
@@ -1035,7 +1035,7 @@ static char* MoveJoint_JointSpirit(undefined1 *param_1, uint param_2, float* con
     if (subtype_4e5 == 0 || subtype_4e5 == 5) {
         if (*(int *)&AsJoint(param_1)->Scale == 1117782016) {
             CreateEffect(MODEL_LASER, pfVar15, AsJoint(param_1)->Angle, AsJoint(param_1)->Light,
-                         (float *)(subtype_4e5 == 5 ? 3 : 0), 0, (float *)-1, 0, 0);
+                         (float *)(intptr_t)(subtype_4e5 == 5 ? 3 : 0), 0, (float *)(intptr_t)-1, 0, 0);
             if ((AsJoint(param_1)->LifeTime % 15) == 0 && (intptr_t)AsJoint(param_1)->Target == (intptr_t)Hero) {
                 Entity_FindNearby_SendPacket(AsJoint(param_1)->Skill, pfVar15, 150.0f,
                               AsJoint(param_1)->Weapon, *(unsigned short *)&AsJoint(param_1)->PKKey);
@@ -1329,7 +1329,7 @@ static char* MoveJoint_JointLaser(undefined1 *param_1, uint param_2, float* cons
 // IDA: MoveJoint (0x00470030): case 0x4ed, case 0x48e
 static char* MoveJoint_Type4ed(undefined1 *param_1, uint param_2, intptr_t& iVar16, float* const local_30, float& local_e4_f, float*& pfVar15)
 {
-    const int type = iVar16;
+    const int type = (int)iVar16;
     const int segmentLimit = AsJoint(param_1)->MaxTails;
     float targetDistance = local_e4_f;
 

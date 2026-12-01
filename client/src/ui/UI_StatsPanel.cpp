@@ -30,18 +30,15 @@ int RenderErrorMessage(void)
   char *ppCVar11;
   LPSIZE ptVar12;
   char cVar13;
-  char *pcVar14;
   undefined4 uVar15;
   undefined4 uVar16;
   tagSIZE *ptVar17;
-  byte *pbVar18;
   tagSIZE local_e4;
   unsigned int local_dc;  // dual-use: integer, float bits, or pointer (Ghidra artifact)
   unsigned int local_d8;
   float local_d4;
   tagSIZE local_d0;
   char   local_c8 [100];  // text format buffer (was LPCSTR[25], corrected)
-  CHAR local_64 [100];
 
   InputTextWidth = 0x100;
   gOptionsMenu.OnErrorMessageFrame();   // DESVIACION (DLL OptionsMenu, hook 0x0051AF65)
@@ -52,21 +49,24 @@ int RenderErrorMessage(void)
   m_dwTextColor = 0xffffffff;
   if (ErrorMessage != MESSAGE_NONE) {
     if (ErrorMessage == MESSAGE_LOG_OUT) {
+      // Cantidad de botones del menú; Ghidra la guardaba en pCVar6 (registro
+      // reusado), pero es un entero y no pasa por un puntero.
+      unsigned int menuCount;
       if (SceneFlag == 5) {
-        pCVar6 = (LPCSTR)0x5;
+        menuCount = 5;
       }
       else {
-        pCVar6 = (LPCSTR)((SceneFlag == 4) + 3);
+        menuCount = (unsigned int)((SceneFlag == 4) + 3);
       }
-      if (pCVar6 != (LPCSTR)0x0) {
+      if (menuCount != 0) {
         local_dc = 0x3c;
-        local_d8 = (unsigned int)(uintptr_t)pCVar6;
+        local_d8 = menuCount;
         do {
           fVar1 = (float)(int)local_dc;
           local_e4.cx = (LONG)fVar1;
           GL_DrawTexture(0xf0,(float)gWindow.PanelOrigin(Ui::Menu),fVar1,120.0,22.0,0.0,0.0,0.83203125,1.0,'\x01','\x01');
-          if ((((gWindow.PanelOrigin(Ui::Menu) - 1 < MouseX) && (MouseX < gWindow.PanelOrigin(Ui::Menu) + Ui::Menu.width)) && ((int)local_dc <= MouseY)
-              ) && (MouseY < (int)local_dc + 0x16)) {
+          if (((((DWORD)(gWindow.PanelOrigin(Ui::Menu) - 1) < MouseX) && (MouseX < (DWORD)(gWindow.PanelOrigin(Ui::Menu) + Ui::Menu.width))) && ((DWORD)(int)local_dc <= MouseY)
+              ) && (MouseY < (DWORD)((int)local_dc + 0x16))) {
             Gfx::Color3f(0.8f, 0.6f, 0.4f);  // bits de IDA → float
             GL_SetBlendAdditive();
             GL_DrawTexture(0xf0,(float)gWindow.PanelOrigin(Ui::Menu),fVar1,120.0,22.0,0.0,0.0,0.83203125,1.0,'\x01','\x01');

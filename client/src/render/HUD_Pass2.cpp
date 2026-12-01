@@ -176,7 +176,7 @@ double __cdecl RenderNumber2D(float x, float y, int Num,
     char Buffer[32];
     std::sprintf(Buffer, "%d", Num);
     int n = (int)strlen(Buffer);
-    float xa = x - (double)(n) * Width * 0.5;
+    float xa = (float)(x - (double)(n) * Width * 0.5);
     if (n <= 0) return xa;
     int i = 0;
     do {
