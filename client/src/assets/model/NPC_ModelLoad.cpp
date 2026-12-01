@@ -32,12 +32,16 @@ void __cdecl OpenNpc(int Type) {
     // sonidos, de [npc.N] en audio/sound/sounds.toml). El orden es el del
     // binario: para cada variante i, primero los modelos de todas las partes y
     // después sus texturas; algunos slots se pisan entre variantes.
+    // Como en IDA, los modelos se cargan sin texturas (AccessModel): las de cada
+    // parte las abre el OpenTexture de abajo y las del modelo principal el bloque
+    // común del final.  Con AccessModelWithTextures cada textura quedaba con una
+    // referencia de más, que BMD__Release nunca devolvía.
     if (const NpcModel* npc = NpcModel_Get(Type)) {
         char* const folder = const_cast<char*>("Data\\Npc\\");
-        AccessModelWithTextures(Type, folder, const_cast<char*>(npc->Model.c_str()), npc->Index);
+        AccessModel(Type, folder, npc->Model.c_str(), npc->Index);
         for (int i = 1; i <= npc->PartCount; i++) {
             for (const auto& part : npc->Parts)
-                AccessModelWithTextures(part.second + i, folder, const_cast<char*>(part.first.c_str()), i);
+                AccessModel(part.second + i, folder, part.first.c_str(), i);
             for (const auto& part : npc->Parts)
                 OpenTexture(part.second + i, (void*)folder, 0x2600, true);
         }

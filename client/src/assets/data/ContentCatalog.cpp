@@ -5,6 +5,7 @@
 #include "net/NetText.h"
 #include "render/ResourceTables.h"
 #include "render/EquipmentVisuals.h"
+#include "render/MeshDraw.h"
 #include <algorithm>
 #include "platform/Text.h"
 #include "platform/ITimer.h"
@@ -1404,6 +1405,18 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
     }
 
     ResourceTables::EnsureModels(std::size_t(slot)+1);
+    // Un slot fijo puede tener cargado el modelo vanilla del item.  AccessModel
+    // no lo libera: sus tablas quedaban huérfanas y sus texturas con una
+    // referencia que nadie devolvía.  Se libera como en el cambio de fondo del
+    // char-select (Scene_RefreshCharSelectBackdrop): primero las mallas
+    // residentes, que guardan punteros a la topología.
+    if (fixedSlot >= 0) {
+        BMD* previous = AsModel(Models) + slot;
+        if (previous->NumBones > 0) {
+            MeshDraw::Release();
+            BMD__Release(previous);
+        }
+    }
     char dir[128];
     Platform::TextFormatTruncated(dir, sizeof(dir), Platform::TruncateText, "Data\\%s", sub);
     AccessModel(slot, dir, name, -1);
