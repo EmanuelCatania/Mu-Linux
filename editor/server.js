@@ -54,6 +54,10 @@ function normalizeRelativePath(input) {
   if (!hasPrefix) {
     throw new Error('Path not allowed');
   }
+  // La clave privada del server (Data/Keys) no sale nunca por el editor.
+  if (/^Data\/Keys(\/|$)/i.test(raw)) {
+    throw new Error('Path not allowed');
+  }
 
   const abs = path.resolve(MU_ROOT, raw);
   const muRootAbs = path.resolve(MU_ROOT) + path.sep;
@@ -376,6 +380,167 @@ app.post('/api/backup/restore', async (req, res) => {
     const { name } = req.body || {};
     const snapshots = await restoreSnapshot(name);
     res.json({ ok: true, snapshots });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ── Parches del launcher (panel web, "Versión y parches") ────────────────────
+// Data/Patches es el volumen mu_patches, el mismo que mu-server publica con
+// `mu-patch watch` (docs/parches-del-launcher.md).  Acá sólo se arman las
+// carpetas DDMMAAAA-N: publicarlas lo hace watch solo, en la pasada siguiente
+// a que la carpeta deje de cambiar.  published/ es de mu-patch: no se toca.
+const PATCHES_REL = 'Data/Patches';
+const PATCH_FOLDER = /^(\d{2})(\d{2})(\d{4})-(\d{1,4})$/;
+const MAX_UPLOAD = Math.max(1, Number.parseInt(process.env.EDITOR_MAX_UPLOAD_MB || '1024', 10) || 1024) * 1024 * 1024;
+
+function patchesRoot() {
+  return path.resolve(MU_ROOT, PATCHES_REL);
+}
+
+function patchFolder(name) {
+  const folder = String(name || '');
+  if (!PATCH_FOLDER.test(folder)) {
+    throw new Error('Invalid patch folder');
+  }
+  return path.join(patchesRoot(), folder);
+}
+
+// Ruta de un archivo dentro de la carpeta de un parche: relativa, con '/' y
+// sin '..', igual que la valida mu-patch (Update::IsSafeRelativePath).
+function patchFile(folder, rel) {
+  const raw = String(rel || '').replace(/\\/g, '/');
+  const parts = raw.split('/');
+  if (!raw || raw.length > 260 || raw.startsWith('/') || raw.includes('\u0000') ||
+      parts.some((p) => !p || p === '.' || p === '..' || /[:*?"<>|]/.test(p)) ||
+      parts[parts.length - 1].endsWith('.part')) {
+    throw new Error('Invalid file path');
+  }
+  const base = patchFolder(folder);
+  const abs = path.resolve(base, ...parts);
+  if (!abs.startsWith(base + path.sep)) {
+    throw new Error('Path escapes patch folder');
+  }
+  return { abs, rel: parts.join('/') };
+}
+
+async function listTree(dir, prefix = '') {
+  const out = [];
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      out.push(...await listTree(full, rel));
+    } else if (entry.isFile()) {
+      const stat = await fsp.stat(full);
+      out.push({ path: rel, size: stat.size, mtime: stat.mtimeMs });
+    }
+  }
+  return out;
+}
+
+// Orden de mu-patch: por fecha y número, no alfabético.
+function patchOrder(name) {
+  const m = PATCH_FOLDER.exec(name);
+  return m ? Number(`${m[3]}${m[2]}${m[1]}`) * 10000 + Number(m[4]) : 0;
+}
+
+app.get('/api/patches', async (req, res) => {
+  try {
+    const root = patchesRoot();
+    await fsp.mkdir(root, { recursive: true });
+    const entries = await fsp.readdir(root, { withFileTypes: true });
+    const folders = [];
+    const ignored = [];
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name === 'published') continue;
+      if (!PATCH_FOLDER.test(entry.name)) {
+        ignored.push(entry.name);
+        continue;
+      }
+      const files = await listTree(path.join(root, entry.name));
+      folders.push({
+        name: entry.name,
+        files,
+        size: files.reduce((sum, f) => sum + f.size, 0),
+        mtime: files.reduce((max, f) => Math.max(max, f.mtime), 0)
+      });
+    }
+    folders.sort((a, b) => patchOrder(a.name) - patchOrder(b.name));
+    res.json({ folders, ignored });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Carpeta nueva con la fecha de hoy y el número siguiente.
+app.post('/api/patches/new', async (req, res) => {
+  try {
+    const root = patchesRoot();
+    await fsp.mkdir(root, { recursive: true });
+    const now = new Date();
+    const day = `${String(now.getDate()).padStart(2, '0')}${String(now.getMonth() + 1).padStart(2, '0')}${now.getFullYear()}`;
+    const used = (await fsp.readdir(root))
+      .map((name) => PATCH_FOLDER.exec(name))
+      .filter((m) => m && `${m[1]}${m[2]}${m[3]}` === day)
+      .map((m) => Number(m[4]));
+    const name = `${day}-${used.length ? Math.max(...used) + 1 : 1}`;
+    await fsp.mkdir(path.join(root, name));
+    res.json({ ok: true, name });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Sube un archivo crudo (el cuerpo del pedido) a <carpeta>/<ruta>.  Se escribe
+// en un .part y se renombra al final: watch nunca ve un archivo a medias.
+app.put('/api/patches/file', async (req, res) => {
+  let tmp = '';
+  try {
+    const { abs, rel } = patchFile(req.query.folder, req.query.path);
+    await fsp.access(patchFolder(req.query.folder));
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > MAX_UPLOAD) {
+      throw new Error('File too large');
+    }
+    await fsp.mkdir(path.dirname(abs), { recursive: true });
+    tmp = `${abs}.part`;
+    let size = 0;
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(tmp);
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_UPLOAD) {
+          req.destroy();
+          reject(new Error('File too large'));
+        }
+      });
+      req.on('error', reject);
+      req.on('aborted', () => reject(new Error('Upload aborted')));
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+    await fsp.rename(tmp, abs);
+    tmp = '';
+    res.json({ ok: true, folder: req.query.folder, path: rel, size });
+  } catch (err) {
+    if (tmp) await fsp.rm(tmp, { force: true }).catch(() => {});
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/patches/delete', async (req, res) => {
+  try {
+    const { folder, path: rel } = req.body || {};
+    if (rel) {
+      const { abs } = patchFile(folder, rel);
+      await fsp.rm(abs, { force: true });
+    } else {
+      await fsp.rm(patchFolder(folder), { recursive: true, force: true });
+    }
+    res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
