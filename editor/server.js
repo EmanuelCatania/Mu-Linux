@@ -531,6 +531,121 @@ app.put('/api/patches/file', async (req, res) => {
   }
 });
 
+// Sube un comprimido (zip, rar, 7z, tar…) y lo descomprime dentro de la carpeta
+// del parche, opcionalmente bajo una subcarpeta (`dest`).  Lo lee bsdtar
+// (libarchive), que no extrae rutas absolutas ni con '..'.  Se descomprime en
+// un temporal fuera de Data/Patches (watch no lo ve), se descartan los enlaces,
+// se controla el tamaño total y recién ahí se copia al parche.  Si el
+// comprimido trae todo adentro de una sola carpeta que no es del cliente
+// ("MiParche/Data/..."), esa carpeta se saca.
+const ARCHIVE_TOOL = process.env.EDITOR_ARCHIVE_TOOL || 'bsdtar';
+const ARCHIVE_NAME = /\.(zip|rar|7z|tar|tgz|tar\.gz|tar\.bz2|tar\.xz)$/i;
+const MAX_EXTRACTED = Math.max(1, Number.parseInt(process.env.EDITOR_MAX_EXTRACT_MB || '4096', 10) || 4096) * 1024 * 1024;
+const CLIENT_ROOTS = new Set(['data', 'content', 'launcher', 'system', 'user', 'music']);
+
+function runArchiveTool(args) {
+  return new Promise((resolve, reject) => {
+    execFile(ARCHIVE_TOOL, args, { maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) return reject(new Error((stderr || err.message).toString().trim().split('\n')[0]));
+      return resolve(stdout);
+    });
+  });
+}
+
+function patchSubfolder(dest) {
+  const raw = String(dest || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  if (!raw) return '';
+  // Misma validación que un archivo del parche.
+  patchFile('01011970-1', `${raw}/x`);
+  return raw;
+}
+
+async function collectExtracted(dir, prefix, out) {
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const stat = await fsp.lstat(full);
+    if (stat.isSymbolicLink()) {
+      out.skipped.push(rel);
+    } else if (stat.isDirectory()) {
+      await collectExtracted(full, rel, out);
+    } else if (stat.isFile()) {
+      out.size += stat.size;
+      if (out.size > MAX_EXTRACTED) throw new Error('Extracted archive too large');
+      out.files.push({ full, rel });
+    }
+  }
+}
+
+app.put('/api/patches/archive', async (req, res) => {
+  let work = '';
+  try {
+    const folder = String(req.query.folder || '');
+    await fsp.access(patchFolder(folder));
+    const name = path.basename(String(req.query.name || ''));
+    if (!ARCHIVE_NAME.test(name)) throw new Error('Unsupported archive type');
+    const dest = patchSubfolder(req.query.dest);
+    if (Number(req.headers['content-length'] || 0) > MAX_UPLOAD) throw new Error('File too large');
+
+    work = await fsp.mkdtemp(path.join(require('os').tmpdir(), 'mu-patch-'));
+    const archive = path.join(work, `upload${name.slice(name.search(ARCHIVE_NAME))}`);
+    let size = 0;
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(archive);
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_UPLOAD) {
+          req.destroy();
+          reject(new Error('File too large'));
+        }
+      });
+      req.on('error', reject);
+      req.on('aborted', () => reject(new Error('Upload aborted')));
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+
+    const outDir = path.join(work, 'out');
+    await fsp.mkdir(outDir);
+    await runArchiveTool(['-x', '-f', archive, '-C', outDir]);
+
+    // Una sola carpeta envolviendo todo y que no es del cliente: se saca.
+    let base = outDir;
+    for (;;) {
+      const top = await fsp.readdir(base, { withFileTypes: true });
+      if (top.length !== 1 || !top[0].isDirectory() || CLIENT_ROOTS.has(top[0].name.toLowerCase())) break;
+      base = path.join(base, top[0].name);
+    }
+
+    const found = { files: [], skipped: [], size: 0 };
+    await collectExtracted(base, '', found);
+    if (!found.files.length) throw new Error('The archive has no files');
+
+    const added = [];
+    for (const file of found.files) {
+      const rel = dest ? `${dest}/${file.rel}` : file.rel;
+      let target;
+      try {
+        target = patchFile(folder, rel);
+      } catch {
+        found.skipped.push(rel);
+        continue;
+      }
+      await fsp.mkdir(path.dirname(target.abs), { recursive: true });
+      await fsp.copyFile(file.full, `${target.abs}.part`);
+      await fsp.rename(`${target.abs}.part`, target.abs);
+      added.push(target.rel);
+    }
+    res.json({ ok: true, folder, files: added, skipped: found.skipped });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  } finally {
+    if (work) await fsp.rm(work, { recursive: true, force: true }).catch(() => {});
+  }
+});
+
 app.post('/api/patches/delete', async (req, res) => {
   try {
     const { folder, path: rel } = req.body || {};

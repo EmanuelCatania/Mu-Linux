@@ -24,6 +24,12 @@
 </section>
 
 <% if (editorEnabled) { %>
+<style>
+  .vp-drop { border: 2px dashed var(--border, #3a3f4b); border-radius: 8px; padding: 12px 16px; margin-top: 8px; }
+  .vp-drop.vp-over { border-color: var(--accent, #6cc4ff); background: rgba(108, 196, 255, 0.06); }
+  .vp-drop label { display: block; margin-top: 8px; }
+  .vp-drop .vp-pick { display: inline-block; margin: 0 8px 0 0; background: var(--accent); color: #0b0f17; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+</style>
 <script src="/js/version-patches.js"></script>
 <% } %>
 

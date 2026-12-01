@@ -98,9 +98,14 @@ Con el editor activo (`EDITOR_ENABLED=1`), el panel de admin tiene la sección
   pisa la variable `MU_LAUNCHER_*` equivalente, y uno vacío deja la variable.
   `mu-patch watch` lo relee en cada pasada, así que no hace falta recrear el
   contenedor.
-- Crea las carpetas `DDMMAAAA-N` y sube los archivos (un `update.zip`, una
-  carpeta con la estructura del cliente o archivos sueltos a la raíz). El server
-  los publica solo, igual que si los copiaras a mano.
+- Crea las carpetas `DDMMAAAA-N` y sube los archivos: se pueden arrastrar o
+  elegir archivos sueltos, carpetas con la estructura del cliente y comprimidos
+  (`.zip`, `.rar`, `.7z`, `.tar.gz`), todo junto o de a partes. Los comprimidos
+  se descomprimen en el parche (con bsdtar, en `mu-editor`); si traen todo
+  adentro de una carpeta que no es del cliente (`MiParche/Data/...`), esa
+  carpeta se saca. Los archivos sueltos van a la raíz del cliente o a la
+  subcarpeta que se indique. El server los publica solo, igual que si los
+  copiaras a mano.
 
 Lo que hizo la última pasada de `watch` queda en `published/status.json` (no se
 sirve en `/updates/`); el panel lo muestra. Las subidas tienen un tope de 1 GB

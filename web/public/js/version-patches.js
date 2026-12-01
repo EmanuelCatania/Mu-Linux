@@ -183,15 +183,18 @@
           <button type="button" class="link-button" data-delete-folder="${esc(folder.name)}">Borrar parche</button>
         </div>
         <ul class="list">${files || H`<li><span class="muted">Carpeta vacía: subí archivos.</span></li>`}</ul>
-        <div class="actions vp-upload">
-          <label class="button-link">Subir zip (update.zip)
-            <input type="file" accept=".zip" data-upload="zip" hidden />
-          </label>
-          <label class="button-link">Subir carpeta con la estructura del cliente
-            <input type="file" webkitdirectory directory multiple data-upload="dir" hidden />
-          </label>
-          <label class="button-link">Subir archivos a la raíz (main.exe…)
-            <input type="file" multiple data-upload="files" hidden />
+        <div class="vp-drop">
+          <p>Arrastrá acá archivos, carpetas o comprimidos (.zip, .rar, .7z, .tar.gz). Los comprimidos se descomprimen en el parche.</p>
+          <div class="actions">
+            <label class="vp-pick">Elegir archivos o comprimidos
+              <input type="file" multiple data-upload="files" hidden />
+            </label>
+            <label class="vp-pick">Elegir una carpeta
+              <input type="file" webkitdirectory directory multiple data-upload="dir" hidden />
+            </label>
+          </div>
+          <label>Subcarpeta del cliente donde van (opcional)
+            <input type="text" class="vp-dest" placeholder="Vacío: la raíz del cliente (donde está main.exe). Ej: Data/Item" />
           </label>
         </div>
         <div class="vp-progress muted"></div>
@@ -206,7 +209,7 @@
           <h3>Parches</h3>
           <button type="button" class="vp-new">Nuevo parche</button>
         </div>
-        <p class="muted">Cada parche es una carpeta con los archivos que cambian. Podés subir un zip con todo o una carpeta con la misma estructura que el cliente (main.exe en la raíz, Data/…). El primer parche tiene que traer el main.exe. Los .toml de Content/ no van en los parches. Cuando una carpeta deja de cambiar, el server la publica sola en menos de un minuto.</p>
+        <p class="muted">Cada parche es una carpeta con los archivos que cambian, con la misma estructura que el cliente (main.exe en la raíz, Data/…). Podés subir comprimidos (zip, rar, 7z), carpetas o archivos sueltos, todo junto o de a partes. El primer parche tiene que traer el main.exe. Los .toml de Content/ no van en los parches. Cuando una carpeta deja de cambiar, el server la publica sola en menos de un minuto.</p>
         ${p.folders.length ? p.folders.slice().reverse().map(renderFolder).join('') : H`<p class="muted">No hay parches.</p>`}
         ${p.ignored && p.ignored.length ? `<div class="alert warning">${esc(T('Carpetas con nombre inválido (se ignoran): {list}', { list: p.ignored.join(', ') }))}</div>` : ''}
       </div>`;
@@ -240,44 +243,156 @@
   }
 
   // ── Subidas ─────────────────────────────────────────────────────────────────
-  async function upload(folder, items, progress) {
+  const ARCHIVE = /\.(zip|rar|7z|tar|tgz|tar\.gz|tar\.bz2|tar\.xz)$/i;
+  // Carpetas que ya son del cliente: si el usuario sube "Data", va como Data/…;
+  // cualquier otra carpeta de arriba se toma como envoltorio y se saca.
+  const CLIENT_ROOTS = ['data', 'content', 'launcher', 'system', 'user', 'music'];
+
+  function cleanDest(value) {
+    return String(value || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim();
+  }
+
+  function joinPath(dest, rel) {
+    return dest ? `${dest}/${rel}` : rel;
+  }
+
+  // Ruta dentro de una carpeta elegida o arrastrada: "MiParche/Data/x" -> "Data/x".
+  function folderRelative(parts) {
+    if (parts.length > 1 && !CLIENT_ROOTS.includes(parts[0].toLowerCase())) return parts.slice(1).join('/');
+    return parts.join('/');
+  }
+
+  async function upload(folder, items, dest, progress) {
     busy = true;
+    const skipped = [];
+    let files = 0;
     try {
-      let done = 0;
+      let n = 0;
       for (const item of items) {
-        progress.textContent = T('Subiendo {name} ({n} de {total})…', { name: item.path, n: done + 1, total: items.length });
-        const query = new URLSearchParams({ folder, path: item.path });
-        await api('PUT', `${API}/file?${query}`, item.file, { 'Content-Type': 'application/octet-stream' });
-        done += 1;
+        n += 1;
+        progress.textContent = T('Subiendo {name} ({n} de {total})…', { name: item.archive ? item.file.name : item.path, n, total: items.length });
+        if (item.archive) {
+          progress.textContent = T('Subiendo y descomprimiendo {name} ({n} de {total})…', { name: item.file.name, n, total: items.length });
+          const query = new URLSearchParams({ folder, name: item.file.name, dest });
+          const data = await api('PUT', `${API}/archive?${query}`, item.file, { 'Content-Type': 'application/octet-stream' });
+          files += (data.files || []).length;
+          skipped.push(...(data.skipped || []));
+        } else {
+          const query = new URLSearchParams({ folder, path: item.path });
+          await api('PUT', `${API}/file?${query}`, item.file, { 'Content-Type': 'application/octet-stream' });
+          files += 1;
+        }
       }
-      message(T('Listo: {n} archivos subidos. El server los publica en menos de un minuto.', { n: done }), 'success');
+      let text = T('Listo: {n} archivos en el parche. El server los publica en menos de un minuto.', { n: files });
+      if (skipped.length) text += ` ${T('Se descartaron {n} (enlaces o rutas no válidas): {list}', { n: skipped.length, list: skipped.slice(0, 5).join(', ') })}`;
+      message(text, 'success');
     } finally {
       busy = false;
+      progress.textContent = '';
     }
   }
 
-  function itemsFrom(input) {
-    const files = Array.from(input.files || []);
-    if (input.dataset.upload === 'zip') return files.slice(0, 1).map((file) => ({ file, path: 'update.zip' }));
-    if (input.dataset.upload === 'dir') {
-      // webkitRelativePath trae la carpeta elegida adelante: se saca.
-      return files.map((file) => ({ file, path: file.webkitRelativePath.split('/').slice(1).join('/') || file.name }));
+  // Archivos elegidos sueltos: los comprimidos se descomprimen, el resto va a dest.
+  function looseItems(files, dest) {
+    return files.map((file) => (ARCHIVE.test(file.name)
+      ? { file, archive: true }
+      : { file, path: joinPath(dest, file.name) }));
+  }
+
+  function folderItems(files, dest) {
+    return files
+      .map((file) => ({ file, path: joinPath(dest, folderRelative(file.webkitRelativePath.split('/'))) }))
+      .filter((i) => i.path);
+  }
+
+  // Lo que se arrastra puede traer carpetas: se recorren con la API de entradas.
+  function readEntry(entry, prefix) {
+    return new Promise((resolve) => {
+      if (entry.isFile) {
+        entry.file((file) => resolve([{ file, parts: [...prefix, entry.name] }]), () => resolve([]));
+        return;
+      }
+      const reader = entry.createReader();
+      const all = [];
+      const next = () => reader.readEntries(async (batch) => {
+        if (!batch.length) {
+          const nested = await Promise.all(all.map((e) => readEntry(e, [...prefix, entry.name])));
+          resolve(nested.flat());
+          return;
+        }
+        all.push(...batch);
+        next();
+      }, () => resolve([]));
+      next();
+    });
+  }
+
+  async function droppedItems(dataTransfer, dest) {
+    const entries = Array.from(dataTransfer.items || [])
+      .map((item) => (item.webkitGetAsEntry ? item.webkitGetAsEntry() : null))
+      .filter(Boolean);
+    if (!entries.length) return looseItems(Array.from(dataTransfer.files || []), dest);
+    const items = [];
+    for (const entry of entries) {
+      if (entry.isFile) {
+        const [one] = await readEntry(entry, []);
+        if (one) items.push(...looseItems([one.file], dest));
+      } else {
+        for (const found of await readEntry(entry, [])) {
+          const rel = folderRelative(found.parts);
+          if (rel) items.push({ file: found.file, path: joinPath(dest, rel) });
+        }
+      }
     }
-    return files.map((file) => ({ file, path: file.name }));
+    return items;
+  }
+
+  async function runUpload(box, items) {
+    if (!box || !items.length) return;
+    try {
+      await upload(box.dataset.folder, items, cleanDest(box.querySelector('.vp-dest').value), box.querySelector('.vp-progress'));
+    } catch (err) {
+      message(err.message);
+    }
+    await load();
   }
 
   root.addEventListener('change', async (event) => {
     const input = event.target;
     if (!input.matches('input[data-upload]')) return;
     const box = input.closest('.vp-folder');
-    const items = itemsFrom(input).filter((i) => i.path);
-    if (!box || !items.length) return;
-    try {
-      await upload(box.dataset.folder, items, box.querySelector('.vp-progress'));
-    } catch (err) {
-      message(err.message);
-    }
-    await load();
+    const dest = cleanDest(box.querySelector('.vp-dest').value);
+    const files = Array.from(input.files || []);
+    await runUpload(box, input.dataset.upload === 'dir' ? folderItems(files, dest) : looseItems(files, dest));
+  });
+
+  root.addEventListener('dragover', (event) => {
+    const drop = event.target.closest('.vp-drop');
+    if (!drop) return;
+    event.preventDefault();
+    drop.classList.add('vp-over');
+  });
+
+  root.addEventListener('dragleave', (event) => {
+    const drop = event.target.closest('.vp-drop');
+    if (drop && !drop.contains(event.relatedTarget)) drop.classList.remove('vp-over');
+  });
+
+  root.addEventListener('drop', async (event) => {
+    const drop = event.target.closest('.vp-drop');
+    if (!drop) return;
+    event.preventDefault();
+    drop.classList.remove('vp-over');
+    const box = drop.closest('.vp-folder');
+    await runUpload(box, await droppedItems(event.dataTransfer, cleanDest(box.querySelector('.vp-dest').value)));
+  });
+
+  // Escribir en la subcarpeta no tiene que cortarse con el refresco automático.
+  root.addEventListener('focusin', (event) => {
+    if (event.target.matches('.vp-dest')) busy = true;
+  });
+  root.addEventListener('focusout', (event) => {
+    if (event.target.matches('.vp-dest')) busy = false;
   });
 
   root.addEventListener('click', async (event) => {

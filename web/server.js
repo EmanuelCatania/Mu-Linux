@@ -2123,6 +2123,22 @@ app.put('/admin/server-editor/api/version-patches/file', requireAdmin, requireAd
   }
 });
 
+// Un zip, rar, 7z o tar: el editor lo descomprime dentro de la carpeta del parche.
+app.put('/admin/server-editor/api/version-patches/archive', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const query = new URLSearchParams({
+      folder: String(req.query.folder || ''),
+      name: String(req.query.name || ''),
+      dest: String(req.query.dest || '')
+    });
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
+    return res.json(await editorRaw('PUT', `/api/patches/archive?${query}`, { headers, body: req, duplex: 'half' }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
 // Recetas del Chaos agregadas (Data/ChaosMix/Recipes.toml, ver
 // lib/chaos-recipes.js). Sin el archivo no hay recetas: se crea al guardar.
 async function readChaosRecipes() {
