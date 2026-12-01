@@ -12,6 +12,7 @@
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
+#include "platform/StdFile.h"
 #endif
 namespace Platform {
 namespace {
@@ -128,14 +129,14 @@ public:
                 if (!resolved.empty()) {
                     // Si la bajada falló (web) el archivo está vacío: mejor "no está".
                     if (!WebFiles::Ensure(resolved.string())) return nullptr;
-                    return std::fopen(resolved.string().c_str(), mode);
+                    return Platform::OpenFile(resolved.string().c_str(), mode);
                 }
             }
         }
         const auto resolved = Resolve(path, write);
         if (resolved.empty()) return nullptr;
         if (!write && !WebFiles::Ensure(resolved.string())) return nullptr;
-        return std::fopen(resolved.string().c_str(), mode);
+        return Platform::OpenFile(resolved.string().c_str(), mode);
     }
     bool EnsureDirectory(const char* path) override {
 #ifdef _WIN32

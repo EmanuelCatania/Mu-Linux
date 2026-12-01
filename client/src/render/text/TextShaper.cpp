@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <map>
 #include <unordered_map>
+#include "platform/StdFile.h"
 
 namespace TextEngine {
 namespace {
@@ -56,8 +57,8 @@ const std::vector<std::string>& SystemFallbackFonts()
         std::vector<std::string> result;
         std::error_code error;
 #ifdef _WIN32
-        const char* windows = std::getenv("WINDIR");
-        const std::filesystem::path dir = std::filesystem::path(windows && *windows ? windows : "C:\\Windows") / "Fonts";
+        const std::string windows = Platform::GetEnv("WINDIR");
+        const std::filesystem::path dir = std::filesystem::path(!windows.empty() ? windows : std::string("C:\\Windows")) / "Fonts";
         static const char* const names[] = {
             "segoeui.ttf", "msyh.ttc", "msjh.ttc", "YuGothR.ttc", "meiryo.ttc", "msgothic.ttc",
             "malgun.ttf", "Nirmala.ttc", "Nirmala.ttf", "mangal.ttf", "LeelawUI.ttf", "ebrima.ttf", "seguihis.ttf",
@@ -123,8 +124,8 @@ bool IsEmoji(char32_t cp)
 std::string ColorEmojiPath()
 {
 #ifdef _WIN32
-    const char* windows = std::getenv("WINDIR");
-    return (std::filesystem::path(windows && *windows ? windows : "C:\\Windows") / "Fonts" / "seguiemj.ttf").string();
+    const std::string windows = Platform::GetEnv("WINDIR");
+    return (std::filesystem::path(!windows.empty() ? windows : std::string("C:\\Windows")) / "Fonts" / "seguiemj.ttf").string();
 #else
     std::vector<std::filesystem::path> candidates = {
         "/usr/share/fonts/noto/NotoColorEmoji.ttf",
@@ -205,9 +206,9 @@ void FontStack::LoadFallbacks()
     std::filesystem::path base;
     if (!fallbackDirectory.empty()) base = fallbackDirectory;
     else {
-        const char* root = std::getenv("MU_ASSET_ROOT");
+        const std::string root = Platform::GetEnv("MU_ASSET_ROOT");
         // Sin raíz de assets es la ruta lógica (pasa por las capas: System/Font).
-        base = root && *root ? std::filesystem::path(root) / "System/Font" : std::filesystem::path("Data/Font");
+        base = !root.empty() ? std::filesystem::path(root) / "System/Font" : std::filesystem::path("Data/Font");
     }
     std::map<std::string, std::map<std::string, std::string>> families; // familia -> estilo -> archivo
     // Por las capas: un pack o el server pueden traer o reemplazar respaldos.
