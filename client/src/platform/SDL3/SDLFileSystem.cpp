@@ -10,9 +10,9 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "platform/StdFile.h"
 #ifdef _WIN32
 #include <windows.h>
-#include "platform/StdFile.h"
 #endif
 namespace Platform {
 namespace {
