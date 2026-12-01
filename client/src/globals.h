@@ -59,7 +59,6 @@ extern float   ChatListBox_TabButtonsY;       // DAT_005590b4 — Y de los tres
 extern float   ChatListBox_TabButtonSpacing;  // DAT_005590b8 — separación horizontal
 extern BYTE    Version[5]; // IDA: Version (0x0055961C)
 extern BYTE    Serial[16]; // IDA: Serial (0x00559624)
-extern DWORD   PacketXorKey3; // IDA: PacketXorKey3 (0x00559678)
 extern char    DAT_005597a0;    // PathFinder debug string (first char; take &)
 extern DWORD   DAT_005597c4;
 extern float  _DAT_005597c8;   // LOD scale: 1.0/1.2/1.4
@@ -1420,7 +1419,23 @@ extern DWORD   DAT_07ea9844;
 // vista desde el ancla +0xE8. Como array propio, los campos con índice negativo
 // del slot 0 caían 0xE8 bytes antes y pisaban g_PhysicsManager.
 extern float   _DAT_00590af0;
-extern DWORD   g_PhysicsManager[4];   // IDA: g_PhysicsManager (0x083A4338)
+// IDA: CPhysicsManager.  En el binario son 16 bytes (vtable, cantidad, cabeza,
+// cola) con nodos de 0xC bytes (+0 objeto, +4 anterior, +8 siguiente).  Acá
+// los campos son de tamaño puntero para que la lista sirva también en x64.
+struct PhysicsListNode {
+    void*            Object;
+    PhysicsListNode* Prev;
+    PhysicsListNode* Next;
+};
+struct PhysicsManagerState {
+    void*            VTable;
+    intptr_t         Count;
+    PhysicsListNode* Head;
+    PhysicsListNode* Tail;
+};
+// Array de un elemento: decae a puntero, así los callers que pasan
+// g_PhysicsManager a un parámetro void* no cambian.
+extern PhysicsManagerState g_PhysicsManager[1];   // IDA: g_PhysicsManager (0x083A4338)
 extern float   DAT_00590af4;   // 3D sound sin component (updated by Sound_UpdateChannel3D_Tick)
 extern float   DAT_00590af8;   // 3D sound cos component (updated by Sound_UpdateChannel3D_Tick)
 extern float   DAT_00590afc;   // cloth wind Z

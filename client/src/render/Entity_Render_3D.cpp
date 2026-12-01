@@ -282,7 +282,7 @@ void Tarkan(void* model, intptr_t o, short type)
         position[2] = *(float *)(o + 0x18);
         position[1] = (float)dy + *(float *)(o + 0x14);
         Particle_Spawn(BITMAP_SMOKE, position, ObjectAngle(o), ObjectLight(o), 4, *(float *)(o + 0xc) * 0.5f, 0);
-        CreateEffect((rand() & 1) + 0xc5, ObjectPosition(o), ObjectAngle(o), ObjectLight(o), 0, 0, (float *)0xffffffff, 0, 0);
+        CreateEffect((rand() & 1) + 0xc5, ObjectPosition(o), ObjectAngle(o), ObjectLight(o), 0, 0, (float *)(intptr_t)-1, 0, 0);
         break;
     }
     }

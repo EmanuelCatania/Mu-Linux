@@ -55,7 +55,7 @@ enum EventState { Blank, Stand, Open, Start }; // server EventTimeManager.h
 
 bool Inside(int x, int y, int w, int h)
 {
-    return MouseX >= x && MouseX < x + w && MouseY >= y && MouseY < y + h;
+    return MouseX >= (DWORD)x && MouseX < (DWORD)(x + w) && MouseY >= (DWORD)y && MouseY < (DWORD)(y + h);
 }
 int PhysicalWidth(int width) { return (int)(width * gWindow.GetWidth() / 640); }
 // Recuadro negro translúcido, como el fondo del menú M (MoveList).

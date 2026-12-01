@@ -49,7 +49,7 @@ int __stdcall MoveHeavenThunder(void) {
     // La NUBE: efecto 182 en la posicion del heroe (no en Position).
     memset(Angle, 0, sizeof(Angle));
     CreateEffect(182, (float *)(Hero + 16), Angle, Light,
-                  (float *)0, (float *)0, (float *)0xffffffff, (float *)0, 0);
+                  (float *)0, (float *)0, (float *)(intptr_t)-1, (float *)0, 0);
 
     if (DAT_083a3fec) objectCount = rand() % (int)DAT_083a3fec;
 
@@ -587,41 +587,21 @@ void __cdecl FUN_004fdc00(OBJECT* object)
   float *v7; // edi
   double v8; // st7
   double v9; // st7
-  double v10; // st7
-  long double v11; // st7
-  long double v12; // st7
-  short v13; // cx
-  double v14; // st6
-  double v15; // st4
-  long double v16; // st7
-  int v17; // eax
-  bool v18; // zf
-  signed int v19; // eax
-  int v20; // eax
-  double v21; // st7
-  long double v22; // st7
-  long double v23; // st7
-  double v24; // st7
-  double v25; // st7
-  long double v26; // st7
-  int v27; // eax
   float xf; // [esp+0h] [ebp-40h]
   float yf; // [esp+4h] [ebp-3Ch]
-  float v30[3]; // [esp+28h] [ebp-18h] BYREF
   float Light[3]; // [esp+34h] [ebp-Ch] BYREF
   float oa; // [esp+44h] [ebp+4h]
-  float ob; // [esp+44h] [ebp+4h]
 
   if ( gMapManager.GetCurrentMap() == MAP_DEVIL_SQUARE1 )
   {
     if ( (std::int64_t)WorldTime % 4000 < 1000 && !(rand() % 100) )
     {
       v1 = (double)(rand() % 12 + 4) * 0.1;
-      Light[0] = v1 * 0.2;
-      Light[1] = v1 * 0.30000001;
-      Light[2] = v1 * 0.5;
-      yf = (double)(rand() % 1200) + *(float *)(Hero + 20) - 600.0;
-      xf = (double)(rand() % 1200) + *(float *)(Hero + 16) - 600.0;
+      Light[0] = (float)(v1 * 0.2);
+      Light[1] = (float)(v1 * 0.30000001);
+      Light[2] = (float)(v1 * 0.5);
+      yf = (float)((double)(rand() % 1200) + *(float *)(Hero + 20) - 600.0);
+      xf = (float)((double)(rand() % 1200) + *(float *)(Hero + 16) - 600.0);
       AddTerrainLight(xf, yf, (float*)Light, 12, (float*)PrimaryTerrainLight[0]);
     }
     PlayBuffer(1, 0, 1);
@@ -668,7 +648,7 @@ LABEL_22:
   oa = *(float *)(o + 204);
   if ( gMapManager.GetCurrentMap() == MAP_TARKAN && *(WORD *)(o + 2) == 8 )
   {
-    oa = oa * 4.0;
+    oa = (float)(oa * 4.0);
   }
   v6 = (float *)(o + 28);
   v7 = (float *)(o + 16);
@@ -697,16 +677,16 @@ LABEL_22:
           {
             v8 = (double)CurrentCameraCount * 0.0020000001;
           }
-          *(float *)(o + 232) = v8;
-          *(float *)(o + 236) = v8;
-          *(float *)(o + 240) = v8;
-          *(float *)(o + 104) = v8;
+          *(float *)(o + 232) = (float)v8;
+          *(float *)(o + 236) = (float)v8;
+          *(float *)(o + 240) = (float)v8;
+          *(float *)(o + 104) = (float)v8;
         }
         goto LABEL_38;
       }
       v9 = (double)((std::int64_t)WorldTime % 4000);
     }
-    *(float *)(o + 112) = -(v9 * 0.00025000001);
+    *(float *)(o + 112) = (float)(-(v9 * 0.00025000001));
   }
 LABEL_38:
   // El resto (por mapa y tipo de objeto) vive en WorldObject_Behavior.cpp.

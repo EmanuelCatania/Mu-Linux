@@ -50,6 +50,12 @@ constexpr IntOption kEnableMusic{ "Sound", "EnableMusic", 0, 1, 1 };
 constexpr IntOption kSoundLevel{ "Sound", "SoundLevel", 0, 9, 8 };
 constexpr IntOption kMusicLevel{ "Sound", "MusicLevel", 0, 9, 6 };
 
+// [Input] ControlMode: 0 automático (táctil si la página web detectó pantalla
+// táctil; si no, mouse y teclado con el mando habilitado), 1 clásico (mouse y
+// teclado, el mando no se lee), 2 joystick (interfaz clásica + mando), 3
+// táctil (interfaz táctil de la página + mando; sólo en el cliente web).
+constexpr IntOption kControlMode{ "Input", "ControlMode", 0, 3, 0 };
+
 // [MiniMap] (defaults del DLL)
 constexpr IntOption kMiniMapAlpha{ "MiniMap", "Alpha", 3, 10, 10 };
 constexpr IntOption kMiniMapZoom{ "MiniMap", "ZoomLevel", 0, 6, 0 };
@@ -61,7 +67,8 @@ constexpr IntOption kColorEmoji{ "Font", "ColorEmoji", 0, 1, 1 };
 
 // [Window] Resolution: índice en esta tabla.  Los cuatro primeros coinciden con
 // los del registro del 0.97k; el 4 no (ahí era 1600x1200).  Misma tabla que
-// CWindow::iResolutionValues del DLL, más 3440x1440 al final.
+// CWindow::iResolutionValues del DLL, más 3440x1440, 1280x800 (Steam Deck) y
+// 1920x1200 al final, para no mover los índices guardados.
 struct Resolution
 {
 	unsigned width;
@@ -70,7 +77,7 @@ struct Resolution
 constexpr Resolution kResolutions[] = {
 	{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 1024 },
 	{ 1280, 720 }, { 1366, 768 }, { 1600, 900 }, { 1920, 1080 },
-	{ 3440, 1440 },
+	{ 3440, 1440 }, { 1280, 800 }, { 1920, 1200 },
 };
 constexpr int kResolutionCount = static_cast<int>(sizeof(kResolutions) / sizeof(kResolutions[0]));
 constexpr IntOption kResolution{ "Window", "Resolution", 0, kResolutionCount - 1, 3 };

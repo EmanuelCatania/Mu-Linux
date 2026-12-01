@@ -493,7 +493,6 @@ void Render_Scene3D(void)
         if (now - s_lastR3 > 1000) {
             s_lastR3 = now;
             BYTE* hero = (BYTE*)Hero;
-            char b[300];
             float hx = hero ? *(float*)(hero + 0x10) : 0.0f;
             float hy = hero ? *(float*)(hero + 0x14) : 0.0f;
             float hz = hero ? *(float*)(hero + 0x18) : 0.0f;

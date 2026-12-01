@@ -17,12 +17,13 @@
 #include <cstddef>
 #include "platform/IFileSystem.h"
 #include "platform/Text.h"
+#include "platform/StdFile.h"
 
 namespace Platform {
 
 inline const char* UserDir()
 {
-    static const char* const dir = std::getenv("MU_CLIENT_ROOT") ? "" : "User/";
+    static const char* const dir = Platform::GetEnv("MU_CLIENT_ROOT").empty() ? "User/" : "";
     return dir;
 }
 
@@ -44,7 +45,7 @@ inline const char* UserMacroPath()
 namespace UserPathDetail {
 inline bool FileExists(const char* path)
 {
-    FILE* f = std::fopen(path, "rb");
+    FILE* f = Platform::OpenFile(path, "rb");
     if (!f) return false;
     std::fclose(f);
     return true;
@@ -53,9 +54,9 @@ inline bool FileExists(const char* path)
 inline void CopyIfMissing(const char* from, const char* to)
 {
     if (FileExists(to)) return;
-    FILE* in = std::fopen(from, "rb");
+    FILE* in = Platform::OpenFile(from, "rb");
     if (!in) return;
-    FILE* out = std::fopen(to, "wb");
+    FILE* out = Platform::OpenFile(to, "wb");
     if (out) {
         char buffer[8192];
         std::size_t n;

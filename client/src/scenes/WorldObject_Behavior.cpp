@@ -58,7 +58,7 @@ void EmitSceneFlames(char* object, const SceneFlamePreset& preset)
         WorldObject_EmitFireSmoke(preset.Variant, AsObject(object), offset[0], offset[1], offset[2]);
     }
     if (preset.RandomAlpha)
-        *(float*)(object + 104) = (double)(rand() % 6 + 4) * 0.1;
+        *(float*)(object + 104) = (float)((double)(rand() % 6 + 4) * 0.1);
     if (preset.HideMesh)
         *(int*)(object + 88) = -2;
 }
@@ -163,11 +163,11 @@ void ApplySimple(std::uintptr_t o, const SimpleObject& row)
     if (row.HideMesh)
         *(DWORD *)(o + 88) = -2;
     if (row.LightMod)
-        *(float *)(o + 104) = (double)(rand() % row.LightMod + row.LightAdd) * 0.1;
+        *(float *)(o + 104) = (float)((double)(rand() % row.LightMod + row.LightAdd) * 0.1);
     for (const Scroll& s : row.Scrolls) {
         if (!s.Field) continue;
         const std::int64_t t = s.NegateFirst ? -(std::int64_t)WorldTime : (std::int64_t)WorldTime;
-        *(float *)(o + s.Field) = (double)(t % s.Period) * s.Step;
+        *(float *)(o + s.Field) = (float)((double)(t % s.Period) * s.Step);
     }
 }
 
@@ -215,32 +215,32 @@ void DeviasDoor(std::uintptr_t o)
     const double dy = *(float *)(Hero + 20) - *(float *)(o + 56);
     const double dx = *(float *)(Hero + 16) - *(float *)(o + 52);
     const long double distance = sqrt(dy * dy + dx * dx);
-    const float ob = distance;
+    const float ob = (float)distance;
     if (distance >= 200.0) {
         *(float *)(o + 36) = TurnAngle2(*(float *)(o + 36), *(float *)(o + 48), 10.0);
-        *position = (*(float *)(o + 52) - *position) * 0.2 + *position;
-        *(float *)(o + 20) = (*(float *)(o + 56) - *(float *)(o + 20)) * 0.2 + *(float *)(o + 20);
+        *position = (float)((*(float *)(o + 52) - *position) * 0.2 + *position);
+        *(float *)(o + 20) = (float)((*(float *)(o + 56) - *(float *)(o + 20)) * 0.2 + *(float *)(o + 20));
     } else if (type == 86) {
         // Puerta corrediza: se desplaza según su orientación (90/270/0/180 grados).
         if (*(DWORD *)(o + 36) == 1119092736)
-            *(float *)(o + 20) = 200.0 - ob + 200.0 - ob + *(float *)(o + 56);
+            *(float *)(o + 20) = (float)(200.0 - ob + 200.0 - ob + *(float *)(o + 56));
         if (*(DWORD *)(o + 36) == 1132920832)
-            *(float *)(o + 20) = *(float *)(o + 56) - (200.0 - ob + 200.0 - ob);
+            *(float *)(o + 20) = (float)(*(float *)(o + 56) - (200.0 - ob + 200.0 - ob));
         if (*(float *)(o + 36) == 0.0)
-            *position = 200.0 - ob + 200.0 - ob + *(float *)(o + 52);
+            *position = (float)(200.0 - ob + 200.0 - ob + *(float *)(o + 52));
         if (*(DWORD *)(o + 36) == 1127481344)
-            *position = *(float *)(o + 52) - (200.0 - ob + 200.0 - ob);
+            *position = (float)(*(float *)(o + 52) - (200.0 - ob + 200.0 - ob));
         PlayBuffer(18, 0, 0);
     } else {
         // Puerta de bisagra: gira según su orientación de reposo.
         if (*(DWORD *)(o + 48) == 1119092736)
-            *(float *)(o + 36) = 30.0 - (200.0 - ob) * 0.5;
+            *(float *)(o + 36) = (float)(30.0 - (200.0 - ob) * 0.5);
         if (*(DWORD *)(o + 48) == 1132920832)
-            *(float *)(o + 36) = (200.0 - ob) * 0.5 + 330.0;
+            *(float *)(o + 36) = (float)((200.0 - ob) * 0.5 + 330.0);
         if (*(float *)(o + 48) == 0.0)
-            *(float *)(o + 36) = 300.0 - (200.0 - ob) * 0.5;
+            *(float *)(o + 36) = (float)(300.0 - (200.0 - ob) * 0.5);
         if (*(DWORD *)(o + 48) == 1127481344)
-            *(float *)(o + 36) = (200.0 - ob) * 0.5 + 240.0;
+            *(float *)(o + 36) = (float)((200.0 - ob) * 0.5 + 240.0);
         PlayBuffer(17, 0, 0);
     }
 }
@@ -262,7 +262,7 @@ void AtlansBubbles(std::uintptr_t o)
 {
     const double counter = *(float *)(o + 128) + 0.1;
     *(DWORD *)(o + 88) = -2;
-    *(float *)(o + 128) = counter;
+    *(float *)(o + 128) = (float)counter;
     if (counter > 10.0)
         *(DWORD *)(o + 128) = 0;
     if (*(float *)(o + 128) > 5.0)
@@ -273,7 +273,7 @@ void AtlansBubbles(std::uintptr_t o)
 void TarkanPulseLamp(std::uintptr_t o)
 {
     const long double v = sin(WorldTime * 0.0020000001) * 0.34999999 + 0.64999998;
-    *(float *)(o + 104) = v;
+    *(float *)(o + 104) = (float)v;
     TerrainGlow(o, (float)v, (float)v, (float)v, 3);
 }
 
@@ -282,7 +282,7 @@ void TarkanTorch(std::uintptr_t o)
 {
     const double t = *(float *)(o + 36) * 100.0 + WorldTime;
     const long double v = sin(t * 0.0020000001) * 0.34999999 + 0.64999998;
-    *(float *)(o + 104) = v;
+    *(float *)(o + 104) = (float)v;
     TerrainGlow(o, (float)v, (float)(v * 0.60000002), (float)(v * 0.2), 3);
 }
 
@@ -347,11 +347,11 @@ void WorldObject_PerMapTick(std::uintptr_t o)
     case MAP_ATLANS:
         switch (type) {
         case 0x16: AtlansBubbles(o); break;
-        case 0x17: *(float *)(o + 104) = sin(WorldTime * 0.0020000001) * 0.30000001 + 0.5; break;
-        case 0x20: case 0x22: *(float *)(o + 104) = (sin(WorldTime * 0.0040000002) + 1.0) * 0.5; break;
+        case 0x17: *(float *)(o + 104) = (float)(sin(WorldTime * 0.0020000001) * 0.30000001 + 0.5); break;
+        case 0x20: case 0x22: *(float *)(o + 104) = (float)((sin(WorldTime * 0.0040000002) + 1.0) * 0.5); break;
         case 0x28:
             *(DWORD *)(o + 204) = 1028443341;   // 0.05f: velocidad de la animación
-            *(float *)(o + 104) = sin(WorldTime * 0.0040000002) * 0.30000001 + 0.5;
+            *(float *)(o + 104) = (float)(sin(WorldTime * 0.0040000002) * 0.30000001 + 0.5);
             break;
         }
         break;

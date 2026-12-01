@@ -19,6 +19,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cctype>
+#include "platform/StdFile.h"
 
 namespace Platform {
 namespace {
@@ -525,8 +526,10 @@ const InstalledFontTable& InstalledFonts()
         InstalledFontTable result;
         std::vector<std::filesystem::path> roots;
 #ifdef _WIN32
-        if (const char* root = std::getenv("WINDIR")) roots.emplace_back(std::filesystem::path(root) / "Fonts");
-        if (const char* root = std::getenv("LOCALAPPDATA")) roots.emplace_back(std::filesystem::path(root) / "Microsoft/Windows/Fonts");
+        const std::string windir = Platform::GetEnv("WINDIR");
+        if (!windir.empty()) roots.emplace_back(std::filesystem::path(windir) / "Fonts");
+        const std::string local = Platform::GetEnv("LOCALAPPDATA");
+        if (!local.empty()) roots.emplace_back(std::filesystem::path(local) / "Microsoft/Windows/Fonts");
 #else
         roots.emplace_back("/usr/share/fonts");
         roots.emplace_back("/usr/local/share/fonts");
@@ -654,7 +657,8 @@ bool SDLFont::LoadFamily(const char* family, bool bold, bool italic, int height,
     const bool fallback = !loaded;
     if (fallback) syntheticBold = false;
     if (fallback) {
-        const char* root = assetRoot && *assetRoot ? assetRoot : std::getenv("MU_ASSET_ROOT");
+        const std::string envRoot = Platform::GetEnv("MU_ASSET_ROOT");
+        const char* root = assetRoot && *assetRoot ? assetRoot : envRoot.c_str();
         // Igual que el resto de los assets: relativo a la carpeta del cliente.
         std::filesystem::path base = root && *root ? std::filesystem::path(root) : std::filesystem::path();
         const char* style = bold ? (italic ? "BoldItalic" : "Bold") : (italic ? "Italic" : "Regular");

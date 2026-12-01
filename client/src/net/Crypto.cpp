@@ -129,22 +129,6 @@ void __cdecl Packet_EncryptDword(void *param_1_v,void *param_2_v)
   return;
 }
 
-// Buffer_XorKey3 — Buffer_XorKey3
-// Aplica XOR a cada byte de param_1[0..param_2-1] con PacketXorKey3[i % 3].
-void __cdecl Buffer_XorKey3(int param_1,int param_2)
-{
-  intptr_t iVar1;
-
-  iVar1 = 0;
-  if (0 < param_2) {
-    do {
-      *(byte *)(iVar1 + param_1) = *(byte *)(iVar1 + param_1) ^ (&PacketXorKey3)[iVar1 % 3];
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < param_2);
-  }
-  return;
-}
-
 // Packet_EncryptBuffer — Packet_EncryptBuffer
 // Encrypts a 0x584-byte (1412-byte) buffer param_2 into param_1.
 // Allocates temp heap buffer, applies chain-XOR with key table (16 bytes),
@@ -261,20 +245,23 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
   // o capacity==0) no hace nada (anti-tamper, no es lógica de juego).
   // La tabla anti-tamper queda inerte: el slot 0 debe conservar la clave 0.
   return;
-  if (this_ == nullptr || *(int *)this_ == 0 || *(int *)((intptr_t)this_ + 0xc) == 0) return;
+  // Contexto con campos de tamaño puntero, igual que g_HashTableCtx:
+  // [0] vtable, [1] array de valores (uintptr_t), [2] array de claves (DWORD), [3] capacidad.
+  uintptr_t *ctx = (uintptr_t *)this_;
+  if (this_ == nullptr || ctx[0] == 0 || ctx[3] == 0) return;
   uVar1 = (**(code **)(*(intptr_t *)this_ + 3 * sizeof(void*)))(&param_2);
   abStack_8[0] = 0;
   abStack_8[1] = 0;
   abStack_8[2] = 0;
   abStack_8[3] = 0;
   uVar9 = 0;
-  if (*(int *)((intptr_t)this_ + 0xc) != 0) {
+  if (ctx[3] != 0) {
     do {
       iVar2 = 4;
       bVar7 = false;
       iVar3 = 0;
       bVar8 = true;
-      pbVar6 = (byte *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4);
+      pbVar6 = (byte *)((DWORD *)ctx[2] + uVar1);
       pbVar4 = (byte *)&param_1;
       pbVar5 = pbVar6;
       do {
@@ -289,8 +276,8 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
         iVar3 = (1 - (uint)bVar7) - (uint)(bVar7 != 0);
       }
       if (iVar3 == 0) {
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4) = unaff_retaddr;
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4) = param_1;
+        ((uintptr_t *)ctx[1])[uVar1] = (uintptr_t)unaff_retaddr;
+        ((DWORD *)ctx[2])[uVar1] = param_1;
         return;
       }
       iVar2 = 4;
@@ -310,13 +297,13 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
         iVar3 = (1 - (uint)bVar7) - (uint)(bVar7 != 0);
       }
       if (iVar3 == 0) {
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4) = unaff_retaddr;
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4) = param_1;
+        ((uintptr_t *)ctx[1])[uVar1] = (uintptr_t)unaff_retaddr;
+        ((DWORD *)ctx[2])[uVar1] = param_1;
         return;
       }
-      uVar1 = (uVar1 + 1) % *(uint *)((intptr_t)this_ + 0xc);
+      uVar1 = (uVar1 + 1) % (uint)ctx[3];
       uVar9 = uVar9 + 1;
-    } while (uVar9 < *(uint *)((intptr_t)this_ + 0xc));
+    } while (uVar9 < (uint)ctx[3]);
   }
   CErrorReport_Write(&DAT_055c9bf0,"Hash table full!!! Insert");
   return;
@@ -337,22 +324,25 @@ void* __cdecl HashTable_GetNode(void *this_,void *param_1_v)
   bool bVar7;
   bool bVar8;
   uint uVar9;
-  byte abStack_8 [4];
+  byte abStack_8 [4] = {0, 0, 0, 0};
   undefined4 local_4;
 
   local_4 = param_1;
   if (sizeof(void*) != 4) return (void*)0;
-  if (this_ == nullptr || *(int *)this_ == 0 || *(int *)((intptr_t)this_ + 0xc) == 0) return (void*)0;
+  // Contexto con campos de tamaño puntero, igual que g_HashTableCtx:
+  // [0] vtable, [1] array de valores (uintptr_t), [2] array de claves (DWORD), [3] capacidad.
+  uintptr_t *ctx = (uintptr_t *)this_;
+  if (this_ == nullptr || ctx[0] == 0 || ctx[3] == 0) return (void*)0;
   uVar1 = (**(code **)(*(intptr_t *)this_ + 3 * sizeof(void*)))(&param_1);
   uVar9 = 0;
   undefined4 stack0xfffffff4 = local_4;
-  if (*(int *)((intptr_t)this_ + 0xc) != 0) {
+  if (ctx[3] != 0) {
     do {
       iVar2 = 4;
       bVar7 = false;
       iVar3 = 0;
       bVar8 = true;
-      pbVar6 = (byte *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4);
+      pbVar6 = (byte *)((DWORD *)ctx[2] + uVar1);
       pbVar4 = (byte*)&stack0xfffffff4;
       pbVar5 = pbVar6;
       do {
@@ -389,11 +379,11 @@ void* __cdecl HashTable_GetNode(void *this_,void *param_1_v)
         if (uVar1 == 0xffffffff) {
           return (void*)0;
         }
-        return (void*)(uintptr_t)*(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4);
+        return (void*)((uintptr_t *)ctx[1])[uVar1];
       }
-      uVar1 = (uVar1 + 1) % *(uint *)((intptr_t)this_ + 0xc);
+      uVar1 = (uVar1 + 1) % (uint)ctx[3];
       uVar9 = uVar9 + 1;
-    } while (uVar9 < *(uint *)((intptr_t)this_ + 0xc));
+    } while (uVar9 < (uint)ctx[3]);
   }
   CErrorReport_Write(&DAT_055c9bf0,"Hash table full!!! GetIndex");
   return (void*)0;
@@ -850,16 +840,16 @@ void __cdecl SpringMesh_Create(void *widget, OBJECT* entity, int slot, int type,
 // instala: nadie despacha por ella.  CWsctlc::LogPrintOn es un nullsub.
 // IDA: sub_409AD0 (0x00409AD0); Ghidra: FUN_00409ad0
 void* __fastcall PhysicsManager_Construct(void* param_1) {
-    DWORD* This = (DWORD*)param_1;
-    DWORD* head = (DWORD*)operator new(0xC);
-    head[0] = 0; head[1] = 0; head[2] = 0;
-    DWORD* tail = (DWORD*)operator new(0xC);
-    tail[0] = 0; tail[1] = 0; tail[2] = 0;
-    This[2] = (DWORD)(uintptr_t)head;
-    This[3] = (DWORD)(uintptr_t)tail;
-    head[2] = (DWORD)(uintptr_t)tail;
-    tail[1] = (DWORD)(uintptr_t)head;
-    This[1] = 0;
+    // Los punteros viven en campos de tamaño puntero (ver PhysicsManagerState):
+    // guardarlos en DWORD los truncaba en x64.
+    PhysicsManagerState* This = static_cast<PhysicsManagerState*>(param_1);
+    PhysicsListNode* head = new PhysicsListNode{};
+    PhysicsListNode* tail = new PhysicsListNode{};
+    This->Head = head;
+    This->Tail = tail;
+    head->Next = tail;
+    tail->Prev = head;
+    This->Count = 0;
     return param_1;
 }
 
@@ -896,23 +886,26 @@ void __fastcall PhysicsManager_Clear(intptr_t param_1) {
 }
 
 // LinkedList_DestroyAll @ 0x00409DB0 (110 bytes) — LinkedList: destroy all nodes + sentinels
+// Sin callers en el cliente; sólo lo ejercita tests/ListNextPointer.py, que fija
+// este layout: cabeza/cola y sus enlaces prev son direcciones de 32 bits
+// (enlace32) y el siguiente de cada nodo es un puntero nativo.  Las
+// conversiones de enlace32 a puntero quedan explícitas (extensión sin signo).
 void __fastcall LinkedList_DestroyAll(int *param_1) {
-    *(int *)(*(int *)(param_1[2] + 4) + 8) = 0;
-    void *pvVar1 = *(void **)(param_1[1] + 8);
+    BYTE *head = (BYTE *)(uintptr_t)(DWORD)param_1[1];
+    BYTE *tail = (BYTE *)(uintptr_t)(DWORD)param_1[2];
+    *(int *)((BYTE *)(uintptr_t)(DWORD)*(int *)(tail + 4) + 8) = 0;
+    void *pvVar1 = *(void **)(head + 8);
     while (pvVar1 != NULL) {
         void *next = *(void **)(static_cast<BYTE*>(pvVar1) + 8);
         operator_delete(pvVar1);
         pvVar1 = next;
     }
-    *(int *)(param_1[1] + 8) = param_1[2];
-    *(int *)(param_1[2] + 4) = param_1[1];
+    *(int *)(head + 8) = param_1[2];
+    *(int *)(tail + 4) = param_1[1];
     *param_1 = 0;
-    if ((void *)param_1[2] != NULL) operator_delete((void *)param_1[2]);
-    if ((void *)param_1[1] != NULL) operator_delete((void *)param_1[1]);
+    if (tail != NULL) operator_delete(tail);
+    if (head != NULL) operator_delete(head);
 }
-
-// FUN_00409ea0 @ 0x00409EA0 (10 bytes) — calls sound device init
-void FUN_00409ea0(void) { LinkedList_InitSentinels((void *)&DAT_00590b00); }
 
 // FUN_00409eb0 @ 0x00409EB0 (12 bytes)
 void FUN_00409eb0(void) {}
@@ -1037,9 +1030,13 @@ void __fastcall ShadowVolume_BuildGeometry(void* ecx, void* /*edx*/, intptr_t pa
 }
 
 // FUN_004236c0 @ 0x004236C0 (90 bytes) — BST node remove (unlink + delete)
+// Sin callers en el cliente; lo fija tests/TreeLeafPointer.py: contexto y handle
+// nativos, pero los enlaces del nodo (handle, padre, hijos) son de 32 bits.
+// Las conversiones de enlace32 a puntero quedan explícitas (extensión sin signo).
 void __fastcall FUN_004236c0(void *This, int /*edx*/, int *param_1) {
     BYTE* context = static_cast<BYTE*>(This);
-    intptr_t iVar1 = *(int *)(*param_1 + 0x10);
+    BYTE* node = (BYTE *)(uintptr_t)(DWORD)*param_1;
+    intptr_t iVar1 = (intptr_t)(uintptr_t)(DWORD)*(int *)(node + 0x10);
     if (iVar1 == 0) {
         *(int *)(context + 8) = 0;
     } else if (*(int *)(iVar1 + 8) == *param_1) {
@@ -1048,8 +1045,8 @@ void __fastcall FUN_004236c0(void *This, int /*edx*/, int *param_1) {
         *(int *)(iVar1 + 0xc) = 0;
     }
     *(int *)(context + 4) = *(int *)(context + 4) - 1;
-    if ((void *)*param_1 != NULL) {
-        operator_delete((void *)*param_1);
+    if (node != NULL) {
+        operator_delete(node);
     }
     *param_1 = 0;
 }
@@ -1091,7 +1088,7 @@ void __cdecl CWsctlc_Close(uintptr_t ctx) {
 
 // FUN_0053cbb0 @ 0x0053CBB0 (18 bytes) — GameGuard class init
 void __fastcall FUN_0053cbb0(int *param_1) {
-    *param_1 = (intptr_t)&PTR_FUN_0055389c;
+    *param_1 = (int)(intptr_t)&PTR_FUN_0055389c;
     FUN_0053cc00_impl(param_1);
 }
 
@@ -1102,7 +1099,7 @@ void __fastcall FUN_0053cbd0(intptr_t ecx, int /*edx*/, BYTE param_1) {
 }
 
 // FUN_0053cbf0 @ 0x0053CBF0 (7 bytes)
-void __fastcall FUN_0053cbf0(int *param_1) { *param_1 = (intptr_t)&PTR_FUN_0055389c; }
+void __fastcall FUN_0053cbf0(int *param_1) { *param_1 = (int)(intptr_t)&PTR_FUN_0055389c; }
 
 // -- FUN_0053cc00_impl: helper local --
 static void __cdecl FUN_0053cc00_impl(void* param_1) {

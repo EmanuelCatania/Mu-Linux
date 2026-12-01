@@ -1034,7 +1034,6 @@ void __cdecl MoveCharacter(intptr_t p1)
     float v407[3];     // bone joint pos
     float v417[3];     // c+816 chain joint angle
     float v371[3], v372[3], v373[3], v379[3];  // CreateBlur params
-    float Out[3];
     float in1[3], in2[3][4];
     // La estela del arma usa el buffer GLOBAL de huesos (0x06970A9C), igual que
     // IDA: `BMD_Animation(v422, (float (*)[3][4])BoneMatrix, ...)` y despues
@@ -2167,7 +2166,7 @@ void __cdecl MoveMonsterClient(CHARACTER* character, OBJECT* object)
         return;
 
     // Pathfind desde PositionX/Y hasta target_grid
-    unsigned int found = Path_FindRoute(cachedX, (float)cachedY,
+    unsigned int found = Path_FindRoute(cachedX, (int)(float)cachedY,
                                       (unsigned int)AsCharacter(entity)->TargetX,
                                       (unsigned int)AsCharacter(entity)->TargetY,
                                       (unsigned char*)&AsCharacter(entity)->PathCurrent, 0.0f);

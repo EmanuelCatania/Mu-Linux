@@ -228,7 +228,7 @@ void NetRecv_15(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         CreatePoint(pos, (int)damage, color, 15.0f);
         if (targetId == g_HeroKey && CharacterAttribute) {
             WORD* pHP = (WORD*)((BYTE*)(uintptr_t)CharacterAttribute + 28);
-            if (damage < *pHP) *pHP -= damage; else *pHP = 0;
+            if (damage < *pHP) *pHP = (WORD)(*pHP - damage); else *pHP = 0;
             AsCharacter(tgtSlot)->Hit = (WORD)damage;
             SyncHeroLife(Msg, Size, pHP);
         }
@@ -239,7 +239,7 @@ void NetRecv_15(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // CharacterAttribute del héroe en CharacterAttribute; HP en el offset 28 (WORD).
     if (targetId == g_HeroKey && CharacterAttribute) {
         WORD* pHP = (WORD*)((BYTE*)(uintptr_t)CharacterAttribute + 28);
-        if (damage < *pHP) *pHP -= damage;
+        if (damage < *pHP) *pHP = (WORD)(*pHP - damage);
         else *pHP = 0;
         SyncHeroLife(Msg, Size, pHP);
     }
@@ -275,7 +275,7 @@ void NetRecv_15(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // action before MoveCharacter's native death sequence.
 
     // ── Cachea el último daño en la entidad (+0x2F8 = 760) per IDA ──
-    AsCharacter(tgtSlot)->Hit = damage;
+    AsCharacter(tgtSlot)->Hit = (WORD)damage;
 
     // ── Hit reaction (anim + grunt) — SetPlayerShock ─────────────
     // Imported from companion-DLL `IgnoreRandomStuck`

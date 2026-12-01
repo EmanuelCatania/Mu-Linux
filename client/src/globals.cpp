@@ -91,8 +91,6 @@ BYTE     Version[5]  = { 0x31, 0x3B, 0x3A, 0x35, 0x36 };
 // IDA: Serial (0x00559624)
 BYTE     Serial[16] = { 'T', 'b', 'Y', 'e', 'h', 'R', '2', 'h',
                               'F', 'U', 'P', 'B', 'K', 'g', 'Z', 'j' };
-// IDA: PacketXorKey3 (0x00559678)
-DWORD    PacketXorKey3  = 0; // IDA: PacketXorKey3 (0x00559678)
 char     DAT_005597a0  = 'p';               // PathFinder debug string sentinel
 // IDA .data 0x5597C4 = 1. Con 1, Skeleton_Transform (0x4404E0) usa la luz del
 // mundo (1.3, 0, 2). Con 0 usa la luz horizontal de la vista previa de crear
@@ -1479,7 +1477,7 @@ float   _DAT_00590af0  = 0.0f;   // IDA: flt_590AF0, magnitud del viento de la t
 // (vtable, cantidad, cabeza, cola).  En el binario lo construye el
 // inicializador estatico sub_5133F0 con sub_409AD0; aca, el ctor de un
 // objeto estatico de este archivo.
-DWORD g_PhysicsManager[4] = { 0, 0, 0, 0 };
+PhysicsManagerState g_PhysicsManager[1] = {};
 namespace {
 struct PhysicsManagerInit {
     PhysicsManagerInit() { PhysicsManager_Construct(g_PhysicsManager); }

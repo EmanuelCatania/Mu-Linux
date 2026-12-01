@@ -8,6 +8,8 @@
 #include "game/core/FrameLimiter.h"
 #include "platform/IGLContext.h"
 #include "render/Gfx.h"
+#include "platform/IInput.h"
+#include "platform/Web/WebPage.h"
 #include <cerrno>
 #include <climits>
 #include <cctype>
@@ -116,6 +118,8 @@ void CUserSettings::Load(const char* iniPath)
     m_Underwater = ReadOption(Opt::kUnderwater, iniPath);
     m_WorldWater = ReadOption(Opt::kWorldWater, iniPath) != 0;
     m_MountAsPet = ReadOption(Opt::kMountAsPet, iniPath) != 0;
+    m_ControlMode = ReadOption(Opt::kControlMode, iniPath);
+    Platform::GetInput().SetGamepadEnabled(GetEffectiveControlMode() != CONTROL_CLASSIC);
     m_DrawDistance = ReadOption(Opt::kDrawDistance, iniPath);
     if (m_Resolution < -1 || m_Resolution >= MAX_USER_RESOLUTION) {
         char line[96];
@@ -309,6 +313,22 @@ void CUserSettings::SetMountAsPet(bool enabled)
 {
     m_MountAsPet = enabled;
     SaveInt(Opt::kMountAsPet.section, Opt::kMountAsPet.key, enabled ? 1 : 0);
+}
+
+void CUserSettings::SetControlMode(int mode)
+{
+    if (!Opt::InRange(Opt::kControlMode, mode)) return;
+    m_ControlMode = mode;
+    SaveInt(Opt::kControlMode.section, Opt::kControlMode.key, mode);
+    Platform::GetInput().SetGamepadEnabled(GetEffectiveControlMode() != CONTROL_CLASSIC);
+}
+
+int CUserSettings::GetEffectiveControlMode() const
+{
+    // Fuera del navegador no hay interfaz táctil (la dibuja la página).
+    if (m_ControlMode == CONTROL_TOUCH && !WebPage::IsWeb()) return CONTROL_GAMEPAD;
+    if (m_ControlMode != CONTROL_AUTO) return m_ControlMode;
+    return WebPage::DetectedTouch() ? CONTROL_TOUCH : CONTROL_GAMEPAD;
 }
 
 void CUserSettings::SetUnderwater(int level)

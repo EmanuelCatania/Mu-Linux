@@ -2012,7 +2012,7 @@ void __cdecl Action(intptr_t c, intptr_t o)
             // CHARACTER offset and wrote 4 bytes past it, and the item did not
             // jump on x64.
             char message[256];
-            sprintf(message, GlobalText[375]);                  // IDA: GlobalText + 0x1B774
+            snprintf(message, sizeof(message), "%s", GlobalText[375]);   // IDA: sprintf(GlobalText + 0x1B774)
             UIChatLogWindow_AddText("ERROR", message, 1);      // IDA: byte_7E11E00, MsgType 1
             OBJECT* const itemObject = &AsGroundItem(groundItem)->Object;
             itemObject->Position[2] = RequestTerrainHeight(itemObject->Position[0], itemObject->Position[1]) + 3.0f;

@@ -35,7 +35,7 @@ void __cdecl Effect_SpawnBombRing(float *a1)
     in1[2] = 0.0;
     Angle[0] = 0.0;
     Angle[1] = 0.0;
-    Angle[2] = (double)v4 * 45.0;
+    Angle[2] = (float)((double)v4 * 45.0);
     AngleMatrix(Angle, in2);
     VectorRotate(in1, (float*)in2, out);
     out[0] = out[0] + *a1;

@@ -113,7 +113,6 @@ void  __cdecl GetCheckSum(int, int, int, int); // IDA: GetCheckSum (0x00412DE0)
 void  __cdecl Packet_EncryptByte(void *a, void *b); // IDA: Packet_EncryptByte (0x00423710)
 void  __cdecl Packet_EncryptDword(void* node, void* key); // IDA: Packet_EncryptDword (0x00423760)
 void  __cdecl CreateSocket(const char* ip, unsigned int port); // IDA: CreateSocket (0x00423920)
-void  __cdecl Buffer_XorKey3(int, int);
 int   __cdecl FindGuildName(char *Name); // IDA: FUN_00423c80 (0x00423C80)
 void  __cdecl GuildWar_UpdateEntityRelation(uintptr_t, int, int, int); // IDA: FUN_00423CE0 (0x00423CE0)
 void  __cdecl ReceiveServerList(int, int, int); // IDA: ReceiveServerList (0x00423E10)
@@ -793,7 +792,7 @@ void  __cdecl crt_fprintf(void*, void*);  // fprintf-like helper
 // ── Sound helpers ─────────────────────────────────────────────────────────────
 
 // ── Net_PacketSession helpers ─────────────────────────────────────────────────
-void  __cdecl Inventory_DropDispatch(undefined4, uint);  // packet handler with ECX/EDX args
+void  __cdecl Inventory_DropDispatch(void);              // IDA: sub_4DF410 (0x004DF410)
 void  __cdecl GuildCreator_HitTest(void);
 void  __cdecl Party_MemberClickHandler(void);
 void  __cdecl CharacterInfo_HitTest(void);
@@ -968,14 +967,11 @@ void  __fastcall FUN_0040f690(void *This);                           // StreamBa
 void  __fastcall PacketCipher_Initialize(void *This);                // IDA: FUN_00406bd0
 void  __fastcall FUN_00405240_init(void *This);                      // ErrorReport_GlobalInit
 void  __fastcall Quest_FullInit(void *This);                           // Quest table init
-void  __fastcall LinkedList_InitSentinels(void *This);                           // Sound device init B
 
 // Destructor chains (virtual ~dtor pattern: call deinit, conditional delete)
-void  __fastcall HashWidget_Deinit(void *This);                           // HashWidget deinit
 void  __fastcall Locimp_dtor(void *This);                           // SoundWidgetB deinit
 void  __fastcall FUN_0040dba0(void *This);                           // DSBuffer deinit
 void  __fastcall FUN_0040eae0(void *This);                           // DSBufferB deinit
-void  __fastcall FUN_0040f540(void *This);                           // Stream deinit+release
 void  __fastcall FUN_0040f950(void *This);                           // StreamB deinit
 // void  __fastcall FUN_00412510(void *This);                           // GG module deinit — duplicate, correct DWORD* version
 // void  __fastcall FUN_00412610(void *This);                           // GG module2 deinit — duplicate, correct DWORD* version
@@ -1070,16 +1066,6 @@ void  __cdecl _strncpy(char *dst, char *src, int n);                 // strncpy 
 // crt_fwrite already declared above (line ~713) as fwrite-wrapper
 void  __cdecl crt_fflush(int *fp);                                 // fflush wrapper
 
-// BST / RB-tree operations
-void  __cdecl FUN_00411420(int *param_1);                            // BST recursive delete
-void  __fastcall FUN_004112b0(int *param_1);                         // BST iterator increment
-void  __fastcall FUN_00411870(int *param_1);                         // BST iterator decrement
-void  __fastcall FUN_004118d0(int param_1);                          // list clear all
-void  __fastcall FUN_004122c0(int param_1);                          // list trim excess
-void  __fastcall FUN_00410d90(int param_1);                          // list destroy + free sentinel
-
-// Hash cleanup (already have HashWidget_FreeBuckets as cdecl)
-void  __cdecl HashWidget_FreeBuckets(intptr_t param_1);                             // free hash buckets
 
 // ── Batch 5-7 forward declarations (codec marker read/write, setup) ──
 
@@ -1149,7 +1135,6 @@ int   __fastcall FUN_005406f0(int param_1);                             // GG pi
 // Batch 15 — Font/Text rendering, BST cache, ListBox, KillGLWindow, GenerateCheckSum, DestroyWindow
 void  __cdecl Font_RenderTextToTexture(void *self, unsigned char *param_1, int param_2, LONG param_3, int param_4); // Font_RenderText (GL texture)
 void  __cdecl Font_SetColorCode(void *self, int param_1, unsigned char param_2);  // Font_SetColorCode
-void  __cdecl Font_ParseColorMarkup(void *self, char *param_1);               // Font_ParseColorMarkup
 void  __cdecl Font_BuildColorBitmap(void *self, DWORD *param_1, int param_2, int param_3, int param_4); // Font_BuildColorBitmap
 int   __cdecl Font_CacheLookupAndRender(void *self, unsigned char *param_1, int param_2, int param_3, float param_4); // Font_CacheLookupAndRender
 void  __stdcall  Font_RenderCachedBitmap(int param_1, int param_2, int param_3, int param_4); // Font_RenderCachedBitmap
@@ -1275,7 +1260,7 @@ void  __cdecl Characters_SetActionAll(int Action);                              
 void  __cdecl FUN_00433830(void);                                        // 0x00433830 — InitPartyList
 
 // Batch 20 — forward declarations for implemented stubs
-void  __cdecl RenderText(int x, int y, char *text, int p1, int p2, void *p3); // Text render
+void  __cdecl RenderText(int x, int y, const char *text, int p1, int p2, void *p3); // Text render
 
 // Batch 20 — OpenNpc, MoveCamera, RenderEquipment3D, RenderItems3D, LookAtTarget
 void  __cdecl OpenTexture(int id, void *path, int flags, bool param);   // 0x00505C80

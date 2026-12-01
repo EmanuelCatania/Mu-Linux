@@ -252,7 +252,7 @@ static void EffectGlow(const void* source, Gfx::LightKind kind, const float at[3
 // IDA: MoveEffect (0x00466AD0), case MODEL_TAMA.
 static bool MoveEffect_Tama(float *& param_1, const intptr_t& __cnt)
 {
-  Tamachan_Move((char *)param_1, __cnt);
+  Tamachan_Move((char *)param_1, (int)__cnt);
   return false;
 }
 
@@ -359,12 +359,12 @@ static bool MoveEffect_Storm(float *& param_1, const intptr_t& __cnt, bool& bVar
   if (bVar16) {
     bVar28 = 0;
     pfVar27 = (float *)0x0;
-    pfVar25 = (float *)0xffffffff;
+    pfVar25 = (float *)(intptr_t)-1;
     pfVar23 = (float *)0x0;
     pfVar21 = (float *)0x2;
     pfVar22 = pfVar15;
     uVar8 = _rand() % 2;
-    CreateEffect(uVar8 + 0xc5,pfVar22,pfVar10,pfVar14,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
+    CreateEffect((int)(uVar8 + 0xc5),pfVar22,pfVar10,pfVar14,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
   }
   local_368 = local_36c * (-0.4f);
   local_364 = local_36c * (-0.3f);
@@ -499,8 +499,8 @@ static bool MoveEffect_ArrowSteel(float *& param_1, float& fVar13, float10& fVar
   }
   else if (sVar3 == 0xdf) {
     local_368 = 1.0;
-    local_364 = 0.6;
-    local_360 = 0.4;
+    local_364 = 0.6f;
+    local_360 = 0.4f;
     pfVar10 = param_1 + 4;
     uVar29 = 0;
     lVar19 = (longlong)WorldTime;   // IDA: (std::int64_t)WorldTime * 0.1
@@ -549,7 +549,7 @@ static bool MoveEffect_Type225(float *& param_1, char& cVar2, float& fVar13, flo
 {
   if (!validOwner(owner)) return true;
   pcVar11 = (char *)(intptr_t)AsObject(param_1)->Owner;
-  AsObject(param_1)->BlendMeshLight = 1.3;
+  AsObject(param_1)->BlendMeshLight = 1.3f;
   fVar13 = AsObject(pcVar11)->Position[1];
   fVar4 = AsObject(param_1)->Angle[2] + 10.0f;
   AsObject(param_1)->Position[0] = AsObject(pcVar11)->Position[0];
@@ -570,7 +570,7 @@ static bool MoveEffect_Type228(float *& param_1, byte& bVar28, float10& fVar17, 
   lVar19 = (longlong)AsObject(param_1)->Position[1];   // IDA Terrain_Load(x/100, y/100): este es y
   uVar8 = (int)lVar19 / 100;
   lVar19 = (longlong)AsObject(param_1)->Position[0];   // IDA Terrain_Load(x/100, y/100): este es x
-  iVar9 = Terrain_GetTileIndex((int)lVar19 / 100,uVar8);
+  iVar9 = Terrain_GetTileIndex((int)lVar19 / 100,(unsigned int)uVar8);
   if ((((TerrainWall)[iVar9] & 8) != 8) &&
      (fVar17 = RequestTerrainHeight(AsObject(param_1)->Position[0], AsObject(param_1)->Position[1]), (float10)AsObject(param_1)->Position[2] < fVar17)) {
     AsObject(param_1)->Position[2] = (float)fVar17;
@@ -581,14 +581,14 @@ static bool MoveEffect_Type228(float *& param_1, byte& bVar28, float10& fVar17, 
     do {
       bVar28 = 0;
       pfVar27 = (float *)0x0;
-      pfVar25 = (float *)0xffffffff;
+      pfVar25 = (float *)(intptr_t)-1;
       pfVar23 = (float *)0x0;
       pfVar21 = (float *)0x0;
       pfVar15 = param_1 + 7;
       pfVar14 = pfVar10;
       pfVar22 = param_1 + 0x3a;
       uVar8 = _rand() % 2;
-      CreateEffect(uVar8 + 0xe7,pfVar14,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
+      CreateEffect((int)(uVar8 + 0xe7),pfVar14,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
       iVar9 = iVar9 + -1;
     } while (iVar9 != 0);
   }
@@ -633,8 +633,8 @@ static bool MoveEffect_MagicCircle1(float *& param_1, intptr_t& __owner_fVar13, 
 static bool MoveEffect_Type238(float *& param_1, const intptr_t& __cnt, undefined2& extraout_var, short& sVar3)
 {
   CreateEffect(0xef,AsObject(param_1)->Position,AsObject(param_1)->Angle,AsObject(param_1)->Light,(float *)(4 - __cnt),
-               (float *)(intptr_t)AsObject(param_1)->Owner,(float *)(uint)*(ushort *)&AsObject(param_1)->PKKey,
-               (float *)CONCAT31((int3)(CONCAT22(extraout_var,sVar3) >> 8),
+               (float *)(intptr_t)AsObject(param_1)->Owner,(float *)(uintptr_t)*(ushort *)&AsObject(param_1)->PKKey,
+               (float *)(uintptr_t)CONCAT31((int3)(CONCAT22(extraout_var,sVar3) >> 8),
                                  AsObject(param_1)->Skill),AsObject(param_1)->Kind);
   return false;
 }
@@ -703,8 +703,8 @@ static bool MoveEffect_Type239(float *& param_1, intptr_t& __owner_fVar13, bool&
   local_350 = AsObject(param_1)->Position[1];
   local_34c = AsObject(param_1)->Position[2] + 20.0f;
   local_368 = 1.0;
-  local_364 = 0.8;
-  local_360 = 0.6;
+  local_364 = 0.8f;
+  local_360 = 0.6f;
   CreateSprite(BITMAP_LIGHT,&local_354,2.0f,&local_368,(intptr_t)param_1,0,0);
   if (*(float *)&AsObject(param_1)->SubType == 0.0) {
     uVar8 = (*(uint *)&AsObject(param_1)->LifeTime) & 0x80000007;
@@ -740,14 +740,14 @@ static bool MoveEffect_SkillBlast(float *& param_1, bool& bVar16, byte& bVar28, 
     do {
       bVar28 = 0;
       pfVar26 = (float *)0x0;
-      pfVar27 = (float *)0xffffffff;
+      pfVar27 = (float *)(intptr_t)-1;
       pfVar25 = (float *)0x0;
       pfVar14 = param_1 + 0x3a;
       pfVar23 = (float *)0x0;
       pfVar22 = pfVar10;
       pfVar21 = pfVar15;
       uVar8 = _rand() % 2;
-      CreateEffect(uVar8 + 0xc5,pfVar22,pfVar21,pfVar14,pfVar23,pfVar25,pfVar27,pfVar26,bVar28);
+      CreateEffect((int)(uVar8 + 0xc5),pfVar22,pfVar21,pfVar14,pfVar23,pfVar25,pfVar27,pfVar26,bVar28);
       iVar9 = iVar9 + -1;
     } while (iVar9 != 0);
     bVar16 = (char *)(intptr_t)AsObject(param_1)->Owner == Hero;
@@ -798,7 +798,7 @@ static bool MoveEffect_Type243(float *& param_1, float& local_360, float& local_
   if (*(float *)&AsObject(param_1)->SubType != 0.0) {
     if (AsObject(param_1)->LifeTime == 13) {
       CreateEffect(MODEL_PIERCING,AsObject(param_1)->Position,AsObject(param_1)->Angle,AsObject(param_1)->Light,(float *)0x0,param_1,
-                   (float *)0xffffffff,(float *)0x0,0);
+                   (float *)(intptr_t)-1,(float *)0x0,0);
     }
     else if (AsObject(param_1)->LifeTime == 30) {
       *(float *)&AsObject(param_1)->AttackPoint = 0.0;
@@ -882,7 +882,7 @@ static bool MoveEffect_Type244(float *& param_1, const intptr_t& __cnt, bool& bV
     local_340 = 0.0;
     local_33c = 0.0;
     local_338 = 0.0;
-    CreateEffect(MODEL_WAVE,pfVar10,&local_340,pfVar15,(float *)0x0,(float *)0x0,(float *)0xffffffff,(float *)0x0,0);
+    CreateEffect(MODEL_WAVE,pfVar10,&local_340,pfVar15,(float *)0x0,(float *)0x0,(float *)(intptr_t)-1,(float *)0x0,0);
     AsObject(param_1)->StartPosition[2] = AsObject(param_1)->StartPosition[2] - 27.0f;
     CreateEffect(MODEL_EARTHQUAKE3,pfVar10,&local_340,pfVar15,(float *)0x0,param_1,(float *)0x96,(float *)0x0,0);
     CreateEffect(MODEL_EARTHQUAKE,pfVar10,&local_340,pfVar15,(float *)0x0,param_1,(float *)0x96,(float *)0x0,0);
@@ -1034,7 +1034,7 @@ static bool MoveEffect_Type244(float *& param_1, const intptr_t& __cnt, bool& bV
         local_2bc = local_2fc - (float)(int)(intptr_t)local_35c;
         local_2c4 = local_304;
         local_2c0 = local_300;
-        CreateEffect(MODEL_TAIL,&local_2c4,&local_340,AsObject(param_1)->Light,(float *)0x0,(float *)0x0,(float *)0xffffffff,(float *)0x0,0);
+        CreateEffect(MODEL_TAIL,&local_2c4,&local_340,AsObject(param_1)->Light,(float *)0x0,(float *)0x0,(float *)(intptr_t)-1,(float *)0x0,0);
         local_35c = (float *)((intptr_t)pfVar10 + 0x32);
       } while ((intptr_t)local_35c < 200);
       iVar9 = _rand();
@@ -1047,7 +1047,7 @@ static bool MoveEffect_Type244(float *& param_1, const intptr_t& __cnt, bool& bV
         local_2bc = local_2fc - (float)(int)(intptr_t)local_35c;
         local_2c4 = local_304;
         local_2c0 = local_300;
-        CreateEffect(MODEL_TAIL,&local_2c4,&local_340,AsObject(param_1)->Light,(float *)0x0,(float *)0x0,(float *)0xffffffff,(float *)0x0,0);
+        CreateEffect(MODEL_TAIL,&local_2c4,&local_340,AsObject(param_1)->Light,(float *)0x0,(float *)0x0,(float *)(intptr_t)-1,(float *)0x0,0);
         local_35c = (float *)((intptr_t)pfVar10 + 0x1e);
       } while ((intptr_t)local_35c < 0x78);
       PlayBuffer(0x59, AsObject(param_1),0);
@@ -1212,7 +1212,7 @@ static bool MoveEffect_Ice(float *& param_1, intptr_t& __owner_fVar13, bool& bVa
     local_364 = local_36c * (-0.3f);
     local_360 = local_36c * (-0.2f);
     iVar9 = 2;
-    AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+    AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
     return false;
   }
   if (((*(int*)&fVar13) < 1) || (2 < (*(int*)&fVar13))) return false;
@@ -1250,7 +1250,7 @@ LAB_00469366:
     if (bVar16) {
       AsObject(param_1)->AnimationFrame = 4.0;
     }
-    *(float *)&AsObject(param_1)->LifeTime = 1.4013e-44;
+    *(float *)&AsObject(param_1)->LifeTime = (float)1.4013e-44;
   }
   if (*(int*)&fVar13 == 1) {
     local_31c = 60.0;
@@ -1309,14 +1309,14 @@ static bool MoveEffect_Fire(float *& param_1, int& param_2, byte& bVar28, float&
         do {
           bVar28 = 0;
           pfVar25 = (float *)0x0;
-          pfVar23 = (float *)0xffffffff;
+          pfVar23 = (float *)(intptr_t)-1;
           pfVar21 = (float *)0x0;
           pfVar10 = param_1 + 0x3a;
           pfVar22 = (float *)0x0;
           pfVar15 = param_1 + 4;
           pfVar14 = param_1 + 7;
           uVar8 = _rand() % 2;
-          CreateEffect(uVar8 + 0xc5,pfVar15,pfVar14,pfVar10,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
+          CreateEffect((int)(uVar8 + 0xc5),pfVar15,pfVar14,pfVar10,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
           iVar9 = iVar9 + -1;
         } while (iVar9 != 0);
         *(undefined1 *)param_1 = 0;
@@ -1346,7 +1346,7 @@ LAB_00469772:
         do {
           local_348 = AsObject(param_1)->Position[0] - *(float *)(iVar9 + 0x10 + CharactersClient);
           pcVar11 = (char *)(iVar9 + CharactersClient);
-          local_35c = (float *)(int)(AsObject(param_1)->Position[1] - AsObject(pcVar11)->Position[1]);
+          local_35c = (float *)(intptr_t)(int)(AsObject(param_1)->Position[1] - AsObject(pcVar11)->Position[1]);
           if ((((*pcVar11 != '\0') && (*(char *)&AsObject(pcVar11)->Visible != '\0')) && (pcVar11 != Hero)) &&
              ((FieldAs(pcVar11, AsCharacter(pcVar11)->Dead) == '\0' &&
               (SQRT(local_348 * local_348 + (float)(int)(intptr_t)local_35c * (float)(int)(intptr_t)local_35c) <=
@@ -1357,7 +1357,7 @@ LAB_00469772:
             else {
               uVar8 = 5;
             }
-            SetAction(AsObject(pcVar11),uVar8);
+            SetAction(AsObject(pcVar11),(int)uVar8);
           }
           iVar9 = iVar9 + CHARACTER_STRIDE;
         } while (iVar9 < 400 * CHARACTER_STRIDE);
@@ -1385,14 +1385,14 @@ LAB_004698ca:
     do {
       bVar28 = 0;
       pfVar26 = (float *)0x0;
-      pfVar27 = (float *)0xffffffff;
+      pfVar27 = (float *)(intptr_t)-1;
       pfVar25 = (float *)0x0;
       pfVar14 = param_1 + 0x3a;
       pfVar23 = (float *)0x0;
       pfVar22 = pfVar15;
       pfVar21 = pfVar10;
       uVar8 = _rand() % 2;
-      CreateEffect(uVar8 + 0xc5,pfVar22,pfVar21,pfVar14,pfVar23,pfVar25,pfVar27,pfVar26,bVar28);
+      CreateEffect((int)(uVar8 + 0xc5),pfVar22,pfVar21,pfVar14,pfVar23,pfVar25,pfVar27,pfVar26,bVar28);
       iVar9 = iVar9 + -1;
     } while (iVar9 != 0);
     if (AsObject(param_1)->SubType == 6) {
@@ -1402,9 +1402,9 @@ LAB_004698ca:
         local_2b8 = (float)(iVar12 % 0xa0 + -0x50) + *pfVar15;
         iVar12 = _rand();
         iVar24 = 0;
-        local_368 = 0.2;
+        local_368 = 0.2f;
         local_364 = 1.0;
-        local_360 = 0.2;
+        local_360 = 0.2f;
         local_2b4 = (float)(iVar12 % 0xa0 + -100) + AsObject(param_1)->Position[1];
         local_2b0 = AsObject(param_1)->Position[2] + 50.0f;
         uVar8 = _rand() % 32;
@@ -1499,7 +1499,7 @@ static bool MoveEffect_Poison(float *& param_1, const intptr_t& __cnt, float& fV
   local_368 = local_36c * 0.3f;
   local_360 = local_36c * 0.6f;
   iVar9 = 2;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1538,18 +1538,18 @@ static bool MoveEffect_CircleLight(float *& param_1, bool& bVar16, byte& bVar28,
     bVar28 = 0;
     pfVar25 = (float *)0x0;
     local_2cc = local_2cc + AsObject(param_1)->Position[1];
-    pfVar23 = (float *)0xffffffff;
+    pfVar23 = (float *)(intptr_t)-1;
     pfVar21 = (float *)0x0;
     pfVar22 = (float *)0x1;
     local_2c8 = local_2c8 + AsObject(param_1)->Position[2];
     uVar8 = _rand() % 2;
-    CreateEffect(uVar8 + 0xc5,pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
+    CreateEffect((int)(uVar8 + 0xc5),pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
   }
   local_364 = local_36c * 0.8f;
   iVar9 = 4;
   local_360 = local_36c * 0.2f;
   local_368 = local_36c;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1594,7 +1594,7 @@ LAB_00466e5e:
   iVar9 = 5;
   local_364 = local_368;
   local_360 = local_368;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1630,12 +1630,12 @@ static bool MoveEffect_Earthquake2(float *& param_1, byte& bVar28, intptr_t& iVa
         bVar28 = 0;
         pfVar25 = (float *)0x0;
         local_2a8 = local_2a8 + AsObject(param_1)->Position[1];
-        pfVar23 = (float *)0xffffffff;
+        pfVar23 = (float *)(intptr_t)-1;
         pfVar21 = (float *)0x0;
         pfVar22 = (float *)0x0;
         local_2a4 = local_2a4 + AsObject(param_1)->Position[2];
         uVar8 = _rand() % 2;
-        CreateEffect(uVar8 + 0xc5,pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
+        CreateEffect((int)(uVar8 + 0xc5),pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
       }
     }
   }
@@ -1647,7 +1647,7 @@ static bool MoveEffect_Earthquake2(float *& param_1, byte& bVar28, intptr_t& iVa
   iVar9 = 1;
   AsObject(param_1)->BlendMeshTexCoordU = (float)(AsObject(param_1)->LifeTime) * (-0.01f);
   local_368 = local_36c;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1679,12 +1679,12 @@ static bool MoveEffect_Earthquake5(float *& param_1, const intptr_t& __cnt, byte
         bVar28 = 0;
         pfVar25 = (float *)0x0;
         local_2d8 = local_2d8 + AsObject(param_1)->Position[1];
-        pfVar23 = (float *)0xffffffff;
+        pfVar23 = (float *)(intptr_t)-1;
         pfVar21 = (float *)0x0;
         pfVar22 = (float *)0x0;
         local_2d4 = local_2d4 + AsObject(param_1)->Position[2];
         uVar8 = _rand() % 2;
-        CreateEffect(uVar8 + 0xc5,pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
+        CreateEffect((int)(uVar8 + 0xc5),pfVar14,pfVar10,pfVar15,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
       }
     }
   }
@@ -1696,7 +1696,7 @@ static bool MoveEffect_Earthquake5(float *& param_1, const intptr_t& __cnt, byte
   iVar9 = 1;
   AsObject(param_1)->BlendMeshTexCoordU = (float)(AsObject(param_1)->LifeTime) * (-0.01f);
   local_368 = local_36c;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1718,7 +1718,7 @@ static bool MoveEffect_Wave(float *& param_1, const intptr_t& __cnt, intptr_t& i
   iVar9 = 5;
   local_364 = local_368;
   local_360 = local_368;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -1898,7 +1898,7 @@ static CaseExit MoveEffect_Type265(float *& param_1, const intptr_t& __cnt, byte
         iVar12 = _rand();
         bVar28 = 0;
         pfVar25 = (float *)0x0;
-        pfVar23 = (float *)0xffffffff;
+        pfVar23 = (float *)(intptr_t)-1;
         pfVar21 = (float *)0x5;
         pfVar10 = &local_354;
         pfVar15 = &local_334;
@@ -1906,7 +1906,7 @@ static CaseExit MoveEffect_Type265(float *& param_1, const intptr_t& __cnt, byte
         pfVar14 = param_1 + 0x3a;
         pfVar22 = param_1;
         uVar8 = _rand() % 2;
-        CreateEffect(uVar8 + 0xe2,pfVar10,pfVar15,pfVar14,pfVar21,pfVar22,pfVar23,pfVar25,bVar28);
+        CreateEffect((int)(uVar8 + 0xe2),pfVar10,pfVar15,pfVar14,pfVar21,pfVar22,pfVar23,pfVar25,bVar28);
         iVar9 = iVar9 + -1;
       } while (iVar9 != 0);
     }
@@ -1947,7 +1947,7 @@ static bool MoveEffect_Type1248(float *& param_1, const intptr_t& __cnt, intptr_
 {
   if ((__cnt % 5 == 0) && (iVar9 = _rand(), iVar9 % 3 == 0)) {
     CreateEffect(BITMAP_FIRECRACKER,AsObject(param_1)->Position,AsObject(param_1)->Angle,AsObject(param_1)->Light,(float *)0x0,(float *)0x0,
-                 (float *)0xffffffff,(float *)0x0,0);
+                 (float *)(intptr_t)-1,(float *)0x0,0);
   }
   return false;
 }
@@ -2127,11 +2127,11 @@ static bool MoveEffect_Skull(float *& param_1, const intptr_t& __cnt, intptr_t& 
       __owner_fVar4 = (intptr_t)AsObject(param_1)->Owner;   // ver nota de __owner_* arriba
       fVar18 = (float10)fsin((float10)WorldTime * (float10)0.0031f +
                              (float10)(intptr_t)local_35c * (float10)15.37f);
-      local_35c = (float *)(int)(float)(fVar18 * (float10)20.0f + (float10)50.0f);
+      local_35c = (float *)(intptr_t)(int)(float)(fVar18 * (float10)20.0f + (float10)50.0f);
       fVar18 = (float10)fsin(fVar17);
       local_260 = (float)(fVar18 * (float10)(intptr_t)local_35c +
                          (float10)*(float *)(__owner_fVar4 + 0x10));
-      fVar17 = (float10)fcos(fVar17);
+      fVar17 = (float10)fcos((float)fVar17);
       local_25c = (float)(fVar17 * (float10)(intptr_t)local_35c +
                          (float10)*(float *)(__owner_fVar4 + 0x14));
       fVar5 = 200.0f;
@@ -2211,8 +2211,8 @@ static bool MoveEffect_Energy(float *& param_1, const intptr_t& __cnt, float& fV
      (fVar4 = local_368, fVar5 = local_364, fVar6 = local_360, AsObject(param_1)->SubType == 1))
   {
     local_368 = 1.0;
-    local_364 = 0.8;
-    local_360 = 0.2;
+    local_364 = 0.8f;
+    local_360 = 0.2f;
     fVar4 = local_368;
     fVar5 = local_364;
     fVar6 = local_360;
@@ -2242,7 +2242,7 @@ static bool MoveEffect_Type1191(float *& param_1, const intptr_t& __cnt, intptr_
   local_368 = local_360 * 0.2f;
   local_364 = local_360 * 0.5f;
   iVar9 = 2;
-  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,iVar9, (float*)DAT_081cb608);
+  AddTerrainLight(AsObject(param_1)->Position[0],AsObject(param_1)->Position[1], (float*)&local_368,(int)iVar9, (float*)DAT_081cb608);
   return false;
 }
 
@@ -2486,14 +2486,14 @@ void MoveEffect(float *param_1, int param_2)
           if (bVar16) {
             bVar28 = 0;
             pfVar25 = (float *)0x0;
-            pfVar23 = (float *)0xffffffff;
+            pfVar23 = (float *)(intptr_t)-1;
             pfVar21 = (float *)0x0;
             pfVar14 = param_1 + 0x3a;
             pfVar22 = (float *)0x0;
             pfVar10 = param_1 + 7;
             pfVar15 = param_1 + 4;
             uVar8 = _rand() % 2;
-            CreateEffect(uVar8 + 0xc5,pfVar15,pfVar10,pfVar14,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
+            CreateEffect((int)(uVar8 + 0xc5),pfVar15,pfVar10,pfVar14,pfVar22,pfVar21,pfVar23,pfVar25,bVar28);
           }
           pfVar10 = param_1 + 4;
           iVar9 = 6;
@@ -2556,13 +2556,13 @@ void MoveEffect(float *param_1, int param_2)
                   *(float *)&AsObject(param_1)->LifeTime = 0.0;
                 }
                 else {
-                  *(float *)&AsObject(param_1)->LifeTime = 1.4013e-44;
+                  *(float *)&AsObject(param_1)->LifeTime = (float)1.4013e-44;
                   // El efecto queda donde se creó; el aura va con el dueño.
                   EffectGlow(pcVar11, Gfx::LightKind::BuffAura, AsObject(pcVar11)->Position, 0.65f, 0.42f, 0.12f, 250.0f);
                 }
                 local_368 = 1.0;
                 local_364 = 0.5;
-                local_360 = 0.1;
+                local_360 = 0.1f;
                 iVar9 = _rand();
                 Particle_Spawn(BITMAP_LIGHT,AsObject(param_1)->Position,&local_334,&local_368,4,
                              (float)(byte)(DAT_00559b78)[iVar9 % 7],(intptr_t)AsObject(param_1)->Owner);
@@ -2602,14 +2602,14 @@ void MoveEffect(float *param_1, int param_2)
                 do {
                   bVar28 = 0;
                   pfVar27 = (float *)0x0;
-                  pfVar25 = (float *)0xffffffff;
+                  pfVar25 = (float *)(intptr_t)-1;
                   pfVar23 = (float *)0x0;
                   pfVar15 = param_1 + 0x3a;
                   pfVar21 = (float *)0x0;
                   pfVar14 = pfVar10;
                   pfVar22 = param_1 + 7;
                   uVar8 = _rand() % 2;
-                  CreateEffect(uVar8 + 0xc5,pfVar14,pfVar22,pfVar15,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
+                  CreateEffect((int)(uVar8 + 0xc5),pfVar14,pfVar22,pfVar15,pfVar21,pfVar23,pfVar25,pfVar27,bVar28);
                   iVar9 = iVar9 + -1;
                 } while (iVar9 != 0);
                 *(undefined1 *)param_1 = 0;
@@ -2679,7 +2679,7 @@ void MoveEffect(float *param_1, int param_2)
             *(float *)&AsObject(param_1)->LifeTime = 0.0;
           }
           else if (__cnt < 0x14) {
-            *(float *)&AsObject(param_1)->LifeTime = 4.2039e-44;
+            *(float *)&AsObject(param_1)->LifeTime = (float)4.2039e-44;
           }
           else {
             fVar4 = AsObject(pcVar11)->OBB[11];
@@ -2687,7 +2687,7 @@ void MoveEffect(float *param_1, int param_2)
             AsObject(param_1)->Position[0] = AsObject(pcVar11)->Position[0];
             AsObject(param_1)->Position[1] = AsObject(pcVar11)->Position[1];
             AsObject(param_1)->Position[2] = fVar4 + fVar5 + 80.0f;
-            Particle_Spawn(0x596,AsObject(param_1)->Position,AsObject(param_1)->Angle,AsObject(param_1)->Light,(0x1e - __cnt) / 2,1.0,0);
+            Particle_Spawn(0x596,AsObject(param_1)->Position,AsObject(param_1)->Angle,AsObject(param_1)->Light,(int)((0x1e - __cnt) / 2),1.0,0);
           }
         }
       }
@@ -2876,7 +2876,7 @@ void MoveEffect(float *param_1, int param_2)
         }
         else {
           iVar9 = (sVar3 == 0xd1 || sVar3 == 0x10a) ? 0 : 1;
-          Joint_BoneOffsetApply(reinterpret_cast<BYTE*>(param_1),iVar9);
+          Joint_BoneOffsetApply(reinterpret_cast<BYTE*>(param_1),(int)iVar9);
         }
       }
     }
@@ -2884,7 +2884,7 @@ void MoveEffect(float *param_1, int param_2)
     // the original tests the resulting signed integer and writes it back as
     // a DWORD, preserving the effect's full lifetime.
     iVar9 = *(int *)((char *)param_1 + 0x60) - 1;
-    *(int *)((char *)param_1 + 0x60) = iVar9;
+    *(int *)((char *)param_1 + 0x60) = (int)iVar9;
     if (iVar9 < 1) {
       *(undefined1 *)param_1 = 0;
       return;

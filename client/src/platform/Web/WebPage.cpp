@@ -54,6 +54,9 @@ EM_JS(void, mu_page_hud, (int inGame, int chat, double hp, double maxHp, double 
     hud.potions = [q, w, e]; hud.panel = !!panel;
     if (Module.muHudChanged) Module.muHudChanged(hud);
 });
+// Interfaz táctil de la página (shell.html, muSetTouch): se prende o se apaga
+// cuando el jugador cambia los controles en Opciones.
+EM_JS(void, mu_page_set_touch, (int on), { if (window.muSetTouch) window.muSetTouch(!!on); });
 // muSetFullscreen es de la página (shell.html): la misma que usa su botón.
 EM_JS(void, mu_page_set_fullscreen, (int on), { if (window.muSetFullscreen) window.muSetFullscreen(!!on); });
 
@@ -168,7 +171,14 @@ void Tick() {
     if (now - s_lastCheck < 100) return;
     s_lastCheck = now;
     LoginAssist();
-    if (IsTouch()) { gWindow.SetTouchHud(true); PushHud(); }
+    // La página arranca con la interfaz de la opción de controles (shell.html,
+    // al tocar Jugar); se le confirma una vez y después sólo si el jugador la
+    // cambia en Opciones.
+    static int s_pageTouch = -1;
+    const bool touch = IsTouch();
+    if ((int)touch != s_pageTouch) { s_pageTouch = touch; mu_page_set_touch(touch ? 1 : 0); }
+    gWindow.SetTouchHud(touch);
+    if (touch) PushHud();
     // La pantalla completa la maneja la página (su botón, Escape, F11): el
     // juego sólo refleja el estado, que es lo que muestra Opciones.
     const bool windowed = mu_page_fullscreen() == 0;
@@ -196,7 +206,9 @@ void WaitFrame() {
     mu_wait_frame(limit > 0 ? 1000.0 / limit : 0.0);
 }
 
-bool IsTouch() { static const bool touch = mu_page_touch() != 0; return touch; }
+bool DetectedTouch() { static const bool touch = mu_page_touch() != 0; return touch; }
+
+bool IsTouch() { return gUserSettings.GetEffectiveControlMode() == CONTROL_TOUCH; }
 
 bool IsFullscreen() { return mu_page_fullscreen() != 0; }
 

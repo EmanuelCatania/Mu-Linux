@@ -18,7 +18,8 @@ class PosixDiagnostics final : public IDiagnostics {
         if (handling) _exit(128 + signal);
         handling = 1;
         const char message[] = "\nCRASH: señal fatal; backtrace (direcciones/símbolos):\n";
-        (void)::write(descriptor, message, sizeof(message)-1);
+        // En un manejador de señal no hay nada que hacer si falla.
+        if (::write(descriptor, message, sizeof(message)-1) < 0) {}
         void* frames[64];
         const int count = ::backtrace(frames, 64);
         ::backtrace_symbols_fd(frames, count, descriptor);

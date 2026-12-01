@@ -386,10 +386,12 @@ void __cdecl RenderItems3D(float p1, float p2, short* p3, int p4, int p5, char p
                             int r5 = rand();
                             float fy = (float)(r5 % 0x14) + y;
                             float mixRot = (float)((std::int64_t)WorldTime % 100) * 20.0f;
+                            undefined4 mixRotBits;
+                            memcpy(&mixRotBits, &mixRot, sizeof(mixRotBits));
                             Gfx::Color3f(colorR, colorG, 0.2f);
                             GL_DrawRotatedRect(0x4ce, fx, fy, sparkSize, sparkSize, 0);
-                            GL_DrawRotatedRect(0x4ce, fx, fy, sparkSize, sparkSize, mixRot);
-                            GL_DrawRotatedRect(0x4cf, fx, fy, sparkSize * 3.0f, sparkSize * 3.0f, mixRot);
+                            GL_DrawRotatedRect(0x4ce, fx, fy, sparkSize, sparkSize, mixRotBits);
+                            GL_DrawRotatedRect(0x4cf, fx, fy, sparkSize * 3.0f, sparkSize * 3.0f, mixRotBits);
                             GL_DrawRotatedRect(0x47e, fx, fy, sparkSize * 6.0f, sparkSize * 6.0f, 0);
                             GL_ResetState();  // DisableAlphaBlend
                         }

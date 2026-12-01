@@ -285,7 +285,7 @@ void __cdecl Entity_WeaponHit(intptr_t param_1) {
     *(BYTE  *)(param_1 + 0x7c)  = 1;
     CreateEffect(BITMAP_SPARK + 1,
         (float*)(param_1+0x10), (float*)(param_1+0x1c), (float*)(param_1+0xe8),
-        (float*)0, (float*)0, (float*)0xffffffff, (float*)0, 0);
+        (float*)0, (float*)0, (float *)(intptr_t)-1, (float*)0, 0);
     PlayBuffer(0x58, 0, 0);
 }
 
@@ -361,25 +361,25 @@ void __cdecl Entity_TeleportEnd(intptr_t entity_idx) {
         }
         *puVar3 = 0;
         CreateEffect(0xd2, (float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                     (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                     (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
         for (int i = 0; i < 10; i++)
             CreateEffect(0xd3,(float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                         (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                         (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
     } else if (sVar2 == 0x127) {
         *puVar3 = 0;
         for (int i = 0; i < 8; i++) {
             CreateEffect(0xe2,(float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                         (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                         (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
             CreateEffect(0xe3,(float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                         (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                         (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
         }
     } else if (sVar2 == 300) {
         *puVar3 = 0;
         CreateEffect(0xd2,(float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                     (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                     (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
         for (int i = 0; i < 10; i++)
             CreateEffect(0xd3,(float*)(puVar3+0x10),(float*)(puVar3+0x1c),(float*)(puVar3+0xe8),
-                         (float*)0,(float*)0,(float*)0xffffffff,(float*)0, 0);
+                         (float*)0,(float*)0,(float *)(intptr_t)-1,(float*)0, 0);
     } else {
         SetAction(AsObject(entity_idx), 6);
         goto LAB_00445110;
@@ -441,7 +441,7 @@ void __cdecl Entity_MeleeAttackStart(intptr_t param_1) {
     AsObject(param_1)->AlphaTarget = 1.0f;   // 0x3F800000
     CreateEffect(BITMAP_SPARK + 1,
         (float*)(param_1+0x10), (float*)(param_1+0x1c), (float*)(param_1+0xe8),
-        (float*)0, (float*)0, (float*)0xffffffff, (float*)0, 0);
+        (float*)0, (float*)0, (float *)(intptr_t)-1, (float*)0, 0);
     PlayBuffer(0x58, 0, 0);
 }
 
