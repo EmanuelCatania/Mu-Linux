@@ -83,6 +83,32 @@ cada pedido, así que cambiarlo no pide reiniciar.
 Cada launcher que se conecta la aprende; uno que ya no encuentra la vieja prueba
 las demás y, como último recurso, baja `launcher.json` de `/updates/`.
 
+## Desde el panel web: "Versión y parches"
+
+Con el editor activo (`EDITOR_ENABLED=1`), el panel de admin tiene la sección
+**Editor servidor → Versión y parches**, que hace todo esto sin comandos:
+
+- Muestra qué versión del cliente instala el launcher, qué parche está
+  publicado (y con qué cliente se armó) y qué versión exige el server
+  (`ServerVersion` de `GameServerInfo - StartUp.dat`), con un aviso si no
+  coinciden.
+- Deja elegir la versión del cliente (la lista sale de las Releases de GitHub)
+  y cambiar los ConnectServers, las noticias, la web y las opciones avanzadas
+  del origen de la base. Se guarda en `Data/Launcher.json`: cada campo que trae
+  pisa la variable `MU_LAUNCHER_*` equivalente, y uno vacío deja la variable.
+  `mu-patch watch` lo relee en cada pasada, así que no hace falta recrear el
+  contenedor.
+- Crea las carpetas `DDMMAAAA-N` y sube los archivos (un `update.zip`, una
+  carpeta con la estructura del cliente o archivos sueltos a la raíz). El server
+  los publica solo, igual que si los copiaras a mano.
+
+Lo que hizo la última pasada de `watch` queda en `published/status.json` (no se
+sirve en `/updates/`); el panel lo muestra. Las subidas tienen un tope de 1 GB
+por archivo (`EDITOR_MAX_UPLOAD_MB` en `mu-editor`).
+
+La versión que exige el server no se cambia desde el panel: tiene que coincidir
+con la compilada en el cliente, y el GameServer la lee al arrancar.
+
 ## Subir un parche
 
 Cada parche es una carpeta en el volumen `mu_patches` (dentro del contenedor,

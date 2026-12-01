@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <h2><%= t("Versión y parches") %></h2>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
+      <a class="button-link" href="/admin/accounts"><%= t("Cuentas") %></a>
+      <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
+      <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
+      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+    </div>
+  </div>
+
+  <% if (!editorEnabled) { %>
+    <div class="alert">
+      <%= t("El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con") %>
+      <code>EDITOR_ENABLED=1</code> <%= t("y el compose del editor.") %>
+    </div>
+  <% } else { %>
+    <p class="muted"><%= t("Desde acá elegís qué versión del cliente instala el launcher y publicás parches para los jugadores. No hace falta reiniciar nada: el server publica los cambios solo en menos de un minuto.") %></p>
+    <div id="version-patches" data-updates="<%= updatesEnabled ? '1' : '0' %>"></div>
+  <% } %>
+</section>
+
+<% if (editorEnabled) { %>
+<script src="/js/version-patches.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>
