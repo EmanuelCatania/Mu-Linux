@@ -759,15 +759,13 @@ void CContentCatalog::SetServer(const char* ip, unsigned int port)
     Platform::ContentLayers::SetServer(id);
 }
 
-// El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1) y SimpleModulus
-// convierte cada bloque de 8 bytes en 11: con el tamaño en un solo byte, el
-// frame cifrado tiene que quedar en 255 o menos (hasta 14 secciones).  Si no
-// entra va como C4, con la misma lista en formato C2.  Un server anterior ignora
-// el F1 en C2 y manda el catálogo entero: no se puede mandar recortado como C3,
-// porque el byte de tamaño desbordado le corta la conexión.
+// El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1).  En el protocolo
+// 15 el C3 lleva el paquete en claro más el serial, con el tamaño en un solo
+// byte: entra hasta 20 secciones.  Si no entra va como C4, con la misma lista en
+// formato C2.
 constexpr int CacheListC3Size(int entries)
 {
-    return ((Proto::CATALOG_CACHE_LIST_OFFSET + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) - 1 + 7) / 8) * 11 + 2;
+    return Proto::CATALOG_CACHE_LIST_OFFSET + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) + 1;
 }
 
 void CContentCatalog::SendCacheList()

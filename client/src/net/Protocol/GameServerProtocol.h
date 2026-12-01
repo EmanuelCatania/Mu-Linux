@@ -904,9 +904,8 @@ static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "F3:FE entrada");
 // F3:F6 (server -> cliente, antes de las secciones): todas las secciones con su
 // hash; `cached` = 1 si el cliente la toma de su caché y el server no la manda.
 //
-// Las dos listas viajan como C1 mientras entren en un byte de tamaño (el F1:06
-// cifrado como C3, que crece 8 -> 11 por bloque: hasta 14 secciones; el F3:F6
-// plano: hasta 20).  Si no entran, el F1:06 sale como C4 y el F3:F6 llega como
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 sale como C4 y el F3:F6 llega como
 // C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
 // dónde está la cantidad (byte 4 en C1, byte 5 en C2).
 const int CATALOG_CACHE_MAX = 32;

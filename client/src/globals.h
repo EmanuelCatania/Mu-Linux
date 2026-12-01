@@ -247,8 +247,6 @@ extern DWORD   SocketClientLogPrint;         // IDA: SocketClient.m_LogPrint (0x
 extern DWORD   SoccerTime; // IDA: DAT_05826c08 (0x05826C08)
                                // evento; lo escriben InitGame y el F3/22.
 extern DWORD   DAT_00562e48[4];   // CSimpleModulus XOR-deobfuscate key table
-extern DWORD   g_SimpleModulusCS[17]; // IDA: g_SimpleModulusCS (0x05826C10)
-extern DWORD   g_SimpleModulusSC[17]; // IDA: g_SimpleModulusSC (0x05826C58)
 extern DWORD   m_nTempMyTradeGold; // IDA: m_nTempMyTradeGold (0x05826C9C)
 extern DWORD   HeroIndex; // IDA: HeroIndex (0x05826CA0)
 extern DWORD   HeroKey; // IDA: HeroKey (0x05826CAC)

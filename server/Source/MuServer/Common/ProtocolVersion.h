@@ -29,4 +29,6 @@
 // 13: nivel de GM de cada jugador en el 0x12 (signo sobre la cabeza).
 // 14: MU-Guard: ticket del guardián al final del F1:01 (atado al hash del
 //     saludo del canal) y el resultado de login 0xE0.
-#define MU_PROTOCOL_VERSION 14
+// 15: sin CSimpleModulus: los C3/C4 llevan el serial y el cuerpo en claro
+//     dentro del canal; se quitan Enc2.dat/Dec1.dat y Enc1.dat/Dec2.dat.
+#define MU_PROTOCOL_VERSION 15

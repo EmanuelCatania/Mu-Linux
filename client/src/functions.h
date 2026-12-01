@@ -666,8 +666,6 @@ int   __cdecl OpenJPG(const char *path, int id,               // Texture_Load (O
 int   __cdecl OpenTGA(const char *path, int id,               // Texture_LoadTGA (TGA/OZT)
                             int w, int h, int flags, char mipmap);
 void  __cdecl UnloadImage(int id); // IDA: UnloadImage (0x0052A050)
-int   __cdecl CSimpleModulus_Encode(BYTE* dst, BYTE* src, int len); // IDA: FUN_0053CC30 (0x0053CC30)
-int   __cdecl CSimpleModulus_Decode(BYTE* dst, BYTE* src, int len, int unused); // IDA: FUN_0053CCA0 (0x0053CCA0)
 float10 __cdecl CIsin(void);  // GetTickCount-based time accumulator → float10
 
 // ── MSVC CRT stubs (obfuscation / anti-tamper wrappers) ───────────────────────
@@ -1023,7 +1021,6 @@ void  __cdecl MoveBlurs(void);                                       // 0x0046c3
 // JPEG codec helpers
 
 // Misc internal
-int   __cdecl CSimpleModulus_GetByteOfBit(int param_1); // IDA: FUN_0053D170 (0x0053D170)
 
 // ── Batch 3 forward declarations ─────────────────────────────────────────────
 
@@ -1114,10 +1111,6 @@ void  __fastcall ShadowVolume_BuildGeometry(void* ecx, void* edx, intptr_t param
 
 // Batch 13 — GameGuard / Crypto / IAT thunks (0x0053CB86–0x005406F0)
 // IAT thunks (0x0053CB86..0x0053CBA4) resolved by linker — no declarations needed.
-unsigned int __cdecl SimpleModulus_DecryptBlock(void *self, unsigned short *param_1, int param_2); // Crypto decrypt block
-int   __stdcall CSimpleModulus_AddBits(void* param_1, unsigned int param_2, const void* param_3, unsigned int param_4, int param_5); // IDA: FUN_0053CF90 (0x0053CF90)
-void  __stdcall CSimpleModulus_Shift(unsigned char *param_1, int param_2, int param_3); // IDA: FUN_0053D0D0 (0x0053D0D0)
-int   __cdecl CSimpleModulus_LoadKey(void *self, const char *filename, short magic, int k0, int k1, int k2, int k3); // IDA: FUN_0053D1C0 (0x0053D1C0)
 // PreInitNPGameMon — declarada arriba (PreInitNPGameMon)
 void  __fastcall FUN_0053d620(DWORD param_1);                           // GameGuard cleanup
 int   __cdecl FUN_0053d7d0(void *self, char *param_1);               // GameGuard: InitNPGameMon(hWnd) —

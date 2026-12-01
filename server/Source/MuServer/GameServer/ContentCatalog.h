@@ -245,9 +245,8 @@ struct CATALOG_SKILL
 // server manda la lista de secciones con su hash (F3:F6), marcando cuáles puede
 // tomar de su caché, y después sólo las que cambiaron.
 //
-// Las dos listas viajan como C1 mientras entren en un byte de tamaño (el F1:06
-// cifrado como C3, que crece 8 -> 11 por bloque: hasta 14 secciones; el F3:F6
-// plano: hasta 20).  Si no entran, el F1:06 llega como C4 y el F3:F6 sale como
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 llega como C4 y el F3:F6 sale como
 // C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
 // dónde está la cantidad (byte 4 en C1, byte 5 en C2).
 #define CATALOG_CACHE_MAX 32

@@ -752,7 +752,6 @@ void __cdecl Chat_InputTick(void)
                                         memcpy(pkt + msgOff, &DAT_07e108c8, tlen);
                                         for (int xi = 3; xi < pktLen; ++xi)
                                             pkt[xi] ^= CNetwork::XorKey[xi & 0x1f];
-                                        CSimpleModulus_Encode(0, pkt, pktLen);
                                         gNetwork.SendRaw((char *)pkt, pktLen);
                                     }
                                 }

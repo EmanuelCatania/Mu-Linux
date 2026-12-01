@@ -562,8 +562,8 @@ float* __cdecl Entity_FindNearby_SendPacket(unsigned int param_1, float* param_2
     // `ent + 0x105` (CurrentAction) donde IDA lee `*v16` = ent + 747.
     // DESVIACION: el binario corta en 5 blancos (`count < 5`). Un skill de área
     // tiene que alcanzar a todo lo que esté en el radio, así que se juntan hasta
-    // kMaxMultiSkillTargets: 8 + 2*80 = 168 bytes, que cifrado como C3 (bloques
-    // de 8 -> 11) da 233 y entra en el byte de tamaño del frame.
+    // kMaxMultiSkillTargets: 8 + 2*80 = 168 bytes, que con el serial del C3
+    // entra en el byte de tamaño del frame.
     constexpr int kMaxMultiSkillTargets = 80;
     int count = 0;
     short nearbyIds[kMaxMultiSkillTargets] = {};

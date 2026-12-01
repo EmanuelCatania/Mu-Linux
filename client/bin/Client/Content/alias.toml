@@ -49,7 +49,7 @@
 # Sprites de efectos (los modelos de Data/Skill van por entidad en effect/model).
 "Effect" = "effect/sprite"
 
-# Data/Local repartido. Font/, Enc1.dat/Dec2.dat y Macro.txt quedan en Data (lo
+# Data/Local repartido. Font/ y Macro.txt quedan en Data (lo
 # mínimo para arrancar).
 #
 # Textos: una carpeta por idioma con los nombres sin sufijo. Text.bmd y

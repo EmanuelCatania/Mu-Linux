@@ -351,8 +351,7 @@ DWORD    DAT_055ca040  = 0;
 // Callers pass the literal 0x55ca160 as pointer — now redirected via macro in globals.h.
 //
 // Tiene que cubrir los 300 slots completos: si queda más chico, cualquier paquete
-// >12 bytes pisa los globals vecinos (p.ej. g_SimpleModulusSC, las claves Dec2) y
-// todo C3 falla con checksum mismatch.
+// >12 bytes pisa los globals vecinos.
 // IDA: SocketClient (0x055CA160)
 char     SocketClient[0x260000] = {};
 // Static init: socket field must start as INVALID_SOCKET (0xFFFFFFFF)
@@ -362,25 +361,6 @@ DWORD    SocketClientLogPrint  = 0;
 
 // ── Network / login state ─────────────────────────────────────────────────────
 DWORD    SoccerTime  = 0; // IDA: DAT_05826c08 (0x05826C08)
-// CSimpleModulus XOR key table @ 0x00562E48 (.rdata in the original binary).
-// Used by CSimpleModulus_LoadEncryptionKey / LoadDecryptionKey (sub_53D1C0)
-// to de-obfuscate the key DWORDs read from Enc1.dat / Dec2.dat.
-// Extracted from main.exe rdata segment (MD5 eb95ac0785e40a7ad60c9ddb5d8bef34).
-DWORD    DAT_00562e48[4] = {
-    0x3F08A79B, 0xE25CC287, 0x93D27AB9, 0x20DEA7BF
-};
-
-// CSimpleModulus objects — 17 DWORDs each (68 bytes):
-//   [0]      : vtable/header (unused by crypto math)
-//   [1..4]   : ModKey[4]      (this+4  .. this+19)
-//   [5..8]   : EncKey[4]      (this+20 .. this+35)
-//   [9..12]  : DecKey[4]      (this+36 .. this+51)
-//   [13..16] : XorKey[4]      (this+52 .. this+67)
-// Loaded at WinMain startup from Data\Enc1.dat (CS) and Data\Dec2.dat (SC).
-// IDA: g_SimpleModulusCS (0x05826C10)
-DWORD    g_SimpleModulusCS[17] = {0};
-// IDA: g_SimpleModulusSC (0x05826C58)
-DWORD    g_SimpleModulusSC[17] = {0};
 // IDA: m_nTempMyTradeGold (0x05826C9C)
 DWORD    m_nTempMyTradeGold  = 0;
 // IDA: HeroIndex (0x05826CA0)
