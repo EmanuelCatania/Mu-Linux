@@ -474,11 +474,22 @@ app.get('/api/patches', async (req, res) => {
   }
 });
 
-// Carpeta nueva con la fecha de hoy y el número siguiente.
+// Carpeta nueva con la fecha de hoy y el número siguiente.  Si ya hay una
+// vacía (otro clic, o una que se creó y nunca se usó) se devuelve esa: así no
+// se acumulan carpetas sin archivos.
 app.post('/api/patches/new', async (req, res) => {
   try {
     const root = patchesRoot();
     await fsp.mkdir(root, { recursive: true });
+    const existing = (await fsp.readdir(root, { withFileTypes: true }))
+      .filter((e) => e.isDirectory() && PATCH_FOLDER.test(e.name))
+      .map((e) => e.name)
+      .sort((a, b) => patchOrder(b) - patchOrder(a));
+    for (const name of existing) {
+      if (!(await listTree(path.join(root, name))).length) {
+        return res.json({ ok: true, name, reused: true });
+      }
+    }
     const now = new Date();
     const day = `${String(now.getDate()).padStart(2, '0')}${String(now.getMonth() + 1).padStart(2, '0')}${now.getFullYear()}`;
     const used = (await fsp.readdir(root))

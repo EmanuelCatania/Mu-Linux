@@ -417,7 +417,9 @@
     try {
       if (target.matches('.vp-new')) {
         const data = await api('POST', `${API}/new`, {});
-        message(T('Parche {name} creado: subí sus archivos.', { name: data.name }), 'success');
+        message(data.reused
+          ? T('El parche {name} todavía está vacío: subí ahí sus archivos.', { name: data.name })
+          : T('Parche {name} creado: subí sus archivos.', { name: data.name }), 'success');
         await load();
       } else if (target.dataset.deleteFolder) {
         if (!window.confirm(T('¿Borrar el parche {name}? Si ya estaba publicado, sus archivos se quitan de la próxima versión.', { name: target.dataset.deleteFolder }))) return;
