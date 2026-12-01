@@ -102,7 +102,7 @@
           <p class="muted">Sale de GameServerInfo - StartUp.dat (ServerVersion). Si no coincide con la del cliente, los jugadores ven «La versión no coincide».</p>
         </div>
       </div>
-      ${checks.map((c) => `<div class="alert${c.level === 'error' ? '' : ' warning'}">${esc(T(c.text))}</div>`).join('')}
+      ${checks.map((c) => `<div class="alert${c.level === 'error' ? '' : ' warning'}">${esc(c.key ? T(c.key, c.params) : T(c.text))}</div>`).join('')}
     `;
   }
 
@@ -178,7 +178,7 @@
     return H`
       <div class="card-sub vp-folder" data-folder="${esc(folder.name)}">
         <div class="row-between">
-          <h4>${esc(folder.name)} <span class="muted">· ${esc(pending ? T('pendiente de publicar') : T('publicado'))}</span></h4>
+          <h4>${esc(folder.name)} <span class="muted">· ${esc(!folder.files.length ? T('vacío') : pending ? T('pendiente de publicar') : T('publicado'))}</span></h4>
           <button type="button" class="link-button" data-delete-folder="${esc(folder.name)}">Borrar parche</button>
         </div>
         <ul class="list">${files || H`<li><span class="muted">Carpeta vacía: subí archivos.</span></li>`}</ul>
