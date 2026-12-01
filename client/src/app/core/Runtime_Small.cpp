@@ -40,7 +40,7 @@ HRESULT __cdecl FillBuffer(int Buffer, int MaxChannel, BOOL Enable) { return 0; 
 // ── 7-byte: vtable setters ──────────────────────────────────────────────────
 
 // FUN_00403310 @ 0x00403310 (7 bytes)
-void __fastcall FUN_00403310(int *param_1) { *param_1 = (intptr_t)&PTR_LAB_00552460; }
+void __fastcall FUN_00403310(int *param_1) { *param_1 = (int)(intptr_t)&PTR_LAB_00552460; }
 
 // ClothNode_SetVTable @ 0x00407970 (7 bytes)
 // ClothNode_SetVTable (IDA-activated)
@@ -60,10 +60,10 @@ void __cdecl ClothBody_SetBaseVTable(DWORD *_this)
 }
 
 // FUN_0040f690 @ 0x0040F690 (7 bytes)
-void __fastcall FUN_0040f690(void *This) { *(int *)This = (intptr_t)&PTR_LAB_005527e4; }
+void __fastcall FUN_0040f690(void *This) { *(int *)This = (int)(intptr_t)&PTR_LAB_005527e4; }
 
 // FUN_0040f680 @ 0x0040F680 (9 bytes) — same vtable as 0040f690 (duplicate entry)
-void __fastcall FUN_0040f680(void *This) { *(int *)This = (intptr_t)&PTR_LAB_005527e4; }
+void __fastcall FUN_0040f680(void *This) { *(int *)This = (int)(intptr_t)&PTR_LAB_005527e4; }
 
 // ClothAnchor_Destruct @ 0x00407EC0 (11 bytes)
 // ClothAnchor_Destruct (IDA-activated)
@@ -77,7 +77,7 @@ void __cdecl ClothAnchor_Destruct(DWORD *_this)
 
 // FUN_0040a6e0 @ 0x0040A6E0 (11 bytes)
 void __fastcall FUN_0040a6e0(void *This) {
-    *(int *)This = (intptr_t)&PTR_LAB_005524e8;
+    *(int *)This = (int)(intptr_t)&PTR_LAB_005524e8;
     WidgetB_SetVtable(This);
 }
 
@@ -110,14 +110,6 @@ void __fastcall CErrorReport__AddSeparator(intptr_t This) {
 void __cdecl ClearNotice(void) { memset(Notice, 0, 0x630); }
 
 // ── 18-byte ─────────────────────────────────────────────────────────────────
-
-// FUN_00406de0 @ 0x00406DE0 (18 bytes) — HashTable init (set vtable + zero fields)
-void __fastcall FUN_00406de0_impl(int *param_1) {
-    *param_1 = (intptr_t)&PTR_FUN_005524d8;
-    param_1[3] = 0;
-    param_1[1] = 0;
-    param_1[2] = 0;
-}
 
 // GameGuard_QueryHealth @ 0x0053D580 (18 bytes) — GameGuard query wrapper
 // IDA: sub_53D580 (0x0053D580); Ghidra: FUN_0053d580
@@ -475,13 +467,6 @@ void __cdecl ReleaseMainData(void) {
 
 // waveIO__CloseWaveFile @ 0x00404E60 — CWaveFile deinit (set vtable, close MMIO)
 
-// HashWidget_ScalarDtor @ 0x00406CB0 — HashWidget ~dtor
-// IDA: sub_406CB0 (0x00406CB0); Ghidra: FUN_00406cb0
-void __fastcall HashWidget_ScalarDtor(intptr_t ecx, int /*edx*/, BYTE param_1) {
-    HashWidget_Deinit((void *)ecx);
-    if (param_1 & 1) operator_delete((void *)ecx);
-}
-
 // ClothBody_ScalarDtor @ 0x00407DC0 — destructor base con liberación opcional.
 // IDA: sub_407DC0 (0x00407DC0); Ghidra: FUN_00407dc0
 void __fastcall ClothBody_ScalarDtor(void* ecx, int /*edx*/, BYTE param_1) {
@@ -520,12 +505,6 @@ void __fastcall FUN_0040eac0(intptr_t ecx, int /*edx*/, BYTE param_1) {
     if (param_1 & 1) operator_delete((void *)ecx);
 }
 
-// FUN_0040f520 @ 0x0040F520 — Stream deinit ~dtor
-void __fastcall FUN_0040f520(intptr_t ecx, int /*edx*/, BYTE param_1) {
-    FUN_0040f540((void *)ecx);
-    if (param_1 & 1) operator_delete((void *)ecx);
-}
-
 // FUN_0040f840 @ 0x0040F840 — StreamB ~dtor
 void __fastcall FUN_0040f840(intptr_t ecx, int /*edx*/, BYTE param_1) {
     FUN_0040f950((void *)ecx);
@@ -537,7 +516,7 @@ void __fastcall FUN_0040f840(intptr_t ecx, int /*edx*/, BYTE param_1) {
 // Xor_ConvertStream @ 0x00405240 (30 bytes) — ErrorReport init (vtable + open log)
 // NOTE: FUN_004052b0 opens the log file — stub it as nop for now
 void __fastcall FUN_00405240_init(void *This) {
-    *(int *)This = (intptr_t)&PTR_FUN_005524c4;
+    *(int *)This = (int)(intptr_t)&PTR_FUN_005524c4;
     FUN_00405290_impl(This);
     // FUN_004052b0(This, "MuError.log"); — opens MuError.log for writing
 }
@@ -632,28 +611,7 @@ void __cdecl FreeDirectSound(void) {
 
 // ── 43-byte ─────────────────────────────────────────────────────────────────
 
-// HashWidget_BaseScalarDtor @ 0x00406EC0 (43 bytes) — hash table destructor (zero fields + set vtable + conditional delete)
-// IDA: sub_406EC0 (0x00406EC0); Ghidra: FUN_00406ec0
-void __fastcall HashWidget_BaseScalarDtor(intptr_t ecx, int /*edx*/, BYTE param_1) {
-    *(int *)(ecx + 0xc) = 0;
-    *(int *)(ecx + 4) = 0;
-    *(int *)(ecx + 8) = 0;
-    *(int *)ecx = (intptr_t)&PTR_FUN_005524d8;
-    if (param_1 & 1) operator_delete((void *)ecx);
-}
-
 // ── 45-byte ─────────────────────────────────────────────────────────────────
-
-// FUN_0040f540 @ 0x0040F540 (45 bytes) — Stream deinit: set vtable + release sub-object
-void __fastcall FUN_0040f540(void *This) {
-    int *piVar1 = (int *)((int *)This)[1];
-    *(int *)This = (intptr_t)&PTR_FUN_005527e0;
-    if (piVar1 != NULL) {
-        typedef void (__cdecl *RelFunc)(int);
-        RelFunc fn = (RelFunc)(*(int *)(*piVar1 + 0x14));
-        fn(1);
-    }
-}
 
 // FUN_0053cc00 @ 0x0053CC00 (45 bytes) — GameGuard class: zero 12 fields
 

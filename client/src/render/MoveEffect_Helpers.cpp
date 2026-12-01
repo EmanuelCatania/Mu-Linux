@@ -157,7 +157,7 @@ void __cdecl Effect_SpawnProximityHit(intptr_t param_1)
         do {
           bVar15 = 0;
           pfVar14 = (float *)0x0;
-          pfVar13 = (float *)0xffffffff;
+          pfVar13 = (float *)(intptr_t)-1;
           pfVar12 = (float *)0x0;
           pfVar11 = (float *)0x0;
           pfVar8 = pfVar1;
@@ -180,7 +180,7 @@ void __cdecl Effect_SpawnProximityHit(intptr_t param_1)
         do {
           bVar15 = 0;
           pfVar14 = (float *)0x0;
-          pfVar13 = (float *)0xffffffff;
+          pfVar13 = (float *)(intptr_t)-1;
           pfVar12 = (float *)0x0;
           pfVar11 = (float *)0x0;
           pfVar8 = pfVar1;
@@ -229,11 +229,11 @@ void __cdecl Ring_ComputeOrbit(int param_1, float *param_2, float param_3)
   const double a = (double)param_3 * 0.048 * (double)(phase + 55555);
   const double b = (double)phase * ((double)param_3 * 0.061299998);
   const double c = (double)(phase + 11111) * ((double)param_3 * 0.1113);
-  const float xyCos = (float)(fcos(b) * fsin(a));
+  const float xyCos = (float)(fcos((float)b) * fsin(a));
   const float xySin = (float)(fsin(b) * fsin(a));
-  const float zCos = (float)fcos(a);
+  const float zCos = (float)fcos((float)a);
   const float cSin = (float)fsin(c);
-  const float cCos = (float)fcos(c);
+  const float cCos = (float)fcos((float)c);
   param_2[2] = xyCos;
   param_2[1] = cCos * zCos + cSin * xySin;
   param_2[0] = cCos * xySin - cSin * zCos;

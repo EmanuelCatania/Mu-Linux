@@ -59,11 +59,6 @@ void ClearInventory(void)
 void UpdateWindowsMouse(void)
 {
   undefined4 uVar1;
-  undefined4 extraout_ECX;
-  undefined4 extraout_ECX_00;
-  uint extraout_EDX;
-  uint extraout_EDX_00;
-  uint uVar2;
 
   // DESVIACION (DLL Interface.cpp): capturar el mouse del panel de eventos.
   gEventTimer.UpdateMouse();
@@ -85,8 +80,6 @@ void UpdateWindowsMouse(void)
   GuildCreator_HitTest();
   Party_MemberClickHandler();
   CharacterInfo_HitTest();
-  uVar1 = extraout_ECX;
-  uVar2 = extraout_EDX;
   if (InventoryOpened != '\0') {
     Inventory_HitTest();
     EventEntrance_HitTest();
@@ -94,11 +87,9 @@ void UpdateWindowsMouse(void)
     Warehouse_HitTest();
     Trade_InputTick();
     Shop_InputTick();
-    uVar1 = extraout_ECX_00;
-    uVar2 = extraout_EDX_00;
   }
   if (DAT_07eaa164 == '\0') {
-    Inventory_DropDispatch(uVar1,uVar2);
+    Inventory_DropDispatch();
   }
   CheckGoldenArcherWindow();
   ServerTransfer_HitTest();

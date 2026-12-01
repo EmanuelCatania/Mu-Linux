@@ -265,7 +265,7 @@ static bool __cdecl AttackStage_legacy_mismatched(intptr_t c, intptr_t o) {
 
         CreateEffect(0x490, (float*)(o + 0x10), (float*)(o + 0x1C),
                      (float*)(o + 0xE8), (float*)(intptr_t)hotKey, (float*)o,
-                     (float*)(intptr_t)(int)pkKey, NULL, NULL);
+                     (float*)(intptr_t)(int)pkKey, NULL, 0);
 
         // anti-tamper hash table — skipped (CharacterMachine encrypt/decrypt)
 
@@ -385,9 +385,9 @@ void __cdecl Combat_SpawnDeathDustParticles(OBJECT* object)
       AsObject(a1)->Light[0] = 1.0f;
       AsObject(a1)->Light[1] = 1.0f;
       AsObject(a1)->Light[2] = 1.0f;
-      Position[0] = (double)(rand() % 64 - 32) + AsObject(a1)->Position[0];
-      Position[1] = (double)(rand() % 64 - 32) + AsObject(a1)->Position[1];
-      Position[2] = (double)(rand() % 32 - 16) + AsObject(a1)->Position[2];
+      Position[0] = (float)((double)(rand() % 64 - 32) + AsObject(a1)->Position[0]);
+      Position[1] = (float)((double)(rand() % 64 - 32) + AsObject(a1)->Position[1]);
+      Position[2] = (float)((double)(rand() % 32 - 16) + AsObject(a1)->Position[2]);
       Particle_Spawn(BITMAP_SMOKE + 1, Position, (float *)(a1 + 28), (float *)(a1 + 232), 1, 1.0, 0);
       --v1;
     }

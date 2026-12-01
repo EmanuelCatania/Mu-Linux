@@ -253,7 +253,7 @@ static ParticleStep MoveParticles_Flare(float10& fVar11, float10& fVar12, float&
         fVar11 = ((float10)(int)P_LIFE(iVar9) + (float10)P_VELX(iVar9)) * (float10)0.1f;
         fVar12 = (float10)fsin((double)fVar11);
         P_POSX(iVar9) = (float)(fVar12 * (float10)40.0f + (float10)P_TGX(iVar9));
-        fVar11 = (float10)fcos((double)fVar11);
+        fVar11 = (float10)fcos((float)(double)fVar11);
         P_POSY(iVar9) = (float)((float10)P_TGY(iVar9) - fVar11 * (float10)40.0f);
         fVar15 = P_GRAV(iVar9);
         P_POSZ(iVar9) += fVar15;
@@ -271,7 +271,7 @@ static ParticleStep MoveParticles_Flare(float10& fVar11, float10& fVar12, float&
         fVar11 = ((float10)(int)lifeF + (float10)P_VELX(iVar9)) * (float10)0.1f;
         fVar12 = (float10)fsin((double)fVar11);
         P_POSX(iVar9) = (float)(fVar12 * (float10)40.0f + (float10)P_TGX(iVar9));
-        fVar11 = (float10)fcos((double)fVar11);
+        fVar11 = (float10)fcos((float)(double)fVar11);
         P_POSY(iVar9) = (float)((float10)P_TGY(iVar9) - fVar11 * (float10)40.0f);
         P_POSZ(iVar9) += P_GRAV(iVar9);
         P_SCALE(iVar9) -= 0.004f;

@@ -67,7 +67,14 @@ void __cdecl BMD__Open(BMD* param_1, const char* param_2, const char* param_3, i
     }
     unsigned char *Buffer = (unsigned char *)operator_new(fileSize);
     if (!Buffer) { fclose(fp); return; }
-    fread(Buffer, 1, fileSize, fp);
+    if (fread(Buffer, 1, fileSize, fp) != (size_t)fileSize) {
+        char diag[200];
+        Platform::TextFormatTruncated(diag, sizeof(diag), Platform::TruncateText, "BMD::Open lectura incompleta: %s", local_4c);
+        DbgLogPublic(diag);
+        operator_delete(Buffer);
+        fclose(fp);
+        return;
+    }
     fclose(fp);
 
     // --- header ---
@@ -331,7 +338,6 @@ void __cdecl BMD__Open(BMD* param_1, const char* param_2, const char* param_3, i
         static int s_end = 0;
         // Always log Logo/Ship (login scene) even if 30-cap reached.
         if (isLoginScene || (!isPlayer && s_end < 30)) {
-            char line[220];
             float r = model->BodyLight[0];
             float g = model->BodyLight[1];
             float b = model->BodyLight[2];

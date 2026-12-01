@@ -45,28 +45,24 @@ bool __cdecl CheckSpecialText(const byte *param_1)
 // on each node until sentinel *(param_1+0xc) is reached.
 void __cdecl CPhysicsManager_Move(void* physics_manager, float fTime)
 {
-  const intptr_t param_1 = (intptr_t)physics_manager;
-  undefined4 *puVar1;
   int iVar2;
 
   iVar2 = _rand();
   _DAT_00590af0 = _DAT_00590af0 + (float)(iVar2 % 200 + -100) * 0.001f;
   if (_DAT_00590af0 < (-0.2f)) {
-    _DAT_00590af0 = -0.2;
+    _DAT_00590af0 = -0.2f;
   }
   else if (1.0f <= _DAT_00590af0) {
     _DAT_00590af0 = 1.0;
   }
-  if (sizeof(void*) != 4) return;   // Lista siempre vacia; sus nodos son de 32 bits.
-  puVar1 = *(undefined4 **)(*(int *)(param_1 + 8) + 8);
-  if (puVar1 != *(undefined4 **)(param_1 + 0xc)) {
-    do {
-      if (puVar1 == (undefined4 *)0x0) {
-        return;
-      }
-      Sound_UpdateChannel3D_Tick((int *)*puVar1, fTime);
-      puVar1 = (undefined4 *)puVar1[2];
-    } while (*(undefined4 **)(param_1 + 0xc) != puVar1);
+  // Recorre desde cabeza->siguiente hasta la cola (en el 0.97k la lista
+  // queda siempre vacía).  Campos de tamaño puntero: válido también en x64.
+  const PhysicsManagerState* manager = static_cast<const PhysicsManagerState*>(physics_manager);
+  for (PhysicsListNode* node = manager->Head->Next; node != manager->Tail; node = node->Next) {
+    if (node == nullptr) {
+      return;
+    }
+    Sound_UpdateChannel3D_Tick(static_cast<int *>(node->Object), fTime);
   }
   return;
 }
@@ -75,21 +71,17 @@ void __cdecl CPhysicsManager_Move(void* physics_manager, float fTime)
 // CPhysicsManager::Render — renders every registered physics object.
 void __cdecl CPhysicsManager_Render(void* physics_manager)
 {
-  const intptr_t param_1 = (intptr_t)physics_manager;
-  undefined4 *puVar1;
-
-  if (sizeof(void*) != 4) return;   // Lista siempre vacia; sus nodos son de 32 bits.
-  puVar1 = *(undefined4 **)(*(int *)(param_1 + 8) + 8);
-  if (puVar1 != *(undefined4 **)(param_1 + 0xc)) {
-    do {
-      if (puVar1 == (undefined4 *)0x0) {
-        return;
-      }
-      // IDA: vtable[3](*i, 0) -- thiscall; se llama como __fastcall(ecx, edx).
-      void* obj = (void*)(uintptr_t)*puVar1;
-      (*(void (__fastcall **)(void*, void*, int))(*(int *)obj + 0xc))(obj, nullptr, 0);
-      puVar1 = (undefined4 *)puVar1[2];
-    } while (*(undefined4 **)(param_1 + 0xc) != puVar1);
+  const PhysicsManagerState* manager = static_cast<const PhysicsManagerState*>(physics_manager);
+  for (PhysicsListNode* node = manager->Head->Next; node != manager->Tail; node = node->Next) {
+    if (node == nullptr) {
+      return;
+    }
+    // IDA: vtable[3](*i, 0) -- thiscall; se llama como __fastcall(ecx, edx).
+    // La vtable es un array de punteros: el slot 3 se indexa, no se suma 0xc.
+    void* obj = node->Object;
+    typedef void (__fastcall *RenderFn)(void*, void*, int);
+    RenderFn render = reinterpret_cast<RenderFn>((*static_cast<void***>(obj))[3]);
+    render(obj, nullptr, 0);
   }
   return;
 }

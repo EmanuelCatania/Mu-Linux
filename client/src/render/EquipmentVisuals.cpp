@@ -16,7 +16,9 @@ struct Sprite {
 };
 struct Mesh {
     MaterialVisualSample material;
-    int model, part=0, stage=0;
+    int model;
+    intptr_t part=0;
+    int stage=0;
     PART_t partState{};
     float root[12]{}, relative[12]{}, offset[3]{}, extraOrigin[3]{};
     bool linked=false, relativeValid=false;
@@ -108,7 +110,7 @@ void Equipment_AddMesh(int model, const void *object, const float *light,
     Mesh &mesh = recording->meshes.back();
     MaterialVisuals_Prepare(mesh.material,model,false,alpha>0.01f && !*((const BYTE *)object+140));
     mesh.model = model; mesh.alpha = alpha; mesh.level = level;
-    mesh.part=part; mesh.stage=currentStage;
+    mesh.part=(intptr_t)part; mesh.stage=currentStage;
     if (part) memcpy(&mesh.partState,(void *)part,sizeof(mesh.partState));
     mesh.linked=linked!=0;
     if (offset) memcpy(mesh.offset,offset,sizeof(mesh.offset));

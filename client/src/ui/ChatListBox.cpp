@@ -487,8 +487,8 @@ static int __fastcall ChatLB_setColor1(DWORD* self, int, int a, int b, intptr_t 
 {
     self[15] = a;
     self[17] = b;
-    self[18] = c;
-    return c;
+    self[18] = (DWORD)c;
+    return (int)c;
 }
 
 // slot 3 — sub_40C6F0
@@ -496,8 +496,8 @@ static int __fastcall ChatLB_setColor2(DWORD* self, int, int a, int b, intptr_t 
 {
     self[16] = a;
     self[19] = b;
-    self[20] = c;
-    return c;
+    self[20] = (DWORD)c;
+    return (int)c;
 }
 
 // slot 4 — sub_411920 — render del scroll: itera la lista visible y renderiza
@@ -2528,7 +2528,7 @@ int __cdecl ListBox_ScrollBy(DWORD *_this, int a2)
   if ( result >= 0 )
   {
     result = (*(int (__cdecl **)(DWORD *))((char*)ChatWidget_GetVTable(_this) + 76/4*sizeof(void*)))(_this) - _this[35];
-    if ( _this[34] > result )
+    if ( _this[34] > (DWORD)result )
     {
       result = (*(int (__cdecl **)(DWORD *))((char*)ChatWidget_GetVTable(_this) + 76/4*sizeof(void*)))(_this) - _this[35];
       _this[34] = result;

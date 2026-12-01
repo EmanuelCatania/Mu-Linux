@@ -531,7 +531,9 @@ uint __cdecl OpenTerrainHeight(char *filename)
         fseek(fp, 4, SEEK_SET);  // skip 4-byte ozb header
     }
     unsigned char *Buffer = (unsigned char*)operator_new(66616);
-    fread(Buffer, 1, 66616, fp);
+    // Un archivo corto deja el resto en cero en vez de memoria sin inicializar.
+    const size_t got = fread(Buffer, 1, 66616, fp);
+    if (got < 66616) memset(Buffer + got, 0, 66616 - got);
     fclose(fp);
 
     // copy 1080-byte BMP header into BMPHeader global (DAT_0838b800)

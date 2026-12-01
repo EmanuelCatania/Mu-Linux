@@ -815,7 +815,7 @@ void __cdecl ChaosMix_HitTest(void) {
             } else {
                 if ((int)pPickedItemKey < 1) {
                     DAT_07eaa13c = 2;
-                    DAT_00559f5e = 0xff;
+                    DAT_00559f5e = (char)0xff;
                     ShowCheckBox(1, 0x21b, 0x97);
                 }
             }

@@ -91,7 +91,7 @@ void __cdecl FUN_00433830(void) {}
 // (HUD, error messages, inventory tooltips). Without this alias all the
 // HUD_Pass3/6 RenderText() calls were silently no-op'd → invisible labels
 // on stat panels, inventory headers, party UI, etc.
-void __cdecl RenderText(int x, int y, char *text, int p1, int p2, void *p3) {
+void __cdecl RenderText(int x, int y, const char *text, int p1, int p2, void *p3) {
     (void)p3;  // matches "extra" stack arg, unused by the underlying call
     UI_RenderText((undefined4)x, (undefined4)y, (LPCSTR)text,
                  (LPSIZE)(uintptr_t)p1, (char)p2, (undefined4)0);

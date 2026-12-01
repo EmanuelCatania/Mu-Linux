@@ -114,11 +114,11 @@ void MachineHash(std::uint8_t out[GuardProto::MachineSize])
 	};
 #ifdef _WIN32
 	// SMBIOS: la estructura de tipo 1 trae el UUID en el desplazamiento 8.
-	const UINT size = GetSystemFirmwareTable('RSMB', 0, nullptr, 0);
+	const UINT size = GetSystemFirmwareTable(0x52534D42 /* 'RSMB' */, 0, nullptr, 0);
 	if (size > 8)
 	{
 		std::vector<std::uint8_t> table(size);
-		if (GetSystemFirmwareTable('RSMB', 0, table.data(), size) == size)
+		if (GetSystemFirmwareTable(0x52534D42 /* 'RSMB' */, 0, table.data(), size) == size)
 		{
 			const std::uint32_t length = GuardProto::GetLe32(table.data() + 4);
 			const std::uint8_t* at = table.data() + 8;
