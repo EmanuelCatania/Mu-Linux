@@ -140,6 +140,22 @@ struct PMSG_CLIENT_POLICY_SEND
 static_assert(sizeof(PMSG_CLIENT_POLICY_SEND) == 8, "F4:17");
 constexpr int kClientPolicyBaseSize = 6;   // sin guardPort
 
+// Clave del pack del operador (update/ContentPack.h).  Sólo por el canal
+// cifrado; un ConnectServer anterior no contesta.
+struct PMSG_CONTENT_KEY_RECV
+{
+    PSBMSG_HEAD header;     // C1:F4:18
+};
+static_assert(sizeof(PMSG_CONTENT_KEY_RECV) == 4, "F4:18");
+
+struct PMSG_CONTENT_KEY_SEND
+{
+    PSBMSG_HEAD header;     // C1:F4:19
+    std::uint8_t result;    // CONTENT_OK o CONTENT_NOT_SECURE (entonces key va en cero)
+    std::uint8_t key[32];
+};
+static_assert(sizeof(PMSG_CONTENT_KEY_SEND) == 37, "F4:19");
+
 #pragma pack(pop)
 
 } // namespace Proto

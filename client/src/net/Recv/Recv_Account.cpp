@@ -440,6 +440,9 @@ void NetRecv_F4(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0x17:   // lo que pide el server (abrir sólo desde el launcher)
             LauncherPolicy::OnPolicy(Msg, Size);
             break;
+        case 0x19:   // clave del pack del operador
+            ContentSync::OnContentKey(Msg, Size);
+            break;
         default:
             NetLog("NET:  → F4/%02X unhandled", sub);
             break;

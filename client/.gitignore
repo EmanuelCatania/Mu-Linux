@@ -18,6 +18,8 @@ obj/
 
 bin/Client/main.exe
 bin/Client/mu-linux.sh
+# Pack cifrado de los .toml: lo arma `mu-patch content-pack` al publicar.
+bin/Client/Content/content.mupak
 bin/Client/main.pdb
 bin/Client/main.map
 bin/Client/main.ilk

@@ -132,31 +132,34 @@ function effectiveBaseTag(published, config) {
 }
 
 // Avisos para el operador.  level: "error" (los jugadores no pueden entrar o
-// actualizar) o "warn".
+// actualizar) o "warn".  key es el texto con {marcadores} que traduce el panel
+// (locales/*.json) y params sus valores; text es el mismo texto ya armado.
+function check(level, key, params = {}) {
+  const text = key.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m));
+  return { level, key, params, text };
+}
+
 function buildChecks({ updatesEnabled, config, configText, status, manifest, announce }) {
   const checks = [];
   if (!updatesEnabled) {
-    checks.push({ level: 'warn', text: 'Los parches están desactivados en el server (MU_UPDATE_ENABLED=0): el launcher no recibe parches ni esta configuración.' });
+    checks.push(check('warn', 'Los parches están desactivados en el server (MU_UPDATE_ENABLED=0): el launcher no recibe parches ni esta configuración.'));
   }
   if (configText && !config) {
-    checks.push({ level: 'error', text: 'Data/Launcher.json no es un JSON válido: se sigue publicando la configuración anterior.' });
+    checks.push(check('error', 'Data/Launcher.json no es un JSON válido: se sigue publicando la configuración anterior.'));
   }
   if (status && status.config && status.config.state === 'error') {
-    checks.push({ level: 'error', text: `La configuración del launcher tiene un error: ${status.config.message}` });
+    checks.push(check('error', 'La configuración del launcher tiene un error: {message}', { message: status.config.message }));
   }
   if (status && status.launcher && status.launcher.state === 'error') {
-    checks.push({ level: 'error', text: `No se pudo publicar launcher.json: ${status.launcher.message}` });
+    checks.push(check('error', 'No se pudo publicar launcher.json: {message}', { message: status.launcher.message }));
   }
   if (status && status.patches && status.patches.state === 'error') {
-    checks.push({ level: 'error', text: `La última publicación de parches falló: ${status.patches.message}` });
+    checks.push(check('error', 'La última publicación de parches falló: {message}', { message: status.patches.message }));
   }
   const requires = manifest && manifest.requires && manifest.requires.base;
   const tag = effectiveBaseTag(announce, config);
   if (requires && tag && requires !== tag) {
-    checks.push({
-      level: 'error',
-      text: `El parche publicado se armó con el cliente ${requires}, pero el launcher baja la base ${tag}: los jugadores no van a poder instalarlo. Subí un parche con el main.exe de la ${tag} o cambiá la base a la ${requires}.`
-    });
+    checks.push(check('error', 'El parche publicado se armó con el cliente {requires}, pero el launcher baja la base {tag}: los jugadores no van a poder instalarlo. Subí un parche con el main.exe de la {tag} o cambiá la base a la {requires}.', { requires, tag }));
   }
   return checks;
 }

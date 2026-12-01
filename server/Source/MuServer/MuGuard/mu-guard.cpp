@@ -1800,6 +1800,11 @@ int WriteFilesManifest(const std::string& client, std::string out)
 
 	std::uintmax_t bytes = 0;
 
+	// Con Content/content.mupak los .toml van ahí adentro (cifrados) y el
+	// cliente no lee los sueltos: se verifica el pack.  Lo del operador va en
+	// User/Cache, fuera de Content, así que no choca con esta lista.
+	const bool pack = std::filesystem::is_regular_file(root / "Content" / "content.mupak", error);
+
 	for (auto it = std::filesystem::recursive_directory_iterator(root / "Content", error); it != std::filesystem::recursive_directory_iterator(); it.increment(error))
 	{
 		if (error || !it->is_regular_file(error))
@@ -1811,7 +1816,7 @@ int WriteFilesManifest(const std::string& client, std::string out)
 
 		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 
-		if (extension != ".bmd" && extension != ".toml" && extension != ".att")
+		if (extension != ".bmd" && extension != ".att" && extension != (pack ? ".mupak" : ".toml"))
 		{
 			continue;
 		}

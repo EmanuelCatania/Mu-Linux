@@ -60,6 +60,10 @@ jobs:
           cmake -S client/tools/mu-patch -B build/mu-patch -DCMAKE_BUILD_TYPE=Release
           cmake --build build/mu-patch --parallel 4
           ctest --test-dir build/mu-patch --output-on-failure
+      - name: Empaquetar los .toml
+        # La base lleva los .toml cifrados en Content/content.mupak (ver
+        # client/src/update/ContentPack.h); client_channels.py excluye los sueltos.
+        run: build/mu-patch/mu-patch content-pack --in client/bin/Client/Content --out client/bin/Client/Content/content.mupak
       - name: Clave de firma
         id: key
         env:
