@@ -259,6 +259,9 @@ if [ "${MU_UPDATE_ENABLED:-0}" = "1" ]; then
   [ -n "${MU_LAUNCHER_BASE_SOURCE:-}" ] && announce+=(--base-source "$MU_LAUNCHER_BASE_SOURCE")
   [ -n "${MU_LAUNCHER_BASE_TAG:-}" ] && announce+=(--base-tag "$MU_LAUNCHER_BASE_TAG")
   [ -n "${MU_LAUNCHER_BASE_KEY:-}" ] && announce+=(--base-key "$MU_LAUNCHER_BASE_KEY")
+  # Data/Launcher.json (panel web, "Versión y parches"): lo que trae pisa las
+  # variables de arriba; mu-patch lo relee en cada pasada.
+  announce+=(--config "${MU_DATA_PATH%/}/Launcher.json")
   (
     for _ in $(seq 1 120); do
       [ -f "$key" ] && break
