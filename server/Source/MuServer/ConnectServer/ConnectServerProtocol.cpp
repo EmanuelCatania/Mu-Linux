@@ -2,6 +2,7 @@
 #include "ConnectServerProtocol.h"
 #include "ClientManager.h"
 #include "ClientContent.h"
+#include "monocypher/monocypher.h"
 #ifdef MU_GUARD
 #include "GuardConfig.h"
 #endif
@@ -66,6 +67,13 @@ void ConnectServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 				case 0x16:
 				{
 					CCClientPolicyRecv((PMSG_CLIENT_POLICY_RECV*)lpMsg, size, index);
+
+					break;
+				}
+
+				case 0x18:
+				{
+					CCContentKeyRecv((PMSG_CONTENT_KEY_RECV*)lpMsg, size, index);
 
 					break;
 				}
@@ -436,4 +444,36 @@ void CCClientPolicyRecv(PMSG_CLIENT_POLICY_RECV* lpMsg, int size, int index)
 	}
 
 	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CCContentKeyRecv(PMSG_CONTENT_KEY_RECV* lpMsg, int size, int index)
+{
+	(void)lpMsg;
+
+	if (size < (int)sizeof(PMSG_CONTENT_KEY_RECV))
+	{
+		return;
+	}
+
+	PMSG_CONTENT_KEY_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0xF4, 0x19, sizeof(pMsg));
+
+	// Sólo por el canal cifrado: en claro la clave la vería cualquiera.
+	if (gSecureLink.IsSecure(index) == false || gSecureLink.ContentKey(pMsg.key) == false)
+	{
+		memset(pMsg.key, 0, sizeof(pMsg.key));
+
+		pMsg.result = CONTENT_NOT_SECURE;
+	}
+	else
+	{
+		pMsg.result = CONTENT_OK;
+	}
+
+	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
+
+	crypto_wipe(pMsg.key, sizeof(pMsg.key));
 }

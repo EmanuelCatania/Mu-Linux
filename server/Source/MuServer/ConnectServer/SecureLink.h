@@ -39,6 +39,10 @@ public:
 
 	bool IsSecure(int index) const;
 
+	// Clave del pack del operador en el cliente: BLAKE2b de 32 bytes de la
+	// clave secreta de identidad, con un contexto propio.  false sin identidad.
+	bool ContentKey(BYTE key[32]);
+
 	// Bytes crudos del socket de una conexión cifrada.  Descifra y le pasa el
 	// texto claro a CSocketManager::DataRecv.  false = hay que desconectar.
 	bool Receive(int index, const BYTE* raw, int size);

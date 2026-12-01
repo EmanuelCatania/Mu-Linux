@@ -94,7 +94,7 @@ jobs:
         run: cmake -S . -B build -A x64 -T v143
       - name: Pruebas unitarias
         run: |
-          cmake --build build --config Release --target mu_resource_tables_test mu_frame_pointer_set_test mu_server_trust_test mu_secure_channel_test mu_content_sync_test mu_content_layers_list_test mu_item_option_table_test mu_text_core_test mu_text_shaper_test mu_transform_workers_test mu_render_profile_test mu_render_profile_flow_test mu_terrain_draw_flow_test mu_bmd_device_test mu_panel_anchor_test mu_update_test --parallel 4
+          cmake --build build --config Release --target mu_resource_tables_test mu_frame_pointer_set_test mu_server_trust_test mu_secure_channel_test mu_content_sync_test mu_content_pack_test mu_content_layers_list_test mu_item_option_table_test mu_text_core_test mu_text_shaper_test mu_transform_workers_test mu_render_profile_test mu_render_profile_flow_test mu_terrain_draw_flow_test mu_bmd_device_test mu_panel_anchor_test mu_update_test --parallel 4
           ctest --test-dir build -C Release -E bmd_device --output-on-failure
       - name: Verificar BMD en el driver disponible de Windows
         run: ctest --test-dir build -C Release -R "^bmd_device$" --output-on-failure
@@ -218,7 +218,7 @@ jobs:
           key: ${{ steps.vcpkg-restore.outputs.cache-primary-key }}
       - name: Pruebas unitarias
         run: |
-          cmake --build build/linux-x64-release --target mu_resource_tables_test mu_frame_pointer_set_test mu_server_trust_test mu_secure_channel_test mu_content_sync_test mu_content_layers_list_test mu_item_option_table_test mu_text_core_test mu_text_shaper_test mu_transform_workers_test mu_render_profile_test mu_render_profile_flow_test mu_terrain_draw_flow_test mu_bmd_device_test mu_panel_anchor_test mu_update_test --parallel 4
+          cmake --build build/linux-x64-release --target mu_resource_tables_test mu_frame_pointer_set_test mu_server_trust_test mu_secure_channel_test mu_content_sync_test mu_content_pack_test mu_content_layers_list_test mu_item_option_table_test mu_text_core_test mu_text_shaper_test mu_transform_workers_test mu_render_profile_test mu_render_profile_flow_test mu_terrain_draw_flow_test mu_bmd_device_test mu_panel_anchor_test mu_update_test --parallel 4
           ctest --test-dir build/linux-x64-release -E bmd_device --output-on-failure
       - name: Verificar BMD con Mesa (sin pantalla física)
         env:

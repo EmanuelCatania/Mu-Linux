@@ -38,6 +38,7 @@
 #include "platform/ISocket.h"
 #include "platform/ITimer.h"
 #include "platform/IFileSystem.h"
+#include "assets/data/ContentStore.h"
 #include "platform/ContentLayers.h"
 #include "platform/RunningLock.h"
 #include "net/ContentSync.h"
@@ -556,6 +557,9 @@ int main(int, [[maybe_unused]] char** argv)
         return 1;
     }
     // Fase 5 (E2): capas de datos (Packs/, Content/) con el directorio ya fijado.
+    // Antes, el pack cifrado de los .toml (alias.toml sale de ahí).
+    ContentStore::Init();
+    DbgLogPublic(("ContentStore: " + ContentStore::Describe()).c_str());
     Platform::ContentLayers::Init();
     DbgLogPublic(Platform::ContentLayers::Describe().c_str());
     ContentSync::CheckLauncherRevision();   // anota la revisión de lo que instaló el launcher
