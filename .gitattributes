@@ -1,3 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 *.sh text eol=lf
+# Content/ del cliente siempre con LF, también en un checkout de Windows: los
+# hashes de Data/Guard/Files.txt (mu-guard files) y de los manifiestos de
+# contenido tienen que coincidir con la Release, que se arma con LF.
+client/bin/Client/Content/** eol=lf
