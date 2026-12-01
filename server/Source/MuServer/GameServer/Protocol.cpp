@@ -467,6 +467,18 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 		case 0xF1:
 		{
+			// Un F1 en C2 (llegó como C4) sólo puede ser la lista de caché del
+			// catálogo cuando no entra en un C3; el resto de los F1 son C1.
+			if (lpMsg[0] == 0xC2)
+			{
+				if (lpMsg[4] == 0x06 && gObj[aIndex].Connected >= OBJECT_CONNECTED)
+				{
+					gContentCatalog.SetClientCache(aIndex, lpMsg, size);
+				}
+
+				break;
+			}
+
 			switch (lpMsg[3])
 			{
 				case 0x01:
@@ -501,7 +513,7 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 				{
 					if (gObj[aIndex].Connected >= OBJECT_CONNECTED)
 					{
-						gContentCatalog.SetClientCache(aIndex, (PMSG_CATALOG_CACHE_RECV*)lpMsg);
+						gContentCatalog.SetClientCache(aIndex, lpMsg, size);
 					}
 
 					break;
