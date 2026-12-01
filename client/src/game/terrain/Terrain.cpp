@@ -596,7 +596,7 @@ void __cdecl OpenJpegBuffer(char *path, float* dst)
     FILE* f = Platform::GetFileSystem().Open(full_path, "rb");
     if (f == NULL) {
         char msg[256];
-        sprintf(msg, "%s : File not exist!", full_path);
+        snprintf(msg, sizeof(msg), "%s : File not exist!", full_path);
         CErrorReport__Write(0x55c9bf0, msg);
         CErrorReport__Write(0x55c9bf0, (char*)"\n");
         Platform::GetWindow().ShowError(msg, NULL, true, false);

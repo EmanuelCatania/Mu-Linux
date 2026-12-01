@@ -1173,9 +1173,9 @@ extern "C" void __cdecl RenderGuildList(int StartX, int StartY)
     // Hero+474 holds the player's guild-mark index (-1 if no guild).
     short guildIdx = AsCharacter((char*)Hero)->GuildMarkIndex;
     if (guildIdx == -1) {
-        sprintf(Text, "%s", GlobalText[180]);
+        snprintf(Text, sizeof(Text), "%s", GlobalText[180]);
     } else {
-        sprintf(Text, "%s (Score:%d)",
+        snprintf(Text, sizeof(Text), "%s (Score:%d)",
                 Guild_GetMarkName(guildIdx), GuildTotalScore);
     }
     RenderText(StartX + 35, StartY + 12, Text, 120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
