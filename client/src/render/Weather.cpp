@@ -271,7 +271,7 @@ LAB_00501064:
             fStack_2c = 0.0f; fStack_28 = 0.0f; fStack_24 = 0.0f;
             fStack_38 = 1.0f; fStack_34 = 1.0f; fStack_30 = 1.0f;
             CreateEffect(MODEL_FIRE, &fStack_20, &fStack_2c, &fStack_38,
-                         (float *)0x3, (float *)0x0, (float *)0xffffffff, (float *)0x0, 0);
+                         (float *)0x3, (float *)0x0, (float *)(intptr_t)-1, (float *)0x0, 0);
             PlayBuffer(0x2e, 0, 0);
         }
         // Ground ripple effect
@@ -291,7 +291,7 @@ LAB_00501064:
         fStack_20 = 1.0f; fStack_1c = 1.0f; fStack_18 = 1.0f;
         fStack_2c = 0.0f; fStack_28 = 0.0f; fStack_24 = 0.0f;
         CreateEffect(BITMAP_LIGHT, &fStack_38, &fStack_2c, &fStack_20,
-                     (float *)0x0, (float *)0x0, (float *)0xffffffff, (float *)0x0, 0);
+                     (float *)0x0, (float *)0x0, (float *)(intptr_t)-1, (float *)0x0, 0);
     }
 
     // Get terrain tile at player position

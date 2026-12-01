@@ -157,7 +157,7 @@ void __cdecl Game_MainLoop(HDC param_1)
             memset((void*)DAT_055c9bcc, 0, DAT_055c9bd4 * 4);
             memset((void*)DAT_055c9bd0, 0, DAT_055c9bd4 * 4);
 
-            _DAT_055c9be4 = ((_rand() % 0xf0) / 2) * 2 + 0x6f;
+            _DAT_055c9be4 = (float)(((_rand() % 0xf0) / 2) * 2 + 0x6f);
 
             // Re-insert all existing entries into new table
             for (unsigned i = 0; i < (unsigned)DAT_055c9bd4; i++) {

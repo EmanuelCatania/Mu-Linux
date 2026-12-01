@@ -28,7 +28,9 @@ void __cdecl VTable_Release(void *obj, float* vertices)
     int count = *(int*)(this_ + 0x18);
     if (count <= 0) return;
     for (int i = 0; i < count; i++) {
-        short *psVar1 = (short*)(*(int*)(this_ + 0x1c) + i * 10);
+        // +0x1c es una dirección de 32 bits (tabla de aristas, fijada así por
+        // tests/LegacyEdgesPointer.py); la conversión a puntero queda explícita.
+        short *psVar1 = (short*)((uintptr_t)(DWORD)*(int*)(this_ + 0x1c) + i * 10);
         int iVar2 = (int)psVar1[2] * 15000;
         float *p1 = vertices + (*psVar1 + iVar2) * 3;
         float *p2 = vertices + (psVar1[1] + iVar2) * 3;

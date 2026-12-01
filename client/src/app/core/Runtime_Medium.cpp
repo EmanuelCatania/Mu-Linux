@@ -125,10 +125,10 @@ int __fastcall GameGuard_SeedRandom(int param_1) {
 // CheckMouseIn @ 0x0040C490 (110 bytes) — check if mouse is within rectangle
 int __cdecl CheckMouseIn(int x, int y, int width, int height, int direction) {
     if (direction == 2) {
-        if (x <= MouseX && MouseX < x + width && y - height <= MouseY && MouseY < y)
+        if ((DWORD)x <= MouseX && MouseX < (DWORD)(x + width) && (DWORD)(y - height) <= MouseY && MouseY < (DWORD)y)
             return 1;
     } else {
-        if (x <= MouseX && MouseX < x + width && y <= MouseY && MouseY < y + height)
+        if ((DWORD)x <= MouseX && MouseX < (DWORD)(x + width) && (DWORD)y <= MouseY && MouseY < (DWORD)(y + height))
             return 1;
     }
     return 0;
@@ -173,53 +173,6 @@ void __cdecl CreateClassAttributes(void) {
 }
 
 // DecryptCheckSumKey @ 0x00412D30 (32 bytes) — already implemented above in batch 1
-
-// HashWidget_Deinit @ 0x00406CD0 (79 bytes) — HashWidget deinit (SEH + cleanup)
-// IDA: sub_406CD0 (0x00406CD0); Ghidra: FUN_00406cd0
-void __fastcall HashWidget_Deinit(void *param_1_raw) {
-    int *param_1 = (int *)param_1_raw;
-    *param_1 = (intptr_t)&PTR_FUN_005524d8; // intermediate vtable
-    HashWidget_FreeBuckets((intptr_t)param_1);
-    param_1[3] = 0; param_1[1] = 0; param_1[2] = 0;
-    *param_1 = (intptr_t)&PTR_FUN_005524d8; // final vtable
-}
-
-// HashWidget_FreeBuckets @ 0x00406D40 (102 bytes) — free all hash table buckets
-// IDA: sub_406D40 (0x00406D40); Ghidra: FUN_00406d40
-void __cdecl HashWidget_FreeBuckets(intptr_t param_1) {
-    unsigned int uVar1 = 0;
-    do {
-        void *lpMem = *(void **)(*(int *)(param_1 + 4) + uVar1);
-        if (lpMem != NULL) {
-            operator_delete(lpMem);
-            *(int *)(*(int *)(param_1 + 4) + uVar1) = 0;
-        }
-        uVar1 += 4;
-    } while (uVar1 < 0x1000);
-    if (*(void **)(param_1 + 0x18) != NULL)
-        operator_delete(*(void **)(param_1 + 0x18));
-    *(int *)(param_1 + 4) = *(int *)(param_1 + 0x20);
-    *(int *)(param_1 + 8) = *(int *)(param_1 + 0x24);
-    operator_delete(*(void **)(param_1 + 0x24));
-    operator_delete(*(void **)(param_1 + 4));
-    *(int *)(param_1 + 0xc) = 0;
-}
-
-// LinkedList_InitSentinels @ 0x0040A600 (82 bytes) — LinkedList: alloc head+tail sentinel nodes
-void __fastcall LinkedList_InitSentinels(void *param_1_raw) {
-    int *param_1 = (int *)param_1_raw;
-    void *n1 = operator_new(0xc);
-    if (n1 != NULL) { *(int *)((intptr_t)n1 + 8) = 0; *(int *)((intptr_t)n1 + 4) = 0; }
-    else n1 = NULL;
-    param_1[1] = (intptr_t)n1;
-    void *n2 = operator_new(0xc);
-    if (n2 != NULL) { *(int *)((intptr_t)n2 + 8) = 0; *(int *)((intptr_t)n2 + 4) = 0; }
-    else n2 = NULL;
-    param_1[2] = (intptr_t)n2;
-    *(int *)(param_1[1] + 8) = (intptr_t)n2;
-    *(int *)(param_1[2] + 4) = param_1[1];
-    *param_1 = 0;
-}
 
 // ClothWidget_Destruct @ 0x00408070 (117 bytes) — SoundWidget: destroy linked list
 // IDA: sub_408070 (0x00408070); Ghidra: FUN_00408070
@@ -365,32 +318,6 @@ void RenderTerrainAlphaBitmaps()
 
 }
 
-// MoveCharacterCamera @ 0x0051E450 (195 bytes) — update camera from character origin
-void __cdecl MoveCharacterCamera(float *Origin, float *Position, float *Angle) {
-    float angles[3];
-    float matrix[3][4];
-    float result[3];
-
-    CameraAngle[0] = 0.0f;
-    CameraAngle[1] = 0.0f;
-    CameraAngle[2] = *(float *)(*(int *)&Origin[2] + 8);
-    angles[0] = CameraAngle[0];
-    angles[1] = CameraAngle[1];
-    angles[2] = CameraAngle[2];
-    AngleMatrix(angles, matrix);
-
-    float in1[3];
-    in1[0] = Origin[1];
-    in1[1] = Origin[1]; // placeholder — Ghidra stack layout unclear
-    in1[2] = Origin[1];
-    VectorIRotate(in1, matrix, result);
-
-    CameraAngle[0] = *(float *)&Origin[2];
-    CameraPosition[0] = result[0] + *(float *)&Origin[0];
-    CameraPosition[1] = result[1] + *((float *)&Origin[0] + 1);
-    CameraPosition[2] = result[2] + *((float *)&Origin[0] + 2);
-}
-
 // OpenSMDFile @ 0x0040B200 (106 bytes) — open and parse SMD model file
 // Parser con estado propio; el archivo se cierra sin alterar el lector de tablas.
 bool __cdecl OpenSMDFile(char *FileName, int Type, bool Flip) {
@@ -403,175 +330,6 @@ bool __cdecl OpenSMDFile(char *FileName, int Type, bool Flip) {
     const bool result = Smd::Read(file,Type,Flip);
     fclose(file);
     return result;
-}
-
-// FUN_004112b0 @ 0x004112B0 (73 bytes) — BST iterator: advance to next (in-order successor)
-void __fastcall FUN_004112b0_impl(int *param_1) {
-    int *puVar1 = *(int **)(*param_1 + 8);
-    if ((void *)puVar1 == DAT_055c9b98) {
-        intptr_t iVar3 = *(int *)(*param_1 + 4);
-        if (*param_1 == *(int *)(iVar3 + 8)) {
-            do {
-                *param_1 = iVar3;
-                iVar3 = *(int *)(iVar3 + 4);
-            } while (*param_1 == *(int *)(iVar3 + 8));
-        }
-        if (*(int *)(*param_1 + 8) != iVar3) {
-            *param_1 = iVar3;
-        }
-        return;
-    }
-    int *puVar2;
-    for (puVar2 = (int *)*puVar1; (void *)puVar2 != DAT_055c9b98; puVar2 = (int *)*puVar2) {
-        puVar1 = puVar2;
-    }
-    *param_1 = (intptr_t)puVar1;
-}
-
-// FUN_00411420 @ 0x00411420 (37 bytes) — BST recursive post-order delete
-void __cdecl FUN_00411420_impl(int *param_1) {
-    if ((void *)param_1 != DAT_055c9b98) {
-        int *piVar1;
-        do {
-            FUN_00411420_impl((int *)param_1[2]);
-            piVar1 = (int *)*param_1;
-            operator_delete(param_1);
-            param_1 = piVar1;
-        } while ((void *)piVar1 != DAT_055c9b98);
-    }
-}
-
-// BSTIterator_PostIncrement @ 0x004117C0 (95 bytes) — BST iterator: post-increment (return old, advance)
-// BSTIterator_PostIncrement (IDA-activated)
-DWORD *__cdecl BSTIterator_PostIncrement(int *_this, DWORD *a2, int a3)
-{
-  intptr_t v3; // edi
-  DWORD **v4; // edx
-  DWORD *j; // eax
-  DWORD *result; // eax
-  intptr_t i; // eax
-
-  v3 = *_this;
-  v4 = *(DWORD ***)(*_this + 8);
-  if ( v4 == (DWORD **)DAT_055c9b98 )
-  {
-    for ( i = *(DWORD *)(v3 + 4); *_this == *(DWORD *)(i + 8); i = *(DWORD *)(i + 4) )
-    {
-      *_this = i;
-    }
-    if ( *(DWORD *)(*_this + 8) != i )
-    {
-      *_this = i;
-    }
-    result = a2;
-    *a2 = v3;
-  }
-  else
-  {
-    for ( j = *v4; j != (DWORD *)DAT_055c9b98; j = (DWORD *)*j )
-    {
-      v4 = (DWORD **)j;
-    }
-    result = a2;
-    *_this = (intptr_t)v4;
-    *a2 = v3;
-  }
-  return result;
-}
-
-// FUN_00411870 @ 0x00411870 (95 bytes) — BST iterator: pre-decrement
-void __fastcall FUN_00411870_impl(int *param_1) {
-    int *piVar3 = (int *)*param_1;
-    if ((piVar3[0x4d] == 0) && (*(int *)(piVar3[1] + 4) == (intptr_t)piVar3)) {
-        *param_1 = piVar3[2];
-        return;
-    }
-    intptr_t iVar1 = *piVar3;
-    if ((void *)iVar1 == DAT_055c9b98) {
-        piVar3 = (int *)piVar3[1];
-        if (*param_1 == *piVar3) {
-            do {
-                *param_1 = (intptr_t)piVar3;
-                piVar3 = (int *)piVar3[1];
-            } while (*param_1 == *piVar3);
-        }
-        *param_1 = (intptr_t)piVar3;
-        return;
-    }
-    intptr_t iVar2;
-    for (iVar2 = *(int *)(iVar1 + 8); iVar2 != (intptr_t)DAT_055c9b98; iVar2 = *(int *)(iVar2 + 8)) {
-        iVar1 = iVar2;
-    }
-    *param_1 = iVar1;
-}
-
-// FUN_004118d0 @ 0x004118D0 (82 bytes) — doubly-linked list: clear all nodes
-void __fastcall FUN_004118d0_impl(intptr_t param_1) {
-    int *piVar1 = *(int **)(param_1 + 0x5c);
-    int *lpMem = (int *)*piVar1;
-    while (lpMem != piVar1) {
-        int *piVar2 = (int *)*lpMem;
-        *(int *)lpMem[1] = *lpMem;
-        *(int *)(*lpMem + 4) = lpMem[1];
-        operator_delete(lpMem);
-        *(int *)(param_1 + 0x60) = *(int *)(param_1 + 0x60) - 1;
-        lpMem = piVar2;
-    }
-    *(int *)(param_1 + 0x88) = 0;
-}
-
-// FUN_004122c0 @ 0x004122C0 (85 bytes) — list: trim excess entries from tail
-void __fastcall FUN_004122c0_impl(intptr_t param_1) {
-    int iVar1 = *(int *)(param_1 + 0x60);
-    int iVar2 = *(int *)(param_1 + 0x84);
-    if (iVar2 <= iVar1 && iVar1 != iVar2 && iVar1 - iVar2 > 0) {
-        int iVar3 = 0;
-        do {
-            int *lpMem = *(int **)(*(int *)(param_1 + 0x5c) + 4);
-            *(int *)lpMem[1] = *lpMem;
-            *(int *)(*lpMem + 4) = lpMem[1];
-            operator_delete(lpMem);
-            *(int *)(param_1 + 0x60) = *(int *)(param_1 + 0x60) - 1;
-            iVar3++;
-        } while (iVar3 < iVar1 - *(int *)(param_1 + 0x84));
-    }
-}
-
-// List_InsertNode @ 0x00411300 (95 bytes) — doubly-linked list: insert node after position
-// IDA: sub_411300 (0x00411300); Ghidra: FUN_00411300
-int *__fastcall List_InsertNode(void *This, int /*edx*/, int *param_1, void *param_2, int *param_3) {
-    int *puVar3 = *(int **)((intptr_t)param_2 + 4);
-    int *puVar1 = (int *)operator_new(0xc);
-    int *puVar2 = (int *)param_2;
-    if (param_2 == NULL) puVar2 = puVar1;
-    *puVar1 = (intptr_t)puVar2;
-    if (puVar3 == NULL) puVar3 = puVar1;
-    puVar1[1] = (intptr_t)puVar3;
-    *(int **)((intptr_t)param_2 + 4) = puVar1;
-    *(int *)puVar1[1] = (intptr_t)puVar1;
-    if (puVar1 + 2 != NULL) {
-        puVar1[2] = *param_3;
-    }
-    *(int *)((intptr_t)This + 8) = *(int *)((intptr_t)This + 8) + 1;
-    *param_1 = (intptr_t)puVar1;
-    return param_1;
-}
-
-// FUN_00410d90 @ 0x00410D90 (78 bytes) — list: destroy all + free sentinel
-void __fastcall FUN_00410d90_impl(intptr_t param_1) {
-    int *piVar1 = *(int **)(param_1 + 4);
-    int *lpMem = (int *)*piVar1;
-    while (lpMem != piVar1) {
-        int *piVar2 = (int *)*lpMem;
-        *(int *)lpMem[1] = *lpMem;
-        *(int *)(*lpMem + 4) = lpMem[1];
-        operator_delete(lpMem);
-        *(int *)(param_1 + 8) = *(int *)(param_1 + 8) - 1;
-        lpMem = piVar2;
-    }
-    operator_delete(*(void **)(param_1 + 4));
-    *(int *)(param_1 + 4) = 0;
-    *(int *)(param_1 + 8) = 0;
 }
 
 // Pool_AllocNextSlot @ 0x00410270 (88 bytes) — allocate next free slot in pool
@@ -672,8 +430,3 @@ static char *__cdecl FUN_00543ac0_impl(BYTE *name) {
 // END BATCH 9
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ── FUN_0052f4d0 (IDA-activated, absent in Ghidra) ──
-int __cdecl FUN_0052f4d0(intptr_t a1, int a2, int a3, int a4)
-{
-  return *(DWORD *)(*(DWORD *)(a1 + 4) + 44) - a4;
-}

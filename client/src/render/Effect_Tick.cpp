@@ -237,7 +237,7 @@ LAB_004794f9:
           if (__ptype == 1205) {
             *pfVar3 = *pfVar3 + 0.004f;
           }
-          pfVar3[7] = 0.1;
+          pfVar3[7] = 0.1f;
           pfVar3[8] = 0.0;
           pfVar3[9] = 0.0;
           if (__pcnt < 1) {

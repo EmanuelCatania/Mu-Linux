@@ -1144,7 +1144,7 @@ extern unsigned int __stdcall Inventory_DropItemEx(int origin_x, int origin_y,
                                                     int gridH, int slotType);
 extern "C" void Net_SendChaosBoxMix(BYTE type);
 
-static unsigned int CallDropItem(int /*a1*/, int origin_x, int origin_y,
+static unsigned int CallDropItem(int origin_x, int origin_y,
                                   void* invBase, int gridW, int gridH,
                                   int slotType)
 {
@@ -1152,8 +1152,9 @@ static unsigned int CallDropItem(int /*a1*/, int origin_x, int origin_y,
                                 gridW, gridH, slotType);
 }
 
-// IDA: sub_4DF410 (0x004DF410)
-void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
+// IDA: sub_4DF410 (0x004DF410).  En el binario recibe ECX/EDX sin usarlos (Ghidra
+// los mostraba como `extraout_ECX/EDX`, valores sin inicializar): se sacaron.
+void __cdecl Inventory_DropDispatch(void)
 {
     // ── Header: ChaosMix state machine ───────────────────────────────────────
     // (IDA L200-217). Con ChaosMixOpened, refresca MixType según el contenido de la grilla.
@@ -1238,7 +1239,6 @@ void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
 
     // Try drop on main inventory grid (8x8, origin = InventoryStart + 15,200)
     unsigned int dropMain = CallDropItem(
-        (int)a1,
         (int)(InventoryStartX + 15),
         (int)(InventoryStartY + 200),
         &OffsetInventoryItems[0], 8, 8, 0);
@@ -1246,7 +1246,7 @@ void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
     unsigned int dropTrade = 0;
     if (TradeOpened != 0) {
         extern DWORD TradeInventoryStartX, TradeInventoryStartY;   // TradeInventoryStartX/Y
-        dropTrade = CallDropItem((int)a1,
+        dropTrade = CallDropItem(
             (int)(TradeInventoryStartX + 15),
             (int)(TradeInventoryStartY + 270),
             &OffsetTradeItems[0], 8, 4, 1);
@@ -1255,7 +1255,7 @@ void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
     // Warehouse grid (8x15) if warehouse open
     unsigned int dropWH = 0;
     if (WarehouseOpened != 0) {
-        dropWH = CallDropItem((int)a1,
+        dropWH = CallDropItem(
             (int)(DAT_07eaa0c8 + 15),
             (int)(DAT_07eaa0cc + 50),
             &OffsetWarehouseItems[0], 8, 15, 2);
@@ -1264,7 +1264,7 @@ void __cdecl Inventory_DropDispatch(unsigned int a1, unsigned int /*a2*/)
     // Grilla de mezcla del caos (8x4) si está abierta y la mezcla no se está procesando
     unsigned int dropMix = 0;
     if (ChaosMixOpened != 0 && MixState != 1) {
-        dropMix = CallDropItem((int)a1,
+        dropMix = CallDropItem(
             (int)(DAT_07eaa0c8 + 15),
             (int)(DAT_07eaa0cc + 110),
             &OffsetMixItems[0], 8, 4, 3);

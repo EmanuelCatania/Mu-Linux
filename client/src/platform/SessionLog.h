@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <mutex>
 #include <vector>
+#include "platform/StdFile.h"
 
 namespace Platform {
 
@@ -26,7 +27,7 @@ public:
         if (!m_File) {
             PrepareUserDir();
             UserPath(m_Path, m_Name);
-            m_File = std::fopen(m_Path, "wb");
+            m_File = Platform::OpenFile(m_Path, "wb");
             if (!m_File) { m_Finished = true; return; }
             Registry().push_back(this);
         }

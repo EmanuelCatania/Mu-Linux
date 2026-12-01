@@ -129,7 +129,7 @@ static bool CreateEffect_Fire(float *& param_8, float& fVar27, intptr_t& iVar9, 
     }
     if (*(int*)&fVar27 == 3) {
       *(int*)&pfVar17[EffectLifetimeIndex] = 80;
-      AsObject(pfVar17)->Scale = 0.3;
+      AsObject(pfVar17)->Scale = 0.3f;
       AsObject(pfVar17)->Direction[0] = 0.0;
       AsObject(pfVar17)->Direction[1] = -12.0;
       AsObject(pfVar17)->Direction[2] = 0.0;
@@ -205,7 +205,7 @@ static bool CreateEffect_Poison(float*& pfVar17, float*& pfVar8, float*& result)
 static bool CreateEffect_Type194(float *& param_5, float*& pfVar17, float*& pfVar8, float*& result)
 {
   *(int*)&pfVar17[EffectLifetimeIndex] = 50;
-  AsObject(pfVar17)->Scale = 0.7;
+  AsObject(pfVar17)->Scale = 0.7f;
   if (param_5 != (float *)0x0) {
     *(int*)&pfVar17[EffectBlendMeshIndex] = -4;
     AsObject(pfVar17)->Angle[0] = 0.0;
@@ -298,7 +298,7 @@ static bool CreateEffect_Laser(float*& pfVar17, float*& pfVar8, float*& result)
   }
   *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
   AsObject(pfVar17)->BlendMeshLight = AsObject(pfVar17)->Light[0];
-  AsObject(pfVar17)->Scale = 1.3;
+  AsObject(pfVar17)->Scale = 1.3f;
   AsObject(pfVar17)->RenderType = 0x80;
   { result = (float*)(pfVar8); return true; }
   return false;
@@ -331,7 +331,7 @@ static bool CreateEffect_Type212(float* const& local_3c, float& local_58, float&
   AsObject(pfVar17)->Position[2] = local_58 + AsObject(pfVar17)->Position[2];
   AsObject(pfVar17)->Direction[1] = -40.0;
   AsObject(pfVar17)->Direction[2] = 10.0;    *(int*)&pfVar17[EffectLifetimeIndex] = 20;
-  AsObject(pfVar17)->Scale = 1.2;
+  AsObject(pfVar17)->Scale = 1.2f;
   { result = (float*)(pfVar12); return true; }
   return false;
 }
@@ -369,7 +369,7 @@ static bool CreateEffect_Type215(float *& param_8, float* const& local_3c, float
 static bool CreateEffect_Type225(float*& pfVar17, float*& pfVar8, float*& result)
 {
   *(int*)&pfVar17[EffectLifetimeIndex] = 10000;
-  AsObject(pfVar17)->Velocity = 0.3;
+  AsObject(pfVar17)->Velocity = 0.3f;
   *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
   { result = (float*)(pfVar8); return true; }
   return false;
@@ -385,7 +385,7 @@ static bool CreateEffect_Type228(float& fVar27, intptr_t& iVar9, float*& pfVar17
   AsObject(pfVar17)->Direction[0] = 0.0;
   AsObject(pfVar17)->Direction[1] = fVar27 / AsObject(pfVar17)->Scale;
   AsObject(pfVar17)->Direction[2] = (-30.0f) / AsObject(pfVar17)->Scale;
-  *(float *)&AsObject(pfVar17)->SubType = 1.4013e-45;
+  *(float *)&AsObject(pfVar17)->SubType = 1.4013e-45f;
   { result = (float*)((float *)(iVar9 / 10)); return true; }
   return false;
 }
@@ -394,14 +394,14 @@ static bool CreateEffect_Type228(float& fVar27, intptr_t& iVar9, float*& pfVar17
 static bool CreateEffect_MagicCircle1(float*& pfVar17, float*& pfVar8, float*& result)
 {
   *(int*)&pfVar17[EffectLifetimeIndex] = 30;
-  AsObject(pfVar17)->Scale = 0.7;
+  AsObject(pfVar17)->Scale = 0.7f;
   *(int*)&pfVar17[EffectBlendMeshIndex] = -2;
   if (AsObject(pfVar17)->SubType != 1) {
-    AsObject(pfVar17)->Velocity = 0.1;
+    AsObject(pfVar17)->Velocity = 0.1f;
     { result = (float*)(pfVar8); return true; }
   }
   *(int*)&pfVar17[EffectLifetimeIndex] = 20;
-  AsObject(pfVar17)->Velocity = 0.1;
+  AsObject(pfVar17)->Velocity = 0.1f;
   *(float *)&AsObject(pfVar17)->HiddenMesh = 0.0;
   { result = (float*)(pfVar8); return true; }
   return false;
@@ -411,7 +411,7 @@ static bool CreateEffect_MagicCircle1(float*& pfVar17, float*& pfVar8, float*& r
 static bool CreateEffect_Type237(float*& pfVar17, float*& pfVar8, float*& result)
 {
   *(int*)&pfVar17[EffectLifetimeIndex] = 50;
-  AsObject(pfVar17)->Scale = 0.8;
+  AsObject(pfVar17)->Scale = 0.8f;
   AsObject(pfVar17)->Velocity = 1.0;
   AsObject(pfVar17)->Angle[0] = 0.0;
   *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
@@ -520,7 +520,10 @@ static bool CreateEffect_Type1271(float *& param_8, float& fVar27, intptr_t& iVa
   AsObject(pfVar17)->StartPosition[0] = fVar27;
   AsObject(pfVar17)->StartPosition[1] = AsObject(pfVar17)->Position[1];
   AsObject(pfVar17)->StartPosition[2] = AsObject(pfVar17)->Position[2];
-  pfVar12 = (float *)PlayBuffer(0x2e,0,0);
+  // PlayBuffer devuelve un HRESULT, no un puntero: el binario dejaba ese EAX
+  // como retorno de CreateEffect, pero ningún caller usa el valor.
+  PlayBuffer(0x2e,0,0);
+  pfVar12 = nullptr;
   { result = (float*)(pfVar12); return true; }
   return false;
 }
@@ -530,7 +533,7 @@ static bool CreateEffect_Earthquake3(float *& param_7, float*& pfVar17, float*& 
 {
   *(int*)&pfVar17[EffectLifetimeIndex] = 35;
   AsObject(pfVar17)->Scale = (float)(int)(short)(uintptr_t)param_7 * 0.01f;
-  { result = (float*)((float *)(int)(short)(uintptr_t)param_7); return true; }
+  { result = (float*)(intptr_t)(short)(uintptr_t)param_7; return true; }
   return false;
 }
 
@@ -593,7 +596,8 @@ static bool CreateEffect_Piercing(float *& param_5, byte& bVar6, float*& pfVar12
   Joint_Create(0x4e2,pfVar8,pfVar8,pfVar12,1,(intptr_t)pfVar17,AsObject(pfVar17)->Scale,0x1e,bVar6);
   Joint_Create(0x4e2,pfVar8,pfVar8,pfVar12,2,(intptr_t)pfVar17,AsObject(pfVar17)->Scale,0x1e,bVar6);
   Joint_Create(0x4e2,pfVar8,pfVar8,pfVar12,3,(intptr_t)pfVar17,AsObject(pfVar17)->Scale,0x1e,bVar6);
-  pfVar12 = (float *)PlayBuffer(0x5c,0,0);
+  PlayBuffer(0x5c,0,0);   // HRESULT, no puntero; el retorno de CreateEffect no se usa
+  pfVar12 = nullptr;
   AsObject(pfVar17)->Scale = 1.0;
   { result = (float*)(pfVar12); return true; }
   return false;
@@ -624,7 +628,7 @@ static bool CreateEffect_Spearskill(float10& fVar24, float*& pfVar17, float*& pf
   AsObject(pfVar17)->Scale = 1.5;
   fVar24 = (float10)fsin((float10)AsObject(pfVar17)->Angle[2] * (float10)0.017453292f);
   AsObject(pfVar17)->Direction[0] = (float)(fVar24 * (float10)5.0f);
-  fVar24 = (float10)fcos((float10)AsObject(pfVar17)->Angle[2] * (float10)0.017453292f);
+  fVar24 = (float10)fcos((float)((float10)AsObject(pfVar17)->Angle[2] * (float10)0.017453292f));
   AsObject(pfVar17)->Direction[1] = (float)(fVar24 * (float10)(-5.0f));
   { result = (float*)(pfVar8); return true; }
   return false;
@@ -710,7 +714,7 @@ static bool CreateEffect_ArrowDouble(float*& pfVar12, float*& pfVar17, float*& r
   pfVar17[0x12] = AsObject(pfVar17)->Position[2];
   Joint_Create(0x4ea,pfVar12,pfVar12,AsObject(pfVar17)->Angle,5,(intptr_t)pfVar17,100.0,-1,0);
   if (*(float *)&AsObject(pfVar17)->SubType != 0.0) {
-    CreateEffect(MODEL_PIERCING,pfVar12,AsObject(pfVar17)->Angle,AsObject(pfVar17)->Light,(float *)0x0,pfVar17,(float *)0xffffffff,
+    CreateEffect(MODEL_PIERCING,pfVar12,AsObject(pfVar17)->Angle,AsObject(pfVar17)->Light,(float *)0x0,pfVar17,(float *)(intptr_t)-1,
                  (float *)0x0,0);
     *(float *)&AsObject(pfVar17)->AttackPoint = 0.0;
     AsObject(pfVar17)->Kind = 1;
@@ -831,7 +835,7 @@ LAB_00460dd8:
   // prototype still carries them as float pointers, so numeric casts corrupt
   // every non-zero subtype/owner (notably all skill effects) instead of
   // preserving the original bit pattern.
-  *(DWORD *)&AsObject(pfVar17)->SubType = (intptr_t)param_5;
+  *(DWORD *)&AsObject(pfVar17)->SubType = (DWORD)(intptr_t)param_5;
   AsObject(pfVar17)->LightEnable = 1;
   AsObject(pfVar17)->HiddenMesh = -1;
   *(int*)&pfVar17[EffectBlendMeshIndex] = -1;
@@ -842,9 +846,9 @@ LAB_00460dd8:
   AsObject(pfVar17)->AlphaEnable = 0;
   AsObject(pfVar17)->Alpha = 1.0;
   AsObject(pfVar17)->PriorAnimationFrame = 0.0;
-  AsObject(pfVar17)->Scale = 0.9;
+  AsObject(pfVar17)->Scale = 0.9f;
   AsObject(pfVar17)->Owner = (OBJECT*)(intptr_t)param_6;
-  AsObject(pfVar17)->Velocity = 0.3;
+  AsObject(pfVar17)->Velocity = 0.3f;
   AsObject(pfVar17)->PKKey = (short)(uintptr_t)param_7;
   AsObject(pfVar17)->Kind = param_9;
   fVar27 = *param_4;
@@ -933,7 +937,7 @@ LAB_00460dd8:
         param_8 = (float *)(iVar9 % 5 + 2);
         AsObject(pfVar17)->Gravity = (float)(intptr_t)param_8;
         if ((AsObject(pfVar17)->Type == debris.BoostedType) && (*(float *)&AsObject(pfVar17)->SubType == 0.0)) {
-          *(float *)&AsObject(pfVar17)->SubType = 1.4013e-45;
+          *(float *)&AsObject(pfVar17)->SubType = 1.4013e-45f;
           iVar9 = _rand();
           param_8 = (float *)(iVar9 % 5);
           AsObject(pfVar17)->Gravity = (float)(intptr_t)param_8 + AsObject(pfVar17)->Gravity;
@@ -987,8 +991,8 @@ LAB_004649e0:
         AsObject(pfVar17)->Direction[1] = (float)(intptr_t)param_8;
         AsObject(pfVar17)->Direction[2] = 26.0;
         *(int*)&pfVar17[EffectLifetimeIndex] = 12;
-        pfVar12 = (float *)PlayBuffer(0x44, AsObject(pfVar17),0);
-        return pfVar12;
+        PlayBuffer(0x44, AsObject(pfVar17),0);   // HRESULT, no puntero; el retorno no se usa
+        return nullptr;
       case 0x4e0:
         if (CreateEffect_Type1248(pfVar17, pfVar8, result)) return result;
         break;
@@ -1136,9 +1140,9 @@ LAB_00464ed8:
     if (param_1 < 0x47f) {
       if (param_1 == 0x47e) {
         if (*(float *)&AsObject(pfVar17)->SubType == 0.0) {
-          AsObject(pfVar17)->Light[0] = 0.3;
-          AsObject(pfVar17)->Light[1] = 0.3;
-          AsObject(pfVar17)->Light[2] = 0.3;
+          AsObject(pfVar17)->Light[0] = 0.3f;
+          AsObject(pfVar17)->Light[1] = 0.3f;
+          AsObject(pfVar17)->Light[2] = 0.3f;
           iVar9 = _rand();
           fVar24 = (float10)(iVar9 % 5 + 9) * (float10)0.5f;
           fVar25 = (float10)fcos((float10)2.0f);
@@ -1184,9 +1188,9 @@ switchD_00464efe_caseD_4ab:
     }
     fVar27 = pfVar12[2] + 45.0f;
     *(int*)&pfVar17[EffectLifetimeIndex] = 30;
-    AsObject(pfVar17)->Light[0] = 0.8;
-    AsObject(pfVar17)->Light[1] = 0.8;
-    AsObject(pfVar17)->Light[2] = 0.8;
+    AsObject(pfVar17)->Light[0] = 0.8f;
+    AsObject(pfVar17)->Light[1] = 0.8f;
+    AsObject(pfVar17)->Light[2] = 0.8f;
     AsObject(pfVar17)->HeadAngle[0] = 0.0;
     AsObject(pfVar17)->HeadAngle[1] = 0.0;
     AsObject(pfVar17)->HeadAngle[2] = fVar27;
@@ -1210,7 +1214,7 @@ switchD_00464efe_caseD_4ab:
     fVar27 = *(float *)&AsObject(pfVar17)->SubType;
     if (fVar27 == 0.0) {
       *(int*)&pfVar17[EffectLifetimeIndex] = 50;
-      AsObject(pfVar17)->Scale = 0.8;
+      AsObject(pfVar17)->Scale = 0.8f;
       AsObject(pfVar17)->Velocity = 1.0;
       AsObject(pfVar17)->Angle[0] = 0.0;
       *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
@@ -1226,7 +1230,7 @@ switchD_00464efe_caseD_4ab:
       return (float *)0x0;
     }
     *(int*)&pfVar17[EffectLifetimeIndex] = 20;
-    AsObject(pfVar17)->Scale = 0.8;
+    AsObject(pfVar17)->Scale = 0.8f;
     AsObject(pfVar17)->Angle[0] = -20.0;
     *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
     AsObject(pfVar17)->BlendMeshLight = 0.5;
@@ -1251,9 +1255,9 @@ switchD_00464efe_caseD_4ab:
       iVar9 = iVar9 + -1;
     } while (iVar9 != 0);
     fVar27 = AsObject(pfVar17)->Position[0];
-    *param_4 = 0.4;
-    param_4[1] = 0.3;
-    param_4[2] = 0.2;
+    *param_4 = 0.4f;
+    param_4[1] = 0.3f;
+    param_4[2] = 0.2f;
     AddTerrainLight(fVar27,AsObject(pfVar17)->Position[1], (float*)param_4,2, (float*)&DAT_081cb608[0]);
 LAB_00463e3d:
     AsObject(pfVar17)->StartPosition[0] = AsObject(pfVar17)->Position[0];
@@ -1352,7 +1356,7 @@ switchD_00461001_caseD_c7:
     }
     if (param_1 == 199) {
       *(int*)&pfVar17[EffectBlendMeshIndex] = 0;
-      AsObject(pfVar17)->BlendMeshLight = 0.3;
+      AsObject(pfVar17)->BlendMeshLight = 0.3f;
       local_6c = 0.0;
       uVar10 = _rand() % 256;
       param_8 = (float *)(uVar10 + 0x40);
@@ -1433,7 +1437,7 @@ switchD_00461001_caseD_c7:
     if (AsObject(pfVar17)->SubType == 2) {
       if (param_1 != 0xdf) {
         CreateEffect(MODEL_PIERCING,AsObject(pfVar17)->Position,pfVar12,AsObject(pfVar17)->Light,(float *)0x0,pfVar17,
-                     (float *)0xffffffff,(float *)0x0,0);
+                     (float *)(intptr_t)-1,(float *)0x0,0);
       }
       *(float *)&AsObject(pfVar17)->AttackPoint = 0.0;
       AsObject(pfVar17)->Kind = 1;
@@ -1484,49 +1488,49 @@ switchD_00461001_caseD_c7:
     break;
   case 0xf1:
     *(int*)&pfVar17[EffectBlendMeshIndex] = -2;
-    AsObject(pfVar17)->Scale = 0.9;
+    AsObject(pfVar17)->Scale = 0.9f;
     AsObject(pfVar17)->Velocity = 0.5;
     // SubType es un DWORD: leer los BITS, no convertir el float (daba 0 siempre).
     switch(AsObject(pfVar17)->SubType) {
     case 0:
-      AsObject(pfVar17)->Light[0] = 0.8;
-      AsObject(pfVar17)->Light[1] = 0.8;
-      AsObject(pfVar17)->Light[2] = 0.8;
+      AsObject(pfVar17)->Light[0] = 0.8f;
+      AsObject(pfVar17)->Light[1] = 0.8f;
+      AsObject(pfVar17)->Light[2] = 0.8f;
       *(int*)&pfVar17[EffectLifetimeIndex] = 15;
       break;
     case 1:
       AsObject(pfVar17)->Light[0] = 1.0;
       AsObject(pfVar17)->Light[1] = 0.5;
-      AsObject(pfVar17)->Light[2] = 0.2;
+      AsObject(pfVar17)->Light[2] = 0.2f;
       *(int*)&pfVar17[EffectLifetimeIndex] = 35;
       break;
     case 2:
-      AsObject(pfVar17)->Light[0] = 0.8;
-      AsObject(pfVar17)->Light[1] = 0.8;
-      AsObject(pfVar17)->Light[2] = 0.8;
+      AsObject(pfVar17)->Light[0] = 0.8f;
+      AsObject(pfVar17)->Light[1] = 0.8f;
+      AsObject(pfVar17)->Light[2] = 0.8f;
       *(int*)&pfVar17[EffectLifetimeIndex] = 12;
       *(float *)&AsObject(pfVar17)->HiddenMesh = 0.0;
       AsObject(pfVar17)->Scale = 0.5;
       break;
     case 3:
-      AsObject(pfVar17)->Light[0] = 0.8;
-      AsObject(pfVar17)->Light[1] = 0.8;
-      AsObject(pfVar17)->Light[2] = 0.8;
+      AsObject(pfVar17)->Light[0] = 0.8f;
+      AsObject(pfVar17)->Light[1] = 0.8f;
+      AsObject(pfVar17)->Light[2] = 0.8f;
       *(int*)&pfVar17[EffectLifetimeIndex] = 4;
-      *(float *)&AsObject(pfVar17)->HiddenMesh = 1.4013e-45;
-      AsObject(pfVar17)->Scale = 0.02;
+      *(float *)&AsObject(pfVar17)->HiddenMesh = 1.4013e-45f;
+      AsObject(pfVar17)->Scale = 0.02f;
       AsObject(pfVar17)->Velocity = 1.0;
       AsObject(pfVar17)->Angle[0] = 90.0;
       AsObject(pfVar17)->Angle[1] = 0.0;
       AsObject(pfVar17)->Angle[2] = 0.0;
       break;
     case 4:
-      AsObject(pfVar17)->Light[0] = 0.8;
-      AsObject(pfVar17)->Light[1] = 0.8;
-      AsObject(pfVar17)->Light[2] = 0.8;
+      AsObject(pfVar17)->Light[0] = 0.8f;
+      AsObject(pfVar17)->Light[1] = 0.8f;
+      AsObject(pfVar17)->Light[2] = 0.8f;
       *(int*)&pfVar17[EffectLifetimeIndex] = 35;
-      *(float *)&AsObject(pfVar17)->HiddenMesh = 1.4013e-45;
-      AsObject(pfVar17)->Scale = 0.1;
+      *(float *)&AsObject(pfVar17)->HiddenMesh = 1.4013e-45f;
+      AsObject(pfVar17)->Scale = 0.1f;
       AsObject(pfVar17)->Gravity = 0.0;
     }
     pfVar8 = (float*)CharacterMachine;
@@ -1576,12 +1580,12 @@ switchD_00460f25_caseD_100:
   param_4 = _param_9;
   param_9 = 0;
   param_8 = (float *)(uintptr_t)((uint)(uintptr_t)param_8 & 0xffffff00);
-  param_7 = (float *)0xffffffff;
+  param_7 = (float *)(intptr_t)-1;
   *pfVar14 = local_60 + *pfVar14;
   param_1 = 0xff;
   AsObject(pfVar17)->Position[1] = local_5c + AsObject(pfVar17)->Position[1];
   AsObject(pfVar17)->Position[2] = local_58 + AsObject(pfVar17)->Position[2];
-  AsObject(pfVar17)->Scale = 0.8;
+  AsObject(pfVar17)->Scale = 0.8f;
   AsObject(pfVar17)->Direction[1] = -70.0;
   param_2 = pfVar14;
   param_6 = pfVar17;
@@ -1595,7 +1599,7 @@ switchD_00465549_caseD_4ba:
   *(int*)&pfVar17[EffectLifetimeIndex] = 20;
   if (param_1 == 0x4ba) {
     AsObject(pfVar17)->Light[0] = 0.5;
-    AsObject(pfVar17)->Light[1] = 0.7;
+    AsObject(pfVar17)->Light[1] = 0.7f;
     AsObject(pfVar17)->Light[2] = 1.0;
   }
   else {
@@ -1604,16 +1608,16 @@ switchD_00465549_caseD_4ba:
         local_6c = 0.0f;   // IDA: in1[0] = 0.0
         local_64 = 0.0f;   // IDA: in1[2] = 0.0
         AsObject(pfVar17)->Light[0] = 1.0;
-        AsObject(pfVar17)->Light[1] = 0.4;
-        AsObject(pfVar17)->Light[2] = 0.2;
+        AsObject(pfVar17)->Light[1] = 0.4f;
+        AsObject(pfVar17)->Light[2] = 0.2f;
         local_68 = -15.0;
         AsObject(pfVar17)->Scale = 5.0;
       }
       goto LAB_00465641;
     }
     AsObject(pfVar17)->Light[0] = 1.0;
-    AsObject(pfVar17)->Light[1] = 0.4;
-    AsObject(pfVar17)->Light[2] = 0.2;
+    AsObject(pfVar17)->Light[1] = 0.4f;
+    AsObject(pfVar17)->Light[2] = 0.2f;
   }
   local_6c = 0.0f;   // IDA: in1[0] = 0.0
   local_64 = 0.0f;   // IDA: in1[2] = 0.0

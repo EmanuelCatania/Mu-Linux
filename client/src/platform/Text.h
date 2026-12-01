@@ -113,7 +113,10 @@ inline int TextFormatSecure(char* out, std::size_t capacity, const char* format,
     return sprintf_s(out, capacity, format, args...);
 #else
     if (!out || !capacity || !format) { if (out && capacity) out[0] = 0; return -1; }
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-security"
     const int result = std::snprintf(out, capacity, format, args...);
+#pragma GCC diagnostic pop
     if (result < 0 || static_cast<std::size_t>(result) >= capacity) {
         out[0] = 0; return -1;
     }

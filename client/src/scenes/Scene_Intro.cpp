@@ -129,7 +129,6 @@ void __cdecl Scene_Intro(HDC param_1)
 {
     undefined4 *puVar1;
     char        cVar2;
-    undefined1 *puVar3;
     uint        uVar4;
     void       *pvVar5;
     undefined4 *puVar6;
@@ -181,7 +180,6 @@ void __cdecl Scene_Intro(HDC param_1)
     // Centrar con la altura real conserva 4:3 y corrige pantallas wide.
     // Webzen logo — centered
     uStack_4 = 0;
-    local_8 = (undefined1 *)gWindow.GetWidth();
     GL_DrawTexture(0xc,
         (float)gWindow.GetWidth() * 0.5f - 128.0f,
         (float)gWindow.GetHeight() * 0.5f - 97.5f,
@@ -189,7 +187,6 @@ void __cdecl Scene_Intro(HDC param_1)
 
     // ESRB "Everyone" badge — top right
     uStack_4 = 0;
-    local_8 = (undefined1 *)gWindow.GetWidth();
     GL_DrawTexture(0xd,
         (float)gWindow.GetWidth() - 120.0f,
         0.0f, 120.0f, 60.0f, 0.0f, 0.0f, 0.9375f, 0.9375f, '\0', '\0');
@@ -281,7 +278,6 @@ LAB_00513a36:
     static_cast<BYTE*>(pvVar5)[4] = 1;
     HashTable_Insert(&MAIN_HASH_CLASS, pvVar5, puVar1);
 
-LAB_00513a50:
     iVar7 = MAIN_HASH_CLASS;
     *puVar1 = 0xd;
     uVar4 = (**(code **)(MAIN_HASH_CLASS + 3 * sizeof(void*)))(puVar1);

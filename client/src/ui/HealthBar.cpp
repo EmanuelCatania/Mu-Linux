@@ -148,7 +148,7 @@ void CHealthBar::DrawViewport() const
         const int width = int(HealthBarLayout::Width * scale + 0.5f);
         const int height = int(HealthBarLayout::Height * scale + 0.5f) < 3 ? 3 : int(HealthBarLayout::Height * scale + 0.5f);
         x -= width / 2;
-        if (MouseX >= x && MouseX < x + width && MouseY >= y && MouseY < y + height)
+        if (MouseX >= (DWORD)x && MouseX < (DWORD)(x + width) && MouseY >= (DWORD)y && MouseY < (DWORD)(y + height))
             DrawLabel(entity, bar->rateHP, x + width / 2, y - HealthBarLayout::LabelOffset, 0x80000000u);
         DrawBar(x, y, (float)width, (float)height, bar->rateHP, false);
     }

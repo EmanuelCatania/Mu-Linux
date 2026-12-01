@@ -253,7 +253,7 @@ void __cdecl Font_RenderBitmapText(int a1, int a2, float Width, float Height, in
     else
     {
       v12 = gWindow.GetHeight() - (int)(47 * gWindow.GetHeight()) / 640;
-      if ( LODWORD(Height) + v10 > v12 )
+      if ( LODWORD(Height) + v10 > (DWORD)v12 )
       {
         a2 = v12 - LODWORD(Height);
       }
@@ -261,8 +261,8 @@ void __cdecl Font_RenderBitmapText(int a1, int a2, float Width, float Height, in
   }
   Heighta = (float)SLODWORD(Height);
   Widtha = (float)SLODWORD(Width);
-  vHeight = (Heighta + 0.0099999998) / Bitmaps[0].Height;
-  uWidth = (Widtha + 0.0099999998) / Bitmaps[0].Width;
+  vHeight = (float)((Heighta + 0.0099999998) / Bitmaps[0].Height);
+  uWidth = (float)((Widtha + 0.0099999998) / Bitmaps[0].Width);
   y = (float)a2;
   x = (float)a1;
 #ifdef MU_SDL_FONTS
@@ -271,7 +271,7 @@ void __cdecl Font_RenderBitmapText(int a1, int a2, float Width, float Height, in
   pending.valid = false;
   // Mismo rectángulo que RenderBitmap(..., 0, a7): con a7 las coordenadas
   // están en el espacio 640x480 y se escalan; sin a7 ya son píxeles.
-  if ((BYTE)(a7)) { x = Screen_ToGLX(x); y = Screen_ToGLY(y); }
+  if ((BYTE)(a7)) { x = (float)Screen_ToGLX(x); y = (float)Screen_ToGLY(y); }
   const float top = (float)gWindow.GetHeight() - y;
   float caller[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
   Gfx::CurrentColor(caller);

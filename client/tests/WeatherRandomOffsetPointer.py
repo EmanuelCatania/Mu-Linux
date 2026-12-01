@@ -24,7 +24,7 @@ int Random(unsigned n){return n%3==0 ? (trial%4==0?0:trial%4==1?1:trial%4==2?40:
 int ControlledRand(){Require(randomAt<7);int r=Random(randomAt++);actual.insert(actual.end(),{1,DWORD(r)});return r;}
 struct Map{int world;int GetCurrentMap(){actual.push_back(2);return world;}}gMapManager;
 void CreateEffect(int type,float* p,float* a,float* l,float* sub,float* owner,float* key,float* extra,int flag){
- Require(!owner&&!extra&&!flag&&reinterpret_cast<std::uintptr_t>(key)==0xffffffffu);
+ Require(!owner&&!extra&&!flag&&static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(key))==0xffffffffu);
  actual.insert(actual.end(),{3,DWORD(type),DWORD(reinterpret_cast<std::uintptr_t>(sub))});
  for(float* v:{p,a,l})for(int i=0;i<3;++i)actual.push_back(Bits(v[i]));
 }

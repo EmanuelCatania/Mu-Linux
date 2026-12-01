@@ -32,7 +32,7 @@ int RowY(int row) { return Layout::Y + row * Layout::Step; }
 
 bool Inside(int x, int y, int width, int height)
 {
-    return MouseX >= x && MouseX < x + width && MouseY >= y && MouseY < y + height;
+    return MouseX >= (DWORD)x && MouseX < (DWORD)(x + width) && MouseY >= (DWORD)y && MouseY < (DWORD)(y + height);
 }
 
 // DLL Util.cpp CenterTextPosY: alto del texto en el espacio de 480.

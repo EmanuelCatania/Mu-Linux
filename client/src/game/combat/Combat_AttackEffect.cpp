@@ -82,6 +82,7 @@ static inline void AE_TransformPosition(uintptr_t model, const void* mat,
 
 #define Matrix                        DAT_07abf444   // IDA `Matrix` @ 0x07ABF444
 #define operator_new(n)               AE_new((size_t)(n))
+#undef  delete__
 #define delete__(p)                   AE_delete((DWORD)(uintptr_t)(p))
 #define FUN_004041e0(ctx, key)        AE_ht_index((const void*)(ctx), (DWORD)(key))
 #pragma push_macro("DAT_055c9bd4")
@@ -499,7 +500,7 @@ LABEL_269:
         Owneru = 0;
         do
         {
-          v246[2] = (double)Owneru * 20.0;
+          v246[2] = (float)((double)Owneru * 20.0);
           v246[0] = 0.0;
           v246[1] = 0.0;
           CreateEffect(MODEL_FIRE, (float *)(Owner + 16), v246, (float *)(Owner + 232), 1, Owner, -1, 0, 0);
@@ -574,10 +575,10 @@ LABEL_293:
           CreateEffect(MODEL_CIRCLE_LIGHT, (float *)(Owner + 16), (float *)(Owner + 28), (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
           PlayBuffer(89, 0, 0);
         }
-        TargetPosition[0] = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0;
+        TargetPosition[0] = (float)((double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0);
         v191 = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[1];
         TargetPosition[2] = AsCharacter(Owner)->Object.Position[2];
-        TargetPosition[1] = v191 - 512.0;
+        TargetPosition[1] = (float)(v191 - 512.0);
         CreateEffect(MODEL_FIRE, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
         goto LABEL_75;
       }
@@ -693,19 +694,19 @@ LABEL_242:
           memset(v248, 0, sizeof(v248));
           TransformPosition(This, v230, v248, TargetPosition, 1);
           v167 = AsCharacter(Owner)->Object.Angle[1];
-          v246[0] = AsCharacter(Owner)->Object.Angle[0] - 20.0;
-          v246[2] = AsCharacter(Owner)->Object.Angle[2] - 30.0;
+          v246[0] = (float)(AsCharacter(Owner)->Object.Angle[0] - 20.0);
+          v246[2] = (float)(AsCharacter(Owner)->Object.Angle[2] - 30.0);
           v246[1] = v167;
           CreateEffect(MODEL_FIRE, TargetPosition, v246, (float *)(Owner + 232), 2, 0, -1, 0, 0);
           v168 = AsCharacter(Owner)->Object.Angle[2];
           v169 = AsCharacter(Owner)->Object.Angle[0] - 30.0;
           v246[1] = AsCharacter(Owner)->Object.Angle[1];
-          v246[0] = v169;
+          v246[0] = (float)v169;
           v246[2] = v168;
           CreateEffect(MODEL_FIRE, TargetPosition, v246, (float *)(Owner + 232), 2, 0, -1, 0, 0);
           v170 = AsCharacter(Owner)->Object.Angle[1];
-          v246[0] = AsCharacter(Owner)->Object.Angle[0] - 20.0;
-          v246[2] = AsCharacter(Owner)->Object.Angle[2] + 30.0;
+          v246[0] = (float)(AsCharacter(Owner)->Object.Angle[0] - 20.0);
+          v246[2] = (float)(AsCharacter(Owner)->Object.Angle[2] + 30.0);
           v246[1] = v170;
           CreateEffect(MODEL_FIRE, TargetPosition, v246, (float *)(Owner + 232), 2, 0, -1, 0, 0);
           PlayBuffer(46, 0, 0);
@@ -845,18 +846,18 @@ LABEL_214:
         v246[0] = AsCharacter(Owner)->Object.Angle[0];
         v149 = AsCharacter(Owner)->Object.Position[1];
         v246[1] = v147;
-        v246[2] = v146;
+        v246[2] = (float)v146;
         v150 = AsCharacter(Owner)->Object.Position[2] + 50.0;
         v248[0] = v148;
         v248[1] = v149;
-        Light[0] = 0.42000002;
-        Light[1] = 0.84000003;
-        Light[2] = 1.4;
+        Light[0] = 0.42000002f;
+        Light[1] = 0.84000003f;
+        Light[2] = 1.4f;
         v151 = 9;
-        v248[2] = v150;
+        v248[2] = (float)v150;
         do
         {
-          v246[2] = v246[2] + 40.0;
+          v246[2] = (float)(v246[2] + 40.0);
           CreateEffect(1210, v248, v246, Light, 0, 0, (float *)-1, 0, 0);
           --v151;
         }
@@ -973,7 +974,7 @@ LABEL_185:
             v130 = (double)Ownern * 20.0 + AsCharacter(Owner)->Object.Angle[2];
             v246[0] = AsCharacter(Owner)->Object.Angle[0];
             v246[1] = v129;
-            v246[2] = v130;
+            v246[2] = (float)v130;
             CreateEffect(568, (float *)(Owner + 16), v246, (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
             Ownern = ++v128;
           }
@@ -997,11 +998,11 @@ LABEL_185:
         {
           v115 = AsCharacter(Owner)->Object.Angle[0];
           v116 = AsCharacter(Owner)->Object.Angle[1];
-          Angle[2] = AsCharacter(Owner)->Object.Angle[2] + 20.0;
+          Angle[2] = (float)(AsCharacter(Owner)->Object.Angle[2] + 20.0);
           Angle[0] = v115;
           Angle[1] = v116;
           CreateEffect(MODEL_ARROW_BOMB, (float *)(Owner + 16), Angle, (float *)(Owner + 232), 0, Owner, -1, 0, 0);
-          Angle[2] = Angle[2] - 40.0;
+          Angle[2] = (float)(Angle[2] - 40.0);
           CreateEffect(MODEL_ARROW_BOMB, (float *)(Owner + 16), Angle, (float *)(Owner + 232), 0, Owner, -1, 0, 0);
         }
       }
@@ -1123,10 +1124,10 @@ LABEL_120:
         {
           if ( AsCharacter(Owner)->MonsterIndex == 63 )
           {
-            TargetPosition[0] = (double)(rand() % 800) + AsCharacter(Owner)->Object.Position[0] - 400.0;
+            TargetPosition[0] = (float)((double)(rand() % 800) + AsCharacter(Owner)->Object.Position[0] - 400.0);
             Ownery = rand() % 800;
             TargetPosition[2] = AsCharacter(Owner)->Object.Position[2];
-            TargetPosition[1] = (double)Ownery + AsCharacter(Owner)->Object.Position[1] - 400.0;
+            TargetPosition[1] = (float)((double)Ownery + AsCharacter(Owner)->Object.Position[1] - 400.0);
             CreateEffect(MODEL_SKILL_BLAST, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
           }
           if ( AsCharacter(Owner)->SkillStage == 14 )
@@ -1139,7 +1140,7 @@ LABEL_120:
               v97 = (double)Owneri * 20.0 + AsCharacter(Owner)->Object.Angle[2];
               v246[0] = AsCharacter(Owner)->Object.Angle[0];
               v246[1] = v96;
-              v246[2] = v97;
+              v246[2] = (float)v97;
               CreateEffect(568, (float *)(Owner + 16), v246, (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
               Owneri = ++v95;
             }
@@ -1399,7 +1400,7 @@ LABEL_50:
           Position[1] = AsCharacter(Owner)->Object.Position[1];
           Position[0] = AsCharacter(Owner)->Object.Position[0];
           Angle[2] = (float)(v43 % 360);
-          Position[2] = AsCharacter(Owner)->Object.Position[2] + 100.0;
+          Position[2] = (float)(AsCharacter(Owner)->Object.Position[2] + 100.0);
           CreateJoint(BITMAP_JOINT_SPIRIT, Position, Position, Angle, 1, 0, 60.0, 0, 0);
           --v42;
         }
@@ -1426,17 +1427,17 @@ LABEL_50:
             v246[2] = v46;
             v50 = AsCharacter(Owner)->Object.Position[2];
             Light[0] = 1.0;
-            v246[0] = v47;
+            v246[0] = (float)v47;
             Light[1] = 0.5;
             Light[2] = 0.0;
             TargetPosition[0] = v48;
             TargetPosition[1] = v49;
             TargetPosition[2] = v50;
-            TargetPosition[0] = (double)(rand() % 1001 - 500) + v48;
+            TargetPosition[0] = (float)((double)(rand() % 1001 - 500) + v48);
             v51 = rand();
             *(float *)&((OBJECT*)(uintptr_t)(Owner))->StartPosition[0] = TargetPosition[0];
-            TargetPosition[1] = (double)(v51 % 1001 - 500) + TargetPosition[1];
-            TargetPosition[2] = TargetPosition[2] + 500.0;
+            TargetPosition[1] = (float)((double)(v51 % 1001 - 500) + TargetPosition[1]);
+            TargetPosition[2] = (float)(TargetPosition[2] + 500.0);
             v52 = TargetPosition[2];
             *(float *)&((OBJECT*)(uintptr_t)(Owner))->StartPosition[1] = TargetPosition[1];
             *(float *)&((OBJECT*)(uintptr_t)(Owner))->StartPosition[2] = v52;
@@ -1455,7 +1456,7 @@ LABEL_50:
           v246[2] = AsCharacter(Owner)->Object.Angle[2];
           v55 = (intptr_t)AsCharacter(Owner)->Object.BoneMatrices;
           v246[1] = v53;
-          v246[0] = v54;
+          v246[0] = (float)v54;
           Light[0] = 1.0;
           Light[1] = 0.5;
           Light[2] = 0.0;
@@ -1478,7 +1479,7 @@ LABEL_50:
           v246[2] = AsCharacter(Owner)->Object.Angle[2];
           v60 = (intptr_t)AsCharacter(Owner)->Object.BoneMatrices;
           v246[1] = v58;
-          v246[0] = v59;
+          v246[0] = (float)v59;
           Light[0] = 1.0;
           Light[1] = 0.5;
           Light[2] = 0.0;
@@ -1605,7 +1606,7 @@ LABEL_88:
             Position[1] = AsCharacter(Owner)->Object.Position[1];
             Position[0] = AsCharacter(Owner)->Object.Position[0];
             Angle[2] = (float)(v78 % 360);
-            Position[2] = AsCharacter(Owner)->Object.Position[2] + 100.0;
+            Position[2] = (float)(AsCharacter(Owner)->Object.Position[2] + 100.0);
             CreateJoint(BITMAP_JOINT_SPIRIT, Position, Position, Angle, 3, 0, 50.0, 0, 0);
             --v77;
           }
@@ -1728,10 +1729,10 @@ LABEL_12:
         if ( !v19 )
         {
 LABEL_31:
-          TargetPosition[0] = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0;
+          TargetPosition[0] = (float)((double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0);
           v21 = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[1];
           TargetPosition[2] = AsCharacter(Owner)->Object.Position[2];
-          TargetPosition[1] = v21 - 512.0;
+          TargetPosition[1] = (float)(v21 - 512.0);
           CreateEffect(MODEL_FIRE, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
           goto LABEL_75;
         }
@@ -1745,10 +1746,10 @@ LABEL_30:
     case 103:
       if ( HashTable_ReadByte(&MAIN_HASH_CLASS, (BYTE*)&AsCharacter(Owner)->Skill) == 50 )
       {
-        TargetPosition[0] = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0;
+        TargetPosition[0] = (float)((double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[0] - 512.0);
         v198 = (double)(rand() % 1024) + AsCharacter(Owner)->Object.Position[1];
         TargetPosition[2] = AsCharacter(Owner)->Object.Position[2];
-        TargetPosition[1] = v198 - 512.0;
+        TargetPosition[1] = (float)(v198 - 512.0);
         CreateEffect(MODEL_FIRE, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 0, (float *)-1, 0, 0);
 LABEL_75:
         PlayBuffer(46, 0, 0);
@@ -1846,7 +1847,7 @@ LABEL_75:
             PlayBuffer(60, 0, 0);
           }
           v219 = 0;
-          Ownerw = 45.0 - (double)((int)((std::int64_t)WorldTime / 10 + 3 * AsCharacter(Owner)->SkillStage) % 90) + 180.0;
+          Ownerw = (float)(45.0 - (double)((int)((std::int64_t)WorldTime / 10 + 3 * AsCharacter(Owner)->SkillStage) % 90) + 180.0);
           do
           {
             TransformPosition(
@@ -1861,7 +1862,7 @@ LABEL_75:
             CreateJoint(BITMAP_JOINT_LASER + 1, TargetPosition, (float *)(v203 + 16), v246, 1, v203, 50.0, -1, 0);
             Particle_Spawn(BITMAP_FIRE, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 1.0, 0);
             ++v219;
-            Ownerw = Ownerw + 270.0;
+            Ownerw = (float)(Ownerw + 270.0);
           }
           while ( v219 < 4 );
           break;
@@ -1905,7 +1906,7 @@ LABEL_75:
             v246[2] = AsCharacter(Owner)->Object.Angle[2];
             v212 = (intptr_t)AsCharacter(Owner)->Object.BoneMatrices;
             v246[1] = v210;
-            v246[0] = v211;
+            v246[0] = (float)v211;
             Light[0] = 1.0;
             Light[1] = 0.5;
             Light[2] = 0.0;
@@ -2087,7 +2088,7 @@ LABEL_75:
             PlayBuffer(60, 0, 0);
           }
           v220 = 0;
-          Ownerx = 45.0 - (double)((int)((std::int64_t)WorldTime / 10 + 3 * AsCharacter(Owner)->SkillStage) % 90) + 180.0;
+          Ownerx = (float)(45.0 - (double)((int)((std::int64_t)WorldTime / 10 + 3 * AsCharacter(Owner)->SkillStage) % 90) + 180.0);
           do
           {
             TransformPosition(
@@ -2102,7 +2103,7 @@ LABEL_75:
             CreateJoint(BITMAP_JOINT_LASER + 1, TargetPosition, (float *)(v203 + 16), v246, 1, v203, 50.0, -1, 0);
             Particle_Spawn(BITMAP_FIRE, TargetPosition, (float *)(Owner + 28), (float *)(Owner + 232), 0, 1.0, 0);
             ++v220;
-            Ownerx = Ownerx + 270.0;
+            Ownerx = (float)(Ownerx + 270.0);
           }
           while ( v220 < 4 );
           break;

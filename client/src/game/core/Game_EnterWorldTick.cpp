@@ -331,8 +331,8 @@ void Game_EnterWorldTick(void)
         // Click arrow → select char (0x11d-0x164, Y in [dialogY+0x4b, dialogY+0x64])
         if (hasFreeSlot &&
             mouseX > 0x11d && mouseX < 0x164 &&
-            MouseY >= dialogY + 0x4b &&
-            MouseY < dialogY + 0x64 &&
+            MouseY >= (DWORD)(dialogY + 0x4b) &&
+            MouseY < (DWORD)(dialogY + 0x64) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -492,7 +492,7 @@ void Game_EnterWorldTick(void)
         // Fila superior (dialogY+196..215 = 0xc4..0xd7): flecha izq [0x16b,0x17f)=clase--,
         // flecha der [0x180,0x194)=clase++. Re-crea el preview char (tipo = clase+170).
         if (mouseX > 0x16a && mouseX < 0x17f &&
-            MouseY >= dialogY + 0xc4 && MouseY < dialogY + 0xd7 &&
+            MouseY >= (DWORD)(dialogY + 0xc4) && MouseY < (DWORD)(dialogY + 0xd7) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -513,7 +513,7 @@ void Game_EnterWorldTick(void)
                 if (*e != '\0' && *(ushort*)&((CHARACTER*)(uintptr_t)(e))->Level > 0xdb) { maxPage = 3; break; }
         }
         if (mouseX > 0x17f && mouseX < 0x194 &&
-            MouseY >= dialogY + 0xc4 && MouseY < dialogY + 0xd7 &&
+            MouseY >= (DWORD)(dialogY + 0xc4) && MouseY < (DWORD)(dialogY + 0xd7) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -531,8 +531,8 @@ void Game_EnterWorldTick(void)
         }
 
         bool backClick = (mouseX > 0xea && mouseX < 0x133 &&
-                          MouseY >= dialogY + 0x15d &&
-                          MouseY < dialogY + 0x172 &&
+                          MouseY >= (DWORD)(dialogY + 0x15d) &&
+                          MouseY < (DWORD)(dialogY + 0x172) &&
                           IsClickPushed());
         bool clearBtn = (DAT_055ca038 != '\0');
         if (clearBtn) DAT_055ca038 = '\0';
@@ -549,8 +549,8 @@ void Game_EnterWorldTick(void)
         else {
             // "OK button" hit-test (0x14f..0x196)
             bool okClick = (mouseX >= 0x14f && mouseX <= 0x196 &&
-                            MouseY >= dialogY + 0x15d &&
-                            MouseY < dialogY + 0x172 &&
+                            MouseY >= (DWORD)(dialogY + 0x15d) &&
+                            MouseY < (DWORD)(dialogY + 0x172) &&
                             IsClickPushed());
             if (okClick || clearBtn) {
                 if (okClick) MouseLButtonPush = '\0';

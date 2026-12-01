@@ -88,7 +88,7 @@ static bool CreateJoint_JointSpark(intptr_t& iVar6, byte*& local_98, byte*& pbVa
     pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
     pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
     pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-    *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 8;
+    *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 8);
   }
   else {
     if (iVar6 != 1) {
@@ -110,8 +110,8 @@ static bool CreateJoint_JointSpark(intptr_t& iVar6, byte*& local_98, byte*& pbVa
         pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-        *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 4;
-        *pfVar3 = 0.3;
+        *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 4);
+        *pfVar3 = 0.3f;
         pcVar14[0x38] = -0x66;
         pcVar14[0x39] = -0x67;
         pcVar14[0x3a] = -0x67;
@@ -139,7 +139,7 @@ static bool CreateJoint_JointSpark(intptr_t& iVar6, byte*& local_98, byte*& pbVa
     pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
     pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
     pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-    *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 4;
+    *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 4);
   }
   return false;
 }
@@ -184,7 +184,7 @@ static bool CreateJoint_JointEnergy(float& param_7, intptr_t& iVar6, char*& pcVa
     *(undefined4 *)&AsJoint(pcVar14)->Position[2] = uVar23;
     break;
   case 9:
-    *pfVar3 = 0.2;
+    *pfVar3 = 0.2f;
     pcVar14[0x38] = -0x33;
     pcVar14[0x39] = -0x34;
     pcVar14[0x3a] = 'L';
@@ -213,7 +213,7 @@ static bool CreateJoint_JointEnergy(float& param_7, intptr_t& iVar6, char*& pcVa
   switch(*(undefined4 *)&AsJoint(pcVar14)->SubType) {
   case 0:
   case 6:
-    *pfVar3 = 0.4;
+    *pfVar3 = 0.4f;
     pcVar14[0x38] = -0x66;
     pcVar14[0x39] = -0x67;
     pcVar14[0x3a] = -0x67;
@@ -228,7 +228,7 @@ static bool CreateJoint_JointEnergy(float& param_7, intptr_t& iVar6, char*& pcVa
     pcVar14[0x3d] = '\0';
     pcVar14[0x3e] = '\0';
     pcVar14[0x3f] = '?';
-    *pfVar3 = 0.1;
+    *pfVar3 = 0.1f;
     pcVar14[0x38] = -0x33;
     pcVar14[0x39] = -0x34;
     pcVar14[0x3a] = -0x34;
@@ -248,7 +248,7 @@ static bool CreateJoint_JointEnergy(float& param_7, intptr_t& iVar6, char*& pcVa
     pcVar14[0x3f] = '?';
     break;
   case 4:
-    *pfVar3 = 0.3;
+    *pfVar3 = 0.3f;
     pcVar14[0x38] = -0x66;
     pcVar14[0x39] = -0x67;
     pcVar14[0x3a] = '\x19';
@@ -359,7 +359,7 @@ static bool CreateJoint_JointHealing(float& param_7, intptr_t& iVar6, byte*& loc
   pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
   pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
   pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-  *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 8;
+  *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 8);
   return false;
 }
 
@@ -405,7 +405,7 @@ static bool CreateJoint_MotionBlur(char*& pcVar14, float*& pfVar3, void*& result
   pcVar14[0x9bb + JOINT_FIELD_SHIFT] = '\0';
   if (AsJoint(pcVar14)->SubType != 0) {
     if (AsJoint(pcVar14)->Type == BITMAP_JOINT_LASER + 1) {
-      *pfVar3 = 0.35;
+      *pfVar3 = 0.35f;
       pcVar14[0x38] = -0x33;
       pcVar14[0x39] = -0x34;
       pcVar14[0x3a] = -0x34;
@@ -620,7 +620,7 @@ LAB_0046f55a:
         pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-        *pfVar3 = 0.1;
+        *pfVar3 = 0.1f;
         pcVar14[0x38] = -0x33;
         pcVar14[0x39] = -0x34;
         pcVar14[0x3a] = -0x34;
@@ -634,7 +634,7 @@ LAB_0046f55a:
         fVar21 = (float10)(-0.017453292f);
         fVar20 = (float10)fsin((float10)AsJoint(pcVar14)->Angle[2] * fVar21);
         AsJoint(pcVar14)->Direction[1] = (float)(fVar20 * (float10)(-4.0f));
-        fVar21 = (float10)fcos((float10)AsJoint(pcVar14)->Angle[2] * fVar21);
+        fVar21 = (float10)fcos((float)((float10)AsJoint(pcVar14)->Angle[2] * fVar21));
         fVar21 = fVar21 * (float10)(-4.0f);
       }
       else {
@@ -676,7 +676,7 @@ LAB_0046f55a:
         fVar21 = (float10)(-0.017453292f);
         fVar20 = (float10)fsin((float10)AsJoint(pcVar14)->Angle[2] * fVar21);
         AsJoint(pcVar14)->Direction[1] = (float)(fVar20 * (float10)(-2.0f));
-        fVar21 = (float10)fcos((float10)AsJoint(pcVar14)->Angle[2] * fVar21);
+        fVar21 = (float10)fcos((float)((float10)AsJoint(pcVar14)->Angle[2] * fVar21));
         fVar21 = fVar21 * (float10)(-2.0f);
       }
       AsJoint(pcVar14)->Direction[2] = (float)fVar21;
@@ -707,7 +707,7 @@ LAB_0046f55a:
       pcVar14[0x3d] = '\0';
       pcVar14[0x3e] = -0x80;
       pcVar14[0x3f] = '?';
-      *pfVar3 = 0.2;
+      *pfVar3 = 0.2f;
       pcVar14[0x38] = -0x33;
       pcVar14[0x39] = -0x34;
       pcVar14[0x3a] = 'L';
@@ -775,7 +775,7 @@ LAB_0046f55a:
       pcVar14[0x32] = '\0';
       pcVar14[0x33] = '\0';
       AsJoint(pcVar14)->Scale = param_7;
-      *pfVar3 = 0.3;
+      *pfVar3 = 0.3f;
       pcVar14[0x38] = -0x66;
       pcVar14[0x39] = -0x67;
       pcVar14[0x3a] = -0x67;
@@ -828,7 +828,7 @@ LAB_0046f55a:
         pcVar14[0x3d] = '\0';
         pcVar14[0x3e] = -0x80;
         pcVar14[0x3f] = '?';
-        *pfVar3 = 0.2;
+        *pfVar3 = 0.2f;
         pcVar14[0x38] = -0x33;
         pcVar14[0x39] = -0x34;
         pcVar14[0x3a] = 'L';
@@ -967,7 +967,7 @@ static bool CreateJoint_Type266(float *& param_3, float& param_7, intptr_t& iVar
     pcVar14[0x3f] = '?';
     break;
   case 1:
-    *pfVar3 = 0.2;
+    *pfVar3 = 0.2f;
     pcVar14[0x38] = -0x33;
     pcVar14[0x39] = -0x34;
     pcVar14[0x3a] = 'L';
@@ -1041,7 +1041,7 @@ static bool CreateJoint_Type266(float *& param_3, float& param_7, intptr_t& iVar
     AsJoint(pcVar14)->Velocity = (float)(iVar6 % 5) + 5.0f;
     break;
   case 4:
-    *pfVar3 = 0.4;
+    *pfVar3 = 0.4f;
     pcVar14[0x38] = -0x33;
     pcVar14[0x39] = -0x34;
     pcVar14[0x3a] = 'L';
@@ -1317,7 +1317,7 @@ static bool CreateJoint_JointSpirit(float *& param_3, float& param_7, intptr_t& 
     pcVar14[0x32] = '\0';
     pcVar14[0x33] = '\0';
     AsJoint(pcVar14)->Scale = param_7;
-    *pfVar3 = 0.3;
+    *pfVar3 = 0.3f;
     pcVar14[0x38] = -0x66;
     pcVar14[0x39] = -0x67;
     pcVar14[0x3a] = -0x67;
@@ -1606,7 +1606,7 @@ Joint_Create(int param_1,float *param_2,float *param_3,float *param_4,undefined4
         if ((int)uVar9 < 0) {
           uVar9 = (uVar9 - 1 | 0xfffffff8) + 1;
         }
-        *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 8;
+        *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 8);
         break;
       case 2:
         pcVar14[0x9b8 + JOINT_FIELD_SHIFT] = '\x02';
@@ -1747,7 +1747,7 @@ Joint_Create(int param_1,float *param_2,float *param_3,float *param_4,undefined4
         pcVar14[0x55 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x56 + JOINT_FIELD_SHIFT] = '\0';
         pcVar14[0x57 + JOINT_FIELD_SHIFT] = '\0';
-        *(uint *)&AsJoint(pcVar14)->LifeTime = uVar9 + 8;
+        *(uint *)&AsJoint(pcVar14)->LifeTime = (uint)(uVar9 + 8);
         *pfVar3 = 1.0;
         pcVar14[0x38] = '\0';
         pcVar14[0x39] = '\0';
@@ -1789,7 +1789,7 @@ Joint_Create(int param_1,float *param_2,float *param_3,float *param_4,undefined4
         pcVar14[0x32] = '\0';
         pcVar14[0x33] = '\0';
         AsJoint(pcVar14)->Scale = param_7;
-        *pfVar3 = 0.3;
+        *pfVar3 = 0.3f;
         pcVar14[0x38] = -0x66;
         pcVar14[0x39] = -0x67;
         pcVar14[0x3a] = -0x67;
@@ -1916,7 +1916,7 @@ Joint_Create(int param_1,float *param_2,float *param_3,float *param_4,undefined4
         pcVar14[0x32] = '\0';
         pcVar14[0x33] = '\0';
         AsJoint(pcVar14)->Scale = param_7;
-        *pfVar3 = 0.3;
+        *pfVar3 = 0.3f;
         pcVar14[0x38] = -0x66;
         pcVar14[0x39] = -0x67;
         pcVar14[0x3a] = -0x67;

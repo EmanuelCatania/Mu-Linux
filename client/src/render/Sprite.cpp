@@ -74,10 +74,6 @@ RenderSprite_0(int param_1,float *param_2,float param_3,float param_4,float *par
   float local_88;
   float local_84;
   float local_80;
-  undefined4 local_7c;
-  float local_78;
-  float local_74;
-  undefined4 local_70;
   float local_6c [3];
   // Las 12 vars (local_60[0..4] + local_4c..local_34) se iteran como 12 floats
   // consecutivos vía pfVar4 = local_60; pfVar4 += 3 (4× glVertex3fv). MSVC no
