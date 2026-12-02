@@ -563,8 +563,18 @@ function runArchiveTool(args) {
   });
 }
 
+// Saca las barras del principio y del final.  Con un bucle y no con
+// /^\/+|\/+$/: esa regex es cuadrática con muchas barras seguidas.
+function trimSlashes(text) {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === '/') start++;
+  while (end > start && text[end - 1] === '/') end--;
+  return text.slice(start, end);
+}
+
 function patchSubfolder(dest) {
-  const raw = String(dest || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const raw = trimSlashes(String(dest || '').replace(/\\/g, '/'));
   if (!raw) return '';
   // Misma validación que un archivo del parche.
   patchFile('01011970-1', `${raw}/x`);
