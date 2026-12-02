@@ -57,7 +57,7 @@
 //
 //   mu-data validate <Data>
 //       Lee los Spawns.toml, los Map.toml, los Drops.toml, los Gates.toml, los
-//       Zones.toml, el Invasions.toml y el ChaosMix/Recipes.toml y avisa del
+//       Zones.toml, el Invasions.toml y los ChaosMix/Recipes.toml y Npcs.toml y avisa del
 //       primer error, con archivo y
 //       lÃ­nea. TambiÃ©n avisa de las gates que llevan a una que no existe.
 
@@ -792,16 +792,16 @@ static int Validate(const std::string& dataDir)
 	}
 
 	{
-		std::vector<ChaosRecipeDef> recipes;
+		ChaosMixData mixes;
 
-		if (!ChaosRecipes_Load(dataDir, recipes, error))
+		if (!ChaosRecipes_Load(dataDir, mixes, error))
 		{
 			return Fail(error);
 		}
 
-		if (!recipes.empty())
+		if (!mixes.Recipes.empty() || !mixes.Stations.empty())
 		{
-			std::printf("OK: %zu recetas del Chaos\n", recipes.size());
+			std::printf("OK: %zu recetas del Chaos y %zu NPC de mezclas\n", mixes.Recipes.size(), mixes.Stations.size());
 		}
 	}
 

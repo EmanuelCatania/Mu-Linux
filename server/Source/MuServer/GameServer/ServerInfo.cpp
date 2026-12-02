@@ -158,7 +158,7 @@ void CServerInfo::ReadChaosMixInfo()
 {
 	this->ReadChaosMixInfo("GameServerInfo", ".\\Data\\GameServerInfo - ChaosMix.dat");
 
-	// Recetas agregadas: Data/ChaosMix/Recipes.toml.  Al arrancar todavía no
+	// Mezclas agregadas: Data/ChaosMix/Recipes.toml y Npcs.toml.  Al arrancar todavía no
 	// está Item.txt: ReadItemInfo las vuelve a cargar y revisa sus items.
 	gChaosBox.LoadRecipes(gPath.GetFullPath(""));
 
