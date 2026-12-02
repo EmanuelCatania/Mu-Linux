@@ -3199,6 +3199,13 @@ void ReadPixels(int x, int y, int width, int height, void* out) {
         wgpuBufferUnmap(readback);
     }
     wgpuBufferRelease(readback);
+#ifdef __EMSCRIPTEN__
+    // Esperar el mapeo le devuelve el control al navegador, que en ese momento
+    // muestra y destruye la textura del canvas.  Si se la conserva, el resto del
+    // cuadro se graba sobre una textura destruida y el envío falla
+    // ("Texture ... has been destroyed").  Lo que falta del cuadro va a una nueva.
+    DiscardFrame();
+#endif
 }
 
 } // namespace WebGPU
