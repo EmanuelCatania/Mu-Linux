@@ -296,8 +296,11 @@ std::vector<Entry> List(const char* dir, const Resolver& resolve)
         std::error_code error;
         for (fs::directory_iterator it(real, error), end; !error && it != end; it.increment(error)) {
             if (!it->is_regular_file(error)) { error.clear(); continue; }
-            const std::string name = it->path().filename().string();
-            addFile(name, Normalize(real) + "/" + name, layer);
+            // La ruta tal cual la da el sistema: Normalize le saca la barra del
+            // principio y "/mu/System/Font" quedaba relativa ("mu/System/Font"),
+            // así que en Linux y en la web no se abría ningún archivo listado (las
+            // fuentes de respaldo, entre ellas la de emoji).
+            addFile(it->path().filename().string(), it->path().generic_string(), layer);
         }
     };
     auto addMoved = [&](const std::string& path, int layer) {

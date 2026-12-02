@@ -119,13 +119,33 @@ bool IsEmoji(char32_t cp)
     return (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF) ||
            cp == 0x2B50 || cp == 0x2B55 || cp == 0x231A || cp == 0x231B;
 }
+// Carpeta de las fuentes de respaldo: con raíz de assets es la carpeta real;
+// sin ella, la ruta lógica (pasa por las capas: System/Font).
+std::filesystem::path FallbackBase()
+{
+    if (!fallbackDirectory.empty()) return fallbackDirectory;
+    const std::string root = Platform::GetEnv("MU_ASSET_ROOT");
+    return !root.empty() ? std::filesystem::path(root) / "System/Font" : std::filesystem::path("Data/Font");
+}
+// Emoji en color que viaja con el cliente (Noto Color Emoji, CBDT).  No es un
+// respaldo más: se usa sólo para los emoji y sólo si el sistema no trae una.
+constexpr const char* kBundledColorEmoji = "NotoColorEmoji.ttf";
+std::string BundledColorEmojiPath()
+{
+    for (const auto& entry : Platform::GetFileSystem().ListFiles(FallbackBase().generic_string().c_str()))
+        if (Lower(entry.name) == Lower(kBundledColorEmoji)) return entry.path;
+    return std::string();
+}
 // Fuente de emoji en color del sistema: Segoe UI Emoji (COLR) en Windows y
-// Noto Color Emoji (mapa de bits CBDT) en Linux.
-std::string ColorEmojiPath()
+// Noto Color Emoji (mapa de bits CBDT) en Linux.  El navegador no le da al
+// cliente ninguna fuente del sistema: en la web siempre es la empaquetada.
+std::string SystemColorEmojiPath()
 {
 #ifdef _WIN32
     const std::string windows = Platform::GetEnv("WINDIR");
     return (std::filesystem::path(!windows.empty() ? windows : std::string("C:\\Windows")) / "Fonts" / "seguiemj.ttf").string();
+#elif defined(__EMSCRIPTEN__)
+    return std::string();
 #else
     std::vector<std::filesystem::path> candidates = {
         "/usr/share/fonts/noto/NotoColorEmoji.ttf",
@@ -147,9 +167,10 @@ Platform::SDLFont* FontStack::ColorEmojiFont()
 {
     if (m_ColorEmojiTried) return m_ColorEmoji;
     m_ColorEmojiTried = true;
-    const std::string path = ColorEmojiPath();
+    std::string path = SystemColorEmojiPath();
     std::error_code error;
-    if (path.empty() || !std::filesystem::is_regular_file(path, error)) return nullptr;
+    if (path.empty() || !std::filesystem::is_regular_file(path, error)) path = BundledColorEmojiPath();
+    if (path.empty()) return nullptr;
     auto* font = new Platform::SDLFont;
     std::string message;
     // Un emoji al mismo alto que la letra se ve chico: a 1,4x se lee igual de
@@ -203,13 +224,7 @@ void FontStack::LoadFallbacks()
 {
     if (m_FallbacksLoaded) return;
     m_FallbacksLoaded = true;
-    std::filesystem::path base;
-    if (!fallbackDirectory.empty()) base = fallbackDirectory;
-    else {
-        const std::string root = Platform::GetEnv("MU_ASSET_ROOT");
-        // Sin raíz de assets es la ruta lógica (pasa por las capas: System/Font).
-        base = !root.empty() ? std::filesystem::path(root) / "System/Font" : std::filesystem::path("Data/Font");
-    }
+    const std::filesystem::path base = FallbackBase();
     std::map<std::string, std::map<std::string, std::string>> families; // familia -> estilo -> archivo
     // Por las capas: un pack o el server pueden traer o reemplazar respaldos.
     for (const auto& entry : Platform::GetFileSystem().ListFiles(base.generic_string().c_str())) {
@@ -218,6 +233,9 @@ void FontStack::LoadFallbacks()
         if (ext != ".ttf" && ext != ".otf") continue;
         const std::string stem = name.stem().string();
         if (Lower(stem).rfind("liberationsans", 0) == 0) continue;
+        // La de emoji en color la maneja ColorEmojiFont: como respaldo común
+        // taparía a la de blanco y negro aun con ColorEmoji=0.
+        if (Lower(name.string()) == Lower(kBundledColorEmoji)) continue;
         const auto dash = stem.find('-');
         const std::string family = dash == std::string::npos ? stem : stem.substr(0, dash);
         const std::string style = dash == std::string::npos ? "regular" : Lower(stem.substr(dash + 1));
