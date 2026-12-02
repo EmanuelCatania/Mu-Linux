@@ -266,7 +266,13 @@
   const CLIENT_ROOTS = ['data', 'content', 'launcher', 'system', 'user', 'music'];
 
   function cleanDest(value) {
-    return String(value || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim();
+    const text = String(value || '').replace(/\\/g, '/').trim();
+    // Bucle y no /^\/+|\/+$/, que es cuadrática con muchas barras seguidas.
+    let start = 0;
+    let end = text.length;
+    while (start < end && text[start] === '/') start++;
+    while (end > start && text[end - 1] === '/') end--;
+    return text.slice(start, end).trim();
   }
 
   function joinPath(dest, rel) {
