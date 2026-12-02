@@ -18,6 +18,83 @@ Mu Online 0.97k server and client in a single repository. The server (Mu-Linux, 
 
 Client and server share the version numbers and ship together in each Release. Up to 0.97.40 the client lived in [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), where its earlier Releases remain.
 
+## What's new in 0.97.50 — end of Phase 5
+
+0.97.50 completes Phase 5: content shared by client and server, server
+authority and security.
+
+- **Launcher and updater.** The client is installed and updated with the
+  launcher (Windows and Linux, AppImage). The base, the music and the HD pack
+  come signed from the project's Releases. Each server's own patches are
+  published from `Data/Patches`, or without commands from the web panel, in
+  *Server editor > Version and patches*. You can play while it downloads. The
+  launcher ships five themes and learns the website, news and servers from the
+  ConnectServer. With `RequireLauncher` the client only opens from the
+  launcher. See [Launcher](docs/launcher.en.md) and
+  [Launcher patches](docs/parches-del-launcher.md).
+- **MU-Guard**, client protection (off by default):
+  - ticket at login and a guardian that watches the process;
+  - tool detections and accepted builds with a memory challenge;
+  - file check against `Data/Guard/Files.txt`;
+  - limit of open games per PC;
+  - warnings and bans with their panel in the website.
+
+  The GameServer adds `CheckClockHack`, which detects speedhack from the pace
+  of the client clock. See [MU-Guard](docs/mu-guard.md).
+- **Server authority.** The server decides:
+  - Chaos recipes, with added recipes in `Data/ChaosMix/Recipes.toml` and
+    their editor in the panel;
+  - item requirements, durability and prices;
+  - skill damage and the real requirements of scrolls and orbs;
+  - quests;
+  - the warehouse tax (`WarehouseTaxRate`, `WarehouseLockTax`);
+  - the physical damage in the character panel.
+- **Encrypted content.** The `.toml` files of `Content/` travel in encrypted
+  packs.
+- **64-bit client only**, with SDL3 and WebGPU (OpenGL as fallback) on
+  Windows and Linux.
+- **Web version of the client** at the site's `/jugar`, with touch and gamepad
+  controls, and login with the site session.
+- **Control mode and settings for the Steam Deck.**
+- No word filter in chat or names.
+- Fixes:
+  - the Dinorant lifted the character in the safe zone;
+  - dropping from the warehouse left the item in the inventory;
+  - armor pieces on the ground showed at another height;
+  - the hit quota of area skills did not add up;
+  - two textures that were never released.
+
+**Compatibility: the protocol moves to version 15.** CSimpleModulus is removed
+from C3/C4 packets, so a client older than 0.97.50 cannot join this server, nor
+a 0.97.50 client an older server. With the launcher, players update on their
+own.
+
+### Upgrading from 0.97.46
+
+The database needs no steps: the new tables (MU-Guard and the website) are
+created on start.
+
+1. **Images:** `pull` as in 0.97.46, or the images tagged `0.97.50`.
+   `docker-compose.yml` adds the `mu_patches` volume and the `MU_UPDATE_*`,
+   `MU_LAUNCHER_*`, `MU_GUARD_*` and `MU_WEB_GATEWAY_KEY` variables. All of
+   them start off.
+2. **Volumes:** `Data/` is a volume, so new files do not arrive on their own.
+   Copy from this version:
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Skill.txt` and the new
+     `GlobalText.txt`);
+   - `Data/ChaosMix/Recipes.toml`, optional: without it there are no added
+     recipes.
+
+   The new keys in `GameServerInfo - Common.dat` (`CheckClockHack*`,
+   `WarehouseTax*`) and `ConnectServer.ini` (`[Launcher]`) have defaults if
+   missing.
+3. **Client:** hand out the 0.97.50 client, built with `ServerPublicKey`,
+   through the launcher or by hand. Older clients cannot join.
+
+**Pterodactyl:** import this version's egg, which brings the launcher and
+MU-Guard variables. Then select `0.97.50` in `MU_RELEASE_TAG` and replace the
+binaries as in 0.97.46.
+
 ## What's new in 0.97.46
 
 - **Security: server identity.** Four client flaws present since 0.97.45 are

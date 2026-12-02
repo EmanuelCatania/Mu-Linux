@@ -36,6 +36,26 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 | Linux x64 | OpenGL 3.3 y WebGPU (Vulkan) | Completo; es el build publicado |
 | Navegador | WebGPU | En beta (`/jugar` del sitio) |
 
+### Novedades de 0.97.50 — cierre de la Fase 5
+
+- **Sólo 64 bits:** SDL3 con WebGPU (DirectX 12, DirectX 11 o Vulkan) y OpenGL
+  de respaldo. Se quitan el build x86, `mu97k.sln` y el backend Win32.
+- **Launcher.** Instala y actualiza el cliente y deja jugar mientras baja.
+  Ver [Launcher](../docs/launcher.md).
+- **MU-Guard.** El guardián del cliente corre cuando el server lo pide. Ver
+  [MU-Guard](../docs/mu-guard.md).
+- **Contenido cifrado:** los `.toml` de `Content/` van en packs.
+- **Datos del server** en vez de los del 0.97k: recetas del Chaos, requisitos,
+  durabilidad y precios de items, daño de skills, quests, impuesto del baúl y
+  daño físico del panel de personaje.
+- **Versión web** (`/jugar`) con controles táctiles y mando, y **modo de
+  control para la Steam Deck**.
+- Sin filtro de palabras en el chat ni en los nombres.
+
+**Compatibilidad: cliente 0.97.50 ↔ [server 0.97.50](../README.md).** El
+protocolo pasa a la versión 15: no entra a servers anteriores, ni los clientes
+anteriores a un server 0.97.50.
+
 ### Novedades de 0.97.46
 
 - **Identidad del server.** Con `ServerPublicKey` compilada, esa clave es la raíz:

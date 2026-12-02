@@ -36,6 +36,26 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
 | Navegador | WebGPU | Em beta (`/jugar` do site) |
 
+### Novidades da 0.97.50 — conclusão da Fase 5
+
+- **Só 64 bits:** SDL3 com WebGPU (DirectX 12, DirectX 11 ou Vulkan) e OpenGL
+  de reserva. Saem o build x86, o `mu97k.sln` e o backend Win32.
+- **Launcher.** Instala e atualiza o cliente e deixa jogar enquanto baixa.
+  Veja [Launcher](../docs/launcher.pt-BR.md).
+- **MU-Guard.** O guardião do cliente roda quando o servidor pede. Veja
+  [MU-Guard](../docs/mu-guard.md).
+- **Conteúdo cifrado:** os `.toml` de `Content/` vão em pacotes.
+- **Dados do servidor** no lugar dos do 0.97k: receitas do Chaos, requisitos,
+  durabilidade e preços dos itens, dano dos skills, quests, taxa do baú e dano
+  físico do painel de personagem.
+- **Versão web** (`/jugar`) com controles de toque e controle de jogo, e
+  **modo de controle para o Steam Deck**.
+- Sem filtro de palavras no chat nem nos nomes.
+
+**Compatibilidade: cliente 0.97.50 ↔ [servidor 0.97.50](../README.pt-BR.md).**
+O protocolo passa para a versão 15: não entra em servidores anteriores, nem os
+clientes anteriores em um servidor 0.97.50.
+
 ### Novidades da 0.97.46
 
 - **Identidade do servidor.** Com `ServerPublicKey` compilada, essa chave é a
