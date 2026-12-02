@@ -18,7 +18,7 @@ npc = [
   { monster = 240, at = [172, 96], dir = 3 }, # Safety Guardian
   { monster = 238, at = [180, 103], dir = 1 }, # Chaos Goblin
   { monster = 236, at = [169, 109], dir = 3 }, # Golden Archer
-  { monster = 220, at = [185, 105], dir = 3 }, # Celestial Warden
+  { monster = 220, at = [185, 105], dir = 7 }, # Celestial Warden
 ]
 
 area = [

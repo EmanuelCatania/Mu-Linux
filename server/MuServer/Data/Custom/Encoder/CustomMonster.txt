@@ -24,6 +24,6 @@
 
 152		1		1		2.0		"Monster\\Karane\\"		"Karane"		// Karane
 68		0		0		1.0		"Skill\\"			"Tama01"		// Tamachan Seal Event (asset JP original)
-220		0		0		1.0		"Npc\\CelestialWarden\\"	"CelestialWarden"	// Celestial Warden (NPC de mezclas, Data/ChaosMix/Npcs.toml)
+220		0		0		0.7		"Npc\\CelestialWarden\\"	"CelestialWarden"	// Celestial Warden (NPC de mezclas, Data/ChaosMix/Npcs.toml)
 
 end
