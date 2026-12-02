@@ -53,6 +53,7 @@ static constexpr DWORD kBuffBonusColor = 0xFF64E664u;
 #include "functions.h"
 #include "net/Net.h"      // gNetwork.Send (C3 + serial + chain-XOR)
 #include "net/ServerCharacterStats.h"
+#include "ui/ChaosStation.h"
 extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int option);
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
 
@@ -1597,12 +1598,15 @@ extern "C" void __cdecl RenderChaosMix(void)
     // el texto de ayuda, sin cambiar todavía la receta que valida el servidor.
     const int chaosCategory = (int)DAT_083a7c2c;
     const int chaosTitle = chaosCategory == 1 ? 736 : (chaosCategory ? 583 : 735);
-    RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12, GlobalText[chaosTitle],
+    // DESVIACION 0.97.51: un NPC de mezclas (F3:E5) titula con la opción elegida.
+    const ChaosStation::MenuItem* stationItem = ChaosStation::Menu(ChaosStation::Selected());
+    RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12, stationItem ? const_cast<char*>(stationItem->Name.c_str()) : GlobalText[chaosTitle],
                120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
 
     if (MixState >= 2) return; // el resultado/animación ocupa sólo la grilla
 
-    const int mixType = (int)MixType;
+    // Con un NPC de mezclas sólo cuentan sus recetas, que reconoce el server.
+    const int mixType = ChaosStation::EffectiveMixType((int)MixType, gChaosMixRates.GetRecipe() != nullptr);
     int rate = ChaosMixLegacyValue() / 20000;
     if (rate > 100) rate = 100;
     int money = rate * 10000;
@@ -1657,6 +1661,11 @@ extern "C" void __cdecl RenderChaosMix(void)
         // piden la Jewel of Chaos, y una receta nueva puede no llevarla).
         for (int i = 0; i < serverRecipe->Lines; ++i)
             RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210 + 15 * i, const_cast<char*>(serverRecipe->Help[i].c_str()), 0, 0, 0);
+    } else if (stationItem) {
+        // Los avisos del 0.97k piden la Jewel of Chaos del Goblin: un NPC de
+        // mezclas muestra la ayuda de su opción.
+        for (int i = 0; i < stationItem->Lines; ++i)
+            RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210 + 15 * i, const_cast<char*>(stationItem->Help[i].c_str()), 0, 0, 0);
     } else {
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210, GlobalText[586], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 225, GlobalText[587], 0, 0, 0);
