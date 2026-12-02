@@ -5,7 +5,8 @@
   const LANGS = ['Eng', 'Spn', 'Por'];
   const LANG_NAMES = { Eng: 'Inglés', Spn: 'Español', Por: 'Portugués' };
 
-  const state = { recipes: [], items: [], limits: {}, open: new Set() };
+  const state = { recipes: [], items: [], stations: [], limits: {}, open: new Set() };
+  const GOBLIN_NPC = 238;
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const bytes = (s) => new TextEncoder().encode(String(s || '')).length;
 
@@ -43,6 +44,10 @@
   function newRecipe() {
     return {
       id: nextId(),
+      npc: GOBLIN_NPC,
+      kind: 'create',
+      ratePerLevel: 0,
+      rateLuck: 0,
       name: { Eng: 'New Mix', Spn: '', Por: '' },
       help: { Eng: [], Spn: [], Por: [] },
       rate: 50,
@@ -64,8 +69,21 @@
       + (unknown ? ` <small class="chaos-recipe-over">${esc(T('No está en Item.txt'))}</small>` : '');
   }
 
+  // Los NPC de mezclas (Npcs.toml); uno que ya no está se muestra igual para
+  // que se vea y se corrija.
+  function npcSelect(r, n) {
+    const list = state.stations.some((s) => s.index === r.npc) ? state.stations : [...state.stations, { index: r.npc, name: T('No está en Npcs.toml') }];
+    return `<select data-r="${n}" data-field="npc">${list.map((s) => `
+      <option value="${s.index}"${s.index === r.npc ? ' selected' : ''}>${s.index} — ${esc(s.name)}</option>`).join('')}</select>`;
+  }
+
+  function resultLabel(r) {
+    return r.kind === 'add_skill' ? T('skill al arma o escudo') : itemLabel(r.result.section, r.result.index);
+  }
+
   function recipeCard(r, n) {
     const open = state.open.has(n);
+    const addSkill = r.kind === 'add_skill';
     const total = r.ingredients.reduce((s, i) => s + (Number(i.count) || 0), 0);
     const names = LANGS.map((l) => `
       <label class="field">${esc(T(LANG_NAMES[l]))}
@@ -93,7 +111,21 @@
           <input type="number" min="0" max="100" data-r="${n}" data-field="rate" value="${r.rate}"></label>
         <label class="field">${esc(T('Costo (zen)'))}
           <input type="number" min="0" max="2000000000" data-r="${n}" data-field="money" value="${r.money}"></label>
+        <label class="field">${esc(T('NPC'))} ${npcSelect(r, n)}</label>
+        <label class="field">${esc(T('Tipo'))}
+          <select data-r="${n}" data-field="kind">
+            <option value="create"${addSkill ? '' : ' selected'}>${esc(T('Crear un item'))}</option>
+            <option value="add_skill"${addSkill ? ' selected' : ''}>${esc(T('Poner el skill a un arma o escudo'))}</option>
+          </select></label>
       </div>
+      ${addSkill ? `
+      <p class="muted">${esc(T('Además de los ingredientes, el chaos box lleva un arma o escudo que admita skill y no lo tenga. Si falla, vuelve con un nivel menos (en +0, con la mitad de la durabilidad).'))}</p>
+      <div class="custom-form-grid">
+        <label class="field">${esc(T('Suma por cada +N (%)'))}
+          <input type="number" min="0" max="100" data-r="${n}" data-field="ratePerLevel" value="${r.ratePerLevel}"></label>
+        <label class="field">${esc(T('Suma con luck (%)'))}
+          <input type="number" min="0" max="100" data-r="${n}" data-field="rateLuck" value="${r.rateLuck}"></label>
+      </div>` : ''}
       <h4>${esc(T('Nombre en el panel del Chaos'))}</h4>
       <div class="custom-form-grid">${names}</div>
       <h4>${esc(T('Ayuda debajo del panel'))}</h4>
@@ -110,19 +142,20 @@
       </table>
       ${r.ingredients.length < state.limits.maxIngredients
         ? `<button type="button" data-action="add-ing" data-r="${n}">${esc(T('Agregar ingrediente'))}</button>` : ''}
+      ${addSkill ? '' : `
       <h4>${esc(T('Resultado'))}</h4>
       <div class="custom-form-grid">
         <label class="field">${esc(T('Item'))} ${itemInput(`${n}.result`, r.result.section, r.result.index)}</label>
         <label class="field">${esc(T('Nivel (+N)'))}
           <input type="number" min="0" max="15" data-r="${n}" data-result="level" value="${r.result.level}"></label>
-      </div>
+      </div>`}
       <div class="spawn-actions">
         <button type="button" class="btn-danger" data-action="del-recipe" data-r="${n}">${esc(T('Eliminar receta'))}</button>
       </div>`;
     return `
       <div class="card-sub">
         <div class="row-between">
-          <h3>#${r.id} ${esc(r.name.Eng)} <small class="muted">— ${r.rate}% · ${Number(r.money).toLocaleString()} zen → ${esc(itemLabel(r.result.section, r.result.index))}</small></h3>
+          <h3>#${r.id} ${esc(r.name.Eng)} <small class="muted">— ${r.rate}% · ${Number(r.money).toLocaleString()} zen → ${esc(resultLabel(r))}</small></h3>
           <button type="button" data-action="toggle" data-r="${n}">${esc(T(open ? 'Cerrar' : 'Editar'))}</button>
         </div>
         ${body}
@@ -159,7 +192,12 @@
       lines[Number(el.dataset.line)] = el.value;
     } else if (el.dataset.ing !== undefined) r.ingredients[Number(el.dataset.ing)][el.dataset.field] = Number(el.value);
     else if (el.dataset.result) r.result[el.dataset.result] = Number(el.value);
-    else if (el.dataset.field) r[el.dataset.field] = Number(el.value);
+    else if (el.dataset.field === 'kind') {
+      // Cambia qué se muestra (el resultado o los porcentajes): se re-dibuja.
+      r.kind = el.value;
+      if (r.kind === 'create' && !r.result) r.result = { section: 14, index: 13, level: 0 };
+      return true;
+    } else if (el.dataset.field) r[el.dataset.field] = Number(el.value);
     return false;
   }
 
@@ -246,6 +284,7 @@
       if (!res.ok) throw new Error(data.error || T('No se pudo cargar'));
       state.recipes = data.recipes;
       state.items = data.items;
+      state.stations = data.stations || [{ index: GOBLIN_NPC, name: 'Chaos Goblin' }];
       state.limits = data.limits;
       render();
     } catch (err) {

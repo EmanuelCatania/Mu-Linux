@@ -12,6 +12,7 @@
 const TOML = require('smol-toml');
 
 const RECIPES_FILE = 'Data/ChaosMix/Recipes.toml';
+const STATIONS_FILE = 'Data/ChaosMix/Npcs.toml';
 const FIRST_ID = 20;          // 1..11 son las recetas del 0.97k
 const LAST_ID = 127;          // el cliente guarda el número en un byte con signo
 const LANGUAGES = ['Eng', 'Spn', 'Por'];
@@ -20,6 +21,8 @@ const HELP_LINES = 3;
 const MAX_INGREDIENTS = 8;
 const CHAOS_BOX_SLOTS = 32;
 const MAX_MONEY = 2000000000;
+const GOBLIN_NPC = 238;       // sin `npc`: las ofrece el Chaos Goblin
+const KINDS = ['create', 'add_skill'];
 
 const DEFAULT_HEADER = `# Recetas del Chaos agregadas.
 #
@@ -128,28 +131,42 @@ function readIngredient(node, where) {
 }
 
 // Una receta ya leída del TOML (o mandada por el panel con la misma forma).
+// add_skill le pone el skill al arma o escudo que acompaña a los ingredientes:
+// no lleva `result` y suma rate_per_level por cada +N y rate_luck con luck.
 function readRecipe(table, where) {
   if (!plain(table)) throw new RecipeError(`${where}: cada receta es una tabla [[recipe]]`);
-  checkKeys(table, ['id', 'name', 'help', 'rate', 'money', 'ingredients', 'result'], where);
+  const kind = table.kind === undefined ? 'create' : table.kind;
+  if (!KINDS.includes(kind)) throw new RecipeError(`${where}: 'kind' es "create" o "add_skill"`);
+  const addSkill = kind === 'add_skill';
+  checkKeys(table, addSkill
+    ? ['id', 'npc', 'kind', 'name', 'help', 'rate', 'rate_per_level', 'rate_luck', 'money', 'ingredients']
+    : ['id', 'npc', 'kind', 'name', 'help', 'rate', 'money', 'ingredients', 'result'], where);
   if (table.id === undefined) throw new RecipeError(`${where}: falta 'id' (${FIRST_ID} a ${LAST_ID})`);
   const id = readInt(table, 'id', FIRST_ID, LAST_ID, -1, where);
+  const npc = readInt(table, 'npc', 0, 999, GOBLIN_NPC, where);
   const name = readName(table.name, where);
   const help = readHelp(table.help, where);
   if (table.rate === undefined) throw new RecipeError(`${where}: falta 'rate' (0 a 100)`);
   const rate = readInt(table, 'rate', 0, 100, -1, where);
   const money = readInt(table, 'money', 0, MAX_MONEY, 0, where);
+  const ratePerLevel = readInt(table, 'rate_per_level', 0, 100, 0, where);
+  const rateLuck = readInt(table, 'rate_luck', 0, 100, 0, where);
   const list = table.ingredients;
   if (!Array.isArray(list) || list.length < 1 || list.length > MAX_INGREDIENTS) {
     throw new RecipeError(`${where}: 'ingredients' es una lista de 1 a ${MAX_INGREDIENTS} ingredientes`);
   }
   const ingredients = list.map((ing, n) => readIngredient(ing, `${where}: ingrediente ${n + 1}`));
   const total = ingredients.reduce((sum, ing) => sum + ing.count, 0);
-  if (total > CHAOS_BOX_SLOTS) throw new RecipeError(`${where}: los ingredientes suman ${total} items y el chaos box tiene ${CHAOS_BOX_SLOTS} lugares`);
+  // add_skill: el arma o escudo ocupa un lugar más.
+  const slots = addSkill ? CHAOS_BOX_SLOTS - 1 : CHAOS_BOX_SLOTS;
+  if (total > slots) throw new RecipeError(`${where}: los ingredientes suman ${total} items y el chaos box tiene lugar para ${slots}`);
+  const common = { id, npc, kind, name, help, rate, money, ingredients };
+  if (addSkill) return { ...common, ratePerLevel, rateLuck, result: null };
   if (!plain(table.result)) throw new RecipeError(`${where}: falta 'result' = { item = [sección, índice], level = N }`);
   checkKeys(table.result, ['item', 'level'], `${where}: result`);
   const [section, index] = readPair(table.result, 'item', true, 0, 511, null, `${where}: result`);
   const level = readInt(table.result, 'level', 0, 15, 0, `${where}: result`);
-  return { id, name, help, rate, money, ingredients, result: { section, index, level } };
+  return { ...common, ratePerLevel: 0, rateLuck: 0, result: { section, index, level } };
 }
 
 function checkUnique(recipes) {
@@ -209,13 +226,47 @@ function validate(body) {
     const ingredients = Array.isArray(r.ingredients) ? r.ingredients.map((ing) => (plain(ing) ? {
       item: [ing.section, ing.index], count: ing.count, level: [ing.minLevel, ing.maxLevel]
     } : ing)) : r.ingredients;
+    const addSkill = r.kind === 'add_skill';
     const result = plain(r.result) ? { item: [r.result.section, r.result.index], level: r.result.level } : r.result;
-    const table = { id: r.id, name, rate: r.rate, money: r.money, ingredients, result };
+    const table = { id: r.id, name, rate: r.rate, money: r.money, ingredients };
+    if (r.npc !== undefined && r.npc !== GOBLIN_NPC) table.npc = r.npc;
+    if (r.kind !== undefined && r.kind !== 'create') table.kind = r.kind;
+    if (addSkill) {
+      table.rate_per_level = r.ratePerLevel === undefined ? 0 : r.ratePerLevel;
+      table.rate_luck = r.rateLuck === undefined ? 0 : r.rateLuck;
+    } else {
+      table.result = result;
+    }
     if (help) table.help = help;
     return { ...readRecipe(table, where), where };
   });
   checkUnique(recipes);
   return recipes.map(({ where, ...r }) => r);
+}
+
+// Data/ChaosMix/Npcs.toml -> [{ index, name }] de los NPC de mezclas.  El panel
+// sólo los lista (para elegir el `npc` de una receta); el archivo se edita a mano.
+function parseStations(content) {
+  let doc;
+  try {
+    doc = TOML.parse(String(content || ''));
+  } catch (err) {
+    throw new RecipeError(`Npcs.toml: ${err.message}`);
+  }
+  const list = Array.isArray(doc.npc) ? doc.npc : [];
+  return list.filter((s) => plain(s) && intIn(s.index, 0, 999)).map((s) => ({
+    index: s.index,
+    name: typeof s.name === 'string' ? s.name : (plain(s.name) && typeof s.name.Eng === 'string' ? s.name.Eng : `NPC ${s.index}`)
+  }));
+}
+
+// La misma regla que el server: una receta la ofrece el Chaos Goblin o un NPC
+// de Npcs.toml.
+function checkNpcs(recipes, stations) {
+  const known = new Set([GOBLIN_NPC, ...stations.map((s) => s.index)]);
+  for (const r of recipes) {
+    if (!known.has(r.npc)) throw new RecipeError(`receta ${r.id}: 'npc' = ${r.npc} no es el Chaos Goblin (${GOBLIN_NPC}) ni un NPC de Npcs.toml`);
+  }
 }
 
 //**********************************************//
@@ -252,15 +303,21 @@ function build(recipes, headerText = DEFAULT_HEADER) {
     if (n > 0) out += '\n';
     out += '[[recipe]]\n';
     out += `id = ${r.id}\n`;
+    if (r.npc !== GOBLIN_NPC) out += `npc = ${r.npc}\n`;
+    if (r.kind !== 'create') out += `kind = ${str(r.kind)}\n`;
     out += `name = ${nameText(r.name)}\n`;
     const help = helpText(r.help);
     if (help) out += `help = ${help}\n`;
     out += `rate = ${r.rate}\n`;
+    if (r.kind === 'add_skill') {
+      if (r.ratePerLevel) out += `rate_per_level = ${r.ratePerLevel}\n`;
+      if (r.rateLuck) out += `rate_luck = ${r.rateLuck}\n`;
+    }
     if (r.money) out += `money = ${r.money}\n`;
     out += 'ingredients = [\n';
     for (const ing of r.ingredients) out += `  ${ingredientText(ing)},\n`;
     out += ']\n';
-    out += `result = { item = [${r.result.section}, ${r.result.index}]${r.result.level ? `, level = ${r.result.level}` : ''} }\n`;
+    if (r.result) out += `result = { item = [${r.result.section}, ${r.result.index}]${r.result.level ? `, level = ${r.result.level}` : ''} }\n`;
   });
   return out;
 }
@@ -274,8 +331,13 @@ module.exports = {
   HELP_LINES,
   MAX_INGREDIENTS,
   DEFAULT_HEADER,
+  GOBLIN_NPC,
+  KINDS,
   RecipeError,
+  STATIONS_FILE,
   parse,
   validate,
+  parseStations,
+  checkNpcs,
   build
 };
