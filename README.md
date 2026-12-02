@@ -18,6 +18,81 @@ Servidor y cliente de Mu Online 0.97k en un solo repositorio. El servidor (Mu-Li
 
 Cliente y servidor comparten la numeración y salen juntos en cada Release. Hasta 0.97.40 el cliente estaba en [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), donde siguen sus Releases anteriores.
 
+## Novedades de 0.97.50 — cierre de la Fase 5
+
+La 0.97.50 completa la Fase 5: contenido compartido entre cliente y server,
+autoridad del server y seguridad.
+
+- **Launcher y actualizador.** El cliente se instala y se actualiza con el
+  launcher (Windows y Linux, AppImage). La base, la música y el pack HD
+  salen firmados de las Releases del proyecto. Los parches propios de cada
+  server se publican desde `Data/Patches`, o sin comandos desde el panel web,
+  en *Editor servidor > Versión y parches*. Se puede jugar mientras baja. El launcher
+  trae cinco temas y aprende del ConnectServer la web, las noticias y los
+  servers. Con `RequireLauncher` el cliente sólo abre desde el launcher.
+  Ver [Launcher](docs/launcher.md) y
+  [Parches del launcher](docs/parches-del-launcher.md).
+- **MU-Guard**, protección del cliente (apagada por defecto):
+  - ticket en el login y guardián que vigila el proceso;
+  - detecciones de herramientas y builds aceptados con desafío de memoria;
+  - control de archivos contra `Data/Guard/Files.txt`;
+  - límite de juegos abiertos por PC;
+  - avisos y bans con su panel en la web.
+
+  El GameServer suma `CheckClockHack`, que detecta speedhack por el ritmo del
+  reloj del cliente. Ver [MU-Guard](docs/mu-guard.md).
+- **Autoridad del server.** El server decide:
+  - las recetas del Chaos, con recetas agregadas en
+    `Data/ChaosMix/Recipes.toml` y su editor en el panel;
+  - requisitos, durabilidad y precios de los items;
+  - el daño de los skills y los requisitos reales de pergaminos y orbes;
+  - las quests;
+  - el impuesto del baúl (`WarehouseTaxRate`, `WarehouseLockTax`);
+  - el daño físico del panel de personaje.
+- **Contenido cifrado.** Los `.toml` de `Content/` viajan en packs cifrados.
+- **Cliente sólo de 64 bits**, con SDL3 y WebGPU (OpenGL de respaldo) en
+  Windows y Linux.
+- **Versión web del cliente** en `/jugar` del sitio, con controles táctiles y
+  mando, e ingreso con la sesión del sitio.
+- **Modo de control y ajustes para la Steam Deck.**
+- Sin filtro de palabras en el chat ni en los nombres.
+- Correcciones:
+  - el Dinorant levantaba al personaje en zona segura;
+  - tirar al suelo desde el baúl dejaba el item en el inventario;
+  - las piezas de armadura en el suelo salían a otra altura;
+  - el cupo de impactos de los skills de área no se acumulaba;
+  - dos texturas que nunca se liberaban.
+
+**Compatibilidad: el protocolo pasa a la versión 15.** Se quita CSimpleModulus
+de los paquetes C3/C4, así que un cliente anterior a 0.97.50 no entra a este
+server, ni un cliente 0.97.50 a un server anterior. Con el launcher, los
+jugadores actualizan solos.
+
+### Cómo actualizar desde 0.97.46
+
+La base de datos no requiere pasos: las tablas nuevas (MU-Guard y la web) se
+crean solas al arrancar.
+
+1. **Imágenes:** `pull` como en 0.97.46, o las imágenes con tag `0.97.50`.
+   El `docker-compose.yml` agrega el volumen `mu_patches` y las variables
+   `MU_UPDATE_*`, `MU_LAUNCHER_*`, `MU_GUARD_*` y `MU_WEB_GATEWAY_KEY`. Todas
+   arrancan apagadas.
+2. **Volúmenes:** `Data/` es un volumen, así que los archivos nuevos no llegan
+   solos. Copiá de esta versión:
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Skill.txt` y el nuevo
+     `GlobalText.txt`);
+   - `Data/ChaosMix/Recipes.toml`, opcional: sin él no hay recetas agregadas.
+
+   Las claves nuevas de `GameServerInfo - Common.dat` (`CheckClockHack*`,
+   `WarehouseTax*`) y de `ConnectServer.ini` (`[Launcher]`) tienen valores por
+   defecto si faltan.
+3. **Cliente:** repartí el cliente 0.97.50, compilado con `ServerPublicKey`,
+   por el launcher o a mano. Los clientes anteriores no entran.
+
+**Pterodactyl:** importá el egg de esta versión, que trae las variables del
+launcher y de MU-Guard. Después seleccioná `0.97.50` en `MU_RELEASE_TAG` y
+reemplazá los binarios como en 0.97.46.
+
 ## Novedades de 0.97.46
 
 - **Seguridad: identidad del server.** Se corrigen cuatro fallas del cliente que

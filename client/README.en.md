@@ -37,6 +37,27 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.50 — end of Phase 5
+
+- **64 bits only:** SDL3 with WebGPU (DirectX 12, DirectX 11 or Vulkan) and
+  OpenGL as fallback. The x86 build, `mu97k.sln` and the Win32 backend are
+  removed.
+- **Launcher.** It installs and updates the client and lets you play while it
+  downloads. See [Launcher](../docs/launcher.en.md).
+- **MU-Guard.** The client guardian runs when the server asks for it. See
+  [MU-Guard](../docs/mu-guard.md).
+- **Encrypted content:** the `.toml` files of `Content/` go in packs.
+- **Server data** instead of the 0.97k values: Chaos recipes, item
+  requirements, durability and prices, skill damage, quests, warehouse tax
+  and the physical damage in the character panel.
+- **Web version** (`/jugar`) with touch and gamepad controls, and **control
+  mode for the Steam Deck**.
+- No word filter in chat or names.
+
+**Compatibility: client 0.97.50 ↔ [server 0.97.50](../README.en.md).** The
+protocol moves to version 15: it cannot join older servers, and older clients
+cannot join a 0.97.50 server.
+
 ### What's new in 0.97.46
 
 - **Server identity.** With `ServerPublicKey` compiled in, that key is the root:

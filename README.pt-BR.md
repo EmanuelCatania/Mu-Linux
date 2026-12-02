@@ -18,6 +18,82 @@ Servidor e cliente do Mu Online 0.97k num único repositório. O servidor (Mu-Li
 
 Cliente e servidor compartilham a numeração e saem juntos em cada Release. Até a 0.97.40 o cliente ficava em [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), onde continuam os Releases anteriores.
 
+## Novidades da 0.97.50 — conclusão da Fase 5
+
+A 0.97.50 conclui a Fase 5: conteúdo compartilhado entre cliente e servidor,
+autoridade do servidor e segurança.
+
+- **Launcher e atualizador.** O cliente é instalado e atualizado pelo launcher
+  (Windows e Linux, AppImage). A base, a música e o pacote HD vêm assinados
+  das Releases do projeto. Os patches próprios de cada servidor são publicados
+  a partir de `Data/Patches`, ou sem comandos pelo painel web, em
+  *Editor do servidor > Versão e patches*. Dá para jogar enquanto baixa. O launcher traz
+  cinco temas e aprende com o ConnectServer o site, as notícias e os
+  servidores. Com `RequireLauncher` o cliente só abre pelo launcher. Veja
+  [Launcher](docs/launcher.pt-BR.md) e
+  [Patches do launcher](docs/parches-del-launcher.md).
+- **MU-Guard**, proteção do cliente (desligada por padrão):
+  - ticket no login e guardião que vigia o processo;
+  - detecção de ferramentas e builds aceitos com desafio de memória;
+  - verificação de arquivos contra `Data/Guard/Files.txt`;
+  - limite de jogos abertos por PC;
+  - avisos e bans com seu painel no site.
+
+  O GameServer ganha `CheckClockHack`, que detecta speedhack pelo ritmo do
+  relógio do cliente. Veja [MU-Guard](docs/mu-guard.md).
+- **Autoridade do servidor.** O servidor decide:
+  - as receitas do Chaos, com receitas adicionadas em
+    `Data/ChaosMix/Recipes.toml` e seu editor no painel;
+  - requisitos, durabilidade e preços dos itens;
+  - o dano dos skills e os requisitos reais de pergaminhos e orbes;
+  - as quests;
+  - a taxa do baú (`WarehouseTaxRate`, `WarehouseLockTax`);
+  - o dano físico do painel de personagem.
+- **Conteúdo cifrado.** Os `.toml` de `Content/` viajam em pacotes cifrados.
+- **Cliente só de 64 bits**, com SDL3 e WebGPU (OpenGL de reserva) no
+  Windows e no Linux.
+- **Versão web do cliente** em `/jugar` do site, com controles de toque e
+  controle de jogo, e entrada com a sessão do site.
+- **Modo de controle e ajustes para o Steam Deck.**
+- Sem filtro de palavras no chat nem nos nomes.
+- Correções:
+  - o Dinorant levantava o personagem na zona segura;
+  - jogar no chão a partir do baú deixava o item no inventário;
+  - as peças de armadura no chão apareciam em outra altura;
+  - a cota de acertos dos skills de área não se acumulava;
+  - duas texturas que nunca eram liberadas.
+
+**Compatibilidade: o protocolo passa para a versão 15.** O CSimpleModulus sai
+dos pacotes C3/C4, então um cliente anterior à 0.97.50 não entra neste
+servidor, nem um cliente 0.97.50 em um servidor anterior. Com o launcher, os
+jogadores se atualizam sozinhos.
+
+### Como atualizar a partir da 0.97.46
+
+O banco de dados não exige passos: as tabelas novas (MU-Guard e o site) são
+criadas ao iniciar.
+
+1. **Imagens:** `pull` como na 0.97.46, ou as imagens com tag `0.97.50`.
+   O `docker-compose.yml` adiciona o volume `mu_patches` e as variáveis
+   `MU_UPDATE_*`, `MU_LAUNCHER_*`, `MU_GUARD_*` e `MU_WEB_GATEWAY_KEY`. Todas
+   começam desligadas.
+2. **Volumes:** `Data/` é um volume, então os arquivos novos não chegam
+   sozinhos. Copie desta versão:
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Skill.txt` e o novo
+     `GlobalText.txt`);
+   - `Data/ChaosMix/Recipes.toml`, opcional: sem ele não há receitas
+     adicionadas.
+
+   As chaves novas de `GameServerInfo - Common.dat` (`CheckClockHack*`,
+   `WarehouseTax*`) e de `ConnectServer.ini` (`[Launcher]`) têm valores padrão
+   se faltarem.
+3. **Cliente:** distribua o cliente 0.97.50, compilado com `ServerPublicKey`,
+   pelo launcher ou à mão. Clientes anteriores não entram.
+
+**Pterodactyl:** importe o egg desta versão, que traz as variáveis do launcher
+e do MU-Guard. Depois selecione `0.97.50` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.46.
+
 ## Novidades da 0.97.46
 
 - **Segurança: identidade do servidor.** São corrigidas quatro falhas do cliente
