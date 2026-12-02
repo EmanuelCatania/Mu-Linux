@@ -15,7 +15,6 @@
 #include "EffectManager.h"
 #include "EventSpawnMonster.h"
 #include "ExperienceTable.h"
-#include "Filter.h"
 #include "GameMaster.h"
 #include "Gate.h"
 #include "GoldenArcher.h"
@@ -46,6 +45,7 @@
 #include "Notice.h"
 #include "PacketManager.h"
 #include "ServerIdentity.h"
+#include "ChaosBox.h"
 #include "Path.h"
 #include "Quest.h"
 #include "QuestObjective.h"
@@ -157,6 +157,10 @@ void CServerInfo::ReloadAll()
 void CServerInfo::ReadChaosMixInfo()
 {
 	this->ReadChaosMixInfo("GameServerInfo", ".\\Data\\GameServerInfo - ChaosMix.dat");
+
+	// Recetas agregadas: Data/ChaosMix/Recipes.toml.  Al arrancar todavía no
+	// está Item.txt: ReadItemInfo las vuelve a cargar y revisa sus items.
+	gChaosBox.LoadRecipes(gPath.GetFullPath(""));
 
 	LogAdd(LOG_BLUE, "[ServerInfo] ChaosMix loaded successfully");
 }
@@ -289,10 +293,6 @@ void CServerInfo::ReadHackInfo()
 
 	gHackPacketCheck.Load(gPath.GetFullPath("Hack\\HackPacketCheck.txt"));
 
-	gPacketManager.LoadEncryptionKey(gPath.GetFullPath("Hack\\Enc2.dat"));
-
-	gPacketManager.LoadDecryptionKey(gPath.GetFullPath("Hack\\Dec1.dat"));
-
 	// Clave de identidad (Fase 5, C3): se genera en el primer arranque.
 	gServerIdentity.Load(gPath.GetFullPath("Keys"));
 
@@ -366,6 +366,9 @@ void CServerInfo::ReadItemInfo()
 
 		gCustomPet.Load(gPath.GetFullPath("Custom\\Pets\\"));
 	}
+
+	// Las recetas del Chaos se revisan contra los items que acaban de cargarse.
+	gChaosBox.LoadRecipes(gPath.GetFullPath(""));
 
 	// El apilado y los precios viajan en el catálogo (F3:F8 y F3:F9).
 	gContentCatalog.Invalidate();
@@ -494,6 +497,10 @@ void CServerInfo::ReadQuestInfo()
 
 	gQuestReward.Load(gPath.GetFullPath("Quest\\QuestReward.txt"));
 
+	// Lo que piden las quests viaja en el catálogo (F3:E4): lo reciben los que
+	// entren desde ahora.
+	gContentCatalog.Invalidate();
+
 	LogAdd(LOG_BLUE, "[ServerInfo] Quest loaded successfully");
 }
 
@@ -534,8 +541,6 @@ void CServerInfo::ReadSkillInfo()
 void CServerInfo::ReadUtilInfo()
 {
 	gExperienceTable.Load(gPath.GetFullPath("Util\\ExperienceTable.txt"));
-
-	gFilter.Load(gPath.GetFullPath("Util\\Filter.txt"));
 
 	gGameMaster.Load(gPath.GetFullPath("Util\\GameMaster.txt"));
 
@@ -1718,6 +1723,11 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_ShopItemBlockExc = GetPrivateProfileInt(section, "ShopItemBlockExc", 0, path);
 
+	// Sin las claves queda el impuesto del 0.97k.
+	this->m_WarehouseTaxRate = GetPrivateProfileInt(section, "WarehouseTaxRate", 40, path);
+
+	this->m_WarehouseLockTax = GetPrivateProfileInt(section, "WarehouseLockTax", 2, path);
+
 	this->m_MaxCharacterLevel = GetPrivateProfileInt(section, "MaxCharacterLevel", 400, path);
 
 	this->m_MaxCharacterLevel = ((this->m_MaxCharacterLevel < 1) ? 1 : ((this->m_MaxCharacterLevel > MAX_CHARACTER_LEVEL) ? MAX_CHARACTER_LEVEL : this->m_MaxCharacterLevel));
@@ -1899,6 +1909,22 @@ void CServerInfo::ReadHackInfo(const char* section, const char* path)
 	this->m_CheckLatencyHack = GetPrivateProfileInt(section, "CheckLatencyHack", 0, path);
 
 	this->m_CheckLatencyHackTolerance = GetPrivateProfileInt(section, "CheckLatencyHackTolerance", 0, path);
+
+	this->m_CheckClockHack = GetPrivateProfileInt(section, "CheckClockHack", 1, path);
+
+	this->m_CheckClockHackTolerance = GetPrivateProfileInt(section, "CheckClockHackTolerance", 30, path);
+
+	this->m_CheckClockHackWindow = GetPrivateProfileInt(section, "CheckClockHackWindow", 120, path);
+
+	if (this->m_CheckClockHackTolerance < 5)
+	{
+		this->m_CheckClockHackTolerance = 5;
+	}
+
+	if (this->m_CheckClockHackWindow < 30)
+	{
+		this->m_CheckClockHackWindow = 30;
+	}
 
 	this->m_CheckAutoPotionHack = GetPrivateProfileInt(section, "CheckAutoPotionHack", 0, path);
 

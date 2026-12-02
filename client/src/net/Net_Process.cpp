@@ -745,48 +745,28 @@ void Net_ProcessPacket(void)
             }
         }
 
-        // ── C3/C4 in-place decrypt ────────────────────────────────────────
-        // Paquetes encriptados server→cliente. Los bytes del cuerpo (después del
-        // header de tamaño de cable) están codificados con CSimpleModulus. Los decodificamos in situ
-        // en el mismo buffer con un header C1/C2 para que el resto del dispatcher
-        // doesn't care about encryption.
+        // ── C3/C4: quitar el serial ───────────────────────────────────────
+        // DESVIACION (protocolo 15): el cuerpo ya no va con CSimpleModulus; el
+        // canal cifrado protege el frame entero.  El server manda
         //
-        //   C3 [encLen] [enc body...]   →   C1 [plainLen] [plain body...]
-        //   C4 [hi][lo] [enc body...]   →   C2 [hi][lo]   [plain body...]
+        //   C3 [len]    [serial][opcode][payload...]
+        //   C4 [hi][lo] [serial][opcode][payload...]
         //
-        // CSimpleModulus_Decode(dst, src, srcLen, ?) escribe 8 bytes por cada 11 bytes encriptados.
+        // y acá se re-enmarca como C1 sin el serial para que al resto del
+        // dispatcher no le importe de qué frame vino.
         BYTE  scratch[0x800];
         if (hdr == 0xC3 || hdr == 0xC4) {
             bEncrypted = true;
             int hdrSz = (hdr == 0xC3) ? 2 : 3;
             int wireLen = (hdr == 0xC3) ? Msg[1] : ((Msg[1] << 8) | Msg[2]);
-            int encLen  = wireLen - hdrSz;
-            // DESBORDE DE PILA (2026-10-02, issue #75): `encLen` sale del CABLE
-            // (hasta 65532 en un C4) y CSimpleModulus_Decode escribe 8 bytes por
-            // cada 11 de entrada dentro de `scratch[0x800]`.  La validacion de
-            // tamaño estaba MAS ABAJO, o sea despues de que la escritura ya ocurrio.
-            // Con el server mandando su primer paquete encriptado eso pisaba la
-            // cookie /GS y MSVC mataba el proceso con __fastfail: sin excepcion, sin
-            // handler, sin cartel y sin linea de log.
-            //
-            // Decode con dst==0 devuelve solo el tamaño, asi que se valida primero.
-            if (encLen <= 0) {
-                NetLog("NET: C%c encLen invalido (%d) — descarto",
-                       (hdr == 0xC3) ? '3' : '4', encLen);
+            int outLen  = wireLen - hdrSz;
+            if (outLen <= 1 || outLen > (int)sizeof(scratch)) {
+                NetLog("NET: C%c tamaño invalido (%d) — descarto",
+                       (hdr == 0xC3) ? '3' : '4', outLen);
                 continue;
             }
-            int needLen = CSimpleModulus_Decode(0, Msg + hdrSz, encLen, 0);
-            if (needLen <= 0 || needLen > (int)sizeof(scratch)) {
-                NetLog("NET: C%c decode no entra: encLen=%d needLen=%d > scratch=%d — descarto",
-                       (hdr == 0xC3) ? '3' : '4', encLen, needLen, (int)sizeof(scratch));
-                continue;
-            }
-            int outLen  = CSimpleModulus_Decode(scratch, Msg + hdrSz, encLen, 0);
-            if (outLen <= 0) {
-                NetLog("NET: C%c decode FAILED encLen=%d outLen=%d",
-                       (hdr == 0xC3) ? '3' : '4', encLen, outLen);
-                continue;
-            }
+            memcpy(scratch, Msg + hdrSz, (size_t)outLen);
+            const int encLen = outLen;   // para los logs de abajo
             // Re-enmarcado como C1/C2 plano. outLen excluye los bytes del header — pero el
             // primer byte desencriptado es el SerialSend, que el dispatcher C1 original
             // NO ve (lee el opcode en Msg[2]). Así que mantenemos

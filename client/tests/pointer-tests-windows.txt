@@ -151,8 +151,6 @@ tests/InventoryValuePointer.py --architecture x64
 tests/MessageRowsPointer.py --architecture x64
 tests/LegacyTextPointer.py --architecture x64
 tests/TrailPoolPointer.py --architecture x64
-tests/ModulusBitsPointer.py --architecture x64
-tests/ModulusBuffersPointer.py --architecture x64
 tests/GridCellPointer.py --architecture x64
 tests/LegacyEdgesPointer.py --architecture x64
 tests/WaveMeshPointer.py --architecture x64

@@ -2,10 +2,18 @@
 #include "ConnectServerProtocol.h"
 #include "ClientManager.h"
 #include "ClientContent.h"
+#include "monocypher/monocypher.h"
+#ifdef MU_GUARD
+#include "GuardConfig.h"
+#endif
 #include "SecureLink.h"
 #include "ServerList.h"
 #include "SocketManager.h"
 #include "Util.h"
+#include <algorithm>
+#include <fstream>
+#include <iterator>
+#include <vector>
 
 void ConnectServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 {
@@ -45,6 +53,27 @@ void ConnectServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 				case 0x12:
 				{
 					CCContentFileRecv((PMSG_CONTENT_FILE_RECV*)lpMsg, size, index);
+
+					break;
+				}
+
+				case 0x14:
+				{
+					CCLauncherConfigRecv((PMSG_LAUNCHER_CONFIG_RECV*)lpMsg, size, index);
+
+					break;
+				}
+
+				case 0x16:
+				{
+					CCClientPolicyRecv((PMSG_CLIENT_POLICY_RECV*)lpMsg, size, index);
+
+					break;
+				}
+
+				case 0x18:
+				{
+					CCContentKeyRecv((PMSG_CONTENT_KEY_RECV*)lpMsg, size, index);
 
 					break;
 				}
@@ -247,4 +276,204 @@ void CCContentFileRecv(PMSG_CONTENT_FILE_RECV* lpMsg, int size, int index)
 	memcpy(send, &pMsg, sizeof(pMsg));
 
 	gSocketManager.DataSend(index, send, total);
+}
+
+// launcher.json y su firma, como los dejó mu-patch.  Se leen en cada pedido:
+// son unos pocos KB y el launcher los pide una vez por arranque.
+static bool ReadLauncherConfig(std::vector<BYTE>& out)
+{
+	const std::string path = GetDataPath() + "Patches/published/launcher.json";
+
+	std::ifstream json(path, std::ios::binary);
+
+	std::ifstream sig(path + ".sig", std::ios::binary);
+
+	if (!json || !sig)
+	{
+		return false;
+	}
+
+	const std::string text((std::istreambuf_iterator<char>(json)), std::istreambuf_iterator<char>());
+
+	const std::string sigText((std::istreambuf_iterator<char>(sig)), std::istreambuf_iterator<char>());
+
+	// La firma va en hex en el .sig; acá viaja en binario.
+	out.assign(64, 0);
+
+	int digits = 0;
+
+	for (char c : sigText)
+	{
+		int v = -1;
+
+		if (c >= '0' && c <= '9') v = c - '0';
+		else if (c >= 'a' && c <= 'f') v = c - 'a' + 10;
+		else if (c >= 'A' && c <= 'F') v = c - 'A' + 10;
+		else if (c == '\r' || c == '\n' || c == ' ') continue;
+		else return false;
+
+		if (digits >= 128)
+		{
+			return false;
+		}
+
+		out[digits / 2] = (BYTE)((out[digits / 2] << 4) | v);
+
+		digits++;
+	}
+
+	if (digits != 128 || text.empty() || text.size() > LAUNCHER_CONFIG_MAX_SIZE)
+	{
+		return false;
+	}
+
+	out.insert(out.end(), text.begin(), text.end());
+
+	return true;
+}
+
+void CCLauncherConfigRecv(PMSG_LAUNCHER_CONFIG_RECV* lpMsg, int size, int index)
+{
+	if (size < (int)sizeof(PMSG_LAUNCHER_CONFIG_RECV))
+	{
+		return;
+	}
+
+	BYTE send[sizeof(PMSG_LAUNCHER_CONFIG_SEND) + CONTENT_FILE_CHUNK];
+
+	PMSG_LAUNCHER_CONFIG_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.offset = lpMsg->offset;
+
+	int length = 0;
+
+	std::vector<BYTE> blob;
+
+	if (gSecureLink.IsSecure(index) == false)
+	{
+		pMsg.result = CONTENT_NOT_SECURE;
+	}
+	else if (ReadLauncherConfig(blob) == false)
+	{
+		pMsg.result = CONTENT_NOT_FOUND;
+	}
+	else if (lpMsg->offset > blob.size())
+	{
+		pMsg.result = CONTENT_BAD_REQUEST;
+
+		pMsg.size = (DWORD)blob.size();
+	}
+	else
+	{
+		pMsg.result = CONTENT_OK;
+
+		pMsg.size = (DWORD)blob.size();
+
+		length = (int)std::min<size_t>(blob.size() - lpMsg->offset, CONTENT_FILE_CHUNK);
+
+		memcpy(&send[sizeof(pMsg)], blob.data() + lpMsg->offset, length);
+	}
+
+	pMsg.length = (WORD)length;
+
+	const int total = (int)sizeof(pMsg) + length;
+
+	pMsg.header.set(0xF4, 0x15, (WORD)total);
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	gSocketManager.DataSend(index, send, total);
+}
+
+// Se lee en cada pedido, como launcher.json: cambiar el .ini no pide reiniciar.
+void CCClientPolicyRecv(PMSG_CLIENT_POLICY_RECV* lpMsg, int size, int index)
+{
+	(void)lpMsg;
+
+	if (size < (int)sizeof(PMSG_CLIENT_POLICY_RECV))
+	{
+		return;
+	}
+
+	PMSG_CLIENT_POLICY_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0xF4, 0x17, sizeof(pMsg));
+
+	// Sin canal cifrado no se pide nada: el cliente no podría saber si la orden
+	// es del server.
+	if (gSecureLink.IsSecure(index) == false)
+	{
+		pMsg.result = CONTENT_NOT_SECURE;
+	}
+	else
+	{
+		pMsg.result = CONTENT_OK;
+
+#ifdef _WIN32
+		const char* ini = ".\\ConnectServer.ini";
+#else
+		const char* ini = "./ConnectServer.ini";
+#endif
+
+		if (GetPrivateProfileInt("Launcher", "RequireLauncher", 0, ini) != 0)
+		{
+			pMsg.flags |= CLIENT_POLICY_REQUIRE_LAUNCHER;
+		}
+
+#ifdef MU_GUARD
+		const GuardSettings guard = ReadGuardSettings(GetDataPath());
+
+		if (guard.Enabled)
+		{
+			pMsg.flags |= CLIENT_POLICY_GUARD;
+
+			if (guard.Required)
+			{
+				pMsg.flags |= CLIENT_POLICY_GUARD_REQUIRED;
+			}
+
+			pMsg.guardPort[0] = (BYTE)(guard.Port & 0xFF);
+
+			pMsg.guardPort[1] = (BYTE)(guard.Port >> 8);
+		}
+#endif
+	}
+
+	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CCContentKeyRecv(PMSG_CONTENT_KEY_RECV* lpMsg, int size, int index)
+{
+	(void)lpMsg;
+
+	if (size < (int)sizeof(PMSG_CONTENT_KEY_RECV))
+	{
+		return;
+	}
+
+	PMSG_CONTENT_KEY_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0xF4, 0x19, sizeof(pMsg));
+
+	// Sólo por el canal cifrado: en claro la clave la vería cualquiera.
+	if (gSecureLink.IsSecure(index) == false || gSecureLink.ContentKey(pMsg.key) == false)
+	{
+		memset(pMsg.key, 0, sizeof(pMsg.key));
+
+		pMsg.result = CONTENT_NOT_SECURE;
+	}
+	else
+	{
+		pMsg.result = CONTENT_OK;
+	}
+
+	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
+
+	crypto_wipe(pMsg.key, sizeof(pMsg.key));
 }

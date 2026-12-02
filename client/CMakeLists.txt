@@ -1,15 +1,13 @@
 # CMakeLists.txt — build del cliente Mu Online 0.97k.
 #
-# Replica mu97k.vcxproj (Win32, toolset v143). Los flags se fijan a mano en vez
-# de usar los defaults de CMake para que la linea de comandos de cl/link sea la
-# misma que la del .vcxproj. .github/scripts/check_cmake_sources.py verifica en CI que la
-# lista de fuentes coincide con los ClCompile/ClInclude del .vcxproj.
+# Un solo camino: SDL3 con WebGPU (y OpenGL de respaldo), de 64 bits, en Windows,
+# Linux y la web.  Se compila con los presets (CMakePresets.json):
 #
-# Uso:
-#   cmake -S . -B build -A Win32
-#   cmake --build build --config Release
+#   cmake --preset windows-sdl3-x64-release   (Windows, requiere VCPKG_ROOT)
+#   cmake --preset linux-x64-release          (Linux, requiere VCPKG_ROOT)
+#   cmake --preset web-release                (navegador, con emsdk)
 #
-# Salida: bin/Client/main.exe + bin/Client/main.map (igual que el .vcxproj).
+# Salida en Windows: bin/Client/main.exe + bin/Client/main.map.
 
 cmake_minimum_required(VERSION 3.25)
 
@@ -32,22 +30,18 @@ if(MU_PLATFORM_ONLY)
 endif()
 include(MuCompilerOptions)
 include(MuWebGPU)
-if(MU_PLATFORM_BACKEND STREQUAL "SDL3")
-    include(MuSDLDependencies)
-    add_subdirectory(src/platform/SDL3)
-else()
-    set(MU_MINIAUDIO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/miniaudio")
-endif()
+include(MuSDLDependencies)
+add_subdirectory(src/platform/SDL3)
 
 
 # ── Fuentes ─────────────────────────────────────────────────────────────
-# Copiadas de los <ClCompile> del .vcxproj, en el mismo orden. NO usar glob:
-# la lista explícita es la que se compara contra el .vcxproj
-# (.github/scripts/check_cmake_sources.py).
+# Lista explícita, sin glob: .github/scripts/check_cmake_sources.py verifica en
+# CI que estén todos los .cpp y .h de src/ y que no falte ni sobre ninguno.
 set(MU_SOURCES
     src/stdafx.cpp
     src/platform/ClientEntry.cpp
     src/platform/ContentLayers.cpp
+    src/platform/RunningLock.cpp
     src/platform/GLFunctions.cpp
     src/assets/text/Text_Data.cpp
     src/scenes/Scene_Dispatch.cpp
@@ -97,7 +91,6 @@ set(MU_SOURCES
     src/ui/UIState.cpp
     src/assets/text/ClientText.cpp
     src/app/core/Window.cpp
-    src/platform/Win32/Win32NativeBridge.cpp
     src/platform/SDL3/SDLWindow.cpp
     src/platform/SDL3/SDLInput.cpp
     src/platform/SDL3/SDLGLContext.cpp
@@ -108,13 +101,6 @@ set(MU_SOURCES
     src/platform/SDL3/SDLSocket.cpp
     src/platform/SDL3/SDLFont.cpp
     src/render/text/TextShaper.cpp
-    src/platform/Win32/Win32Audio.cpp
-    src/platform/Win32/Win32Timer.cpp
-    src/platform/Win32/Win32Input.cpp
-    src/platform/Win32/Win32Window.cpp
-    src/platform/Win32/Win32FileSystem.cpp
-    src/platform/Win32/Win32Socket.cpp
-    src/platform/Win32/Win32GLContext.cpp
     src/platform/FontFrontend.cpp
     src/audio/SoundManager.cpp
     src/game/core/MapManager.cpp
@@ -122,7 +108,9 @@ set(MU_SOURCES
     src/net/Network.cpp
     src/net/NetChannel.cpp
     src/net/ContentSync.cpp
+    src/net/LauncherPolicy.cpp
     src/net/ContentSyncCore.cpp
+    src/update/ContentPack.cpp
     src/net/SecureChannel.cpp
     src/net/ServerTrust.cpp
     src/net/ServerTrustCore.cpp
@@ -131,6 +119,7 @@ set(MU_SOURCES
     src/net/Ping.cpp
     src/net/ServerCharacterStats.cpp
     src/game/item/ChaosMixRates.cpp
+    src/game/item/ItemServerInfo.cpp
     src/ui/HealthBar.cpp
     src/net/Recv/Recv_Account.cpp
     src/net/Recv/Recv_Character.cpp
@@ -251,7 +240,6 @@ set(MU_SOURCES
     src/scenes/Scene_LegacyCleanup.cpp
     src/render/Terrain_LegacyRender.cpp
     src/ui/UI_LegacyText.cpp
-    src/render/BMD_FilterData.cpp
     src/ui/Quest_UIState.cpp
     src/game/physics/Cloth_Simulation.cpp
     src/render/BMD_LegacyEffects.cpp
@@ -341,7 +329,6 @@ set(MU_SOURCES
     src/assets/data/ContentCatalog.cpp
     src/assets/data/Skill_Data.cpp
     src/assets/data/Gate_Data.cpp
-    src/assets/data/Filter_Data.cpp
     src/assets/data/Dialog_Data.cpp
     src/assets/data/Quest_Data.cpp
     src/assets/data/NPC_Data.cpp
@@ -350,6 +337,7 @@ set(MU_SOURCES
     src/game/monster/Monster.cpp
     src/game/monster/MonsterSpawnTable.cpp
     src/assets/data/AssetList.cpp
+    src/assets/data/ContentStore.cpp
     src/assets/model/MonsterModelTable.cpp
     src/assets/model/NpcModelTable.cpp
     src/render/InventoryPoseTable.cpp
@@ -417,7 +405,7 @@ set(MU_SOURCES
     src/app/debug/Benchmark.cpp
 )
 
-# <ClInclude> del .vcxproj: sólo para que aparezcan en el IDE.
+# Encabezados: sólo para que aparezcan en el IDE.
 set(MU_HEADERS
     src/platform/IClientSettings.h
     src/platform/ClientSettings.h
@@ -444,7 +432,9 @@ set(MU_HEADERS
     src/ghidra_compat.h
     src/types.h
     src/app/config/Config.h
+    src/app/config/Release.h
     src/app/config/ServerConfig.h
+    src/app/config/OptionTable.h
     src/app/config/UserSettings.h
     src/game/entity/CharacterVisual_Models.h
     src/scenes/WorldObject_Behavior.h
@@ -495,9 +485,9 @@ set(MU_HEADERS
     src/platform/ITimer.h
     src/platform/IInput.h
     src/platform/IWindow.h
-    src/platform/Win32/Win32Window.h
     src/platform/IFileSystem.h
     src/platform/ContentLayers.h
+    src/platform/RunningLock.h
     src/platform/UserPath.h
     src/platform/SessionLog.h
     src/platform/ISocket.h
@@ -527,7 +517,6 @@ set(MU_HEADERS
     src/platform/IGLContext.h
     src/platform/GLFunctions.h
     src/platform/GL/glad.h
-    src/platform/Win32/Win32GLContext.h
     src/app/core/Font.h
     src/ui/PanelAnchor.h
     src/ui/EventTimer.h
@@ -546,6 +535,7 @@ set(MU_HEADERS
     src/game/monster/MonsterSpawnTable.h
     src/assets/data/TomlLines.h
     src/assets/data/AssetList.h
+    src/assets/data/ContentStore.h
     src/assets/model/MonsterModelTable.h
     src/assets/model/NpcModelTable.h
     src/render/InventoryPoseTable.h
@@ -554,7 +544,9 @@ set(MU_HEADERS
     src/net/Network.h
     src/net/NetChannel.h
     src/net/ContentSync.h
+    src/net/LauncherPolicy.h
     src/net/ContentSyncCore.h
+    src/update/ContentPack.h
     src/net/SecureChannel.h
     src/net/crypto/SecureRandom.h
     src/net/ServerTrust.h
@@ -563,6 +555,7 @@ set(MU_HEADERS
     src/net/Ping.h
     src/net/ServerCharacterStats.h
     src/game/item/ChaosMixRates.h
+    src/game/item/ItemServerInfo.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h
     src/game/combat/Combat.h
@@ -629,8 +622,8 @@ set(MU_RESOURCES
 )
 
 # El .rc va en una librería OBJECT aparte: el generador de Visual Studio copia
-# los defines de C++ al ResourceCompile del mismo target, y el .vcxproj no le
-# pasa ningún define a rc.exe. El .res resultante se enlaza igual en main.exe.
+# los defines de C++ al ResourceCompile del mismo target, y a rc.exe no se le
+# pasa ningún define. El .res resultante se enlaza igual en main.exe.
 if(WIN32)
 add_library(mu97k_res OBJECT ${MU_RESOURCES})
 set_target_properties(mu97k_res PROPERTIES FOLDER lib)
@@ -644,9 +637,6 @@ list(FILTER MU_SOURCES EXCLUDE REGEX "src/platform/SDL3/")
 list(REMOVE_ITEM MU_SOURCES src/render/text/TextShaper.cpp)
 if(NOT WIN32)
     list(FILTER MU_SOURCES EXCLUDE REGEX "src/platform/Win32/")
-endif()
-if(MU_PLATFORM_BACKEND STREQUAL "SDL3")
-    list(FILTER MU_SOURCES EXCLUDE REGEX "src/platform/Win32/Win32(Window|Input|GLContext|Timer|FileSystem|NativeBridge|Audio|Socket)\\.cpp$")
 endif()
 if(WIN32)
     add_executable(mu97k WIN32 ${MU_SOURCES} ${MU_HEADERS} $<TARGET_OBJECTS:mu97k_res>)
@@ -662,7 +652,7 @@ set_target_properties(mu97k PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
-    # Igual que el .vcxproj: se enlaza directo sobre bin/Client/, donde están
+    # Se enlaza directo sobre bin/Client/, donde están
     # Data/ y Config.ini.
     RUNTIME_OUTPUT_DIRECTORY_DEBUG   "${CMAKE_CURRENT_SOURCE_DIR}/bin/Client"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/bin/Client"
@@ -679,6 +669,18 @@ target_include_directories(mu97k PRIVATE
 # Modo benchmark (src/app/debug/Benchmark.h): siempre en Debug; en Release sólo si
 # se configura con -DMU_BENCHMARK=ON.  Las Releases publicadas no lo traen.
 option(MU_BENCHMARK "Incluir el modo benchmark tambien en Release" OFF)
+
+# Versión del cliente (src/app/config/Release.h): se puede fijar desde el tag con
+# -DMU_RELEASE=<versión>.  Vacía: la escrita en Release.h.  Sólo la usa
+# Config_Load.cpp, así que no hace falta recompilar el resto.
+set(MU_RELEASE "" CACHE STRING "Versión del cliente (tag de la Release)")
+if(MU_RELEASE)
+    if(NOT MU_RELEASE MATCHES "^[0-9]+([.][0-9]+)+$")
+        message(FATAL_ERROR "MU_RELEASE no válida: ${MU_RELEASE} (ej. 0.97.50)")
+    endif()
+    set_property(SOURCE src/app/config/Config_Load.cpp APPEND PROPERTY
+        COMPILE_DEFINITIONS "MU_RELEASE=\"${MU_RELEASE}\"")
+endif()
 
 if(MSVC)
 # CharacterSet=MultiByte -> _MBCS. NO se define UNICODE/_UNICODE.
@@ -714,7 +716,7 @@ target_compile_options(mu97k PRIVATE
 # target_precompile_headers porque ése fuerza un /FI propio; el .vcxproj
 # depende de que cada .cpp haga #include "stdafx.h".
 set(MU_PCH_USERS ${MU_SOURCES})
-list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/game/item/ItemOptionTable.cpp)
+list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/update/ContentPack.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/platform/RunningLock.cpp src/game/item/ItemOptionTable.cpp)
 set_source_files_properties(${MU_PCH_USERS} PROPERTIES
     COMPILE_OPTIONS "/Yustdafx.h")
 # La sonda gráfica compila el backend real sin depender del PCH del ejecutable.
@@ -783,6 +785,43 @@ target_link_options(mu97k PRIVATE
 )
 endif()
 
+elseif(EMSCRIPTEN)
+    target_sources(mu97k PRIVATE src/platform/Web/WebPage.cpp src/platform/Web/WebPage.h)
+    # Navegador.  El bucle del juego y las cargas bloquean: el cliente cede el
+    # control al navegador una vez por cuadro (WebPage::WaitFrame) y espera las
+    # descargas (WebFiles).  Para eso hay dos mecanismos:
+    #   JSPI      (main.html/js/wasm): lo trae el navegador; el frame cuesta lo
+    #             mismo que sin pausas.  Chrome y Edge.
+    #   ASYNCIFY  (main-asyncify.js/wasm): reescribe el wasm para poder pausarlo;
+    #             anda en todos lados pero el frame cuesta varias veces más.
+    # La página (shell.html) carga el que soporte el navegador.  Los dos se
+    # escriben en bin/Web.  Los hilos piden COOP/COEP en la página.
+    set(MU_WEB_ASYNC "JSPI" CACHE STRING "Cómo pausa el cliente web: JSPI o ASYNCIFY")
+    set_property(CACHE MU_WEB_ASYNC PROPERTY STRINGS JSPI ASYNCIFY)
+    set_target_properties(mu97k PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/bin/Web"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_CURRENT_SOURCE_DIR}/bin/Web")
+    if(MU_WEB_ASYNC STREQUAL "ASYNCIFY")
+        set_target_properties(mu97k PROPERTIES OUTPUT_NAME main-asyncify SUFFIX ".js")
+        target_link_options(mu97k PRIVATE -sASYNCIFY -sASYNCIFY_STACK_SIZE=131072)
+    else()
+        set_target_properties(mu97k PROPERTIES SUFFIX ".html")
+        target_link_options(mu97k PRIVATE -sJSPI
+            "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/src/platform/Web/shell.html")
+        set_property(TARGET mu97k APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/Web/shell.html")
+    endif()
+    target_link_options(mu97k PRIVATE
+        -pthread
+        -sAUDIO_WORKLET=1 -sWASM_WORKERS=1
+        -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sMAXIMUM_MEMORY=4294967296
+        -sSTACK_SIZE=8388608
+        -sPTHREAD_POOL_SIZE=8
+        -sMAX_WEBGL_VERSION=2
+        -sFORCE_FILESYSTEM=1 -lidbfs.js
+        -sEXIT_RUNTIME=0
+        --profiling-funcs
+        -sENVIRONMENT=web,worker
+        -sEXPORTED_RUNTIME_METHODS=FS,ENV,IDBFS,addRunDependency,removeRunDependency,callMain)
 else()
     find_package(OpenGL REQUIRED)
     target_link_libraries(mu97k PRIVATE OpenGL::GL)
@@ -802,6 +841,40 @@ if(MU_RENDER_WEBGPU)
         src/rhi/WebGPU/Renderer.h)
     target_link_libraries(mu97k PRIVATE dawn::webgpu_dawn)
     target_compile_definitions(mu97k PRIVATE MU_RENDER_WEBGPU)
+endif()
+# MU-Guard (Fase 5, doc-port/diseno-seguridad-fase5.md): rol guardián y ticket
+# en el login (src/guard).  Con OFF no se compila nada de eso y el cliente no le
+# pregunta nada al server.  Va fuera de MU_SOURCES, como WebGPU.
+option(MU_GUARD "MU-Guard: guardian del cliente y ticket en el login" ON)
+if(MU_GUARD)
+    target_sources(mu97k PRIVATE src/guard/Guardian.cpp src/guard/GuardSocket.cpp src/guard/GuardBanner.cpp src/guard/GuardDetect.cpp
+        src/guard/Guardian.h src/guard/GuardSocket.h src/guard/GuardProtocol.h src/guard/GuardBanner.h src/guard/GuardDetect.h)
+    target_compile_definitions(mu97k PRIVATE MU_GUARD)
+    # Banner (seguridad/index.html): SDL3 y el dibujo del launcher (launcher/Gfx,
+    # sus stb son static y no chocan con los del cliente).  Las imágenes van
+    # embebidas; sin SDL3 el guardián funciona sin banner.
+    if(MU_PLATFORM_BACKEND STREQUAL "SDL3")
+        set(_guard_res "${CMAKE_CURRENT_BINARY_DIR}/guard-res")
+        set(_guard_embedded "")
+        foreach(_pair "GuardBackground=background" "GuardLogo=mu_logo" "GuardDragon=dragon")
+            string(REPLACE "=" ";" _parts "${_pair}")
+            list(GET _parts 0 _sym)
+            list(GET _parts 1 _name)
+            set(_in "${CMAKE_CURRENT_SOURCE_DIR}/src/guard/res/${_name}.png")
+            set(_out "${_guard_res}/${_sym}.cpp")
+            add_custom_command(OUTPUT "${_out}"
+                COMMAND "${CMAKE_COMMAND}" -DINPUT=${_in} -DOUTPUT=${_out} -DSYMBOL=${_sym}
+                        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MuEmbedFile.cmake"
+                DEPENDS "${_in}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MuEmbedFile.cmake"
+                COMMENT "Embebiendo ${_sym}"
+                VERBATIM)
+            list(APPEND _guard_embedded "${_out}")
+        endforeach()
+        target_sources(mu97k PRIVATE src/launcher/Gfx.cpp src/launcher/Gfx.h ${_guard_embedded})
+        set_source_files_properties(src/launcher/Gfx.cpp PROPERTIES
+            INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/lib")
+        target_compile_definitions(mu97k PRIVATE MU_GUARD_BANNER)
+    endif()
 endif()
 enable_testing()
 add_executable(mu_resource_tables_test EXCLUDE_FROM_ALL
@@ -832,7 +905,7 @@ add_executable(mu_secure_channel_test EXCLUDE_FROM_ALL tests/SecureChannel.cpp s
 target_include_directories(mu_secure_channel_test PRIVATE src)
 target_compile_features(mu_secure_channel_test PRIVATE cxx_std_17)
 if(MSVC)
-    target_compile_options(mu_secure_channel_test PRIVATE /utf-8)
+    target_compile_options(mu_secure_channel_test PRIVATE /utf-8 /EHsc)
 endif()
 add_test(NAME secure_channel COMMAND mu_secure_channel_test)
 
@@ -844,6 +917,15 @@ if(MSVC)
     target_compile_options(mu_content_sync_test PRIVATE /utf-8)
 endif()
 add_test(NAME content_sync COMMAND mu_content_sync_test)
+
+# Pack cifrado de los .toml (content.mupak): armar, abrir, clave y cambios.
+add_executable(mu_content_pack_test EXCLUDE_FROM_ALL tests/ContentPack.cpp src/update/ContentPack.cpp src/net/crypto/monocypher.c)
+target_include_directories(mu_content_pack_test PRIVATE src)
+target_compile_features(mu_content_pack_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_content_pack_test PRIVATE /utf-8)
+endif()
+add_test(NAME content_pack COMMAND mu_content_pack_test)
 
 # Listado de carpetas por las capas de datos (Fase 5, E2).
 add_executable(mu_content_layers_list_test EXCLUDE_FROM_ALL tests/ContentLayersList.cpp src/platform/ContentLayers.cpp)
@@ -947,3 +1029,24 @@ add_executable(mu_panel_anchor_test EXCLUDE_FROM_ALL tests/PanelAnchor.cpp)
 target_include_directories(mu_panel_anchor_test PRIVATE src)
 target_compile_features(mu_panel_anchor_test PRIVATE cxx_std_17)
 add_test(NAME panel_anchor COMMAND mu_panel_anchor_test)
+
+# Fase 5, launcher: núcleo del actualizador y mu-patch (tools/mu-patch).
+set(MU_CLIENT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+add_subdirectory(tools/mu-patch EXCLUDE_FROM_ALL)
+add_executable(mu_update_test EXCLUDE_FROM_ALL tests/Update.cpp)
+target_link_libraries(mu_update_test PRIVATE mu_patch_core)
+if(MSVC)
+    target_compile_options(mu_update_test PRIVATE /utf-8 /EHsc)
+endif()
+add_test(NAME update COMMAND mu_update_test)
+
+# Los tests usan la STL, que lanza excepciones: sin /EHsc MSVC avisa C4530.
+if(MSVC)
+    foreach(test mu_frame_pointer_set_test mu_server_trust_test mu_content_sync_test
+            mu_item_option_table_test mu_text_core_test mu_render_profile_test
+            mu_render_profile_flow_test mu_terrain_draw_flow_test mu_panel_anchor_test)
+        if(TARGET ${test})
+            target_compile_options(${test} PRIVATE /EHsc)
+        endif()
+    endforeach()
+endif()

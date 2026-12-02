@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Run from the repository root after publishing the server image for both architectures.
 RELEASE_DIR=${RELEASE_DIR:-dist/pterodactyl-release}
-VERSION=${VERSION:-0.97.46}
+VERSION=${VERSION:-0.97.50}
 SERVER_IMAGE=${SERVER_IMAGE:-emapupi/mu-linux-97k:$VERSION}
 
 if [ "$RELEASE_DIR" != "dist/pterodactyl-release" ]; then
@@ -27,7 +27,9 @@ package_server() {
     "$stage/DataServer/DataServer" \
     "$stage/GameServer/GameServer" \
     "$stage/mu-data" \
-    "$stage/mu-trace"
+    "$stage/mu-trace" \
+    "$stage/mu-guard" \
+    "$stage/mu-patch"
   tar -C "$stage" -czf "$RELEASE_DIR/mu-linux-97k-server-${arch}.tar.gz" .
   rm -rf "$stage"
 }

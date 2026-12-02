@@ -2,6 +2,7 @@
 // UI_StatsPanel.cpp
 // RenderErrorMessage @ 0x0051af50 — UI_StatsPanel_Render
 #include "stdafx.h"
+#include "game/item/ChaosMixRates.h"
 #include "game/entity/EntityName.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
@@ -29,18 +30,15 @@ int RenderErrorMessage(void)
   char *ppCVar11;
   LPSIZE ptVar12;
   char cVar13;
-  char *pcVar14;
   undefined4 uVar15;
   undefined4 uVar16;
   tagSIZE *ptVar17;
-  byte *pbVar18;
   tagSIZE local_e4;
   unsigned int local_dc;  // dual-use: integer, float bits, or pointer (Ghidra artifact)
   unsigned int local_d8;
   float local_d4;
   tagSIZE local_d0;
   char   local_c8 [100];  // text format buffer (was LPCSTR[25], corrected)
-  CHAR local_64 [100];
 
   InputTextWidth = 0x100;
   gOptionsMenu.OnErrorMessageFrame();   // DESVIACION (DLL OptionsMenu, hook 0x0051AF65)
@@ -51,21 +49,24 @@ int RenderErrorMessage(void)
   m_dwTextColor = 0xffffffff;
   if (ErrorMessage != MESSAGE_NONE) {
     if (ErrorMessage == MESSAGE_LOG_OUT) {
+      // Cantidad de botones del menú; Ghidra la guardaba en pCVar6 (registro
+      // reusado), pero es un entero y no pasa por un puntero.
+      unsigned int menuCount;
       if (SceneFlag == 5) {
-        pCVar6 = (LPCSTR)0x5;
+        menuCount = 5;
       }
       else {
-        pCVar6 = (LPCSTR)((SceneFlag == 4) + 3);
+        menuCount = (unsigned int)((SceneFlag == 4) + 3);
       }
-      if (pCVar6 != (LPCSTR)0x0) {
+      if (menuCount != 0) {
         local_dc = 0x3c;
-        local_d8 = (unsigned int)(uintptr_t)pCVar6;
+        local_d8 = menuCount;
         do {
           fVar1 = (float)(int)local_dc;
           local_e4.cx = (LONG)fVar1;
           GL_DrawTexture(0xf0,(float)gWindow.PanelOrigin(Ui::Menu),fVar1,120.0,22.0,0.0,0.0,0.83203125,1.0,'\x01','\x01');
-          if ((((gWindow.PanelOrigin(Ui::Menu) - 1 < MouseX) && (MouseX < gWindow.PanelOrigin(Ui::Menu) + Ui::Menu.width)) && ((int)local_dc <= MouseY)
-              ) && (MouseY < (int)local_dc + 0x16)) {
+          if (((((DWORD)(gWindow.PanelOrigin(Ui::Menu) - 1) < MouseX) && (MouseX < (DWORD)(gWindow.PanelOrigin(Ui::Menu) + Ui::Menu.width))) && ((DWORD)(int)local_dc <= MouseY)
+              ) && (MouseY < (DWORD)((int)local_dc + 0x16))) {
             Gfx::Color3f(0.8f, 0.6f, 0.4f);  // bits de IDA → float
             GL_SetBlendAdditive();
             GL_DrawTexture(0xf0,(float)gWindow.PanelOrigin(Ui::Menu),fVar1,120.0,22.0,0.0,0.0,0.83203125,1.0,'\x01','\x01');
@@ -888,6 +889,8 @@ LAB_0051d2dd:
     }
     ptVar17 = &local_d0;
     pCVar6 = GlobalText[iVar3];
+    // DESVIACION 0.97.50: una receta agregada del server trae su nombre.
+    if (const CChaosMixRates::Recipe* recipe = gChaosMixRates.GetRecipe()) pCVar6 = recipe->Name.c_str();
     iVar3 = Platform::TextLength(pCVar6);
     gFont.MeasureText(gFont.GetTextDC(),pCVar6,iVar3,ptVar17);
     UI_RenderText(0x140 - ((uint)(local_d0.cx * 0x280) / gWindow.GetWidth() >> 1),(unsigned int)(uintptr_t)(pCVar2 + 0x19),pCVar6,

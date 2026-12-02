@@ -480,7 +480,12 @@ void __cdecl MoveCharacterPosition(CHARACTER* character) {
     *(float*)(param_1 + 0x14) = out[1] + *(float*)(param_1 + 0x14);
     *(float*)(param_1 + 0x18) = out[2] + *(float*)(param_1 + 0x18);
     float terrainH = RequestTerrainHeight(*(float*)(param_1 + 0x10), *(float*)(param_1 + 0x14));
-    if (*(short*)&((CHARACTER*)(uintptr_t)(param_1))->Helper.Type == 0x333) {
+    // IDA: `if (World == -1 || Helper != 819 || SafeZone) altura del terreno;`
+    // En zona segura se desmonta (SetPlayerStop/Walk usan la anim a pie), así
+    // que el Dinorant no levanta al personaje: sin este gate quedaba flotando.
+    if (gMapManager.GetCurrentMap() != -1 &&
+        *(short*)&((CHARACTER*)(uintptr_t)(param_1))->Helper.Type == 0x333 &&
+        !AsCharacter(param_1)->SafeZone) {
         if (gMapManager.Current().mountFlies)
             terrainH += 90.0f;
         else
@@ -1029,7 +1034,6 @@ void __cdecl MoveCharacter(intptr_t p1)
     float v407[3];     // bone joint pos
     float v417[3];     // c+816 chain joint angle
     float v371[3], v372[3], v373[3], v379[3];  // CreateBlur params
-    float Out[3];
     float in1[3], in2[3][4];
     // La estela del arma usa el buffer GLOBAL de huesos (0x06970A9C), igual que
     // IDA: `BMD_Animation(v422, (float (*)[3][4])BoneMatrix, ...)` y despues
@@ -2162,7 +2166,7 @@ void __cdecl MoveMonsterClient(CHARACTER* character, OBJECT* object)
         return;
 
     // Pathfind desde PositionX/Y hasta target_grid
-    unsigned int found = Path_FindRoute(cachedX, (float)cachedY,
+    unsigned int found = Path_FindRoute(cachedX, (int)(float)cachedY,
                                       (unsigned int)AsCharacter(entity)->TargetX,
                                       (unsigned int)AsCharacter(entity)->TargetY,
                                       (unsigned char*)&AsCharacter(entity)->PathCurrent, 0.0f);

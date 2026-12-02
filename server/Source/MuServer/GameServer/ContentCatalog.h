@@ -20,7 +20,9 @@
 
 // Efectos de un item (Data/Custom/Items/*.json).  El cliente trae un juego
 // fijo de primitivas; el JSON elige cuáles usa cada item y con qué datos.
-#define CATALOG_EFFECT_ON_EQUIPPED 0x01
+#define CATALOG_EFFECT_ON_EQUIPPED  0x01  // puesto en el personaje
+#define CATALOG_EFFECT_ON_GROUND    0x02  // tirado en el suelo
+#define CATALOG_EFFECT_ON_INVENTORY 0x04  // en una grilla (inventario, baúl, tienda, trade); sólo sprites
 
 #define CATALOG_EFFECT_SPRITE   1  // sprite en huesos, cada frame
 #define CATALOG_EFFECT_PARTICLE 2  // partícula vanilla en huesos, con probabilidad
@@ -183,6 +185,19 @@ struct CATALOG_PET
 #define CATALOG_TEXT_SKILL   3
 #define CATALOG_TEXT_CLIENT  4   // textos propios del cliente (ClientTextId)
 #define CATALOG_TEXT_TOOLTIP 5   // línea del tooltip de un item: Index = item, Reserved = línea (0 a 5)
+#define CATALOG_TEXT_GLOBAL  6   // fila del Text.bmd del cliente (GlobalText): Index = fila
+
+// GlobalText del cliente: 4000 filas de 300 bytes (el Text.bmd trae las 1000
+// primeras).  Una fila guarda hasta 299 bytes y el 0.
+#define CATALOG_GLOBAL_TEXT_ROWS 4000
+#define CATALOG_GLOBAL_TEXT_SIZE 300
+
+// Un texto que no entra en Text[64] viaja en varios registros seguidos con este
+// bit en Table: cada uno lleva 64 bytes del texto y el último, el que tiene un
+// 0 adentro, lo cierra.  Los clientes anteriores a la 0.97.50 no conocen esas
+// tablas y los ignoran: muestran su propio texto, como cuando el server
+// descartaba los largos.
+#define CATALOG_TEXT_CONTINUED 0x80
 
 struct CATALOG_TEXT
 {
@@ -212,6 +227,8 @@ struct CATALOG_GATE
 
 // Skills (Fase 5): lo que el cliente usa para decidir si puede lanzar un skill
 // y hasta dónde camina antes de hacerlo. Antes salía de su skill.bmd.
+// 0.97.50: el daño del skill (Damage de Skill.txt), que el cliente suma al daño
+// mágico.  Un cliente anterior lee sólo los primeros 8 bytes del registro.
 struct CATALOG_SKILL
 {
 	WORD Index;
@@ -219,13 +236,21 @@ struct CATALOG_SKILL
 	WORD BP;            // AG
 	BYTE Range;         // en casillas
 	BYTE Reserved;
+	WORD Damage;
+	WORD Reserved2;
 };
 
 // Caché del catálogo en el cliente (Fase 5).  Antes del login el cliente dice
 // qué secciones tiene guardadas de este server (F1:06); al aceptar el login el
 // server manda la lista de secciones con su hash (F3:F6), marcando cuáles puede
 // tomar de su caché, y después sólo las que cambiaron.
-#define CATALOG_CACHE_MAX 16
+//
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 llega como C4 y el F3:F6 sale como
+// C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
+// dónde está la cantidad (byte 4 en C1, byte 5 en C2).
+#define CATALOG_CACHE_MAX 32
+#define CATALOG_CACHE_LIST_OFFSET 8
 
 // hash: SHA-256 truncado a 8 bytes del tamaño de registro + los registros de
 // la sección (CatalogSectionHash en Common/Sha256.h).  Lo recalcula el cliente
@@ -238,17 +263,11 @@ struct CATALOG_CACHE_ENTRY
 	BYTE hash[8];
 };
 
-struct PMSG_CATALOG_CACHE_RECV
+// F1:06 y F3:F6 en formato C1.  En C2 la cabecera es PSWMSG_HEAD (5 bytes) +
+// count + Reserved[2], y las entradas quedan en el mismo byte 8.
+struct PMSG_CATALOG_CACHE_LIST
 {
-	PSBMSG_HEAD header; // C1:F1:06
-	BYTE count;
-	BYTE Reserved[3];
-	CATALOG_CACHE_ENTRY entry[CATALOG_CACHE_MAX];
-};
-
-struct PMSG_CATALOG_SYNC_SEND
-{
-	PSBMSG_HEAD header; // C1:F3:F6
+	PSBMSG_HEAD header; // C1:F1:06 / C1:F3:F6
 	BYTE count;
 	BYTE Reserved[3];
 	CATALOG_CACHE_ENTRY entry[CATALOG_CACHE_MAX];
@@ -310,6 +329,28 @@ struct CATALOG_MAP_MUSIC
 	BYTE Reserved[3];
 	char Music[28];     // nombre de Data/Music del cliente, sin extensión
 };
+
+// F3:E4 (0.97.50): lo que el server pide en cada quest, de Quest.txt y
+// QuestObjective.txt.  El cliente lo pone encima de su quest.bmd, que sigue
+// dando los diálogos y la estructura de la quest.
+//   Kind 0: requisitos para aceptarla (nivel y zen, estado QUEST_NORMAL).
+//   Kind 1: un item que hay que juntar (estado QUEST_ACCEPT).
+#define MAX_CATALOG_QUEST 200
+
+struct CATALOG_QUEST
+{
+	BYTE Quest;          // 0..199 (las que tiene quest.bmd)
+	BYTE Kind;
+	BYTE ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+	BYTE ItemLevel;      // Kind 1
+	WORD MinLevel;       // Kind 0; 0 = sin mínimo
+	WORD MaxLevel;       // Kind 0; 0 = sin máximo
+	DWORD Money;         // Kind 0
+	WORD Item;           // Kind 1: sección * 32 + índice
+	WORD Count;          // Kind 1
+};
+
+static_assert(sizeof(CATALOG_QUEST) == 16, "CATALOG_QUEST");
 
 struct CATALOG_ITEM_OPTION
 {
@@ -418,7 +459,8 @@ public:
 	void SendMoveList(int aIndex);
 
 	// F1:06: secciones que el cliente tiene en caché.
-	void SetClientCache(int aIndex, const PMSG_CATALOG_CACHE_RECV* lpMsg);
+	// lpMsg puede venir como C1 (C3 descifrado) o C2 (C4 descifrado).
+	void SetClientCache(int aIndex, const BYTE* lpMsg, int size);
 
 	const ITEM_POSE_INFO* GetPose(int index) const;
 

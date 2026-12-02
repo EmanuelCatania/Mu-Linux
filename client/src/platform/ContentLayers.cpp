@@ -1,9 +1,11 @@
+#include "platform/Web/WebFiles.h"
 #include "platform/ContentLayers.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <mutex>
+#include <sstream>
 #include <unordered_map>
 
 namespace Platform::ContentLayers {
@@ -26,6 +28,7 @@ struct State {
 
 std::mutex mutex;
 std::shared_ptr<const State> current = std::make_shared<State>();
+TomlSource source;   // vacío: los .toml se leen del disco
 
 std::string Lower(std::string text)
 {
@@ -61,11 +64,43 @@ std::string Unquote(std::string text)
     return text;
 }
 
+// Un .toml de Content (ruta relativa, con '/').  "" si no está.
+std::string ReadToml(const std::string& path)
+{
+    std::string text;
+    if (source.read) {
+        if (!source.read(path, text)) text.clear();
+        return text;
+    }
+    WebFiles::Ensure("Content/" + path);
+    std::ifstream file(fs::path("Content") / fs::u8path(path), std::ios::binary);
+    if (!file) return text;
+    std::ostringstream all;
+    all << file.rdbuf();
+    return all.str();
+}
+
+// Todos los .toml de Content, relativos y con '/'.
+std::vector<std::string> ListToml()
+{
+    std::vector<std::string> out;
+    if (source.list) {
+        source.list(out);
+        return out;
+    }
+    std::error_code error;
+    for (fs::recursive_directory_iterator it("Content", fs::directory_options::skip_permission_denied, error), stop;
+         !error && it != stop; it.increment(error))
+        if (it->is_regular_file(error) && Lower(it->path().extension().string()) == ".toml")
+            out.push_back(Normalize(it->path().lexically_relative("Content").generic_string()));
+    return out;
+}
+
 // Content/alias.toml: sección [alias] con líneas "vieja" = "nueva", rutas
 // relativas al interior de Data y de cada capa.
 void ReadAliases(State& state)
 {
-    std::ifstream file("Content/alias.toml");
+    std::istringstream file(ReadToml("alias.toml"));
     std::string line, section;
     while (std::getline(file, line)) {
         const auto hash = line.find('#');
@@ -90,9 +125,9 @@ bool IsDirectory(const fs::path& path)
 }
 
 // `source = "..."` antes de la primera sección de un .toml de entidad.
-std::string ReadSource(const fs::path& toml)
+std::string ReadSource(const std::string& toml)
 {
-    std::ifstream file(toml);
+    std::istringstream file(ReadToml(toml));
     std::string line;
     while (std::getline(file, line)) {
         line = Trim(line);
@@ -113,31 +148,31 @@ std::string ReadSource(const fs::path& toml)
 void ReadEntities(State& state)
 {
     std::error_code error;
-    // (carpeta de la entidad, nombre del .toml) a cualquier profundidad dentro
-    // de cada tipo: monster/01-BullFighter/, item/00-swords/000/.
-    std::vector<std::pair<fs::path, std::string>> folders;
-    for (fs::directory_iterator type("Content", error), end; !error && type != end; type.increment(error)) {
-        if (!type->is_directory(error)) continue;
-        const std::string toml = Lower(type->path().filename().string() + ".toml");
-        for (fs::recursive_directory_iterator it(type->path(), fs::directory_options::skip_permission_denied, error), stop;
-             !error && it != stop; it.increment(error))
-            if (it->is_regular_file(error) && Lower(it->path().filename().string()) == toml)
-                folders.emplace_back(it->path().parent_path(), it->path().filename().string());
+    // (carpeta de la entidad relativa a Content/, nombre del .toml) a cualquier
+    // profundidad dentro de cada tipo: monster/01-BullFighter/, item/00-swords/000/.
+    std::vector<std::pair<std::string, std::string>> folders;
+    for (const std::string& path : ListToml()) {
+        const auto first = path.find('/');
+        const auto last = path.rfind('/');
+        if (first == std::string::npos) continue;
+        const std::string type = path.substr(0, first);
+        const std::string name = path.substr(last + 1);
+        if (Lower(name) == Lower(type + ".toml")) folders.emplace_back(path.substr(0, last), name);
     }
     std::sort(folders.begin(), folders.end(), [](const auto& a, const auto& b) {
-        return Lower(a.first.generic_string()) < Lower(b.first.generic_string());
+        return Lower(a.first) < Lower(b.first);
     });
-    for (const auto& [folder, toml] : folders) {
-        const std::string source = ReadSource(folder / toml);
+    for (const auto& [target, toml] : folders) {
+        const std::string source = ReadSource(target + "/" + toml);
         if (source.empty()) continue;
-        // Ruta relativa a Content/, como la usan las capas.
-        std::string target = Normalize(folder.lexically_relative("Content").generic_string());
+        const fs::path folder = fs::path("Content") / fs::u8path(target);
         for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
             if (!it->is_regular_file(error)) continue;
             const std::string name = it->path().filename().string();
             if (Lower(it->path().extension().string()) == ".toml") continue;
             state.files.emplace(Lower(source + "/" + name), target + "/" + name);
         }
+        error.clear();
         ++state.entities;
     }
 }
@@ -160,6 +195,12 @@ void Init()
     std::lock_guard<std::mutex> lock(mutex);
     state->server = current->server;
     current = state;
+}
+
+void SetTomlSource(const TomlSource& toml)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    source = toml;
 }
 
 void SetServer(const std::string& id)

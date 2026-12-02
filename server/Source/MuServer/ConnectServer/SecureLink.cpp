@@ -4,6 +4,7 @@
 #include "ConnectServerProtocol.h"
 #include "SecureRandom.h"
 #include "ServerIdentity.h"
+#include "monocypher/monocypher.h"
 #include "Util.h"
 #include <string>
 
@@ -35,6 +36,22 @@ void CSecureLink::Refresh()
 	{
 		LogAdd(LOG_RED, "[SecureLink] Se perdio la clave de identidad");
 	}
+}
+
+bool CSecureLink::ContentKey(BYTE key[32])
+{
+	static const char context[] = "mu-linux/client-content/v1";
+
+	std::lock_guard<std::mutex> lock(this->m_Identity);
+
+	if (gServerIdentity.IsLoaded() == false)
+	{
+		return false;
+	}
+
+	crypto_blake2b_keyed(key, 32, gServerIdentity.SecretKey(), 64, (const uint8_t*)context, sizeof(context) - 1);
+
+	return true;
 }
 
 CSecureLink::Link* CSecureLink::Get(int index) const

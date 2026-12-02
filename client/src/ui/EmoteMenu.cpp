@@ -72,7 +72,7 @@ const std::vector<std::string>& Names(int which)
 
 bool Inside(int x, int y, int w, int h)
 {
-    return MouseX >= x && MouseX < x + w && MouseY >= y && MouseY < y + h;
+    return MouseX >= (DWORD)x && MouseX < (DWORD)(x + w) && MouseY >= (DWORD)y && MouseY < (DWORD)(y + h);
 }
 
 void Label(int x, int y, int width, const char* text)

@@ -59,7 +59,6 @@ extern float   ChatListBox_TabButtonsY;       // DAT_005590b4 — Y de los tres
 extern float   ChatListBox_TabButtonSpacing;  // DAT_005590b8 — separación horizontal
 extern BYTE    Version[5]; // IDA: Version (0x0055961C)
 extern BYTE    Serial[16]; // IDA: Serial (0x00559624)
-extern DWORD   PacketXorKey3; // IDA: PacketXorKey3 (0x00559678)
 extern char    DAT_005597a0;    // PathFinder debug string (first char; take &)
 extern DWORD   DAT_005597c4;
 extern float  _DAT_005597c8;   // LOD scale: 1.0/1.2/1.4
@@ -248,8 +247,6 @@ extern DWORD   SocketClientLogPrint;         // IDA: SocketClient.m_LogPrint (0x
 extern DWORD   SoccerTime; // IDA: DAT_05826c08 (0x05826C08)
                                // evento; lo escriben InitGame y el F3/22.
 extern DWORD   DAT_00562e48[4];   // CSimpleModulus XOR-deobfuscate key table
-extern DWORD   g_SimpleModulusCS[17]; // IDA: g_SimpleModulusCS (0x05826C10)
-extern DWORD   g_SimpleModulusSC[17]; // IDA: g_SimpleModulusSC (0x05826C58)
 extern DWORD   m_nTempMyTradeGold; // IDA: m_nTempMyTradeGold (0x05826C9C)
 extern DWORD   HeroIndex; // IDA: HeroIndex (0x05826CA0)
 extern DWORD   HeroKey; // IDA: HeroKey (0x05826CAC)
@@ -1422,7 +1419,23 @@ extern DWORD   DAT_07ea9844;
 // vista desde el ancla +0xE8. Como array propio, los campos con índice negativo
 // del slot 0 caían 0xE8 bytes antes y pisaban g_PhysicsManager.
 extern float   _DAT_00590af0;
-extern DWORD   g_PhysicsManager[4];   // IDA: g_PhysicsManager (0x083A4338)
+// IDA: CPhysicsManager.  En el binario son 16 bytes (vtable, cantidad, cabeza,
+// cola) con nodos de 0xC bytes (+0 objeto, +4 anterior, +8 siguiente).  Acá
+// los campos son de tamaño puntero para que la lista sirva también en x64.
+struct PhysicsListNode {
+    void*            Object;
+    PhysicsListNode* Prev;
+    PhysicsListNode* Next;
+};
+struct PhysicsManagerState {
+    void*            VTable;
+    intptr_t         Count;
+    PhysicsListNode* Head;
+    PhysicsListNode* Tail;
+};
+// Array de un elemento: decae a puntero, así los callers que pasan
+// g_PhysicsManager a un parámetro void* no cambian.
+extern PhysicsManagerState g_PhysicsManager[1];   // IDA: g_PhysicsManager (0x083A4338)
 extern float   DAT_00590af4;   // 3D sound sin component (updated by Sound_UpdateChannel3D_Tick)
 extern float   DAT_00590af8;   // 3D sound cos component (updated by Sound_UpdateChannel3D_Tick)
 extern float   DAT_00590afc;   // cloth wind Z
@@ -1438,7 +1451,6 @@ extern DWORD   DAT_00561750;
 // ── Chat.cpp missing globals ──────────────────────────────────────────────────
 extern char    DAT_07db8714;         // input field buffer byte +2
 extern DWORD   DAT_07db8718;         // input field buffer dword +8 (char-select PIN data base)
-extern char    DAT_07d73104[20000];  // word-filter table (1000 × 20 bytes, Filter.bmd)
 
 // ── GlobalText[] localized string pool ────────────────────────────────────────
 // 1000 slots × 300 bytes, los carga al arranque OpenTextData() desde
@@ -1457,6 +1469,8 @@ extern char    DAT_07d73104[20000];  // word-filter table (1000 × 20 bytes, Fil
 #define GLOBALTEXT_ROWS        4000    // filas reservadas (el resto queda vacio)
 extern char    GlobalText[GLOBALTEXT_ROWS][300];
 void __cdecl OpenTextData(void);
+// Arma las etiquetas que dependen de GlobalText (On/Off del menú de opciones).
+void __cdecl ComposeGlobalTextLabels(void);
 int  __cdecl LoadTextData_Bin(const char *FileName);
 // DAT_07d4b4b0/5dc son GlobalText[457]/[458] (name-filter blocked words, cargados
 // de Text.bmd): `&DAT_07d4b4b0` = GlobalText[457].
@@ -1466,9 +1480,6 @@ int  __cdecl LoadTextData_Bin(const char *FileName);
 // los nombres de clase.
 #define DAT_07d4b4b0 (GlobalText[457][0])
 #define DAT_07d4b5dc (GlobalText[458][0])
-extern int     DAT_07d78074;         // command table A count (Chat_DrawEntry)
-extern int     DAT_07d78070;         // command table B count (Chat_DrawEntry)
-extern char    DAT_07d27610[20000];  // name-filter table (1000 × 20 bytes, FilterName.bmd)
 
 // ── Terrain map globals ───────────────────────────────────────────────────────
 // La celda original 0x083A0218 pertenece a g_ObjectBucketGrid (ver arriba).

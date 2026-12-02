@@ -91,8 +91,6 @@ BYTE     Version[5]  = { 0x31, 0x3B, 0x3A, 0x35, 0x36 };
 // IDA: Serial (0x00559624)
 BYTE     Serial[16] = { 'T', 'b', 'Y', 'e', 'h', 'R', '2', 'h',
                               'F', 'U', 'P', 'B', 'K', 'g', 'Z', 'j' };
-// IDA: PacketXorKey3 (0x00559678)
-DWORD    PacketXorKey3  = 0; // IDA: PacketXorKey3 (0x00559678)
 char     DAT_005597a0  = 'p';               // PathFinder debug string sentinel
 // IDA .data 0x5597C4 = 1. Con 1, Skeleton_Transform (0x4404E0) usa la luz del
 // mundo (1.3, 0, 2). Con 0 usa la luz horizontal de la vista previa de crear
@@ -353,8 +351,7 @@ DWORD    DAT_055ca040  = 0;
 // Callers pass the literal 0x55ca160 as pointer — now redirected via macro in globals.h.
 //
 // Tiene que cubrir los 300 slots completos: si queda más chico, cualquier paquete
-// >12 bytes pisa los globals vecinos (p.ej. g_SimpleModulusSC, las claves Dec2) y
-// todo C3 falla con checksum mismatch.
+// >12 bytes pisa los globals vecinos.
 // IDA: SocketClient (0x055CA160)
 char     SocketClient[0x260000] = {};
 // Static init: socket field must start as INVALID_SOCKET (0xFFFFFFFF)
@@ -364,25 +361,6 @@ DWORD    SocketClientLogPrint  = 0;
 
 // ── Network / login state ─────────────────────────────────────────────────────
 DWORD    SoccerTime  = 0; // IDA: DAT_05826c08 (0x05826C08)
-// CSimpleModulus XOR key table @ 0x00562E48 (.rdata in the original binary).
-// Used by CSimpleModulus_LoadEncryptionKey / LoadDecryptionKey (sub_53D1C0)
-// to de-obfuscate the key DWORDs read from Enc1.dat / Dec2.dat.
-// Extracted from main.exe rdata segment (MD5 eb95ac0785e40a7ad60c9ddb5d8bef34).
-DWORD    DAT_00562e48[4] = {
-    0x3F08A79B, 0xE25CC287, 0x93D27AB9, 0x20DEA7BF
-};
-
-// CSimpleModulus objects — 17 DWORDs each (68 bytes):
-//   [0]      : vtable/header (unused by crypto math)
-//   [1..4]   : ModKey[4]      (this+4  .. this+19)
-//   [5..8]   : EncKey[4]      (this+20 .. this+35)
-//   [9..12]  : DecKey[4]      (this+36 .. this+51)
-//   [13..16] : XorKey[4]      (this+52 .. this+67)
-// Loaded at WinMain startup from Data\Enc1.dat (CS) and Data\Dec2.dat (SC).
-// IDA: g_SimpleModulusCS (0x05826C10)
-DWORD    g_SimpleModulusCS[17] = {0};
-// IDA: g_SimpleModulusSC (0x05826C58)
-DWORD    g_SimpleModulusSC[17] = {0};
 // IDA: m_nTempMyTradeGold (0x05826C9C)
 DWORD    m_nTempMyTradeGold  = 0;
 // IDA: HeroIndex (0x05826CA0)
@@ -1499,7 +1477,7 @@ float   _DAT_00590af0  = 0.0f;   // IDA: flt_590AF0, magnitud del viento de la t
 // (vtable, cantidad, cabeza, cola).  En el binario lo construye el
 // inicializador estatico sub_5133F0 con sub_409AD0; aca, el ctor de un
 // objeto estatico de este archivo.
-DWORD g_PhysicsManager[4] = { 0, 0, 0, 0 };
+PhysicsManagerState g_PhysicsManager[1] = {};
 namespace {
 struct PhysicsManagerInit {
     PhysicsManagerInit() { PhysicsManager_Construct(g_PhysicsManager); }
@@ -1525,22 +1503,11 @@ DWORD   DAT_00561750   = 0xADA1;    // "\xA1\xAD" (DBCS)
 // ── Chat.cpp missing globals ──────────────────────────────────────────────────
 char    DAT_07db8714    = 0;
 DWORD   DAT_07db8718    = 0;   // PIN data base for char-select second-password
-// Word-filter table (banned chat keywords), 1000 entries × 20 bytes = 20000 bytes.
-// Loaded at boot by OpenFilterFile("Data/Local/Filter.bmd") — 20000 bytes XOR'd
-// with BuxConvert_0 (3-byte key FC CF AB), preceded by a 4-byte ring checksum
-// (seed 0x7cfa00, magic 15997).  Empty first byte terminates the valid range.
-char    DAT_07d73104[20000] = {};
 // GlobalText[] — 1000 × 300 byte localized string table, loaded at boot from
 // Data/Local/Text.bmd by OpenTextData().  Each row holds one null-terminated
 // entry; row index matches the original binary's string IDs.
 char    GlobalText[GLOBALTEXT_ROWS][300] = {};   // ver nota en globals.h
 // DAT_07d4b4b0/5dc = GlobalText[457]/[458] — ahora macros en globals.h (name-filter).
-int     DAT_07d78074    = 0;         // command table A count (name-filter)
-int     DAT_07d78070    = 0;         // command table B count (word-filter)
-// Name-filter table (banned character names), 1000 entries × 20 bytes = 20000 bytes.
-// Loaded at boot by OpenNameFilterFile("Data/Local/FilterName.bmd") — seed 0x578200,
-// magic 11201, same BuxConvert_0 XOR cipher.
-char    DAT_07d27610[20000] = {};
 
 // ── GameGuard globals ─────────────────────────────────────────────────────────
 // Sin usos en el código compilado: los usaba el port de IDA de FUN_0053d890

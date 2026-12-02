@@ -344,10 +344,7 @@ void Input_CycleChatSize(void)
 // IDA: CheckFunctionButtons
 void Input_ProcessFunctionKeys(void)
 {
-  char cVar2;
   SHORT SVar3;
-  undefined4 uVar6;
-  undefined4 uVar7;
 
   SVar3 = Platform::GetInput().KeyState(0x70);
   if ((char)((ushort)SVar3 >> 8) == -0x80) {

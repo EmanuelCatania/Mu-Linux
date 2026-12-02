@@ -34,7 +34,27 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 |---|---|---|
 | Windows x64 | OpenGL 3.3 e WebGPU (DirectX 12, DirectX 11, Vulkan) | Completo; é o build publicado |
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
-| Windows x86, Linux x86 | OpenGL 3.3 | Base histórica: compila, mas não é testada nem recebe WebGPU |
+| Navegador | WebGPU | Em beta (`/jugar` do site) |
+
+### Novidades da 0.97.50 — conclusão da Fase 5
+
+- **Só 64 bits:** SDL3 com WebGPU (DirectX 12, DirectX 11 ou Vulkan) e OpenGL
+  de reserva. Saem o build x86, o `mu97k.sln` e o backend Win32.
+- **Launcher.** Instala e atualiza o cliente e deixa jogar enquanto baixa.
+  Veja [Launcher](../docs/launcher.pt-BR.md).
+- **MU-Guard.** O guardião do cliente roda quando o servidor pede. Veja
+  [MU-Guard](../docs/mu-guard.md).
+- **Conteúdo cifrado:** os `.toml` de `Content/` vão em pacotes.
+- **Dados do servidor** no lugar dos do 0.97k: receitas do Chaos, requisitos,
+  durabilidade e preços dos itens, dano dos skills, quests, taxa do baú e dano
+  físico do painel de personagem.
+- **Versão web** (`/jugar`) com controles de toque e controle de jogo, e
+  **modo de controle para o Steam Deck**.
+- Sem filtro de palavras no chat nem nos nomes.
+
+**Compatibilidade: cliente 0.97.50 ↔ [servidor 0.97.50](../README.pt-BR.md).**
+O protocolo passa para a versão 15: não entra em servidores anteriores, nem os
+clientes anteriores em um servidor 0.97.50.
 
 ### Novidades da 0.97.46
 
@@ -91,8 +111,7 @@ de outra versão, o login mostra *"versão incorreta"*.
 
 - **64 bits.** O cliente é compilado e publicado em x64. Os layouts de 32 bits
   do binário original (entidades, modelos, pools, ponteiros guardados em
-  inteiros) foram migrados para seus tamanhos nativos. O x86 fica como base
-  histórica.
+  inteiros) foram migrados para seus tamanhos nativos.
 - **Timing real.** A simulação roda a 25 passos por segundo, como no original,
   e o desenho é separado: mais FPS não aceleram o jogo. Limite de FPS e VSync
   configuráveis.
@@ -148,9 +167,11 @@ O cliente usa **SDL3** para janela, entrada, som e rede, e FreeType, HarfBuzz e
 SheenBidi para o texto. Tudo é baixado ao configurar, em versões fixas, então a
 primeira configuração precisa de internet.
 
-Os builds publicados são **x64**. O backend `Win32` (a janela e o texto GDI do
-binário original) e os builds de 32 bits ficam como base histórica: compilam,
-mas não têm CI nem são testados.
+Há um só caminho: **SDL3 com WebGPU, em 64 bits**, para Windows, Linux e o
+navegador. Os builds x86 e o backend `Win32` do binário original (com o seu
+`mu97k.sln`) foram removidos: confundiam quem compilava pela primeira vez e
+ninguém os testava. Os testes que comparam com o binário original, que é de 32
+bits, continuam compilando seus próprios programas de teste em x86.
 
 ### Windows x64
 
@@ -222,32 +243,17 @@ não tem `__try`/`__except`: os pontos que com MSVC capturam um acesso inválido
 rodam sem essa proteção, como no Linux. Compilar com MSYS2 no Windows ainda não
 foi testado.
 
-### Builds históricos (x86 e Win32)
-
-Continuam disponíveis para comparar com o binário original, que é de 32 bits.
-Usam só OpenGL:
-
-- **Windows x86:** `cmake --preset windows-sdl3-x86-release` e
-  `cmake --build --preset windows-sdl3-x86-release`. Também sai em
-  `bin/Client/main.exe`, então sobrescreve o de x64.
-- **Linux x86:** presets `linux-x86-release` e `linux-x86-debug`, com as
-  bibliotecas de 32 bits e `PKG_CONFIG_LIBDIR` apontando para elas (por exemplo,
-  `/usr/lib32/pkgconfig:/usr/share/pkgconfig` no Arch).
-- **Backend Win32:** `cmake -S . -B build -A Win32 -T v143 -DMU_PLATFORM_BACKEND=Win32`
-  ou `mu97k.sln` no Visual Studio. O texto dele é GDI e só cobre Windows-1252.
-
 ### Para colaborar
 
-- Enquanto o `.sln` e o CMake convivem, um `.cpp` novo é adicionado no
-  `.vcxproj` **e** no `CMakeLists.txt`. O CI falha se as duas listas não
-  coincidirem; dá para checar localmente com
-  `python .github/scripts/check_cmake_sources.py`.
+- Um `.cpp` novo é adicionado no `CMakeLists.txt` (a lista é explícita). O CI
+  falha se uma entrada estiver repetida ou não existir; dá para checar
+  localmente com `python .github/scripts/check_cmake_sources.py`.
 - Dependências incluídas no repo: `lib/stb` (texturas `.ozj`/`.ozt` e
   capturas), `lib/miniaudio` (música), `lib/utf8proc` (normalização Unicode) e
   `lib/libunibreak` (onde uma linha pode ser quebrada). SDL3, FreeType,
   HarfBuzz e SheenBidi são baixados ao configurar; o Dawn, com o vcpkg.
-- O CI compila Windows x64 com WebGPU, Linux x64 com WebGPU e as bases SDL3
-  históricas, roda os testes unitários e monta os pacotes Linux.
+- O CI compila Windows x64 e Linux x64 com WebGPU, roda os testes unitários e
+  os isolados, e monta os pacotes Linux.
 
 ---
 
@@ -340,7 +346,7 @@ estiver lá, o padrão do binário. O que foi aplicado fica no `debug.log` (linh
 | `[Sound] EnableMusic` | `0` (desligada) | O `Config.ini` do repo a traz em `1`. O tema do login é `Data\Music\MuTheme.mp3`, que o pack não traz (como no original). |
 | `[Sound] SoundLevel`, `MusicLevel` | — (desvio) | Volume de `0` (mudo) a `9` (volume original); como no DLL, cada nível são 6,25 dB. |
 | `[User] Username` | — | Preenche o campo de usuário do login. |
-| `[Language] LangSelection` | — (`Text.bmd`, que aqui é a variante em espanhol) | Idioma da interface: `Eng`, `Spn` ou `Por`. Escolhe entre os `Text_*.bmd` e `Dialog_*.bmd` de `Data/Local/` e é o idioma que o cliente pede ao servidor para os nomes de itens, monstros e skills; veja [Textos, idiomas e Unicode](#textos-idiomas-e-unicode). |
+| `[Language] LangSelection` | — (`Text.bmd`, que aqui é a variante em espanhol) | Idioma da interface: `Eng`, `Spn` ou `Por`. Escolhe entre os `Text_*.bmd` e `Dialog_*.bmd` de `Data/Local/` e é o idioma que o cliente pede ao servidor para os nomes de itens, monstros e skills; veja [Textos, idiomas e Unicode](#textos-idiomas-e-unicode). Também é o idioma do launcher (sem valor, espanhol). |
 | `[MiniMap] Alpha`, `ZoomLevel` | `10`, `0` | Transparência (`3` a `10`) e zoom (`0` a `6`) do minimapa. |
 | `[Antilag] Delete…` | `0` | Desligam partes do render para máquinas lentas: `DeleteShadows`, `DeleteObjects`, `DeleteFloor`, `DeleteSkills`, `DeleteStaticEffects`, `DeleteDynamicEffects`, `DeleteWings`, `DeleteHealthBar`, `DeleteInterface`, `DeleteWeather`, `DeleteGlow`. |
 | `[Font] FontName`, `FontHeight`, `FontBold`, `FontItalic`, `FontCharset`, `FontWidth`, `FontUnderline`, `FontQuality`, `FontStrikeOut` | Arial, altura conforme a resolução | Como o DLL: altura fixa (máximo 25) e a fonte grande com o dobro. O `Config.ini` do repo traz Verdana 13. Se a seção `[Font]` inteira for apagada, o cliente volta à fonte original. |
@@ -404,21 +410,6 @@ Outros detalhes do Linux:
   (`noto-fonts-emoji` no Arch, `fonts-noto-color-emoji` no Debian/Ubuntu).
 - A captura de tela é com **Print Screen**. No KDE o Spectacle a pega antes de
   chegar ao jogo.
-
-### Build x86 no Linux: Wayland e GPUs NVIDIA
-
-Isto afeta só o build histórico de 32 bits. Com NVIDIA há duas consequências no
-Wayland nativo (encontradas no Arch, KDE Plasma, RTX 3080 Ti, driver 615):
-
-- **Sem a plataforma EGL Wayland de 32 bits, o Wayland usa render por
-  software.** A NVIDIA só distribui o `egl-wayland` para x64. Sem
-  `libnvidia-egl-wayland.so.1` em `/usr/lib32`, o contexto GL do Wayland cai no
-  Mesa `llvmpipe`. O cliente detecta isso ao iniciar (`Renderer por software en
-  wayland`) e passa sozinho para X11/XWayland, onde o GLX usa a GPU.
-- **Com essa plataforma instalada, o Wayland nativo funciona mas rende muito
-  menos**: o driver EGL da NVIDIA em 32 bits resolve variáveis thread-local em
-  cada chamada GL. Com NVIDIA, rode o build x86 em X11
-  (`SDL_VIDEODRIVER=x11 ./launch.sh`).
 
 ---
 
@@ -517,8 +508,7 @@ iniciar, cada arquivo dessas pastas passa a responder por
 O resto de `Content/`:
 
 - `text/<idioma>/` (`spn`, `eng`, `por`, `kor`): `Text.bmd`, `Dialog.bmd` e
-  `NPCName.txt` de cada idioma, sem sufixo no nome. `text/filter/` tem os
-  filtros de palavras do chat e de nomes.
+  `NPCName.txt` de cada idioma, sem sufixo no nome.
 - As tabelas ficam com o seu tema: `item/item.bmd`, `skill/skill.bmd`,
   `map/Gate.bmd` e `quest/quest.bmd`. As três primeiras também são o fallback
   do que o server manda no catálogo.
@@ -696,6 +686,11 @@ effects = [
 ]
 ```
 
+`on` diz onde o efeito aparece: `"equipped"` (equipado, o padrão), `"ground"`
+(largado no chão) ou `"inventory"` (no inventário, baú, loja ou trade). Também
+aceita uma lista, por exemplo `on = ["equipped", "ground"]`. Em `inventory` só
+vão sprites: as partículas são desenhadas no mundo e não apareceriam na grade.
+
 No repositório do server há um caso real: `[000]` de `03-spears.toml` corrige a
 posição da Light Spear (vanilla) na sua casa, com a correção do 5.2.
 
@@ -799,11 +794,9 @@ apagados. `MapFog.txt` e `CustomMonster.txt` continuam em `Custom/Encoder`.
 
 ```
 mu97k-src/
-├── CMakeLists.txt       build do cliente (SDL3 no Windows e no Linux, x64 e x86)
+├── CMakeLists.txt       build do cliente (SDL3 + WebGPU, x64 e navegador)
 ├── CMakePresets.json    presets de Windows e Linux
 ├── vcpkg.json           Dawn (WebGPU), só para os builds x64
-├── mu97k.sln            solução do VS2022 (backend Win32 histórico)
-├── mu97k.vcxproj        projeto (Win32 histórico)
 ├── cmake/               módulos do CMake, toolchains e o triplet do vcpkg
 ├── tests/               testes unitários que o CI roda
 ├── lib/stb/             decodifica as texturas .ozj/.ozt e salva as capturas
@@ -934,6 +927,13 @@ As bibliotecas de terceiros mantêm suas próprias licenças: stb e miniaudio
 FreeType (FreeType License), HarfBuzz (MIT), SheenBidi (Apache 2.0) e Dawn
 (BSD 3-Clause). As fontes de `bin/Client/System/Font/` trazem a sua ao lado
 (SIL OFL 1.1 ou Apache 2.0). O pacote Linux inclui as licenças em `licenses/`.
+
+Os designs do launcher (`src/launcher/themes/`) são de **kayito**
+(NicoMuratona), tirados do seu
+[kayito-MuLauncher](https://github.com/nicomuratona/kayito-MuLauncher), que por
+sua vez segue os launchers originais da Webzen. O repositório dele não tem
+licença: são usados com a permissão dele e **não** são cobertos pela MIT. O
+launcher também dá o crédito em Opções > Sobre.
 
 ---
 

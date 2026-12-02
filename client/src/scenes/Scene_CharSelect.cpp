@@ -217,16 +217,15 @@ int Scene_CharSelect(void)
     float     fVar1;
     byte      bVar2;
     uint3     uVar6 = 0;
-    float    *pfVar3;
     int       iVar4, iVar7, iVar9;
     char     *pcVar5;
     uint      uVar8;
     bool      bVar10;
     float10   fVar11;
     ulonglong uVar12;
-    undefined4 uVar13, uVar14, uVar16;
+    undefined4 uVar13;
     tagSIZE   tStack_68;
-    float     local_70, fStack_60, fStack_5c, fStack_54;
+    float     local_70, fStack_5c, fStack_54;
     int       local_6c;
     undefined4 uStack_58;
     CHAR      aCStack_50[32];
@@ -354,7 +353,6 @@ int Scene_CharSelect(void)
                         DWORD now2 = Platform::GetTimer().Ticks();
                         if (slotIdx >= 0 && slotIdx < 5 && now2 - s_lastNI[slotIdx] > 1000) {
                             s_lastNI[slotIdx] = now2;
-                            char b[400];
                             const char* nm = EntityName::Get((BYTE*)CharactersClient + iVar9);
                             float* M = (float*)&CameraMatrix;
                         }
@@ -487,8 +485,8 @@ int Scene_CharSelect(void)
             fVar1 = (float)(iVar9 + 0xc4);
             local_70 = fVar1;
             // Arrow up (stat increment): tex 0x1a or 0x1b depending on hover
-            if ((((0x16a < MouseX) && (MouseX < 0x17f)) && ((int)fVar1 <= MouseY)) &&
-                ((MouseY < iVar9 + 0xd7) && (MouseLButton != '\0')))
+            if ((((0x16a < MouseX) && (MouseX < 0x17f)) && ((DWORD)(int)fVar1 <= MouseY)) &&
+                ((MouseY < (DWORD)(iVar9 + 0xd7)) && (MouseLButton != '\0')))
             {
                 GL_DrawTexture(0x1a, 363.0f, (float)(int)fVar1, 20.0f, 19.0f, 0.0f, 0.0f, 0.625f, 0.59375f, '\x01', '\x01');
             }
@@ -500,7 +498,7 @@ int Scene_CharSelect(void)
             }
             local_70 = fVar1;
             if (((0x17f < MouseX) && (MouseX < 0x194)) &&
-                (((int)fVar1 <= MouseY) && ((MouseY < iVar9 + 0xd7) && (MouseLButton != '\0'))))
+                (((DWORD)(int)fVar1 <= MouseY) && ((MouseY < (DWORD)(iVar9 + 0xd7)) && (MouseLButton != '\0'))))
             {
                 GL_DrawTexture(0x1b, 384.0f, (float)(int)fVar1, 20.0f, 19.0f, 0.0f, 0.0f, 0.625f, 0.59375f, '\x01', '\x01');
             }
@@ -515,14 +513,14 @@ int Scene_CharSelect(void)
             GL_SetBlendSrcOver('\x01');
             fVar1 = (float)(iVar9 + 0xd7);
             // Arrow down (stat decrement): tex 0x1c or 0x1d
-            if ((((0x16a < MouseX) && (MouseX < 0x17f)) && ((int)fVar1 <= MouseY)) &&
-                ((MouseY < iVar9 + 0xe9) && (MouseLButton != '\0')))
+            if ((((0x16a < MouseX) && (MouseX < 0x17f)) && ((DWORD)(int)fVar1 <= MouseY)) &&
+                ((MouseY < (DWORD)(iVar9 + 0xe9)) && (MouseLButton != '\0')))
             {
                 local_70 = fVar1;
                 GL_DrawTexture(0x1c, 363.0f, (float)(int)fVar1, 20.0f, 18.0f, 0.0f, 0.0f, 0.625f, 0.5625f, '\x01', '\x01');
             }
             if (((0x17f < MouseX) && (MouseX < 0x194)) &&
-                (((int)fVar1 <= MouseY) && ((MouseY < iVar9 + 0xe9) && (MouseLButton != '\0'))))
+                (((DWORD)(int)fVar1 <= MouseY) && ((MouseY < (DWORD)(iVar9 + 0xe9)) && (MouseLButton != '\0'))))
             {
                 local_70 = fVar1;
                 GL_DrawTexture(0x1d, 384.0f, (float)(int)fVar1, 20.0f, 18.0f, 0.0f, 0.0f, 0.625f, 0.5625f, '\x01', '\x01');
@@ -530,15 +528,15 @@ int Scene_CharSelect(void)
 
             // OK button (tex 0x18/0x19)
             fVar1 = (float)(iVar9 + 0x15d);
-            if ((((0xea < MouseX) && (MouseX < 0x133)) && ((int)fVar1 <= MouseY)) &&
-                (MouseY < iVar9 + 0x172))
+            if ((((0xea < MouseX) && (MouseX < 0x133)) && ((DWORD)(int)fVar1 <= MouseY)) &&
+                (MouseY < (DWORD)(iVar9 + 0x172)))
             {
                 local_70 = fVar1;
                 GL_DrawTexture(0x18, 235.0f, (float)(int)fVar1, 72.0f, 21.0f, 0.0f, 0.0f, 0.5625f, 0.65625f, '\x01', '\x01');
             }
             local_70 = fVar1;
             if (((0x14e < MouseX) && (MouseX < 0x197)) &&
-                (((int)fVar1 <= MouseY) && (MouseY < iVar9 + 0x172)))
+                (((DWORD)(int)fVar1 <= MouseY) && (MouseY < (DWORD)(iVar9 + 0x172))))
             {
                 GL_DrawTexture(0x19, 335.0f, (float)(int)fVar1, 72.0f, 21.0f, 0.0f, 0.0f, 0.5625f, 0.65625f, '\x01', '\x01');
             }
@@ -622,7 +620,7 @@ int Scene_CharSelect(void)
             // Como el original, el hover-text "NEW CHARACTER" (sprite 0x11) sólo se muestra
             // si queda algún slot libre (`bVar10`, el mismo gate del botón base 0x10).
             if (bVar10 && ((0x11d < MouseX) && (MouseX < 0x164)) &&
-                (((int)local_70 <= MouseY) && (MouseY < iVar9 + 100)))
+                (((DWORD)(int)local_70 <= MouseY) && (MouseY < (DWORD)(iVar9 + 100))))
             {
                 GL_DrawTexture(0x11, 286.0f, (float)(int)local_70, 70.0f, 25.0f, 0.0f, 0.0f, 0.546875f, 0.78125f, '\x01', '\x01');
             }
@@ -637,8 +635,8 @@ int Scene_CharSelect(void)
             // DESVIACION (Fase 4, pantalla ancha): los brazos DELETE y OK se pegan
             // al marco, que va en los bordes de la ventana (s unidades de más).
             const int s = gWindow.GetRightShift();
-            fVar1 = DAT_005616a8;
-            local_70 = DAT_005616a8;
+            fVar1 = (float)DAT_005616a8;
+            local_70 = (float)DAT_005616a8;
             GL_DrawTexture(0x12, (float)((int)DAT_005616a8 - s), 116.0f, 205.0f, 88.0f, 0.0f, 0.0f, 0.80078125f, 0.6875f, '\x01', '\x01');
             local_70 = (float)((int)fVar1 + 0x80 - s);
             if ((((!bVar10) && ((int)local_70 <= (int)MouseX)) && ((int)MouseX < (int)fVar1 + 0xc6 - s)) &&

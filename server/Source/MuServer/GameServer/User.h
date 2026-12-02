@@ -340,10 +340,12 @@ struct OBJECTSTRUCT
 	struct PER_SOCKET_CONTEXT* PerSocketContext;
 	SOCKET Socket;
 	char IpAddr[16];
+	// Entró por el puerto web (Common/WebGateway.h): cliente en el navegador.
+	bool WebClient;
 	char HardwareID[36];
 	BYTE CatalogCacheCount; // secciones del catálogo que el cliente tiene en caché (F1:06)
-	BYTE CatalogCacheSub[16];
-	BYTE CatalogCacheHash[16][8];
+	BYTE CatalogCacheSub[32];     // CATALOG_CACHE_MAX (ContentCatalog.h)
+	BYTE CatalogCacheHash[32][8];
 	BYTE ClassCode;
 	BYTE ClassFlag;
 	DWORD AutoSaveTime;
@@ -497,6 +499,7 @@ struct OBJECTSTRUCT
 	CSkill* Skill;
 	WORD MultiSkillIndex;
 	WORD MultiSkillCount;
+	DWORD MultiSkillTime;
 	BYTE CharSet[11];
 	BYTE Resistance[MAX_RESISTANCE_TYPE];
 	BYTE AddResistance[MAX_RESISTANCE_TYPE];
@@ -552,6 +555,8 @@ struct OBJECTSTRUCT
 	DWORD* HackPacketCount;
 	DWORD PacketRateTime; // inicio de la ventana de un segundo (CheckPacketRate)
 	DWORD PacketRateCount; // paquetes recibidos en esa ventana
+	DWORD ClockServerStart; // CheckClockHack: comienzo de la medición en el server (0 = sin empezar)
+	DWORD ClockClientStart; // y el reloj del cliente en ese momento
 	int WarehouseNumber;
 	int AccountLevel;
 	char AccountExpireDate[20];

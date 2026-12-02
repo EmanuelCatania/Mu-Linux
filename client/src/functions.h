@@ -113,7 +113,6 @@ void  __cdecl GetCheckSum(int, int, int, int); // IDA: GetCheckSum (0x00412DE0)
 void  __cdecl Packet_EncryptByte(void *a, void *b); // IDA: Packet_EncryptByte (0x00423710)
 void  __cdecl Packet_EncryptDword(void* node, void* key); // IDA: Packet_EncryptDword (0x00423760)
 void  __cdecl CreateSocket(const char* ip, unsigned int port); // IDA: CreateSocket (0x00423920)
-void  __cdecl Buffer_XorKey3(int, int);
 int   __cdecl FindGuildName(char *Name); // IDA: FUN_00423c80 (0x00423C80)
 void  __cdecl GuildWar_UpdateEntityRelation(uintptr_t, int, int, int); // IDA: FUN_00423CE0 (0x00423CE0)
 void  __cdecl ReceiveServerList(int, int, int); // IDA: ReceiveServerList (0x00423E10)
@@ -440,6 +439,16 @@ char  __cdecl Combat_CheckArrowRequirement(void);                               
 void  __cdecl Action(intptr_t c, intptr_t o);
 unsigned int __cdecl CheckAttack(void); // IDA: CheckAttack (0x00483160)
 void  __cdecl Player_ProcessInput(void); // IDA: Player_InputTick
+// Mando / joystick táctil (Player_InputTick.cpp).  Objetivo elegido solo
+// mientras se sostiene atacar o skill (-1 = ninguno), y si alguno está sostenido.
+int   PadControls_Target(void);
+bool  PadControls_ActionHeld(void);
+// Interfaz táctil.  CursorHidden: se manejó con el joystick o el anillo y
+// todavía no se tocó el mundo (el cursor no se dibuja).  ConfirmPickup: levantar
+// un ítem de un panel pide dos toques seguidos sobre el mismo; el primero sólo
+// muestra su descripción (devuelve false y consume el click).
+bool  TouchControls_CursorHidden(void);
+bool  TouchControls_ConfirmPickup(const void* slot);
 void  __cdecl Mouse_UpdateHoverTargets(void);                                    // IDA: FUN_004b0310
 char  __cdecl SelectSkillByHotkey(int number);                              // SelectSkillByHotkey (0x4B0E80)
 void  __cdecl Chat_InputTick(void);
@@ -451,6 +460,10 @@ void  __cdecl RenderHelpWindow(void);
 unsigned int __cdecl Item_CalculateMaxDurability(void* item, ITEM_ATTRIBUTE* attr, int level); // IDA: 0x004C45C0
 int          __cdecl Item_CalculateValue(void* item, int sellMode);                    // IDA: FUN_0047C690
 unsigned int __cdecl Item_CalculateRepairCost(int Gold, int Durability, int MaxDurability, short Type, char* Text); // IDA: FUN_004C3EF0
+// Impuesto del baúl que manda el server (C1:F3:E3, HUD_Pass6.cpp).
+void WarehouseTax_Receive(const BYTE* msg, int size);
+void WarehouseTax_Reset();
+unsigned int __cdecl Item_CalculateRepairCostFor(const void* item, int Gold, int Durability, int MaxDurability, short Type, char* Text);   // con el valor del server
 // GetScreenWidth — declared above as int(void) GetLoginAnimTime
 void  __cdecl RenderMonsterName(int, int, int, int);
 void  __cdecl CloseInventoryRelatedWindows(void); // IDA: CloseInventoryRelatedWindows (0x004CBA60)
@@ -458,7 +471,6 @@ char  __cdecl Connection_Check(void *ctx, int p1, int p2);              // Conne
 // IDA sub_494520(texto, 1): valida/consume el buffer de texto; 0 = seguir.
 // Los dos únicos call sites (el tick de macros) pasan 2 args.
 DWORD __cdecl FUN_00494520(void *buf, char flag);
-char  __cdecl Chat_Validate(char *buf);                               // Chat_Validate — validate text buf; '\0'=ok
 void  __cdecl CheckChatText(char* text);                             // IDA: sub_497C70 (0x00497C70) gestos por texto del chat
 void  __cdecl SendRequestAction(BYTE actionType); // [C1][05][18][dir][tipo], inline en IDA
 char* __cdecl GetMapName(int iMap); // IDA: GetMapName (0x004EF120)
@@ -572,12 +584,6 @@ void  __cdecl Skill_LoadBMD(const char *path);                     // IDA: FUN_0
 void  __cdecl Gate_LoadTextData(const char *path);                 // IDA: FUN_0047A010
 void  __cdecl Gate_SaveBMD(const char *path);                      // IDA: FUN_0047A170
 void  __cdecl Gate_LoadBMD(const char *path);                      // IDA: FUN_0047A4D0
-void  __cdecl Filter_LoadTextFile(const char *path);                      // Filter_LoadData
-void  __cdecl Filter_SaveBMD(const char *path);                      // Filter_LoadBMD
-void  __cdecl OpenFilterFile(const char *path);                      // Filter_LoadBMD_Alt
-void  __cdecl FilterName_LoadData(const char *path);                      // FilterName_LoadData
-void  __cdecl FilterName_SaveBMD(const char *path);                      // FilterName_LoadBMD
-void  __cdecl OpenNameFilterFile(const char *path);                      // FilterName_LoadBMD_Alt
 void  __cdecl Dialog_LoadBMD(const char *path);                    // IDA: FUN_0047B020
 uint  __cdecl CSQuest_OpenQuestScript(BYTE* quest, const char *path); // IDA: 0x00401040
 void  __cdecl NPCName_LoadTextData(const char *path);              // IDA: FUN_0047D120
@@ -660,8 +666,6 @@ int   __cdecl OpenJPG(const char *path, int id,               // Texture_Load (O
 int   __cdecl OpenTGA(const char *path, int id,               // Texture_LoadTGA (TGA/OZT)
                             int w, int h, int flags, char mipmap);
 void  __cdecl UnloadImage(int id); // IDA: UnloadImage (0x0052A050)
-int   __cdecl CSimpleModulus_Encode(BYTE* dst, BYTE* src, int len); // IDA: FUN_0053CC30 (0x0053CC30)
-int   __cdecl CSimpleModulus_Decode(BYTE* dst, BYTE* src, int len, int unused); // IDA: FUN_0053CCA0 (0x0053CCA0)
 float10 __cdecl CIsin(void);  // GetTickCount-based time accumulator → float10
 
 // ── MSVC CRT stubs (obfuscation / anti-tamper wrappers) ───────────────────────
@@ -788,7 +792,7 @@ void  __cdecl crt_fprintf(void*, void*);  // fprintf-like helper
 // ── Sound helpers ─────────────────────────────────────────────────────────────
 
 // ── Net_PacketSession helpers ─────────────────────────────────────────────────
-void  __cdecl Inventory_DropDispatch(undefined4, uint);  // packet handler with ECX/EDX args
+void  __cdecl Inventory_DropDispatch(void);              // IDA: sub_4DF410 (0x004DF410)
 void  __cdecl GuildCreator_HitTest(void);
 void  __cdecl Party_MemberClickHandler(void);
 void  __cdecl CharacterInfo_HitTest(void);
@@ -963,14 +967,11 @@ void  __fastcall FUN_0040f690(void *This);                           // StreamBa
 void  __fastcall PacketCipher_Initialize(void *This);                // IDA: FUN_00406bd0
 void  __fastcall FUN_00405240_init(void *This);                      // ErrorReport_GlobalInit
 void  __fastcall Quest_FullInit(void *This);                           // Quest table init
-void  __fastcall LinkedList_InitSentinels(void *This);                           // Sound device init B
 
 // Destructor chains (virtual ~dtor pattern: call deinit, conditional delete)
-void  __fastcall HashWidget_Deinit(void *This);                           // HashWidget deinit
 void  __fastcall Locimp_dtor(void *This);                           // SoundWidgetB deinit
 void  __fastcall FUN_0040dba0(void *This);                           // DSBuffer deinit
 void  __fastcall FUN_0040eae0(void *This);                           // DSBufferB deinit
-void  __fastcall FUN_0040f540(void *This);                           // Stream deinit+release
 void  __fastcall FUN_0040f950(void *This);                           // StreamB deinit
 // void  __fastcall FUN_00412510(void *This);                           // GG module deinit — duplicate, correct DWORD* version
 // void  __fastcall FUN_00412610(void *This);                           // GG module2 deinit — duplicate, correct DWORD* version
@@ -1020,7 +1021,6 @@ void  __cdecl MoveBlurs(void);                                       // 0x0046c3
 // JPEG codec helpers
 
 // Misc internal
-int   __cdecl CSimpleModulus_GetByteOfBit(int param_1); // IDA: FUN_0053D170 (0x0053D170)
 
 // ── Batch 3 forward declarations ─────────────────────────────────────────────
 
@@ -1066,16 +1066,6 @@ void  __cdecl _strncpy(char *dst, char *src, int n);                 // strncpy 
 // crt_fwrite already declared above (line ~713) as fwrite-wrapper
 void  __cdecl crt_fflush(int *fp);                                 // fflush wrapper
 
-// BST / RB-tree operations
-void  __cdecl FUN_00411420(int *param_1);                            // BST recursive delete
-void  __fastcall FUN_004112b0(int *param_1);                         // BST iterator increment
-void  __fastcall FUN_00411870(int *param_1);                         // BST iterator decrement
-void  __fastcall FUN_004118d0(int param_1);                          // list clear all
-void  __fastcall FUN_004122c0(int param_1);                          // list trim excess
-void  __fastcall FUN_00410d90(int param_1);                          // list destroy + free sentinel
-
-// Hash cleanup (already have HashWidget_FreeBuckets as cdecl)
-void  __cdecl HashWidget_FreeBuckets(intptr_t param_1);                             // free hash buckets
 
 // ── Batch 5-7 forward declarations (codec marker read/write, setup) ──
 
@@ -1121,10 +1111,6 @@ void  __fastcall ShadowVolume_BuildGeometry(void* ecx, void* edx, intptr_t param
 
 // Batch 13 — GameGuard / Crypto / IAT thunks (0x0053CB86–0x005406F0)
 // IAT thunks (0x0053CB86..0x0053CBA4) resolved by linker — no declarations needed.
-unsigned int __cdecl SimpleModulus_DecryptBlock(void *self, unsigned short *param_1, int param_2); // Crypto decrypt block
-int   __stdcall CSimpleModulus_AddBits(void* param_1, unsigned int param_2, const void* param_3, unsigned int param_4, int param_5); // IDA: FUN_0053CF90 (0x0053CF90)
-void  __stdcall CSimpleModulus_Shift(unsigned char *param_1, int param_2, int param_3); // IDA: FUN_0053D0D0 (0x0053D0D0)
-int   __cdecl CSimpleModulus_LoadKey(void *self, const char *filename, short magic, int k0, int k1, int k2, int k3); // IDA: FUN_0053D1C0 (0x0053D1C0)
 // PreInitNPGameMon — declarada arriba (PreInitNPGameMon)
 void  __fastcall FUN_0053d620(DWORD param_1);                           // GameGuard cleanup
 int   __cdecl FUN_0053d7d0(void *self, char *param_1);               // GameGuard: InitNPGameMon(hWnd) —
@@ -1149,7 +1135,6 @@ int   __fastcall FUN_005406f0(int param_1);                             // GG pi
 // Batch 15 — Font/Text rendering, BST cache, ListBox, KillGLWindow, GenerateCheckSum, DestroyWindow
 void  __cdecl Font_RenderTextToTexture(void *self, unsigned char *param_1, int param_2, LONG param_3, int param_4); // Font_RenderText (GL texture)
 void  __cdecl Font_SetColorCode(void *self, int param_1, unsigned char param_2);  // Font_SetColorCode
-void  __cdecl Font_ParseColorMarkup(void *self, char *param_1);               // Font_ParseColorMarkup
 void  __cdecl Font_BuildColorBitmap(void *self, DWORD *param_1, int param_2, int param_3, int param_4); // Font_BuildColorBitmap
 int   __cdecl Font_CacheLookupAndRender(void *self, unsigned char *param_1, int param_2, int param_3, float param_4); // Font_CacheLookupAndRender
 void  __stdcall  Font_RenderCachedBitmap(int param_1, int param_2, int param_3, int param_4); // Font_RenderCachedBitmap
@@ -1275,7 +1260,7 @@ void  __cdecl Characters_SetActionAll(int Action);                              
 void  __cdecl FUN_00433830(void);                                        // 0x00433830 — InitPartyList
 
 // Batch 20 — forward declarations for implemented stubs
-void  __cdecl RenderText(int x, int y, char *text, int p1, int p2, void *p3); // Text render
+void  __cdecl RenderText(int x, int y, const char *text, int p1, int p2, void *p3); // Text render
 
 // Batch 20 — OpenNpc, MoveCamera, RenderEquipment3D, RenderItems3D, LookAtTarget
 void  __cdecl OpenTexture(int id, void *path, int flags, bool param);   // 0x00505C80

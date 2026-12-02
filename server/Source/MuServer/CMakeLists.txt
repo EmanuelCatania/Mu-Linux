@@ -30,6 +30,10 @@ endforeach()
 target_sources(ConnectServer PRIVATE Common/IpManager.cpp)
 target_sources(GameServer PRIVATE Common/IpManager.cpp)
 
+# Clientes web: puerto interno para mu-web (Common/WebGateway.h).
+target_sources(ConnectServer PRIVATE Common/WebGateway.cpp)
+target_sources(GameServer PRIVATE Common/WebGateway.cpp)
+
 # Índice de los GameServer conectados (gServerManager).
 target_sources(JoinServer PRIVATE Common/ServerIndex.cpp)
 target_sources(DataServer PRIVATE Common/ServerIndex.cpp)
@@ -99,7 +103,7 @@ target_link_libraries(DataServer PRIVATE MuTextDLL)
 # Datos por carpeta de mapa y por evento (Fase 5): spawns e invasiones en TOML.
 # Lo usan el GameServer y la herramienta mu-data (importar desde los .txt/.dat
 # y comparar).
-add_library(MuData STATIC Common/MapSpawns.cpp Common/EventInvasions.cpp Common/MapInfo.cpp Common/ItemDrops.cpp Common/MapGates.cpp Common/MapZones.cpp Common/ItemExtras.cpp)
+add_library(MuData STATIC Common/MapSpawns.cpp Common/EventInvasions.cpp Common/MapInfo.cpp Common/ItemDrops.cpp Common/MapGates.cpp Common/MapZones.cpp Common/ItemExtras.cpp Common/ChaosRecipes.cpp)
 target_include_directories(MuData PUBLIC Common)
 target_compile_features(MuData PUBLIC cxx_std_17)
 if(MSVC)
@@ -115,6 +119,28 @@ else()
   set_target_properties(mu-data PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(MINGW)
     target_link_options(mu-data PRIVATE -static)
+  endif()
+endif()
+
+# MU-Guard (Fase 5, doc-port/diseno-seguridad-fase5.md): mu-guard, el anuncio
+# en el ConnectServer y el ticket en el login del GameServer.  Con OFF no se
+# compila nada de eso y el server se comporta como antes.  mu-guard y la parte
+# del GameServer son sólo Linux, como mu-trace.
+option(MU_GUARD "MU-Guard: mu-guard y la verificacion del ticket en el login" ON)
+if(MU_GUARD)
+  target_sources(ConnectServer PRIVATE Common/GuardConfig.cpp)
+  target_compile_definitions(ConnectServer PRIVATE MU_GUARD)
+  if(NOT WIN32)
+    target_sources(GameServer PRIVATE Common/GuardConfig.cpp)
+    target_compile_definitions(GameServer PRIVATE MU_GUARD)
+    add_executable(mu-guard MuGuard/mu-guard.cpp MuGuard/GuardStore.cpp Common/GuardBuild.cpp Common/GuardConfig.cpp Common/SecureChannel.cpp
+      Common/ServerIdentity.cpp Common/monocypher/monocypher.c)
+    # MuGuard primero: Common/ServerIdentity.cpp toma de ahí su stdafx.h.
+    target_include_directories(mu-guard PRIVATE MuGuard Common)
+    target_compile_features(mu-guard PRIVATE cxx_std_17)
+    # Avisos y bans (paso 5) en la base del server.
+    mu_link_mysql(mu-guard)
+    set_target_properties(mu-guard PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   endif()
 endif()
 

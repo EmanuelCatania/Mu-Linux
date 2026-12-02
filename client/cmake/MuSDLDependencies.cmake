@@ -1,23 +1,19 @@
 # Versiones aprobadas; no se busca SDL3/miniaudio instalados en el sistema.
 include(FetchContent)
-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL_STATIC ON CACHE BOOL "" FORCE)
-set(SDL_TESTS OFF CACHE BOOL "" FORCE)
-set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(MU_WAYLAND REQUIRED wayland-client>=1.18 wayland-egl wayland-cursor egl xkbcommon>=0.5.0 libdecor-0)
-    set(SDL_WAYLAND ON CACHE BOOL "" FORCE)
-    set(SDL_X11 ON CACHE BOOL "" FORCE)
-endif()
-FetchContent_Declare(mu_sdl
-    URL https://github.com/libsdl-org/SDL/archive/7f3ae3d57459e59943a4ecfefc8f6277ec6bf540.tar.gz)
-FetchContent_MakeAvailable(mu_sdl)
+include(MuSDL3)
 set(MINIAUDIO_NO_EXTRA_NODES ON CACHE BOOL "" FORCE)
 FetchContent_Declare(mu_miniaudio
     URL https://github.com/mackron/miniaudio/archive/9634bedb5b5a2ca38c1ee7108a9358a4e233f14d.tar.gz)
 FetchContent_MakeAvailable(mu_miniaudio)
-# SDL enlaza la biblioteca miniaudio; Win32 conserva la implementación de CSound.
+if(EMSCRIPTEN)
+    # Navegador: el audio corre en un AudioWorklet, fuera del hilo del juego y
+    # con bloques de 128 muestras.  Sin esto miniaudio usa ScriptProcessorNode,
+    # que corre en el hilo principal con búferes de 1024 y el sonido llegaba
+    # tarde.  Lo necesitan la biblioteca y quien incluye miniaudio.h (cambia
+    # la estructura del dispositivo).
+    target_compile_definitions(miniaudio PUBLIC MA_ENABLE_AUDIO_WORKLETS)
+endif()
+# SDL enlaza la biblioteca miniaudio.
 set(MU_MINIAUDIO_INCLUDE_DIR "${mu_miniaudio_SOURCE_DIR}")
 
 # FreeType se construye desde fuentes, también en Linux -m32; sin SDL_ttf.
@@ -26,8 +22,13 @@ set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+# Savannah se cae seguido (2026-11-23: 504 y descargas colgadas); el de
+# SourceForge es el espejo oficial de FreeType y el hash es el mismo.  Sin
+# INACTIVITY_TIMEOUT una descarga colgada no pasa nunca a la siguiente URL.
 FetchContent_Declare(mu_freetype
     URL https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+        https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/freetype-2.14.1.tar.gz
+    INACTIVITY_TIMEOUT 60
     URL_HASH SHA256=174d9e53402e1bf9ec7277e22ec199ba3e55a6be2c0740cb18c0ee9850fc8c34)
 FetchContent_MakeAvailable(mu_freetype)
 

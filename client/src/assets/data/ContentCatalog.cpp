@@ -5,6 +5,7 @@
 #include "net/NetText.h"
 #include "render/ResourceTables.h"
 #include "render/EquipmentVisuals.h"
+#include "render/MeshDraw.h"
 #include <algorithm>
 #include "platform/Text.h"
 #include "platform/ITimer.h"
@@ -13,6 +14,7 @@
 #include "game/item/ItemOptionTable.h"
 #include "ui/MoveList.h"
 #include "game/core/MapManager.h"
+#include "app/config/UserSettings.h"
 #include "assets/text/ClientText.h"
 #include <array>
 #include "app/util/Sha256.h"
@@ -70,7 +72,70 @@ constexpr int SKILL_DATA = 0x20;                // después del nombre
 BYTE s_VanillaSkillData[MAX_CATALOG_SKILL][SKILL_RECORD - SKILL_DATA];
 bool s_HasVanillaSkillData = false;
 bool s_HasSkills = false;
+int s_SkillDamage[MAX_CATALOG_SKILL];           // -1 = sin dato del server
+bool s_SkillDamageInit = false;
+
+void ClearSkillDamage()
+{
+    for (int& damage : s_SkillDamage) damage = -1;
+    s_SkillDamageInit = true;
+}
 PendingSection s_PendingSkills;
+
+// Quests (F3/E4).  quest.bmd: 200 registros de 0x248 bytes desde g_csQuest + 8.
+constexpr int MAX_CATALOG_QUEST = 200;
+constexpr int QUEST_RECORD = 0x248;
+constexpr int QUEST_MAX_ENTRIES = 16;      // +0x26 + 18 * i, antes de las condiciones
+constexpr int QUEST_MAX_CONDITIONS = 15;   // +0x14C + 16 * k, dentro del registro
+PendingSection s_PendingQuests;
+std::vector<BYTE> s_VanillaQuests;          // quest.bmd, para volver a él en Clear()
+bool s_HasQuests = false;
+
+BYTE* QuestTable()
+{
+    return g_csQuest ? (BYTE*)g_csQuest + 8 : nullptr;
+}
+
+// Condiciones del registro (16 bytes desde +0x14C; CSQuest::CheckRequestCondition):
+// -3 grupo de clases (0xFF = todas), +0 nivel mínimo, +2 nivel máximo, +4 zen,
+// +8 diálogo de rechazo.  El zen se pisa en todas; el nivel sólo en las de
+// todas las clases: las de un grupo cierran la quest a una clase (nivel 10000).
+void ApplyQuestRequirements(BYTE* quest, const Proto::CATALOG_QUEST& row)
+{
+    const int conditions = (std::min)((int)*(const short*)(quest + 2), QUEST_MAX_CONDITIONS);
+    for (int k = 0; k < conditions; ++k) {
+        BYTE* const cond = quest + 0x14C + 16 * k;
+        std::uint32_t money;
+        memcpy(&money, cond + 4, sizeof(money));
+        if (money != 0) memcpy(cond + 4, &row.Money, sizeof(row.Money));
+        if (cond[-3] != 0xFF) continue;
+        std::uint16_t level;
+        memcpy(&level, cond, sizeof(level));
+        if (level != 0) memcpy(cond, &row.MinLevel, sizeof(row.MinLevel));
+        memcpy(&level, cond + 2, sizeof(level));
+        if (level != 0) memcpy(cond + 2, &row.MaxLevel, sizeof(row.MaxLevel));
+    }
+}
+
+// Entradas del registro (18 bytes desde +0x26; sub_403150): +1 pide un item,
+// +2 sección, +3 índice, +4 cantidad, +6..+9 clases (0 DW .. 3 MG).  El item
+// del server va en la primera entrada de item de una de sus clases.
+void ApplyQuestItem(BYTE* quest, const Proto::CATALOG_QUEST& row)
+{
+    if (row.Item / 32 > 255) return;
+    const int entries = (std::min)((int)*(const short*)quest, QUEST_MAX_ENTRIES);
+    for (int i = 0; i < entries; ++i) {
+        BYTE* const e = quest + 0x26 + 18 * i;
+        if (e[1] != 1) continue;
+        for (int c = 0; c < 4; ++c) {
+            if (e[6 + c] == 0 || (row.ClassMask & (1 << c)) == 0) continue;
+            e[2] = (BYTE)(row.Item / 32);
+            e[3] = (BYTE)(row.Item % 32);
+            e[4] = (BYTE)(std::min)((int)row.Count, 255);
+            break;
+        }
+    }
+}
 PendingSection s_PendingMapMusic;
 PendingSection s_PendingItemStacks;
 PendingSection s_PendingItemValues;
@@ -85,6 +150,12 @@ PendingSection s_PendingMoveList;
 constexpr int MAX_SKILL_NAME = 64;            // SkillAttribute: 64 entradas x 40
 constexpr int SKILL_NAME_SIZE = 32;
 char s_VanillaSkillNames[MAX_SKILL_NAME][SKILL_NAME_SIZE];
+// Filas de GlobalText (Text.bmd) que reemplazó el server, con su texto original.
+std::map<int, std::string> s_VanillaGlobalText;
+// Nombres del server que no entran en las tablas del 0.97k (Name[30] del item y
+// los 32 bytes del skill); la tabla queda con el nombre cortado para el resto.
+std::map<int, std::string> s_LongItemNames;
+std::map<int, std::string> s_LongSkillNames;
 bool s_HasVanillaSkillNames = false;
 char s_MonsterTexts[512][64];                 // índice de monstruo -> nombre
 std::map<int, std::vector<Proto::CATALOG_TOOLTIP>> s_Tooltips;   // item -> líneas
@@ -308,7 +379,7 @@ SectionHash HashOf(std::uint16_t recordSize, const std::vector<BYTE>& records)
     return hash;
 }
 
-const BYTE kCachedSections[] = { 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE };
+const BYTE kCachedSections[] = { 0xE4, 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE };
 std::string s_CacheDir;                   // "Cache/<ip>_<puerto>", vacío = sin caché
 std::map<int, SectionHash> s_SyncHash;    // hash de cada sección del último F3:F6
 
@@ -394,6 +465,7 @@ PendingSection* PendingFor(BYTE subh)
         case 0xEF: return &s_PendingTooltips;
         case 0xF3: return &s_PendingGates;
         case 0xF4: return &s_PendingSkills;
+        case 0xE4: return &s_PendingQuests;
         case 0xF5: return &s_PendingMoveList;
         case 0xF7: return &s_PendingMapMusic;
         case 0xF8: return &s_PendingItemStacks;
@@ -605,6 +677,8 @@ void CContentCatalog::ApplySkills()
         s_HasVanillaSkillData = true;
     }
     const int skillSize = s_PendingSkills.recordSize;
+    ClearSkillDamage();
+    const bool hasDamage = skillSize >= (int)(offsetof(Proto::CATALOG_SKILL, Damage) + sizeof(std::uint16_t));
     int count = 0;
     for (size_t off = 0; skillSize > 0 && off + skillSize <= s_PendingSkills.records.size(); off += skillSize) {
         Proto::CATALOG_SKILL row = {};
@@ -617,11 +691,50 @@ void CContentCatalog::ApplySkills()
         memcpy(entry + 0x22, &row.Mana, sizeof(row.Mana));
         memcpy(entry + 0x24, &row.BP, sizeof(row.BP));
         entry[0x26] = row.Range;
+        if (hasDamage) {
+            s_SkillDamage[row.Index] = row.Damage;
+            entry[0x21] = (BYTE)(std::min)((int)row.Damage, 255);
+        }
         ++count;
     }
     s_HasSkills = true;
     s_PendingSkills = PendingSection();
     Log("ContentCatalog: %d skills", count);
+}
+
+void CContentCatalog::ReceiveQuests(const BYTE* msg, int size)
+{
+    if (ReceiveSection(s_PendingQuests, 0xE4, msg, size)) ApplyQuests();
+}
+
+void CContentCatalog::ApplyQuests()
+{
+    if (!SectionComplete(s_PendingQuests)) return;
+    BYTE* const table = QuestTable();
+    if (!table) {
+        Log("ContentCatalog: quests del server sin quest.bmd cargado, se ignoran");
+        s_PendingQuests = PendingSection();
+        return;
+    }
+    const size_t bytes = (size_t)MAX_CATALOG_QUEST * QUEST_RECORD;
+    // El server manda todas las quests juntas: se parte siempre de quest.bmd.
+    if (s_VanillaQuests.empty()) s_VanillaQuests.assign(table, table + bytes);
+    else memcpy(table, s_VanillaQuests.data(), bytes);
+    const int rowSize = s_PendingQuests.recordSize;
+    int count = 0;
+    for (size_t off = 0; rowSize > 0 && off + rowSize <= s_PendingQuests.records.size(); off += rowSize) {
+        Proto::CATALOG_QUEST row = {};
+        memcpy(&row, &s_PendingQuests.records[off], (std::min)((int)sizeof(row), rowSize));
+        if (row.Quest >= MAX_CATALOG_QUEST) continue;
+        BYTE* const quest = table + row.Quest * QUEST_RECORD;
+        if (row.Kind == 0) ApplyQuestRequirements(quest, row);
+        else if (row.Kind == 1) ApplyQuestItem(quest, row);
+        else continue;
+        ++count;
+    }
+    s_HasQuests = true;
+    s_PendingQuests = PendingSection();
+    Log("ContentCatalog: %d filas de quests", count);
 }
 
 std::string CContentCatalog::CacheId(const char* ip, unsigned int port)
@@ -647,28 +760,50 @@ void CContentCatalog::SetServer(const char* ip, unsigned int port)
     Platform::ContentLayers::SetServer(id);
 }
 
+// El F1/06 sale como C3 (HackPacketCheck: F1 con Encrypt = 1).  En el protocolo
+// 15 el C3 lleva el paquete en claro más el serial, con el tamaño en un solo
+// byte: entra hasta 20 secciones.  Si no entra va como C4, con la misma lista en
+// formato C2.
+constexpr int CacheListC3Size(int entries)
+{
+    return Proto::CATALOG_CACHE_LIST_OFFSET + entries * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) + 1;
+}
+
 void CContentCatalog::SendCacheList()
 {
-    BYTE pkt[8 + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
+    BYTE pkt[Proto::CATALOG_CACHE_LIST_OFFSET + Proto::CATALOG_CACHE_MAX * sizeof(Proto::CATALOG_CACHE_ENTRY)] = {};
     int count = 0;
     for (BYTE subh : kCachedSections) {
+        if (count >= Proto::CATALOG_CACHE_MAX) break;
         CacheFileHead head;
         std::vector<BYTE> records;
         if (!CacheRead(subh, head, records)) continue;
         Proto::CATALOG_CACHE_ENTRY entry = {};
         entry.subh = subh;
         memcpy(entry.hash, head.Hash, sizeof(entry.hash));
-        memcpy(pkt + 8 + count * sizeof(entry), &entry, sizeof(entry));
+        memcpy(pkt + Proto::CATALOG_CACHE_LIST_OFFSET + count * sizeof(entry), &entry, sizeof(entry));
         ++count;
     }
     if (count == 0) return;
-    pkt[0] = 0xC1;
-    pkt[1] = (BYTE)(8 + count * sizeof(Proto::CATALOG_CACHE_ENTRY));
-    pkt[2] = 0xF1;
-    pkt[3] = 0x06;
-    pkt[4] = (BYTE)count;
-    gNetwork.Send(pkt, pkt[1]);
-    Log("ContentCatalog: F1/06 con %d secciones en caché (%s)", count, s_CacheDir.c_str());
+    const int size = Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY);
+    if (CacheListC3Size(count) <= 0xFF) {
+        pkt[0] = 0xC1;
+        pkt[1] = (BYTE)size;
+        pkt[2] = 0xF1;
+        pkt[3] = 0x06;
+        pkt[4] = (BYTE)count;
+        gNetwork.Send(pkt, size);
+    } else {
+        pkt[0] = 0xC2;
+        pkt[1] = (BYTE)(size >> 8);
+        pkt[2] = (BYTE)size;
+        pkt[3] = 0xF1;
+        pkt[4] = 0x06;
+        pkt[5] = (BYTE)count;
+        gNetwork.SendFrameC4(pkt, size);
+    }
+    Log("ContentCatalog: F1/06 con %d secciones en caché, %s (%s)", count,
+        CacheListC3Size(count) <= 0xFF ? "C3" : "C4", s_CacheDir.c_str());
 }
 
 namespace {
@@ -726,9 +861,11 @@ void CContentCatalog::ReceiveSignature(const BYTE* msg, int size)
 void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
 {
     s_SyncHash.clear();
-    if (size < 8) return;
-    int count = msg[4];
-    if (count > Proto::CATALOG_CACHE_MAX || 8 + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
+    if (size < Proto::CATALOG_CACHE_LIST_OFFSET) return;
+    // C1: [C1][size][F3][F6][count]...   C2: [C2][hi][lo][F3][F6][count]...
+    const int count = (msg[0] == 0xC2) ? msg[5] : msg[4];
+    if (count > Proto::CATALOG_CACHE_MAX ||
+        Proto::CATALOG_CACHE_LIST_OFFSET + count * (int)sizeof(Proto::CATALOG_CACHE_ENTRY) > size) return;
     const bool trusted = ManifestIsTrusted(msg, count);
     s_HasSignature = false;
     if (!trusted) {
@@ -765,6 +902,7 @@ void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
         section->total = 1;
         if (entry.subh == 0xF3) ApplyGates();
         if (entry.subh == 0xF4) ApplySkills();
+        if (entry.subh == 0xE4) ApplyQuests();
         if (entry.subh == 0xF7) ApplyMapMusic();
         if (entry.subh == 0xF5) ApplyMoveList();
         if (entry.subh == 0xF8) ApplyItemStacks();
@@ -793,9 +931,66 @@ void CContentCatalog::ReceiveTexts(const BYTE* msg, int size)
 namespace {
 char* SkillName(char* table, int index) { return table + index * 0x28; }
 
+// Un texto del server saneado entero, sin el corte de las tablas del binario.
+std::string LongName(const std::string& text)
+{
+    std::vector<char> clean(text.size() + 1);
+    NetText::FromServer(clean.data(), clean.size(), text.data(), text.size());
+    return std::string(clean.data());
+}
+
+// Los %d, %s, ... de un formato de printf, en orden (%% no cuenta).
+std::vector<std::string> FormatSpecifiers(const char* text)
+{
+    std::vector<std::string> specs;
+    static const char flags[] = "-+ #0123456789.*hlLzjt";
+    for (const char* p = text; *p; ++p) {
+        if (*p != '%') continue;
+        if (p[1] == '%') { ++p; continue; }
+        const char* q = p + 1;
+        while (*q && strchr(flags, *q)) ++q;
+        if (*q) ++q;
+        specs.emplace_back(p, q);
+        p = q - 1;
+    }
+    return specs;
+}
+
+// Vuelve a las filas de GlobalText del Text.bmd.
+void RestoreGlobalText()
+{
+    for (const auto& row : s_VanillaGlobalText)
+        Platform::TextCopySecure(GlobalText[row.first], sizeof(GlobalText[row.first]), row.second.c_str(), sizeof(GlobalText[row.first]) - 1);
+    const bool changed = !s_VanillaGlobalText.empty();
+    s_VanillaGlobalText.clear();
+    if (changed) ComposeGlobalTextLabels();
+}
+
+// Reemplaza una fila de GlobalText.  Muchas filas son formatos de printf: la
+// traducción tiene que traer los mismos %d/%s, en el mismo orden, que la fila
+// del Text.bmd de este idioma, o el printf leería argumentos que no existen.
+bool ApplyGlobalText(int index, const std::string& text)
+{
+    if (index < 0 || index >= GLOBALTEXT_ROWS) return false;
+    char row[sizeof(GlobalText[0])];
+    NetText::FromServer(row, sizeof(row), text.data(), text.size());
+    if (row[0] == 0) return false;
+    const char* original = GlobalText[index];
+    const auto saved = s_VanillaGlobalText.find(index);
+    if (saved != s_VanillaGlobalText.end()) original = saved->second.c_str();
+    if (FormatSpecifiers(row) != FormatSpecifiers(original)) {
+        Log("ContentCatalog: GlobalText %d descartado (los %% no coinciden con el Text.bmd)", index);
+        return false;
+    }
+    if (saved == s_VanillaGlobalText.end()) s_VanillaGlobalText.emplace(index, GlobalText[index]);
+    Platform::TextCopySecure(GlobalText[index], sizeof(GlobalText[index]), row, sizeof(GlobalText[index]) - 1);
+    return true;
+}
+
 // Vuelve a los nombres de item.bmd / skill.bmd y aplica los textos recibidos.
 void ApplyTexts(ITEM_ATTRIBUTE* attr)
 {
+    RestoreGlobalText();
     if (!s_HasVanillaSkillNames) {
         for (int i = 0; i < MAX_SKILL_NAME; ++i)
             memcpy(s_VanillaSkillNames[i], SkillName(SkillAttribute.Raw, i), SKILL_NAME_SIZE);
@@ -810,37 +1005,66 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
         memcpy(attr[i].Name, vanilla[i].Name, sizeof(attr[i].Name));
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
     s_TooltipTexts.clear();
+    s_LongItemNames.clear();
+    s_LongSkillNames.clear();
 
     const int textSize = s_PendingTexts.recordSize;
     if (!SectionComplete(s_PendingTexts) || textSize <= 0) return;
     int applied = 0;
+    std::string longText;        // texto partido (CATALOG_TEXT_CONTINUED) que se está juntando
+    std::uint32_t longKey = 0;   // 0 = ninguno (las claves llevan el bit 0x80 de Table)
     for (size_t off = 0; off + textSize <= s_PendingTexts.records.size(); off += textSize) {
         Proto::CATALOG_TEXT row = {};
         memcpy(&row, &s_PendingTexts.records[off], (std::min)((int)sizeof(row), textSize));
+        const size_t used = strnlen(row.Text, sizeof(row.Text));
+        std::string text(row.Text, used);
+        if (row.Table & Proto::CATALOG_TEXT_CONTINUED) {
+            // Los registros de un texto partido van seguidos y comparten tabla e índice.
+            const std::uint32_t key = ((std::uint32_t)row.Table << 24) | ((std::uint32_t)row.Reserved << 16) | row.Index;
+            if (key != longKey) { longText.clear(); longKey = key; }
+            longText.append(row.Text, used);
+            if (used == sizeof(row.Text)) continue;   // sigue en el registro siguiente
+            text.swap(longText);
+            longText.clear();
+            longKey = 0;
+            row.Table &= (std::uint8_t)~Proto::CATALOG_TEXT_CONTINUED;
+        } else {
+            longText.clear();
+            longKey = 0;
+        }
         // Los campos de las tablas del binario son más cortos que el texto:
         // FromServer corta sin partir un grapheme cluster.
         switch (row.Table) {
         case Proto::CATALOG_TEXT_ITEM:
             if (row.Index >= ITEM_MAX_EX) continue;
-            NetText::FromServer(attr[row.Index].Name, sizeof(attr[row.Index].Name), row.Text, sizeof(row.Text));
+            NetText::FromServer(attr[row.Index].Name, sizeof(attr[row.Index].Name), text.data(), text.size());
+            if (text.size() >= sizeof(attr[row.Index].Name)) s_LongItemNames[row.Index] = LongName(text);
             break;
         case Proto::CATALOG_TEXT_MONSTER:
             if (row.Index >= 512) continue;
-            NetText::FromServer(s_MonsterTexts[row.Index], sizeof(s_MonsterTexts[row.Index]), row.Text, sizeof(row.Text));
+            NetText::FromServer(s_MonsterTexts[row.Index], sizeof(s_MonsterTexts[row.Index]), text.data(), text.size());
             break;
         case Proto::CATALOG_TEXT_SKILL:
             if (row.Index >= MAX_SKILL_NAME) continue;
-            NetText::FromServer(SkillName(SkillAttribute.Raw, row.Index), SKILL_NAME_SIZE, row.Text, sizeof(row.Text));
-            NetText::FromServer(SkillName((char*)DAT_07cf1ff8, row.Index), SKILL_NAME_SIZE, row.Text, sizeof(row.Text));
+            NetText::FromServer(SkillName(SkillAttribute.Raw, row.Index), SKILL_NAME_SIZE, text.data(), text.size());
+            NetText::FromServer(SkillName((char*)DAT_07cf1ff8, row.Index), SKILL_NAME_SIZE, text.data(), text.size());
+            if (text.size() >= SKILL_NAME_SIZE) s_LongSkillNames[row.Index] = LongName(text);
             break;
-        case Proto::CATALOG_TEXT_CLIENT:
-            if (!gClientText.SetServerText(row.Index, row.Text)) continue;
+        case Proto::CATALOG_TEXT_CLIENT: {
+            // Sin máximo: se guarda en un std::string.
+            std::vector<char> clean(text.size() + 1);
+            NetText::FromServer(clean.data(), clean.size(), text.data(), text.size());
+            if (!gClientText.SetServerText(row.Index, clean.data())) continue;
+            break;
+        }
+        case Proto::CATALOG_TEXT_GLOBAL:
+            if (!ApplyGlobalText(row.Index, text)) continue;
             break;
         case Proto::CATALOG_TEXT_TOOLTIP: {
             // Reemplaza el texto de esa línea del tooltip (el color y el orden son los del JSON).
             if (row.Index >= ITEM_MAX_EX || row.Reserved >= TOOLTIP_TEXT_LINES) continue;
             char line[sizeof(Proto::CATALOG_TOOLTIP::Text)];
-            NetText::FromServer(line, sizeof(line), row.Text, sizeof(row.Text));
+            NetText::FromServer(line, sizeof(line), text.data(), text.size());
             if (line[0] == 0) continue;
             s_TooltipTexts[row.Index * TOOLTIP_TEXT_LINES + row.Reserved] = line;
             break;
@@ -850,6 +1074,7 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
         }
         ++applied;
     }
+    if (!s_VanillaGlobalText.empty()) ComposeGlobalTextLabels();
     Log("ContentCatalog: %d textos traducidos", applied);
 }
 } // namespace
@@ -862,8 +1087,14 @@ void CContentCatalog::ReceiveEnd(const BYTE* msg, int size)
     const int items = SectionComplete(s_PendingItems) ? (int)(s_PendingItems.records.size() / s_PendingItems.recordSize) : -1;
     const int monsters = SectionComplete(s_PendingMonsters) ? (int)(s_PendingMonsters.records.size() / s_PendingMonsters.recordSize) : -1;
     if (items != end.itemCount || monsters != end.monsterCount || !SectionComplete(s_PendingFog)) {
-        Log("ContentCatalog: catálogo incompleto (items %d/%d, monstruos %d/%d); se sigue con item.bmd",
+        // 0.97.50: con item.bmd el cliente no coincide con el server (items y
+        // monstruos agregados, requisitos, precios): no se entra al juego.  Si
+        // faltó algo de la caché, el F3/F6 ya la borró y el próximo login la
+        // pide entera.
+        Log("ContentCatalog: catálogo incompleto (items %d/%d, monstruos %d/%d); se cierra",
             items, end.itemCount, monsters, end.monsterCount);
+        Platform::GetWindow().ShowError(gClientText.Get(ClientTextId::CatalogIncomplete), "Mu Online", true, true);
+        gWindow.RequestCloseApplication();
         return;
     }
     Publish();
@@ -891,6 +1122,8 @@ void CContentCatalog::Clear()
     s_PendingTooltips = PendingSection();
     s_Tooltips.clear();
     s_PendingTexts = PendingSection();
+    s_LongItemNames.clear();
+    s_LongSkillNames.clear();
     s_SyncHash.clear();
     s_PendingGates = PendingSection();
     if (s_HasGates && s_HasVanillaGates && GateAttribute)
@@ -902,12 +1135,19 @@ void CContentCatalog::Clear()
             memcpy((BYTE*)SkillAttribute.Raw + i * SKILL_RECORD + SKILL_DATA, s_VanillaSkillData[i], sizeof(s_VanillaSkillData[i]));
     }
     s_HasSkills = false;
+    ClearSkillDamage();
+    s_PendingQuests = PendingSection();
+    if (s_HasQuests && !s_VanillaQuests.empty()) {
+        if (BYTE* const table = QuestTable()) memcpy(table, s_VanillaQuests.data(), s_VanillaQuests.size());
+    }
+    s_HasQuests = false;
     s_PendingMapMusic = PendingSection();
     s_PendingItemOptions = PendingSection();
     s_PendingCombatRates = PendingSection();
     s_HasCombatRates = false;
     gMapManager.ClearServerMusic();
     gClientText.ClearServerTexts();
+    RestoreGlobalText();
     s_TooltipTexts.clear();
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
     if (s_HasVanillaSkillNames) {
@@ -1165,6 +1405,18 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
     }
 
     ResourceTables::EnsureModels(std::size_t(slot)+1);
+    // Un slot fijo puede tener cargado el modelo vanilla del item.  AccessModel
+    // no lo libera: sus tablas quedaban huérfanas y sus texturas con una
+    // referencia que nadie devolvía.  Se libera como en el cambio de fondo del
+    // char-select (Scene_RefreshCharSelectBackdrop): primero las mallas
+    // residentes, que guardan punteros a la topología.
+    if (fixedSlot >= 0) {
+        BMD* previous = AsModel(Models) + slot;
+        if (previous->NumBones > 0) {
+            MeshDraw::Release();
+            BMD__Release(previous);
+        }
+    }
     char dir[128];
     Platform::TextFormatTruncated(dir, sizeof(dir), Platform::TruncateText, "Data\\%s", sub);
     AccessModel(slot, dir, name, -1);
@@ -1218,17 +1470,26 @@ int CContentCatalog::LoadTexture(const char* path)
     return slot;
 }
 
-void CContentCatalog::RunEquippedEffects(const void* c, int model, void* modelPtr) const
+namespace {
+// Cómo sale cada efecto según dónde está el item.
+enum class EffectPlace { Equipped, Ground, Inventory };
+}
+
+static void RunItemEffects(const std::map<int, std::vector<ItemEffect>>& effects, int itemType,
+                           EffectPlace place, const void* c, void* modelPtr, float gridScale)
 {
-    if (s_Effects.empty() || !modelPtr) return;
-    const int itemType = GetModelItemType(model);
-    if (itemType < 0) return;
-    std::map<int, std::vector<ItemEffect>>::const_iterator it = s_Effects.find(itemType);
-    if (it == s_Effects.end()) return;
+    if (itemType < 0 || !modelPtr) return;
+    std::map<int, std::vector<ItemEffect>>::const_iterator it = effects.find(itemType);
+    if (it == effects.end()) return;
+    const std::uint8_t on = (place == EffectPlace::Equipped) ? Proto::CATALOG_EFFECT_ON_EQUIPPED
+                          : (place == EffectPlace::Ground)   ? Proto::CATALOG_EFFECT_ON_GROUND
+                                                             : Proto::CATALOG_EFFECT_ON_INVENTORY;
+    if (place == EffectPlace::Inventory && gUserSettings.GetAntilag(ANTILAG_STATIC_EFFECTS)) return;
+    bool blendSet = false;
 
     for (const ItemEffect& effect : it->second) {
         const Proto::CATALOG_EFFECT& data = effect.Data;
-        if (!(data.On & Proto::CATALOG_EFFECT_ON_EQUIPPED)) continue;
+        if (!(data.On & on)) continue;
         const float pulse = (data.PulseSpeed != 0.0f) ? fabsf(sinf(WorldTime * data.PulseSpeed)) : 0.0f;
         const float scale = data.Scale + pulse * data.PulseScale;
         float light[3] = { data.Color[0] + pulse * data.PulseColor,
@@ -1240,12 +1501,42 @@ void CContentCatalog::RunEquippedEffects(const void* c, int model, void* modelPt
             float position[3];
             BMD_TransformPosition(modelPtr, (float*)(g_BoneScratch + data.Bones[b] * 0x30), offset, position, '\x01');
             if (data.Type == Proto::CATALOG_EFFECT_SPRITE) {
-                Equipment_AddSprite((unsigned short)effect.Bitmap, position, scale, light, (intptr_t)c, 0.0f, 0);
-            } else if (data.Type == Proto::CATALOG_EFFECT_PARTICLE) {
+                if (place == EffectPlace::Equipped) {
+                    Equipment_AddSprite((unsigned short)effect.Bitmap, position, scale, light, (intptr_t)c, 0.0f, 0);
+                } else if (place == EffectPlace::Ground) {
+                    CreateSprite((unsigned short)effect.Bitmap, position, scale, light, (intptr_t)c, 0.0f, 0);
+                } else {
+                    // Como RenderSprite (0x479670), pero en el momento: el pool
+                    // de sprites se dibuja después, con la cámara del mundo.
+                    if (!blendSet) { GL_SetBlendAdditive(); blendSet = true; }
+                    const char* bitmap = (const char*)&DAT_083a7cc0 + effect.Bitmap * TEXTURE_STRIDE;
+                    const float size = scale * gridScale;
+                    RenderSprite_0(effect.Bitmap, position, size * *(const float*)bitmap,
+                                   size * *(const float*)(bitmap + 4), light, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+                }
+            } else if (data.Type == Proto::CATALOG_EFFECT_PARTICLE && place != EffectPlace::Inventory) {
                 Particle_Spawn(data.Particle, position, (float*)((BYTE*)c + 28), light, data.SubType, scale, 0);
             }
         }
     }
+}
+
+void CContentCatalog::RunEquippedEffects(const void* c, int model, void* modelPtr) const
+{
+    if (s_Effects.empty()) return;
+    RunItemEffects(s_Effects, GetModelItemType(model), EffectPlace::Equipped, c, modelPtr, 1.0f);
+}
+
+void CContentCatalog::RunGroundEffects(const void* object, int model, void* modelPtr) const
+{
+    if (s_Effects.empty()) return;
+    RunItemEffects(s_Effects, GetModelItemType(model), EffectPlace::Ground, object, modelPtr, 1.0f);
+}
+
+void CContentCatalog::RunInventoryEffects(int model, void* modelPtr, float scale) const
+{
+    if (s_Effects.empty()) return;
+    RunItemEffects(s_Effects, GetModelItemType(model), EffectPlace::Inventory, nullptr, modelPtr, scale);
 }
 
 int CContentCatalog::GetItemSkill(int type) const
@@ -1298,6 +1589,41 @@ const CatalogItemPose* CContentCatalog::GetItemPose(int type) const
 {
     if (type < 0 || type >= ITEM_MAX_EX || !s_Items[type].HasPose) return nullptr;
     return &s_Items[type].Pose;
+}
+
+const char* CContentCatalog::GetLongItemName(int type) const
+{
+    const std::map<int, std::string>::const_iterator it = s_LongItemNames.find(type);
+    return it != s_LongItemNames.end() ? it->second.c_str() : nullptr;
+}
+
+const char* CContentCatalog::GetLongSkillName(int index) const
+{
+    const std::map<int, std::string>::const_iterator it = s_LongSkillNames.find(index);
+    return it != s_LongSkillNames.end() ? it->second.c_str() : nullptr;
+}
+
+int CContentCatalog::GetSkillDamage(int index) const
+{
+    if (!s_SkillDamageInit || index < 0 || index >= MAX_CATALOG_SKILL) return -1;
+    return s_SkillDamage[index];
+}
+
+const char* CContentCatalog::GetItemName(int type) const
+{
+    if (const char* name = GetLongItemName(type)) return name;
+    const ITEM_ATTRIBUTE* attr = Attributes();
+    if (!attr || type < 0 || type >= ITEM_MAX_EX) return "";
+    // Name[30] puede venir sin el 0 de un item.bmd ajeno.
+    return memchr(attr[type].Name, 0, sizeof(attr[type].Name)) ? attr[type].Name : "";
+}
+
+const char* CContentCatalog::GetSkillName(int index) const
+{
+    if (const char* name = GetLongSkillName(index)) return name;
+    if (index < 0 || index >= MAX_SKILL_NAME) return "";
+    const char* name = SkillName(SkillAttribute.Raw, index);
+    return memchr(name, 0, SKILL_NAME_SIZE) ? name : "";
 }
 
 char* CContentCatalog::GetMonsterText(int index) const

@@ -18,6 +18,7 @@
 #include "GameMaster.h"
 #include "Gate.h"
 #include "GoldenArcherBingo.h"
+#include "GuardLink.h"
 #include "Guild.h"
 #include "HackPacketCheck.h"
 #include "InvasionManager.h"
@@ -474,6 +475,8 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->MultiSkillCount = 0;
 
+	lpObj->MultiSkillTime = 0;
+
 	for (int n = 0; n < MAX_SKILL_LIST; n++)
 	{
 		lpObj->Skill[n].Clear();
@@ -669,6 +672,10 @@ void gObjClearPlayerOption(LPOBJ lpObj)
 	lpObj->PacketRateTime = 0;
 
 	lpObj->PacketRateCount = 0;
+
+	lpObj->ClockServerStart = 0;
+
+	lpObj->ClockClientStart = 0;
 }
 
 void gObjClearSpecialOption(LPOBJ lpObj)
@@ -989,6 +996,10 @@ short gObjDel(int aIndex)
 
 	if (lpObj->Type == OBJECT_USER)
 	{
+#if defined(MU_GUARD) && !defined(_WIN32)
+		gGuardLink.Unbind(aIndex);
+#endif
+
 		gObjectManager.CharacterGameClose(aIndex);
 
 		GJDisconnectAccountSend(aIndex, lpObj->Account, lpObj->IpAddr);

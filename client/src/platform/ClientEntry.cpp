@@ -38,7 +38,10 @@
 #include "platform/ISocket.h"
 #include "platform/ITimer.h"
 #include "platform/IFileSystem.h"
+#include "assets/data/ContentStore.h"
 #include "platform/ContentLayers.h"
+#include "platform/RunningLock.h"
+#include "net/ContentSync.h"
 #include "game/item/ItemDefines.h"
 #include "resource.h"
 #ifdef _WIN32
@@ -46,12 +49,20 @@
 #else
 #include "platform/SDL3/SDLPlatform.h"
 #include "net/Ping.h"
+#ifdef __EMSCRIPTEN__
+#include "platform/Web/WebPage.h"
+#include <emscripten.h>
+#include <emscripten/console.h>
+#endif
 #include "game/core/FrameLimiter.h"
 #endif
 #include "net/HWID.h"
 #include "scenes/Scene.h"
 #include "audio/SoundManager.h"
 #include "app/config/UserSettings.h"
+#ifdef MU_GUARD
+#include "guard/Guardian.h"
+#endif
 #if defined(_DEBUG) && defined(_WIN32)
 #  define _CRTDBG_MAP_ALLOC
 #  include <crtdbg.h>
@@ -281,7 +292,6 @@ void GameGuard_TickCheck(void)
 // (DbgLog_Finish).  Si el cliente se cierra de golpe o crashea, queda.  En
 // Debug se conserva siempre.
 extern "C" void DbgLogPublic(const char* msg);
-extern "C" void CsmWatchdog(const char *tag);
 static char s_DbgLogPath[80] = {};
 static volatile LONG s_DbgLogHadError = 0;
 static volatile LONG s_DbgLogClosed = 0;   // después de DbgLog_Finish no se escribe más
@@ -300,7 +310,7 @@ static bool DbgLog_IsError(const char* text)
     for (; text[n] && n + 1 < sizeof(lower); ++n)
         lower[n] = (char)((text[n] >= 'A' && text[n] <= 'Z') ? text[n] + 32 : text[n]);
     lower[n] = 0;
-    static const char* const kWords[] = { "error", "fail", "no se pud", "invalid", "inv??lid",
+    static const char* const kWords[] = { "error", "fail", "no se pud", "invalid", "inválid",
                                           "crash", "corrupt", "not found", "no encontr", "abort",
                                           // Errores de WebGPU ("validación", "interno", "dispositivo
                                           // perdido") que no llevan ninguna de las palabras de arriba.
@@ -329,14 +339,32 @@ static void DbgLog(const char* msg)
     const char* safeMsg = msg ? msg : "(null)";
     DWORD t = Platform::GetTimer().Ticks();
 
-    // Sanitiza msg a ASCII printable: el debugger de VS intercepta WriteFile en
-    // debug.log y crashea si el contenido tiene caracteres no printables.
+    // Sanitiza msg a texto imprimible: el debugger de VS intercepta WriteFile en
+    // debug.log y crashea si el contenido tiene caracteres de control.  Las
+    // secuencias UTF-8 válidas (los acentos de los mensajes) pasan enteras; un
+    // byte suelto o un carácter de control queda como '?'.
     char sanitized[510];
     {
         int j = 0;
-        for (int i = 0; safeMsg[i] && j < (int)sizeof(sanitized) - 1; ++i) {
-            unsigned char c = (unsigned char)safeMsg[i];
-            sanitized[j++] = (c >= 0x20 && c < 0x7F) || c == '\t' ? c : '?';
+        for (int i = 0; safeMsg[i] && j < (int)sizeof(sanitized) - 1;) {
+            const unsigned char c = (unsigned char)safeMsg[i];
+            if ((c >= 0x20 && c < 0x7F) || c == '\t') {
+                sanitized[j++] = (char)c;
+                ++i;
+                continue;
+            }
+            const int len = c >= 0xC2 && c <= 0xDF ? 2 : c >= 0xE0 && c <= 0xEF ? 3 : c >= 0xF0 && c <= 0xF4 ? 4 : 0;
+            bool ok = len > 0 && j + len < (int)sizeof(sanitized);
+            for (int k = 1; ok && k < len; ++k) {
+                const unsigned char d = (unsigned char)safeMsg[i + k];
+                ok = d >= 0x80 && d <= 0xBF;
+            }
+            if (!ok) {
+                sanitized[j++] = '?';
+                ++i;
+                continue;
+            }
+            for (int k = 0; k < len; ++k) sanitized[j++] = safeMsg[i++];
         }
         sanitized[j] = 0;
     }
@@ -386,6 +414,9 @@ static void DbgLog(const char* msg)
         }();
         if (!log || std::fwrite(buf, 1, n, log) != static_cast<size_t>(n)) s_killed = 1;
         if (log) std::fflush(log);
+#ifdef __EMSCRIPTEN__
+        emscripten_out(buf);
+#endif
 #endif
     }
     s_inside = false;
@@ -483,7 +514,7 @@ void Client_ClosePortable() {
     for (int buffer = 0; buffer < 420; ++buffer) Sound_ReleaseBuffer(buffer);
     OpenGL_Release();
 }
-int main(int, char**)
+int main(int, [[maybe_unused]] char** argv)
 #endif
 {
 #ifndef _WIN32
@@ -525,8 +556,22 @@ int main(int, char**)
         return 1;
     }
     // Fase 5 (E2): capas de datos (Packs/, Content/) con el directorio ya fijado.
+    // Antes, el pack cifrado de los .toml (alias.toml sale de ahí).
+    ContentStore::Init();
+    DbgLogPublic(("ContentStore: " + ContentStore::Describe()).c_str());
     Platform::ContentLayers::Init();
     DbgLogPublic(Platform::ContentLayers::Describe().c_str());
+    ContentSync::CheckLauncherRevision();   // anota la revisión de lo que instaló el launcher
+
+    // DESVIACION (Fase 5, launcher): en vez del chequeo de instancia única del
+    // original (App_SingleInstanceCheck, más abajo), un lock compartido que dice
+    // "hay un cliente corriendo": el launcher no reemplaza archivos ni escribe
+    // Config.ini mientras esté tomado.  Varias instancias lo comparten.
+    {
+        const std::string cache = std::string(Platform::UserDir()) + "Cache";
+        Platform::GetFileSystem().EnsureDirectory(cache.c_str());
+        if (!RunningLock::Acquire(cache + "/running.lock")) DbgLogPublic("RunningLock: no se pudo tomar el lock");
+    }
 #if defined(_DEBUG) && defined(_WIN32)
     // DIAG: CRT debug heap con guard bytes. La corrupción se detecta en el
     // siguiente alloc/free que toque el bloque dañado — rápido sin O(n^2) de
@@ -572,19 +617,31 @@ int main(int, char**)
         }
     }
 
+#ifdef MU_GUARD
+    // MU-Guard (Fase 5): si el server lo tiene, este proceso pasa a ser el
+    // guardián y el juego corre en un hijo (guard/Guardian.h).  Antes de la
+    // ventana y del sonido: el guardián no los usa.
+    if (Guardian::IsGameRole()) {
+        Guardian::StartGameRole();
+    } else {
+#ifdef _WIN32
+        char** guardArgv = nullptr;
+#else
+        char** guardArgv = argv;
+#endif
+        int guardianExit = 0;
+        if (Guardian::Run(szServerIpAddress, g_ServerPort, guardArgv, &guardianExit)) return guardianExit;
+    }
+#endif
+
     // 7-8: single instance check
     // HWND hExisting = FindWindowA("Dialog", windowTitle);
     // if (hExisting): SendMessageA(hExisting, WM_CLOSE, 0, 0);
     // App_SingleInstanceCheck();
 
-    // 9: carga de claves CSimpleModulus — tiene que pasar ANTES de que se envíe
-    // el primer paquete. Sin estas claves, el cuerpo de cada paquete C3/C4 va
-    // encriptado con ceros, el server no lo puede desencriptar, y responde con
-    // FD_CLOSE (síntoma: diálogo vacío y vuelta al login).
-    extern BOOL __cdecl CSimpleModulus_LoadEncryptionKey(DWORD *self, const char *fn);
-    extern BOOL __cdecl CSimpleModulus_LoadDecryptionKey(DWORD *self, const char *fn);
-    BOOL okEnc = CSimpleModulus_LoadEncryptionKey(g_SimpleModulusCS, "Data\\Enc1.dat");
-    BOOL okDec = CSimpleModulus_LoadDecryptionKey(g_SimpleModulusSC, "Data\\Dec2.dat");
+    // 9: el original cargaba acá las claves de CSimpleModulus (Enc1.dat y
+    // Dec2.dat).  Desde el protocolo 15 no se usan: los C3/C4 van en claro dentro
+    // del canal cifrado.
 
     if (!Config_Load()) { DbgLog("Config_Load FAILED"); return 0; }
     StartDataPrefetch("Data");   // DESVIACION: precarga de Data/ (Core/DataPrefetch.cpp)
@@ -799,6 +856,18 @@ int main(int, char**)
             }
             // No hay mensajes pendientes: ejecutar frame
             Scene_Dispatch(gWindow.GetHdc());
+            // Campo de texto con foco: el cuadro de usuario y contraseña, o el
+            // chat / creación de personaje (InputEnable).  Abre el teclado de
+            // Steam en la Deck.
+            Platform::GetWindow().SetTextFieldActive(
+                (SceneFlag == 2 && LoginSubState == 2 && ErrorMessage == MESSAGE_NONE) ||
+                ((SceneFlag == 4 || SceneFlag == 5) && (InputEnable || TabInputEnable)));
+#ifdef __EMSCRIPTEN__
+            // Navegador: el bucle no puede quedarse con el hilo principal; se
+            // cede una vez por cuadro del navegador (eventos, red, presentación).
+            WebPage::Tick();
+            WebPage::WaitFrame();
+#endif
         }
     }
 
@@ -809,6 +878,9 @@ int main(int, char**)
     Platform::GetWindow().Shutdown();
     DbgLog_Finish();
     Platform::SessionLog::FinishAll();
+#ifdef __EMSCRIPTEN__
+    WebPage::Exited();   // la página vuelve al sitio en vez de quedar en negro
+#endif
 
 #ifdef _WIN32
     return (int)msg.wParam;

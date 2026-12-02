@@ -133,8 +133,6 @@ tests/InventoryValuePointer.py --generator Ninja
 tests/MessageRowsPointer.py --generator Ninja
 tests/LegacyTextPointer.py --generator Ninja
 tests/TrailPoolPointer.py --generator Ninja
-tests/ModulusBitsPointer.py --generator Ninja
-tests/ModulusBuffersPointer.py --generator Ninja
 tests/GridCellPointer.py --generator Ninja
 tests/LegacyEdgesPointer.py --generator Ninja
 tests/WaveMeshPointer.py --generator Ninja

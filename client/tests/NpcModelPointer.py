@@ -2,7 +2,7 @@
 """Carga de modelos de NPC (Content/npc/models.toml) con el OpenNpc real.
 
 Compila el bloque de OpenNpc que usa la tabla, junto con NpcModelTable.cpp y
-SoundTable.cpp, con AccessModelWithTextures / OpenTexture / LoadWaveFile y el
+SoundTable.cpp, con AccessModel / OpenTexture / LoadWaveFile y el
 flag DAT_0055a7c4 registrando cada llamada, y corre los modelos 0..1023.
 Comprueba que no haya líneas rechazadas y que cada modelo de NPC exista.
 
@@ -31,8 +31,14 @@ struct FlagProxy {
 };
 static FlagProxy flag;
 #define DAT_0055a7c4 flag
-static void AccessModelWithTextures(int id, const char* path, const char* name, int idx)
+// OpenNpc carga los modelos con AccessModel (sin texturas, como IDA); el switch
+// viejo que compara --reference-ref usaba AccessModelWithTextures. Las dos se
+// registran igual: lo que cambia entre ellas es quién abre las texturas, y eso
+// lo muestran las líneas T.
+static void AccessModel(int id, const char* path, const char* name, int idx)
 { std::printf("%d|A|%d|%s|%s|%d\n", g, id, path, name, idx); }
+static void AccessModelWithTextures(int id, const char* path, const char* name, int idx)
+{ AccessModel(id, path, name, idx); }
 static void OpenTexture(int id, void* path, int filter, bool b)
 { std::printf("%d|T|%d|%s|%d|%d\n", g, id, (const char*)path, filter, (int)b); }
 static void LoadWaveFile(int id, const char* path, int ch, char d3)

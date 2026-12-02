@@ -95,10 +95,19 @@ const char* const English[] = {
     "Sky (F10)",
     "Underwater: %s",
     "No wobble",
-    "Improved water"
+    "Improved water",
+    "This server is played from the launcher, and it was not found in the game folder. Download it from the server website.",
+    "MU-Guard protection is not active. Close the game and open it again.",
+    "Mounts as pets in safe zones",
+    "The server data did not arrive complete. Open the game and try again.",
+    "Controls: %s",
+    "Auto",
+    "Classic",
+    "Gamepad",
+    "Touch"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
-static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en ingl\xC3\xA9s");
+static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
 
 // Textos del server, por id.  Vacío = no hay: se usa el inglés.
 std::string s_ServerText[Count];
@@ -134,6 +143,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::Underwater, "Bajo el agua: %s", "Debaixo d'\xC3\xA1gua: %s" },
         { ClientTextId::UnderwaterNoWobble, "Sin ondulaci\xC3\xB3n", "Sem ondula\xC3\xA7\xC3\xA3o" },
         { ClientTextId::WorldWater, "Agua mejorada", "\xC3\x81gua melhorada" },
+        { ClientTextId::MountAsPet, "Monturas como pet en zona segura", "Montarias como pet na zona segura" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },
@@ -165,6 +175,17 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::ItemOptionMaxAG, "Incrementa el AG m\xC3\xA1" "ximo +%d%%", "Aumenta o AG m\xC3\xA1" "ximo +%d%%" },
         { ClientTextId::HelperDamageIncrease, "Poder de ataque y poder m\xC3\xA1" "gico incrementado en %d%%", "Poder de ataque e poder m\xC3\xA1" "gico aumentados em %d%%" },
         { ClientTextId::RenderVSyncUnavailable, "VSync no disponible", "VSync indispon\xC3\xAD" "vel" },
+        { ClientTextId::LauncherRequired, "Este server se juega desde el launcher, y no se encontr\xC3\xB3 en la carpeta del juego. Bajalo del sitio del server.",
+          "Este servidor \xC3\xA9 jogado pelo launcher, e ele n\xC3\xA3o foi encontrado na pasta do jogo. Baixe-o do site do servidor." },
+        { ClientTextId::CatalogIncomplete, "Los datos del server no llegaron completos. Abr\xC3\xAD el juego y volv\xC3\xA9 a intentarlo.",
+          "Os dados do servidor n\xC3\xA3o chegaram completos. Abra o jogo e tente novamente." },
+        { ClientTextId::ControlMode, "Controles: %s", "Controles: %s" },
+        { ClientTextId::ControlAuto, "Autom\xC3\xA1tico", "Autom\xC3\xA1tico" },
+        { ClientTextId::ControlClassic, "Cl\xC3\xA1sico", "Cl\xC3\xA1ssico" },
+        { ClientTextId::ControlGamepad, "Joystick", "Joystick" },
+        { ClientTextId::ControlTouch, "T\xC3\xA1" "ctil", "Toque" },
+        { ClientTextId::GuardRequired, "La protecci\xC3\xB3n MU-Guard no est\xC3\xA1 activa. Cerr\xC3\xA1 el juego y volv\xC3\xA9 a abrirlo.",
+          "A prote\xC3\xA7\xC3\xA3o MU-Guard n\xC3\xA3o est\xC3\xA1 ativa. Feche o jogo e abra-o novamente." },
     };
     for (const Entry& entry : entries) {
         if (entry.id != id) continue;

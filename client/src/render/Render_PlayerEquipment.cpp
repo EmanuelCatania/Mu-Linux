@@ -815,7 +815,6 @@ extern "C" void Render_PlayerWeaponLoop(intptr_t c, intptr_t o)
                 DWORD now = Platform::GetTimer().Ticks();
                 if (now - s_lastWP[csSlot][v234] > 1000) {
                     s_lastWP[csSlot][v234] = now;
-                    char b[256];
                     BYTE linkBone = *(unsigned char*)(v121 + 4);
                     BYTE curAct   = *(unsigned char*)(v121 + 5);
                     float ps      = *(float*)(v121 + 16);

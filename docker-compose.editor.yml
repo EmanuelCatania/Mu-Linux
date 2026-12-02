@@ -14,6 +14,9 @@ services:
     volumes:
       - mu_data:/opt/mu/Data:rw
       - mu_gameserver_data:/opt/mu/GameServer/Data:rw
+      # Parches del launcher (panel web, "Versión y parches"): el mismo volumen
+      # que mu-server publica con mu-patch.
+      - mu_patches:/opt/mu/Data/Patches:rw
       - mu_editor_backups:/backups
     networks:
       - default
@@ -43,3 +46,4 @@ volumes:
   mu_gameserver_data:
   mu_gameserver_log:
   mu_editor_backups:
+  mu_patches:

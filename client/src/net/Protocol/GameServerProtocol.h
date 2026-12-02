@@ -88,6 +88,33 @@ struct PMSG_CHAOS_MIX_RATE_SEND
 static_assert(sizeof(PMSG_CHAOS_MIX_RATE_SEND) == 12, "C1:88");
 static_assert(offsetof(PMSG_CHAOS_MIX_RATE_SEND, rate) == 4, "C1:88 rate");
 static_assert(offsetof(PMSG_CHAOS_MIX_RATE_SEND, money) == 8, "C1:88 money");
+// Desde la 0.97.50 el server agrega la receta que reconoció (int con signo en
+// +12, ChaosBox.cpp GetChaosMixType); un server anterior manda 12 bytes.
+const std::int32_t CHAOS_MIX_RATE_TYPE_OFFSET = 12;
+
+// Recetas agregadas del server (Data/ChaosMix/Recipes.toml, números 20 a 127):
+// la misma respuesta trae lo que el cliente no tiene en su Text.bmd.
+// ChaosBox.h::PMSG_CHAOS_MIX_RECIPE_SEND.
+const std::int32_t CHAOS_RECIPE_FIRST_ID = 20;
+const std::int32_t CHAOS_RECIPE_LAST_ID = 127;
+const std::int32_t CHAOS_RECIPE_TEXT_SIZE = 48;
+const std::int32_t CHAOS_RECIPE_HELP_LINES = 3;
+struct PMSG_CHAOS_MIX_RECIPE_SEND
+{
+    PBMSG_HEAD header;      // C1:88
+    std::uint32_t rate;
+    std::uint32_t money;
+    std::int32_t type;
+    std::uint8_t width;     // tamaño del item que sale
+    std::uint8_t height;
+    std::uint8_t lines;     // líneas de ayuda
+    std::uint8_t reserved;
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    char help[CHAOS_RECIPE_HELP_LINES][CHAOS_RECIPE_TEXT_SIZE];
+};
+static_assert(sizeof(PMSG_CHAOS_MIX_RECIPE_SEND) == 212, "C1:88 receta");
+static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, type) == CHAOS_MIX_RATE_TYPE_OFFSET, "C1:88 receta type");
+static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, name) == 20, "C1:88 receta name");
 
 // ── C1:8E ─ niveles de Devil Square ── DevilSquare.h:37 ───────────────────────
 // Net/Net_Events.cpp Recv_DevilSquareRequiredLevels.
@@ -708,7 +735,9 @@ struct CATALOG_MAP_FOG
 static_assert(sizeof(CATALOG_MAP_FOG) == 12, "F3:E9 entrada");
 
 // F3:EC — efectos de un item (Data/Custom/Items/*.json del server).
-const std::uint8_t CATALOG_EFFECT_ON_EQUIPPED = 0x01;
+const std::uint8_t CATALOG_EFFECT_ON_EQUIPPED = 0x01;   // puesto en el personaje
+const std::uint8_t CATALOG_EFFECT_ON_GROUND = 0x02;     // tirado en el suelo
+const std::uint8_t CATALOG_EFFECT_ON_INVENTORY = 0x04;  // en una grilla; sólo sprites
 const std::uint8_t CATALOG_EFFECT_SPRITE = 1;      // sprite en huesos, cada frame
 const std::uint8_t CATALOG_EFFECT_PARTICLE = 2;    // partícula vanilla en huesos
 const std::int32_t  CATALOG_EFFECT_MAX_BONES = 32;
@@ -796,8 +825,10 @@ struct CATALOG_SKILL
     std::uint16_t BP;           // AG
     std::uint8_t Range;         // en casillas
     std::uint8_t Reserved;
+    std::uint16_t Damage;       // 0.97.50: el de Skill.txt (un server anterior manda 8 bytes)
+    std::uint16_t Reserved2;
 };
-static_assert(sizeof(CATALOG_SKILL) == 8, "F3:F4 entrada");
+static_assert(sizeof(CATALOG_SKILL) == 12, "F3:F4 entrada");
 
 // F3:F7 — música por mapa (Fase 5, `music` de Map.toml).  Sólo viajan los
 // mapas que la fijan; el resto usa la del cliente.  Music es el nombre del
@@ -809,6 +840,23 @@ struct CATALOG_MAP_MUSIC
     char Music[28];
 };
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "F3:F7 entrada");
+
+// F3:E4 (0.97.50) — lo que el server pide en cada quest (Quest.txt y
+// QuestObjective.txt).  Se aplica sobre quest.bmd, que sigue dando los diálogos.
+// Kind 0: requisitos para aceptarla; Kind 1: un item que hay que juntar.
+struct CATALOG_QUEST
+{
+    std::uint8_t Quest;
+    std::uint8_t Kind;
+    std::uint8_t ClassMask;      // bit n = clase n (0 DW, 1 DK, 2 FE, 3 MG)
+    std::uint8_t ItemLevel;
+    std::uint16_t MinLevel;      // 0 = sin mínimo
+    std::uint16_t MaxLevel;      // 0 = sin máximo
+    std::uint32_t Money;
+    std::uint16_t Item;          // sección * 32 + índice
+    std::uint16_t Count;
+};
+static_assert(sizeof(CATALOG_QUEST) == 16, "F3:E4 entrada");
 
 // F3:FD — opciones de los items (Fase 5, ItemOption.txt del server).  Index:
 // 0 skill, 1 suerte, 2 adicional, 3..8 excelente 1..6.  0xFF / 0xFFFF en las
@@ -855,7 +903,13 @@ static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "F3:FE entrada");
 // secciones que el cliente tiene guardadas de este server con su hash.
 // F3:F6 (server -> cliente, antes de las secciones): todas las secciones con su
 // hash; `cached` = 1 si el cliente la toma de su caché y el server no la manda.
-const int CATALOG_CACHE_MAX = 16;
+//
+// Las dos listas viajan como C1 mientras entren en un byte de tamaño: hasta 20
+// secciones (el F1:06 como C3 lleva además el serial, que todavía entra).  Si no entran, el F1:06 sale como C4 y el F3:F6 llega como
+// C2.  En los dos formatos las entradas empiezan en el byte 8; sólo cambia
+// dónde está la cantidad (byte 4 en C1, byte 5 en C2).
+const int CATALOG_CACHE_MAX = 32;
+const int CATALOG_CACHE_LIST_OFFSET = 8;
 
 // hash: SHA-256 truncado a 8 bytes del tamaño de registro + los registros
 // (CatalogSectionHash, Util/Sha256.h).  El cliente lo recalcula al leer la
@@ -868,7 +922,7 @@ struct CATALOG_CACHE_ENTRY
     std::uint8_t hash[8];
 };
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "F1:06 / F3:F6 entrada");
-static_assert(8 + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 255, "F1:06 / F3:F6 entran en un C1");
+static_assert(CATALOG_CACHE_LIST_OFFSET + CATALOG_CACHE_MAX * sizeof(CATALOG_CACHE_ENTRY) <= 0x400, "F1:06 entra en el buffer de envío");
 
 // F3:FC — firma del manifiesto (Fase 5, C3), justo antes del F3:F6.  El server
 // firma con su clave de identidad CATALOG_SIGNATURE_CONTEXT + count + por cada
@@ -896,6 +950,10 @@ const std::uint8_t CATALOG_TEXT_MONSTER = 2;
 const std::uint8_t CATALOG_TEXT_SKILL = 3;
 const std::uint8_t CATALOG_TEXT_CLIENT = 4;   // textos propios del cliente (ClientTextId)
 const std::uint8_t CATALOG_TEXT_TOOLTIP = 5;  // línea de tooltip de un item: Index = item, Reserved = línea (0 a 5)
+const std::uint8_t CATALOG_TEXT_GLOBAL = 6;   // fila de GlobalText (Text.bmd): Index = fila
+// Texto partido en varios registros seguidos: cada uno lleva 64 bytes y el que
+// tiene un 0 adentro lo cierra.  Server: ContentCatalog.h.
+const std::uint8_t CATALOG_TEXT_CONTINUED = 0x80;
 
 struct CATALOG_TEXT
 {

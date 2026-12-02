@@ -479,21 +479,21 @@ char Sound_PlayFootstep()
     {
       if ( !gMapManager.Current().IsIndoor(HeroTile) )
       {
-        return PlayBuffer(10, 0, 0);
+        return (char)PlayBuffer(10, 0, 0);
       }
     }
     else if ( gMapManager.GetCurrentMap() && gMapManager.GetCurrentMap() != MAP_NORIA )
     {
       if ( gMapManager.IsSwimmable(gMapManager.GetCurrentMap()) && !*(BYTE *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone )   // IDA: World == 7
       {
-        return PlayBuffer(11, 0, 0);
+        return (char)PlayBuffer(11, 0, 0);
       }
     }
     else if ( !HeroTile )
     {
-      return PlayBuffer(9, 0, 0);
+      return (char)PlayBuffer(9, 0, 0);
     }
-    return PlayBuffer(8, 0, 0);
+    return (char)PlayBuffer(8, 0, 0);
   }
   return result;
 }
@@ -668,30 +668,30 @@ void __cdecl Effect_PhysicsTick(std::uintptr_t Object)
   {
     v3 = *(float *)(Hero + 16) - *(float *)(Object + 16);
     v4 = *(float *)(Hero + 20) - *(float *)(Object + 20);
-    Objecta = v4;
+    Objecta = (float)v4;
     if ( sqrt(v4 * Objecta + v3 * v3) < 50.0 )
     {
       *(DWORD *)(Object + 200) = 0;
-      *(float *)(Object + 192) = v3 * -0.40000001;
-      *(float *)(Object + 196) = Objecta * -0.40000001;
-      *(float *)(Object + 44) = v3 * -4.0;
-      *(float *)(Object + 40) = Objecta * -4.0;
+      *(float *)(Object + 192) = (float)(v3 * -0.40000001);
+      *(float *)(Object + 196) = (float)(Objecta * -0.40000001);
+      *(float *)(Object + 44) = (float)(v3 * -4.0);
+      *(float *)(Object + 40) = (float)(Objecta * -4.0);
       PlayBuffer(94, AsObject(Object), 0);
     }
   }
   v5 = *(float *)(Object + 192) * 0.60000002;
-  *(float *)(Object + 192) = v5;
-  Objectb = *(float *)(Object + 196) * 0.60000002;
+  *(float *)(Object + 192) = (float)v5;
+  Objectb = (float)(*(float *)(Object + 196) * 0.60000002);
   *(float *)(Object + 196) = Objectb;
-  v6 = *(float *)(Object + 200) * 0.60000002;
+  v6 = (float)(*(float *)(Object + 200) * 0.60000002);
   *(float *)(Object + 200) = v6;
-  v7 = *(float *)(Object + 40) * 0.60000002;
+  v7 = (float)(*(float *)(Object + 40) * 0.60000002);
   *(float *)(Object + 40) = v7;
-  v8 = *(float *)(Object + 44) * 0.60000002;
+  v8 = (float)(*(float *)(Object + 44) * 0.60000002);
   *(float *)(Object + 44) = v8;
-  v9 = *(float *)(Object + 48) * 0.60000002;
+  v9 = (float)(*(float *)(Object + 48) * 0.60000002);
   *(float *)(Object + 48) = v9;
-  *(float *)(Object + 16) = v5 + *(float *)(Object + 16);
+  *(float *)(Object + 16) = (float)(v5 + *(float *)(Object + 16));
   *(float *)(Object + 20) = Objectb + *(float *)(Object + 20);
   *(float *)(Object + 24) = v6 + *(float *)(Object + 24);
   *(float *)(Object + 28) = v7 + *(float *)(Object + 28);
@@ -738,7 +738,7 @@ int __cdecl FloatingLabel_Add(intptr_t a1, DWORD *a2, int a3, DWORD *a4, int a5)
   }
   RenderFxSnapshots_New(v7);
   *(BYTE *)v7 = 1;
-  v7[1] = a1;
+  v7[1] = (DWORD)a1;
   v7[4] = *a2;
   v7[5] = a2[1];
   v7[6] = a2[2];
@@ -1057,8 +1057,8 @@ int __cdecl Collision_ObbAxisOverlap(float *param_1, float *param_2, float *para
 {
     float fVar2 = *param_1 * *param_2 + param_2[2] * param_1[2] + param_2[1] * param_1[1];
     float fVar3 = *param_1 * *param_3 + param_3[2] * param_1[2] + param_3[1] * param_1[1];
-    float fMax  = Math_Fmax(fVar2, fVar3);
-    float fMin  = Math_Fmin(fVar2, fVar3);
+    float fMax  = (float)Math_Fmax(fVar2, fVar3);
+    float fMin  = (float)Math_Fmin(fVar2, fVar3);
 
     float fV3 = param_6  * param_1[2] + param_4  * *param_1 + param_5  * param_1[1];
     float fV5 = param_9  * param_1[2] + param_7  * *param_1 + param_8  * param_1[1];
@@ -1328,7 +1328,7 @@ void __cdecl Send_ActionRequest(unsigned char param_1, int param_2) {
     unsigned short payloadLen = 4;
     if (payloadLen + 4 < 0x401) {
         *(int*)(pktBuf + payloadLen) = param_2;
-        for (unsigned int i = payloadLen; i < payloadLen + 4; i++) {
+        for (unsigned int i = payloadLen; i < (unsigned int)(payloadLen + 4); i++) {
             unsigned int keyIdx = i & 0x1f;
             pktBuf[i] = pktBuf[i] ^ CNetwork::XorKey[keyIdx] ^ pktBuf[i - 2];
         }
@@ -2136,7 +2136,9 @@ const ITEM* __cdecl Stats_CalcMagicDmgRange(BYTE* param_1) {
 // al rango magico de CHARACTER_MACHINE (+70 / +72); el maximo lleva +50%.
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage)
 {
-    const BYTE damage = (BYTE)SkillAttribute.Raw[40 * (iType & 0xFF) + 0x21];
+    // 0.97.50: el daño de Skill.txt si el server lo mandó (puede pasar de 255).
+    int damage = gContentCatalog.GetSkillDamage(iType & 0xFF);
+    if (damage < 0) damage = (BYTE)SkillAttribute.Raw[40 * (iType & 0xFF) + 0x21];
     *piMinDamage = damage + *(unsigned short*)(This + 70);
     *piMaxDamage = (damage >> 1) + damage + *(unsigned short*)(This + 72);
 }

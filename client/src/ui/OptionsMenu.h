@@ -50,6 +50,7 @@ private:
     void RenderButton(float y, const char* label, bool title = false) const;
     void RenderLevelBar(float y, const char* label, bool enabled, int level) const;
     void RenderLanguage(float y) const;
+    void RenderControlMode(float y) const;
     void RenderMusicControls(float y) const;
 
     bool Clicked(int x, int y, int width, int height) const;

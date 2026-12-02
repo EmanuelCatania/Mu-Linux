@@ -52,6 +52,7 @@ static constexpr DWORD kBuffBonusColor = 0xFF64E664u;
 #include "structs.h"
 #include "functions.h"
 #include "net/Net.h"      // gNetwork.Send (C3 + serial + chain-XOR)
+#include "net/ServerCharacterStats.h"
 extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int option);
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
 
@@ -981,6 +982,13 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
         v61 += 15;
         v62 += 15;
     }
+    // DESVIACION (0.97.50): el daño que calcula el server (F3:E1), si lo mandó.
+    // La cuenta de arriba es la del 0.97k y sólo queda para un server anterior.
+    DWORD serverMin, serverMax;
+    if (gServerCharacterStats.GetPhysicalDamage(serverMin, serverMax)) {
+        v61 = (int)serverMin;
+        v62 = (int)serverMax;
+    }
 
     if (*(unsigned short*)(CA + 58)) {
         sprintf(Buffer, GlobalText[203], v61, v62, *(unsigned short*)(CA + 58));
@@ -1173,9 +1181,9 @@ extern "C" void __cdecl RenderGuildList(int StartX, int StartY)
     // Hero+474 holds the player's guild-mark index (-1 if no guild).
     short guildIdx = AsCharacter((char*)Hero)->GuildMarkIndex;
     if (guildIdx == -1) {
-        sprintf(Text, "%s", GlobalText[180]);
+        snprintf(Text, sizeof(Text), "%s", GlobalText[180]);
     } else {
-        sprintf(Text, "%s (Score:%d)",
+        snprintf(Text, sizeof(Text), "%s (Score:%d)",
                 Guild_GetMarkName(guildIdx), GuildTotalScore);
     }
     RenderText(StartX + 35, StartY + 12, Text, 120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
@@ -1395,7 +1403,7 @@ extern "C" void __cdecl RenderTrade(void)
     }
 
     const DWORD gold[2] = { m_nYourTradeGold, m_nMyTradeGold };
-    const int goldY[2] = { TradeInventoryStartY + 160, TradeInventoryStartY + 360 };
+    const int goldY[2] = { (int)(TradeInventoryStartY + 160), (int)(TradeInventoryStartY + 360) };
     for (int i = 0; i < 2; ++i) {
         const int x = TradeInventoryStartX + 50;
         GL_DrawTexture(271, (float)x, (float)goldY[i], 113, 18, 0, 0, .8828125f, .5625f, 1, 1);
@@ -1550,6 +1558,22 @@ static void ChaosMixFormatZen(char* out, size_t outSize, int value)
     else Platform::TextFormatTruncated(out, outSize, Platform::TruncateText, "%d,%03d,%03d,%03d", value / 1000000000, (value / 1000000) % 1000, (value / 1000) % 1000, value % 1000);
 }
 
+// Impuesto por sacar zen del baúl que mandó el server; -1 = todavía no.
+static int s_WarehouseTax = -1;
+
+void WarehouseTax_Receive(const BYTE* msg, int size)
+{
+    if (size < 8) return;   // C1:F3:E3 + DWORD
+    DWORD tax;
+    memcpy(&tax, msg + 4, sizeof(tax));
+    s_WarehouseTax = tax > 0x7FFFFFFFu ? -1 : (int)tax;
+}
+
+void WarehouseTax_Reset()
+{
+    s_WarehouseTax = -1;
+}
+
 extern "C" void __cdecl RenderChaosMix(void)
 {
     if (!ChaosMixOpened) return;
@@ -1612,7 +1636,12 @@ extern "C" void __cdecl RenderChaosMix(void)
     const int recipeText = mixType == 11 ? 7 : (mixType < 0 ? 0 : mixType);
     m_dwTextColor = recipeText ? 0xFF30F0FFu : 0xFF2FF0FFu;
     m_dwBackColor = 0x80303030u;
-    Platform::TextFormatTruncated(text, sizeof(text), Platform::TruncateText, "%s", GlobalText[recipeText > 4 ? recipeText + 607 : recipeText + 601]);
+    // Una receta agregada del server trae su nombre; las del 0.97k salen del Text.bmd.
+    const CChaosMixRates::Recipe* serverRecipe = gChaosMixRates.GetRecipe();
+    if (serverRecipe) {
+        m_dwTextColor = 0xFF30F0FFu;
+        Platform::TextCopySecure(text, serverRecipe->Name.c_str());
+    } else Platform::TextFormatTruncated(text, sizeof(text), Platform::TruncateText, "%s", GlobalText[recipeText > 4 ? recipeText + 607 : recipeText + 601]);
     RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 50, text, 0, 0, 0);
     m_dwTextColor = 0xFFFFFFD2u;
     if (pendingRate) Platform::TextCopySecure(text, gClientText.Get(ClientTextId::ChaosRatePending));
@@ -1623,9 +1652,18 @@ extern "C" void __cdecl RenderChaosMix(void)
     RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 90, text, 0, 0, 0);
 
     m_dwTextColor = 0xFF1414FFu;
-    RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210, GlobalText[586], 0, 0, 0);
-    RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 225, GlobalText[587], 0, 0, 0);
-    if (mixType == 3 || mixType == 4) {
+    if (serverRecipe) {
+        // La ayuda de la receta agregada reemplaza los avisos del 0.97k (que
+        // piden la Jewel of Chaos, y una receta nueva puede no llevarla).
+        for (int i = 0; i < serverRecipe->Lines; ++i)
+            RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210 + 15 * i, const_cast<char*>(serverRecipe->Help[i].c_str()), 0, 0, 0);
+    } else {
+        RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210, GlobalText[586], 0, 0, 0);
+        RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 225, GlobalText[587], 0, 0, 0);
+    }
+    if (serverRecipe) {
+        // sin los avisos por receta del 0.97k
+    } else if (mixType == 3 || mixType == 4) {
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 240, GlobalText[606], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 255, GlobalText[607], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 270, GlobalText[608], 0, 0, 0);
@@ -1741,6 +1779,9 @@ extern "C" void __cdecl RenderWarehouse(void)
     if (tax < 1)            tax = 1;
     else if (tax >= 1000)   tax = 100 * (tax / 100);
     else if (tax >= 100)    tax =  10 * (tax /  10);
+    // DESVIACION 0.97.50: el que cobra el server (C1:F3:E3), si ya lo mandó;
+    // con un server anterior queda la cuenta del 0.97k.
+    if (s_WarehouseTax >= 0) tax = s_WarehouseTax;
 
     CHAR TaxStr[64];
     if      (tax <  1000)       Platform::TextFormat(TaxStr, "%d", tax % 1000);

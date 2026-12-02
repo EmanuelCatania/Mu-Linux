@@ -1,23 +1,24 @@
 #include "stdafx.h"
 #include "net/ContentSync.h"
 #include "net/ContentSyncCore.h"
+#include "net/LauncherPolicy.h"
 #include "net/NetChannel.h"
 #include "net/Network.h"
 #include "net/Protocol/ProtocolBase.h"
 #include "net/Protocol/ConnectServerProtocol.h"
 #include "app/util/Sha256.h"
 #include "assets/data/AssetList.h"
+#include "assets/data/ContentStore.h"
 #include "platform/ContentLayers.h"
 #include "platform/ISocket.h"
 #include "platform/ITimer.h"
 #include "platform/Text.h"
+#include "platform/UserPath.h"
 
 #include <cstring>
-#include <filesystem>
 #include <fstream>
-#include <iterator>
+#include <map>
 #include <string>
-#include <system_error>
 #include <vector>
 
 extern "C" void DbgLogPublic(const char* msg);
@@ -27,7 +28,6 @@ namespace ContentSync {
 
 namespace {
 
-namespace fs = std::filesystem;
 using ContentSyncCore::Entry;
 
 enum class Stage { Idle, Connecting, Manifest, Files, Done };
@@ -47,7 +47,10 @@ std::vector<Entry> s_Entries;
 std::vector<int> s_Wanted;
 std::size_t s_Current = 0;          // posición en s_Wanted
 std::vector<std::uint8_t> s_Data;   // archivo en curso
+std::map<int, std::string> s_Downloaded;   // índice del manifiesto -> archivo verificado
 int s_Replaced = 0;
+bool s_HaveKey = false;             // llegó la clave del pack del operador (F4:19)
+bool s_Changed = false;             // cambió lo que se lee: hay que recargar
 
 std::uint32_t Now() { return Platform::GetTimer().Ticks(); }
 
@@ -65,7 +68,7 @@ void Finish(const char* why)
     char line[192];
     Platform::TextFormat(line, "%s (%d archivos reemplazados, %u ms)", why, s_Replaced, Now() - s_Start);
     Log(line);
-    if (s_Replaced > 0) {
+    if (s_Changed) {
         // Lo que ya estaba leído antes de la intro: las capas (alias.toml y los
         // .toml de cada entidad) y la lista de texturas del logo.
         Platform::ContentLayers::Init();
@@ -74,6 +77,14 @@ void Finish(const char* why)
     s_Entries.clear();
     s_Wanted.clear();
     s_Data.clear();
+    s_Downloaded.clear();
+}
+
+void RequestKey()
+{
+    Proto::PMSG_CONTENT_KEY_RECV req{};
+    req.header = {0xC1, (std::uint8_t)sizeof(req), 0xF4, 0x18};
+    NetChannel::Send((const char*)&req, sizeof(req));
 }
 
 void RequestManifest(std::uint16_t first)
@@ -107,54 +118,53 @@ void Restart()
     s_Entries.clear();
     s_Wanted.clear();
     s_Data.clear();
+    s_Downloaded.clear();
     s_Current = 0;
     RequestManifest(0);
 }
 
-fs::path LocalPath(const std::string& path)
-{
-    return fs::path("Content") / fs::u8path(path);
-}
-
 bool HashLocal(const std::string& path, std::uint8_t hash[32])
 {
-    std::ifstream file(LocalPath(path), std::ios::binary);
-    if (!file) return false;
-    const std::vector<char> data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    CSha256 sha;
-    sha.Update(data.data(), data.size());
-    sha.Final(hash);
-    return true;
+    return ContentStore::Hash(path, hash);
 }
 
-// Escribe en un temporal y lo pone en su lugar: un corte a mitad de camino no
-// deja un archivo roto.
-bool WriteLocal(const std::string& path, const std::vector<std::uint8_t>& data)
+// El pack del operador queda con lo que dice su manifiesto: lo que se bajó y lo
+// que ya se veía igual (de su pack anterior o del de fábrica).  Un archivo que
+// no se pudo bajar queda afuera, y se lee el de fábrica.
+void Commit()
 {
-    const fs::path target = LocalPath(path);
-    fs::path temp = target;
-    temp += ".sync";
-    std::error_code ec;
-    fs::create_directories(target.parent_path(), ec);
-    {
-        std::ofstream file(temp, std::ios::binary | std::ios::trunc);
-        if (!file) return false;
-        file.write((const char*)data.data(), (std::streamsize)data.size());
-        if (!file) return false;
+    std::vector<ContentStore::File> files;
+    files.reserve(s_Entries.size());
+    for (std::size_t i = 0; i < s_Entries.size(); ++i) {
+        const Entry& entry = s_Entries[i];
+        if (!ContentSyncCore::IsSafePath(entry.path)) continue;
+        ContentStore::File file{entry.path, {}};
+        if (auto it = s_Downloaded.find((int)i); it != s_Downloaded.end()) {
+            file.data = it->second;
+        } else {
+            std::uint8_t hash[32];
+            if (!ContentStore::Read(entry.path, file.data)) continue;
+            CSha256 sha;
+            sha.Update(file.data.data(), file.data.size());
+            sha.Final(hash);
+            if (std::memcmp(hash, entry.hash, 32) != 0) continue;
+        }
+        files.push_back(std::move(file));
     }
-    fs::rename(temp, target, ec);
-    if (ec) {
-        fs::remove(temp, ec);
-        return false;
+    bool changed = false;
+    if (!ContentStore::WriteServer(files, &changed)) {
+        Finish("no se pudo guardar el contenido del server, se sigue con lo que hay");
+        return;
     }
-    return true;
+    s_Changed = s_Changed || changed;
+    Finish("contenido al día");
 }
 
 void NextFile()
 {
     s_Data.clear();
     if (s_Current >= s_Wanted.size()) {
-        Finish("contenido al día");
+        Commit();
         return;
     }
     RequestFile();
@@ -167,6 +177,8 @@ void Start()
     s_Stage = Stage::Done;
     s_Replaced = 0;
     s_Restarts = 0;
+    s_HaveKey = false;
+    s_Changed = false;
     s_Start = Now();
     if (!gNetwork.HasConnectServer()) return;
     gNetwork.BeginConnectServerSession();
@@ -194,6 +206,8 @@ bool Tick()
     if (s_Stage == Stage::Connecting) {
         if (NetChannel::IsSecure()) {
             s_Stage = Stage::Manifest;
+            LauncherPolicy::Request();
+            RequestKey();   // contesta antes que el manifiesto (mismo orden de llegada)
             RequestManifest(0);
         } else if (NetChannel::IsPlain()) {
             Finish("el ConnectServer no tiene canal cifrado, no se sincroniza");
@@ -209,6 +223,23 @@ bool Tick()
         return true;
     }
     return s_Stage == Stage::Done;
+}
+
+void OnContentKey(const std::uint8_t* msg, int size)
+{
+    if (s_Stage != Stage::Manifest || s_HaveKey) return;
+    Proto::PMSG_CONTENT_KEY_SEND pkt;
+    if (!msg || size < (int)sizeof(pkt)) return;
+    std::memcpy(&pkt, msg, sizeof(pkt));
+    if (pkt.result != Proto::CONTENT_OK) {
+        Log("el ConnectServer no da la clave del contenido por esta conexión");
+        return;
+    }
+    s_HaveKey = true;
+    // Con la clave se abre el pack del operador de la vez anterior: desde acá
+    // se compara contra él, y lo que se lee cambia aunque no se baje nada.
+    if (ContentStore::ActivateServer(pkt.key)) s_Changed = true;
+    std::memset(pkt.key, 0, sizeof(pkt.key));
 }
 
 void OnManifest(const std::uint8_t* msg, int size)
@@ -229,6 +260,10 @@ void OnManifest(const std::uint8_t* msg, int size)
         s_Total = part.total;
     } else if (part.serial != s_Serial || part.first != s_Entries.size()) {
         Restart();
+        return;
+    }
+    if (!s_HaveKey) {
+        Finish("el ConnectServer no manda la clave del contenido, se sigue con lo que hay");
         return;
     }
     for (auto& entry : part.entries) s_Entries.push_back(std::move(entry));
@@ -278,16 +313,39 @@ void OnFile(const std::uint8_t* msg, int size)
     if (std::memcmp(hash, entry.hash, 32) != 0) {
         Platform::TextFormat(line, "%s llegó con otro hash, no se usa", entry.path.c_str());
         Log(line);
-    } else if (!WriteLocal(entry.path, s_Data)) {
-        Platform::TextFormat(line, "no se pudo escribir Content/%s", entry.path.c_str());
-        Log(line);
     } else {
+        s_Downloaded[head.index] = std::string(s_Data.begin(), s_Data.end());
         ++s_Replaced;
-        Platform::TextFormat(line, "Content/%s actualizado", entry.path.c_str());
+        Platform::TextFormat(line, "%s actualizado", entry.path.c_str());
         Log(line);
     }
     ++s_Current;
     NextFile();
+}
+
+} // namespace ContentSync
+
+namespace ContentSync {
+
+void CheckLauncherRevision()
+{
+    static bool s_Seen = false;
+    static std::string s_Revision;
+    std::string revision;
+    {
+        std::ifstream file(std::string(Platform::UserDir()) + "Cache/content.rev", std::ios::binary);
+        if (file) std::getline(file, revision);
+    }
+    if (!s_Seen) {
+        s_Seen = true;
+        s_Revision = revision;
+        return;
+    }
+    if (revision == s_Revision) return;
+    s_Revision = revision;
+    Platform::ContentLayers::Init();
+    AssetList_ClearCache();
+    Log("el launcher agregó contenido: capas actualizadas");
 }
 
 } // namespace ContentSync

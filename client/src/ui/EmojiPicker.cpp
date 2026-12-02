@@ -58,7 +58,7 @@ constexpr int kPages = 2;
 
 bool Inside(int x, int y, int w, int h)
 {
-    return MouseX >= x && MouseX < x + w && MouseY >= y && MouseY < y + h;
+    return MouseX >= (DWORD)x && MouseX < (DWORD)(x + w) && MouseY >= (DWORD)y && MouseY < (DWORD)(y + h);
 }
 
 // El texto del selector va con el estilo del chat: sin tintes de otro panel.

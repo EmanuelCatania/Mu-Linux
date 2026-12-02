@@ -5,6 +5,7 @@
 #include "Log.h"
 #include "PacketManager.h"
 #include "SecureLink.h"
+#include "PacketTrace.h"
 #include "Protocol.h"
 #include "SerialCheck.h"
 #include "User.h"
@@ -326,7 +327,17 @@ bool CSocketManager::DataRecv(int index, IO_MAIN_BUFFER* lpIoBuffer)
 			{
 				if (header == 0xC3)
 				{
-					DecSize = gPacketManager.Decrypt(&DecBuff[1], &lpMsg[count + 2], (size - 2)) + 1;
+					// Protocolo 15: el cuerpo viaja en claro, [C3][size][serial][opcode]...;
+					// lo protege el canal cifrado.  Antes era CSimpleModulus.
+					if (size < 4)
+					{
+						TRACE_REJECT(index, -1, -1, "C3 sin opcode (tamaño %d): desconecta", size);
+						return false;
+					}
+
+					memcpy(&DecBuff[1], &lpMsg[count + 2], size - 2);
+
+					DecSize = size - 1;
 
 					DecSerial = DecBuff[1];
 
@@ -362,7 +373,16 @@ bool CSocketManager::DataRecv(int index, IO_MAIN_BUFFER* lpIoBuffer)
 				}
 				else
 				{
-					DecSize = gPacketManager.Decrypt(&DecBuff[2], &lpMsg[count + 3], (size - 3)) + 2;
+					// Protocolo 15: [C4][hi][lo][serial][opcode]... en claro.
+					if (size < 5)
+					{
+						TRACE_REJECT(index, -1, -1, "C4 sin opcode (tamaño %d): desconecta", size);
+						return false;
+					}
+
+					memcpy(&DecBuff[2], &lpMsg[count + 3], size - 3);
+
+					DecSize = size - 1;
 
 					DecSerial = DecBuff[2];
 
@@ -472,15 +492,15 @@ bool CSocketManager::DataSend(int index, BYTE* lpMsg, int size)
 		return 0;
 	}
 
-	static BYTE send[MAX_MAIN_PACKET_SIZE];
+	static BYTE send[MAX_MAIN_PACKET_SIZE + 1];
 
-	// Un C3 que encriptado no entra en el byte de tamaño (más de 255) sale como
+	// Un C3 que con el serial no entra en el byte de tamaño (más de 255) sale como
 	// C4, con el mismo contenido.  Pasa con el F3:03 desde que lleva el bloque
 	// de stats (Fase 5, C2): truncado, el cliente perdía el encuadre y se
 	// quedaba en "Loading".
 	static BYTE wide[MAX_MAIN_PACKET_SIZE];
 
-	if (lpMsg[0] == 0xC3 && size >= 3 && (gPacketManager.Encrypt(0, 0, (size - 1)) + 2) > 0xFF && (size + 1) <= MAX_MAIN_PACKET_SIZE)
+	if (lpMsg[0] == 0xC3 && size >= 3 && (size + 1) > 0xFF && (size + 1) <= MAX_MAIN_PACKET_SIZE)
 	{
 		wide[0] = 0xC4;
 
@@ -499,31 +519,28 @@ bool CSocketManager::DataSend(int index, BYTE* lpMsg, int size)
 
 	if (lpMsg[0] == 0xC3 || lpMsg[0] == 0xC4)
 	{
+		// Protocolo 15: el serial va delante del opcode y el resto en claro.
 		if (lpMsg[0] == 0xC3)
 		{
-			BYTE save = lpMsg[1];
-
-			lpMsg[1] = gSerialCheck[index].GetSendSerial();
-
-			size = gPacketManager.Encrypt(&send[2], &lpMsg[1], (size - 1)) + 2;
-
-			lpMsg[1] = save;
-
 			send[0] = 0xC3;
 
-			send[1] = size;
+			send[1] = (BYTE)(size + 1);
+
+			send[2] = gSerialCheck[index].GetSendSerial();
+
+			memcpy(&send[3], &lpMsg[2], size - 2);
+
+			size = size + 1;
 		}
 		else
 		{
-			BYTE save = lpMsg[2];
-
-			lpMsg[2] = gSerialCheck[index].GetSendSerial();
-
-			size = gPacketManager.Encrypt(&send[3], &lpMsg[2], (size - 2)) + 3;
-
-			lpMsg[2] = save;
-
 			send[0] = 0xC4;
+
+			send[3] = gSerialCheck[index].GetSendSerial();
+
+			memcpy(&send[4], &lpMsg[3], size - 3);
+
+			size = size + 1;
 
 			send[1] = HIBYTE(size);
 

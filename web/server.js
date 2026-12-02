@@ -23,8 +23,13 @@ const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
 const gatesLib = require('./lib/gates');
 const summonsLib = require('./lib/summons');
+const launcherPanel = require('./lib/launcher-panel');
+const chaosRecipes = require('./lib/chaos-recipes');
 const zonesLib = require('./lib/zones');
 const mapFoldersLib = require('./lib/map-folders');
+const muGuard = require('./lib/mu-guard');
+const playGateway = require('./lib/play-gateway');
+const playTicket = require('./lib/play-ticket');
 
 // Se pone en true cuando ensureSchema confirma que memb__pwd tiene 60 bytes.
 let passwordColumnWide = false;
@@ -102,6 +107,12 @@ const pool = mysql.createPool({
 
 const sessionStore = new MySQLStore({}, pool);
 
+// Versión web del cliente (lib/play-files.js).  Antes de helmet, que pondría su
+// CSP (sin wasm ni hilos), y del tope por IP: al jugar se bajan miles de
+// archivos.
+const playFiles = require('./lib/play-files').router(process.env.MU_WEB_CLIENT_DIR);
+if (playFiles) app.use('/jugar', playFiles);
+
 // CSP: los scripts inline y los onclick de las vistas obligan a 'unsafe-inline'.
 // Las noticias pueden traer imágenes de cualquier origen y videos de YouTube/Vimeo
 // (los mismos hosts que permite sanitizeHtml), y el captcha es Turnstile. Sin
@@ -125,6 +136,14 @@ app.set('trust proxy', trustProxyEnabled ? 1 : false);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Parches del operador para el launcher (lib/updates.js), con su propio límite.
+// Los publica mu-server en el volumen mu_patches, montado acá de sólo lectura.
+if (process.env.MU_UPDATE_ENABLED === '1') {
+  const updatesDir = process.env.UPDATES_DIR || path.join(__dirname, 'updates', 'published');
+  const perMinute = Number.parseInt(process.env.UPDATES_RATE_LIMIT_PER_MINUTE || '120', 10) || 120;
+  app.use('/updates', require('./lib/updates').updatesRouter(updatesDir, { perMinute }));
+}
 
 // Tope general por IP para todo lo dinámico (los estáticos quedan afuera).
 // Detrás de un proxy hace falta TRUST_PROXY: si no, todos comparten la IP del proxy.
@@ -940,6 +959,8 @@ async function ensureSchema() {
       )
     `);
 
+    await conn.query(playTicket.TABLE_SQL);
+
     await conn.query(`
       CREATE TABLE IF NOT EXISTS web_account_source (
         account_id VARCHAR(10) NOT NULL,
@@ -999,6 +1020,11 @@ async function verifyTurnstile(token, remoteIp) {
 app.use((req, res, next) => {
   res.locals.turnstileSiteKey = TURNSTILE_SITE_KEY;
   res.locals.session = req.session;
+  // Versión web del cliente publicada: el menú muestra "Jugar".
+  res.locals.playEnabled = !!playFiles;
+  // "play": el login o el registro se abrieron desde Jugar y vuelven al juego.
+  const nextPage = (req.body && req.body.next) || req.query.next;
+  res.locals.next = nextPage === 'play' && playFiles ? 'play' : '';
   res.locals.appName = 'MuLinux';
   res.locals.year = new Date().getFullYear();
   res.locals.timeZone = resolvedTimeZone;
@@ -1222,7 +1248,7 @@ app.post('/register', authLimiter, async (req, res) => {
     await rememberAccountSource(conn, account, sourceFromRequest(req), true);
 
     await conn.commit();
-    return res.redirect('/login');
+    return res.redirect(res.locals.next ? '/login?next=play' : '/login');
   } catch (err) {
     await conn.rollback();
     return res.render('register', { error: 'Error al crear la cuenta.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
@@ -1275,7 +1301,30 @@ app.post('/login', authLimiter, async (req, res) => {
   }
 
   req.session.user = { id: account };
-  return res.redirect('/account');
+  return res.redirect(res.locals.next ? '/jugar/' : '/account');
+});
+
+// Jugar en el navegador.  Con sesión va directo al juego; sin sesión pregunta
+// si tiene cuenta (ingresar o registrarse) y después vuelve acá.
+app.get('/play', (req, res) => {
+  if (!playFiles) return res.redirect('/');
+  if (req.session.user) return res.redirect('/jugar/');
+  return res.render('play', { page: 'play', pageTitle: `${res.locals.appName} - ${res.locals.t('Jugar')}` });
+});
+
+// Pase de un solo uso para que la página del juego entre con la cuenta de la
+// sesión (lib/play-ticket.js).  La cookie es SameSite=Lax: otro sitio no puede
+// pedirlo con la sesión del jugador.
+app.post('/play/ticket', authLimiter, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!playFiles || !req.session.user) return res.status(401).json({ error: 'no-session' });
+  try {
+    const result = await playTicket.issue(pool, req.session.user.id);
+    if (!result) return res.status(401).json({ error: 'no-account' });
+    return res.json(result);
+  } catch {
+    return res.status(500).json({ error: 'failed' });
+  }
 });
 
 app.get('/logout', (req, res) => {
@@ -1766,6 +1815,66 @@ app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req,
   });
 });
 
+// MU-Guard (paso 5b): avisos y bans que escribe mu-guard.  Levantar un ban
+// de cuenta también le saca el bloqueo a la cuenta (lo puso mu-guard).
+app.get('/admin/mu-guard', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const filters = muGuard.searchFilters(req.query.q);
+  const notice = req.query.ok ? { type: 'success', text: decodeURIComponent(String(req.query.ok)) } : null;
+  const error = req.query.err ? { type: 'danger', text: decodeURIComponent(String(req.query.err)) } : null;
+  const when = (value) => formatSourceWhen(value, res.locals.locale);
+  try {
+    const [bans] = await pool.query(
+      `SELECT id, created_at, kind, value, reason, expires_at, lifted FROM MuGuardBan ${filters.bans.sql}
+       ORDER BY lifted ASC, created_at DESC LIMIT ${muGuard.LIMIT}`,
+      filters.bans.params
+    );
+    const [warnings] = await pool.query(
+      `SELECT id, created_at, code, detail, account, character_name, machine, ip, build, number, voided
+       FROM MuGuardWarning ${filters.warnings.sql} ORDER BY created_at DESC, id DESC LIMIT ${muGuard.LIMIT}`,
+      filters.warnings.params
+    );
+    const now = new Date();
+    res.render('admin_mu_guard', {
+      q: filters.q,
+      notice,
+      error,
+      missing: false,
+      bans: bans.map((row) => ({
+        ...row,
+        status: muGuard.banStatus(row, now),
+        createdLabel: when(row.created_at),
+        expiresLabel: row.expires_at ? when(row.expires_at) : ''
+      })),
+      warnings: warnings.map((row) => ({ ...row, createdLabel: when(row.created_at) }))
+    });
+  } catch (err) {
+    if (!muGuard.isMissingTable(err)) throw err;
+    res.render('admin_mu_guard', { q: filters.q, notice, error, missing: true, bans: [], warnings: [] });
+  }
+});
+
+app.post('/admin/mu-guard/bans/:id/lift', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  const back = `/admin/mu-guard${req.body.q ? `?q=${encodeURIComponent(String(req.body.q))}&` : '?'}`;
+  if (!Number.isInteger(id) || id <= 0) return res.redirect(`${back}err=${encodeURIComponent('Ban inválido.')}`);
+  const [rows] = await pool.query('SELECT kind, value, lifted FROM MuGuardBan WHERE id = ? LIMIT 1', [id]);
+  if (rows.length === 0) return res.redirect(`${back}err=${encodeURIComponent('Ban no encontrado.')}`);
+  await pool.query('UPDATE MuGuardBan SET lifted = 1 WHERE id = ?', [id]);
+  if (rows[0].kind === 'account') {
+    await pool.query("UPDATE MEMB_INFO SET bloc_code = '0', Bloc_Expire = '1900-01-01 00:00:00' WHERE memb___id = ? AND bloc_code = '1'", [rows[0].value]);
+  }
+  return res.redirect(`${back}ok=${encodeURIComponent('Ban levantado. MU-Guard lo deja de aplicar en menos de 30 segundos.')}`);
+});
+
+app.post('/admin/mu-guard/warnings/:id/void', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  const back = `/admin/mu-guard${req.body.q ? `?q=${encodeURIComponent(String(req.body.q))}&` : '?'}`;
+  if (!Number.isInteger(id) || id <= 0) return res.redirect(`${back}err=${encodeURIComponent('Aviso inválido.')}`);
+  const voided = req.body.voided === '0' ? 0 : 1;
+  await pool.query('UPDATE MuGuardWarning SET voided = ? WHERE id = ?', [voided, id]);
+  return res.redirect(`${back}ok=${encodeURIComponent(voided ? 'Aviso anulado: ya no cuenta.' : 'Aviso restaurado.')}`);
+});
+
 app.get('/admin/server-editor', requireAdmin, requireAdminPasswordChange, (req, res) => {
   res.render('admin_server_editor');
 });
@@ -1864,6 +1973,229 @@ app.post('/admin/server-editor/api/summons', requireAdmin, requireAdminPasswordC
     return res.json({ ok: true, backups: data.backups || [] });
   } catch (err) {
     const status = err instanceof summonsLib.SummonError ? 400 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+// Versión y parches del launcher (lib/launcher-panel.js): qué base baja el
+// launcher, launcher.json y las carpetas de Data/Patches.  Publicar lo hace
+// `mu-patch watch` en el server; acá sólo se arman los archivos.
+const UPDATES_ENABLED = process.env.MU_UPDATE_ENABLED === '1';
+const DEFAULT_RELEASE_SOURCE = process.env.MU_LAUNCHER_BASE_SOURCE || 'EmanuelCatania/Mu-Linux';
+const releaseCache = new Map();
+
+async function readEditorFileOptional(rel) {
+  try {
+    return await readEditorFile(rel);
+  } catch {
+    return '';
+  }
+}
+
+async function editorRaw(method, endpoint, init = {}) {
+  if (!editorEnabled) {
+    const error = new Error('Editor disabled');
+    error.status = 503;
+    throw error;
+  }
+  const response = await fetch(`${EDITOR_API_URL}${endpoint}`, { method, ...init });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || 'Editor API error');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+app.get('/admin/server-editor/version-patches', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_version_patches', { updatesEnabled: UPDATES_ENABLED });
+});
+
+app.get('/admin/server-editor/api/version-patches', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const [configText, statusText, manifestText, announceText, startup, patches] = await Promise.all([
+      readEditorFileOptional(launcherPanel.CONFIG_PATH),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/status.json`),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/manifest.json`),
+      readEditorFileOptional(`${launcherPanel.PUBLISHED}/launcher.json`),
+      readEditorFileOptional(launcherPanel.STARTUP_DAT),
+      editorRaw('GET', '/api/patches')
+    ]);
+    const config = launcherPanel.parseJson(configText);
+    const status = launcherPanel.parseJson(statusText);
+    const manifest = launcherPanel.parseJson(manifestText);
+    const announce = launcherPanel.parseJson(announceText);
+    return res.json({
+      updatesEnabled: UPDATES_ENABLED,
+      config: config || {},
+      status,
+      manifest: manifest ? {
+        version: manifest.version || '',
+        sequence: manifest.sequence || 0,
+        requires: manifest.requires || {},
+        files: Array.isArray(manifest.files) ? manifest.files.length : 0
+      } : null,
+      announce,
+      serverVersion: launcherPanel.parseServerVersion(startup),
+      patches,
+      checks: launcherPanel.buildChecks({ updatesEnabled: UPDATES_ENABLED, config, configText, status, manifest, announce })
+    });
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/config', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const config = launcherPanel.buildConfig(req.body);
+    await editorRequest('POST', '/api/file', { path: launcherPanel.CONFIG_PATH, content: launcherPanel.serializeConfig(config) });
+    return res.json({ ok: true, config });
+  } catch (err) {
+    const status = err instanceof launcherPanel.LauncherPanelError ? 400 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+// Las versiones publicadas del cliente (Releases de GitHub), para el selector.
+app.get('/admin/server-editor/api/version-patches/releases', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const source = String(req.query.source || DEFAULT_RELEASE_SOURCE).trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(source)) {
+    return res.json({ source, releases: [] });
+  }
+  const cached = releaseCache.get(source);
+  if (cached && Date.now() - cached.time < 10 * 60 * 1000) {
+    return res.json({ source, releases: cached.releases });
+  }
+  try {
+    const response = await fetch(`https://api.github.com/repos/${source}/releases?per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'mu-linux-panel' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error(`GitHub respondió ${response.status}`);
+    const releases = launcherPanel.summarizeReleases(await response.json());
+    releaseCache.set(source, { time: Date.now(), releases });
+    return res.json({ source, releases });
+  } catch (err) {
+    return res.json({ source, releases: [], error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/new', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    return res.json(await editorRaw('POST', '/api/patches/new', {
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/version-patches/delete', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const { folder, path: file } = req.body || {};
+    return res.json(await editorRaw('POST', '/api/patches/delete', {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder, path: file || undefined })
+    }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// Subida de un archivo: el cuerpo pasa tal cual al editor, sin cargarlo en
+// memoria (un main.exe pesa decenas de MB).
+app.put('/admin/server-editor/api/version-patches/file', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const query = new URLSearchParams({ folder: String(req.query.folder || ''), path: String(req.query.path || '') });
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
+    return res.json(await editorRaw('PUT', `/api/patches/file?${query}`, { headers, body: req, duplex: 'half' }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// Un zip, rar, 7z o tar: el editor lo descomprime dentro de la carpeta del parche.
+app.put('/admin/server-editor/api/version-patches/archive', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const query = new URLSearchParams({
+      folder: String(req.query.folder || ''),
+      name: String(req.query.name || ''),
+      dest: String(req.query.dest || '')
+    });
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
+    return res.json(await editorRaw('PUT', `/api/patches/archive?${query}`, { headers, body: req, duplex: 'half' }));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// Recetas del Chaos agregadas (Data/ChaosMix/Recipes.toml, ver
+// lib/chaos-recipes.js). Sin el archivo no hay recetas: se crea al guardar.
+async function readChaosRecipes() {
+  const dir = chaosRecipes.RECIPES_FILE.split('/').slice(0, -1).join('/');
+  const name = chaosRecipes.RECIPES_FILE.split('/').pop();
+  const entries = (await listEditorDir(dir)) || [];
+  if (!entries.some((e) => e.type === 'file' && e.name === name)) return '';
+  return readEditorFile(chaosRecipes.RECIPES_FILE);
+}
+
+app.get('/admin/server-editor/chaos-recipes', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_chaos_recipes_editor');
+});
+
+app.get('/admin/server-editor/api/chaos-recipes', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const [content, items] = await Promise.all([readChaosRecipes(), readItemList()]);
+    const { recipes } = chaosRecipes.parse(content);
+    return res.json({
+      recipes,
+      items: items.map((item) => ({ section: item.key[0], index: item.key[1], name: item.name })),
+      limits: {
+        firstId: chaosRecipes.FIRST_ID,
+        lastId: chaosRecipes.LAST_ID,
+        textBytes: chaosRecipes.TEXT_BYTES,
+        helpLines: chaosRecipes.HELP_LINES,
+        maxIngredients: chaosRecipes.MAX_INGREDIENTS
+      }
+    });
+  } catch (err) {
+    const status = err instanceof chaosRecipes.RecipeError ? 422 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/chaos-recipes', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const recipes = chaosRecipes.validate(req.body);
+    const current = await readChaosRecipes();
+    // Si el archivo actual no se puede leer, se conserva igual su encabezado.
+    let header = chaosRecipes.DEFAULT_HEADER;
+    try {
+      header = chaosRecipes.parse(current).header;
+    } catch {
+      header = chaosRecipes.DEFAULT_HEADER;
+    }
+    const content = chaosRecipes.build(recipes, header);
+    const data = await editorRequest('POST', '/api/file', { path: chaosRecipes.RECIPES_FILE, content });
+    return res.json({ ok: true, backups: data.backups || [] });
+  } catch (err) {
+    const status = err instanceof chaosRecipes.RecipeError ? 400 : (err.status || 502);
     return res.status(status).json({ error: err.message });
   }
 });
@@ -2721,7 +3053,10 @@ const TEXT_REFERENCE_FILES = {
   items: 'Data/Item/Item.txt',
   monsters: 'Data/Monster/Monster.txt',
   skills: 'Data/Skill/Skill.txt',
-  client: 'Data/Text/Eng/Client.txt'
+  client: 'Data/Text/Eng/Client.txt',
+  // El texto original de cada fila del Text.bmd, por idioma
+  // (server/tools/gen_globaltext_reference.py).  El server no lo lee.
+  globaltext: (lang) => `Data/Text/Reference/${lang}/GlobalText.txt`
 };
 
 async function readTextBundle(lang, table) {
@@ -2734,12 +3069,23 @@ async function readTextBundle(lang, table) {
   }
   return {
     parsed: translations.parseTranslations(current.content, table),
-    reference: table === 'tooltips' ? await readTooltipReference() : await readFileReference(table)
+    reference: table === 'tooltips' ? await readTooltipReference() : await readFileReference(table, lang)
   };
 }
 
-async function readFileReference(table) {
-  const reference = await editorRequest('GET', `/api/file?path=${encodeURIComponent(TEXT_REFERENCE_FILES[table])}`);
+async function readFileReference(table, lang) {
+  const file = TEXT_REFERENCE_FILES[table];
+  const path = typeof file === 'function' ? file(lang) : file;
+  let reference;
+  try {
+    reference = await editorRequest('GET', `/api/file?path=${encodeURIComponent(path)}`);
+  } catch (err) {
+    // La referencia de GlobalText es un archivo nuevo: en una instalación que ya
+    // existe no está hasta copiarlo al volumen.  Sin ella se editan las filas
+    // que ya tienen traducción.
+    if (table === 'globaltext' && /ENOENT/.test(String(err.message))) return [];
+    throw err;
+  }
   return translations.parseReference(reference.content, table);
 }
 
@@ -2858,9 +3204,11 @@ app.post('/admin/server-editor/api/texts', requireAdmin, requireAdminPasswordCha
   try {
     const { parsed, reference } = await readTextBundle(lang, table);
     // En Client.txt los %d/%s tienen que ser los del inglés. El inglés mismo no
-    // tiene contra qué compararse acá: su referencia es el propio archivo.
+    // tiene contra qué compararse acá: su referencia es el propio archivo.  En
+    // GlobalText.txt, los de la fila original del Text.bmd de ese idioma.
     const byKey = new Map(reference.map((entry) => [entry.key.join('	'), entry.name]));
-    const referenceFor = table === 'client' && lang !== 'Eng' ? (key) => byKey.get(key.join('	')) : undefined;
+    const checkFormat = (table === 'client' && lang !== 'Eng') || table === 'globaltext';
+    const referenceFor = checkFormat ? (key) => byKey.get(key.join('	')) : undefined;
     const result = translations.applyEdits(parsed, edits, table, { referenceFor });
     if (result.errors) {
       return res.status(400).json({ error: 'Hay textos inválidos', errors: result.errors });
@@ -4175,9 +4523,11 @@ app.post('/admin/news/:id/delete', requireAdmin, requireAdminPasswordChange, asy
 
 ensureSchema()
   .then(() => {
-    app.listen(Number(WEB_PORT), () => {
+    const server = app.listen(Number(WEB_PORT), () => {
       console.log(`mu-web listening on ${WEB_PORT}`);
     });
+    // Versión web del cliente: WebSocket del navegador <-> TCP del server.
+    playGateway.attach(server, { trustProxy: trustProxyEnabled });
   })
   .catch((err) => {
     console.error('Failed to start mu-web', err);

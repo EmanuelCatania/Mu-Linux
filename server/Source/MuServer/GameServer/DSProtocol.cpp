@@ -4,13 +4,13 @@
 #include "ChaosBox.h"
 #include "CommandManager.h"
 #include "CustomWing.h"
-#include "Filter.h"
 #include "FlyingDragons.h"
 #include "Fruit.h"
 #include "GoldenArcher.h"
 #include "GoldenArcherBingo.h"
 #include "GameMain.h"
 #include "Guild.h"
+#include "GuardLink.h"
 #include "InvasionManager.h"
 #include "ItemBagManager.h"
 #include "ItemStack.h"
@@ -687,6 +687,10 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 		return;
 	}
 
+#if defined(MU_GUARD) && !defined(_WIN32)
+	gGuardLink.Identify(lpMsg->index);
+#endif
+
 	LPOBJ lpObj = &gObj[lpMsg->index];
 
 	PMSG_CHARACTER_INFO_SEND pMsg;
@@ -1241,8 +1245,6 @@ void DGGlobalWhisperEchoRecv(SDHP_GLOBAL_WHISPER_ECHO_RECV* lpMsg)
 	}
 
 	lpMsg->message[(sizeof(lpMsg->message) - 1)] = ((strlen(lpMsg->message) > (sizeof(lpMsg->message) - 1)) ? 0 : lpMsg->message[(sizeof(lpMsg->message) - 1)]);
-
-	gFilter.CheckSyntax(lpMsg->message);
 
 	GCChatWhisperSend(lpMsg->index, lpMsg->SourceName, lpMsg->message);
 }

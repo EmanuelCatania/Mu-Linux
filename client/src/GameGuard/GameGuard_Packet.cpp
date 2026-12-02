@@ -5,15 +5,6 @@
 #include "globals.h"
 #include "functions.h"
 
-// CSimpleModulus key-load wrappers, extracted with the GameGuard helpers.
-BOOL __cdecl CSimpleModulus_LoadEncryptionKey(DWORD *self, const char *fn) {
-    return CSimpleModulus_LoadKey(self, fn, 0x1112, 1, 1, 0, 1);
-}
-
-BOOL __cdecl CSimpleModulus_LoadDecryptionKey(DWORD *self, const char *fn) {
-    return CSimpleModulus_LoadKey(self, fn, 0x1112, 1, 0, 1, 1);
-}
-
 // GameGuard_Callback @ 0x004070D0 (~379 lines) — GameGuard packet handler (anti-tamper dispatch)
 // Handles GameGuard message IDs 0x3E9..0x3F8. Key behaviors:
 //   0x3E9/0x3EA: format param_2 into error string, show MessageBox

@@ -11,7 +11,9 @@ no puede leer el tráfico ni cambiarlo sin que la conexión se corte.
 
 Desde 0.97.45 el ConnectServer usa la misma clave: lee el mismo
 `Data/Keys/ServerIdentity.key` y la conexión con la lista de servers también va
-cifrada. Por ese canal reparte además los `.toml` de `Data/ClientContent`. Si el
+cifrada. Por ese canal reparte además los `.toml` de `Data/ClientContent`, y la
+clave con la que el cliente los guarda cifrados (sale de esta misma identidad:
+al rotarla, los clientes vuelven a bajar esos `.toml` una vez). Si el
 ConnectServer no encuentra la clave, esa conexión sigue en claro como antes y no
 reparte nada.
 

@@ -1,5 +1,6 @@
 #include "platform/IFileSystem.h"
 #include "platform/ContentLayers.h"
+#include "platform/Web/WebFiles.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cstring>
@@ -9,6 +10,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "platform/StdFile.h"
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -93,6 +95,7 @@ std::vector<IniLine> ReadIni(const char* path) {
     std::vector<IniLine> lines;
     const auto resolved = Resolve(path);
     if (resolved.empty()) return lines;
+    WebFiles::Ensure(resolved.string());
     std::ifstream stream(resolved);
     std::string line, section;
     while (std::getline(stream, line)) {
@@ -123,12 +126,17 @@ public:
         if (!write) {
             for (const auto& candidate : ContentLayers::Candidates(path)) {
                 const auto resolved = Resolve(candidate.path.c_str());
-                if (!resolved.empty()) return std::fopen(resolved.string().c_str(), mode);
+                if (!resolved.empty()) {
+                    // Si la bajada falló (web) el archivo está vacío: mejor "no está".
+                    if (!WebFiles::Ensure(resolved.string())) return nullptr;
+                    return Platform::OpenFile(resolved.string().c_str(), mode);
+                }
             }
         }
         const auto resolved = Resolve(path, write);
         if (resolved.empty()) return nullptr;
-        return std::fopen(resolved.string().c_str(), mode);
+        if (!write && !WebFiles::Ensure(resolved.string())) return nullptr;
+        return Platform::OpenFile(resolved.string().c_str(), mode);
     }
     bool EnsureDirectory(const char* path) override {
 #ifdef _WIN32

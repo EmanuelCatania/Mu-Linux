@@ -136,6 +136,10 @@ public:
         InstallSDLInput();
         ChangeMode(settings);
         SDL_HideCursor();
+        // El texto queda siempre activo (lo usa todo el juego); el teclado en
+        // pantalla lo abre SetTextFieldActive cuando hay un campo con foco.
+        // Sin esto SDL lo pedía una sola vez acá, al crear la ventana.
+        SDL_SetHintWithPriority(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0", SDL_HINT_DEFAULT);
         SDL_StartTextInput(window);
         return true;
     }
@@ -175,6 +179,14 @@ public:
     bool IsCreated() const override { return window != nullptr; }
     void ChangeMode(const WindowSettings& settings) override {
         if (!window) return;
+#ifdef __EMSCRIPTEN__
+        // Navegador: sólo cambia la resolución del dibujo.  La pantalla completa
+        // es de la página (botón propio); pedirla o soltarla acá la cortaba en
+        // cuanto la ventana cambiaba de tamaño.
+        SDL_SetWindowSize(window, settings.width, settings.height);
+        SDL_SyncWindow(window);
+        return;
+#endif
         SDL_SetWindowFullscreen(window, false);
         SDL_SetWindowBordered(window, !settings.borderless);
         SDL_SetWindowSize(window, settings.width, settings.height);
@@ -201,6 +213,18 @@ public:
     }
     void CloseWindow() override { RequestCloseApplication(); }
     void RequestCloseApplication() override;
+    bool screenKeyboard = false;
+    void SetTextFieldActive(bool active) override {
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
+        // Steam marca la Deck con SteamDeck=1 (también en el modo escritorio).
+        // El enlace steam:// lo atiende el cliente de Steam, sea X11 o Wayland.
+        if (!window || active == screenKeyboard || !SDL_GetHintBoolean("SteamDeck", false)) return;
+        screenKeyboard = active;
+        SDL_OpenURL(active ? "steam://open/keyboard?Mode=0" : "steam://close/keyboard");
+#else
+        (void)active;
+#endif
+    }
 };
 SDLWindowBackend& Window() { static auto* instance = new SDLWindowBackend; return *instance; }
 InputSink inputSink = nullptr;

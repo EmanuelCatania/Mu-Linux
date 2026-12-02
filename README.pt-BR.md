@@ -18,6 +18,82 @@ Servidor e cliente do Mu Online 0.97k num único repositório. O servidor (Mu-Li
 
 Cliente e servidor compartilham a numeração e saem juntos em cada Release. Até a 0.97.40 o cliente ficava em [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), onde continuam os Releases anteriores.
 
+## Novidades da 0.97.50 — conclusão da Fase 5
+
+A 0.97.50 conclui a Fase 5: conteúdo compartilhado entre cliente e servidor,
+autoridade do servidor e segurança.
+
+- **Launcher e atualizador.** O cliente é instalado e atualizado pelo launcher
+  (Windows e Linux, AppImage). A base, a música e o pacote HD vêm assinados
+  das Releases do projeto. Os patches próprios de cada servidor são publicados
+  a partir de `Data/Patches`, ou sem comandos pelo painel web, em
+  *Editor do servidor > Versão e patches*. Dá para jogar enquanto baixa. O launcher traz
+  cinco temas e aprende com o ConnectServer o site, as notícias e os
+  servidores. Com `RequireLauncher` o cliente só abre pelo launcher. Veja
+  [Launcher](docs/launcher.pt-BR.md) e
+  [Patches do launcher](docs/parches-del-launcher.md).
+- **MU-Guard**, proteção do cliente (desligada por padrão):
+  - ticket no login e guardião que vigia o processo;
+  - detecção de ferramentas e builds aceitos com desafio de memória;
+  - verificação de arquivos contra `Data/Guard/Files.txt`;
+  - limite de jogos abertos por PC;
+  - avisos e bans com seu painel no site.
+
+  O GameServer ganha `CheckClockHack`, que detecta speedhack pelo ritmo do
+  relógio do cliente. Veja [MU-Guard](docs/mu-guard.md).
+- **Autoridade do servidor.** O servidor decide:
+  - as receitas do Chaos, com receitas adicionadas em
+    `Data/ChaosMix/Recipes.toml` e seu editor no painel;
+  - requisitos, durabilidade e preços dos itens;
+  - o dano dos skills e os requisitos reais de pergaminhos e orbes;
+  - as quests;
+  - a taxa do baú (`WarehouseTaxRate`, `WarehouseLockTax`);
+  - o dano físico do painel de personagem.
+- **Conteúdo cifrado.** Os `.toml` de `Content/` viajam em pacotes cifrados.
+- **Cliente só de 64 bits**, com SDL3 e WebGPU (OpenGL de reserva) no
+  Windows e no Linux.
+- **Versão web do cliente** em `/jugar` do site, com controles de toque e
+  controle de jogo, e entrada com a sessão do site.
+- **Modo de controle e ajustes para o Steam Deck.**
+- Sem filtro de palavras no chat nem nos nomes.
+- Correções:
+  - o Dinorant levantava o personagem na zona segura;
+  - jogar no chão a partir do baú deixava o item no inventário;
+  - as peças de armadura no chão apareciam em outra altura;
+  - a cota de acertos dos skills de área não se acumulava;
+  - duas texturas que nunca eram liberadas.
+
+**Compatibilidade: o protocolo passa para a versão 15.** O CSimpleModulus sai
+dos pacotes C3/C4, então um cliente anterior à 0.97.50 não entra neste
+servidor, nem um cliente 0.97.50 em um servidor anterior. Com o launcher, os
+jogadores se atualizam sozinhos.
+
+### Como atualizar a partir da 0.97.46
+
+O banco de dados não exige passos: as tabelas novas (MU-Guard e o site) são
+criadas ao iniciar.
+
+1. **Imagens:** `pull` como na 0.97.46, ou as imagens com tag `0.97.50`.
+   O `docker-compose.yml` adiciona o volume `mu_patches` e as variáveis
+   `MU_UPDATE_*`, `MU_LAUNCHER_*`, `MU_GUARD_*` e `MU_WEB_GATEWAY_KEY`. Todas
+   começam desligadas.
+2. **Volumes:** `Data/` é um volume, então os arquivos novos não chegam
+   sozinhos. Copie desta versão:
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Skill.txt` e o novo
+     `GlobalText.txt`);
+   - `Data/ChaosMix/Recipes.toml`, opcional: sem ele não há receitas
+     adicionadas.
+
+   As chaves novas de `GameServerInfo - Common.dat` (`CheckClockHack*`,
+   `WarehouseTax*`) e de `ConnectServer.ini` (`[Launcher]`) têm valores padrão
+   se faltarem.
+3. **Cliente:** distribua o cliente 0.97.50, compilado com `ServerPublicKey`,
+   pelo launcher ou à mão. Clientes anteriores não entram.
+
+**Pterodactyl:** importe o egg desta versão, que traz as variáveis do launcher
+e do MU-Guard. Depois selecione `0.97.50` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.46.
+
 ## Novidades da 0.97.46
 
 - **Segurança: identidade do servidor.** São corrigidas quatro falhas do cliente
@@ -104,6 +180,8 @@ cliente e servidor, autoridade do servidor e segurança. A 0.97.50 a conclui.
   `Util/GameMaster.txt`: 1 é GM e 2 ou mais, administrador.
 - **Invocações da elfa:** escalonamento, orbes +7 a +10 e painel no admin.
 - **Painel web:** editor por mapa, com os spawns em modo visual e em texto.
+- **Receitas do Chaos adicionadas** em `Data/ChaosMix/Recipes.toml`, com sua
+  página no painel web.
 - **Fontes:** coleções `.ttc`, fontes CJK do sistema e negrito simulado quando a
   família não o tem.
 - **Release sem ferramentas de teste.** `debug.log` e `fonts.log` ficam em
@@ -299,22 +377,27 @@ traduções desse idioma junto com o catálogo de conteúdo. Ficam em
 | `Skill.txt` | nomes de skills | índice de `Skill/Skill.txt` |
 | `Tooltip.txt` | linhas do tooltip dos itens custom | item e número da linha do JSON de `Custom/Items` |
 | `Client.txt` | textos próprios do cliente (opções, painel de eventos, barra de buffs, título da janela) | o número de cada texto; o comentário de cima diz qual é |
+| `GlobalText.txt` | textos da interface original (os do `Text.bmd` do cliente: janelas, NPCs, Chaos, avisos) | a linha do `Text.bmd`; as originais estão em `Data/Text/Reference/<idioma>/GlobalText.txt` |
 
 O que não estiver traduzido o cliente resolve com seus próprios arquivos, então
 um arquivo vazio não quebra nada. Regras, que o servidor e o editor verificam:
 
 - UTF-8 sem BOM, uma linha por texto, sem aspas nem quebras de linha dentro.
-- Até 63 bytes por nome (o cliente corta os de itens em 29 e os de skills em 31)
-  e 59 por linha de tooltip.
+- Até 63 bytes por nome de monstro, 59 por linha de tooltip e 299 por linha do
+  `GlobalText.txt`. Os nomes de itens e skills e os textos do `Client.txt` não
+  têm limite.
 - No `Client.txt`, os `%d`/`%s`/`%u` de cada linha precisam ser os mesmos do
-  inglês e na mesma ordem: senão o cliente descarta a linha.
+  inglês e na mesma ordem: senão o cliente descarta a linha. No
+  `GlobalText.txt`, os da linha original do mesmo idioma.
+- Os textos de antes de conectar (login, seleção de servidor) saem sempre do
+  `Text.bmd` do cliente: o servidor só os manda ao entrar.
 
 Dá para editar à mão ou pelo **editor de traduções** do painel web, que mostra
 o nome atual ao lado da tradução e recarrega o servidor ao salvar.
 
 ## Novidades da 0.97.30 — conclusão da Fase 3
 
-- O servidor compila com CMake no Windows x86 e x64, além de Linux x64 e ARM64. O CI cobre as quatro combinações em Debug e Release.
+- O servidor compila com CMake no Windows x64, Linux x64 e Linux ARM64 (só 64 bits). O CI cobre os três em Debug e Release.
 - O MySQL Connector/C++ é baixado no configure com versão e hash fixos; seus binários não são mais versionados.
 - Correções da largura de ponteiro em callbacks de sockets, IOCP e timers, necessárias para x64.
 - Fila de envio ampliada para o catálogo de itens que o servidor envia no login.
@@ -361,22 +444,15 @@ Para fixar a versão, use a imagem `emapupi/mu-linux-97k:0.97.30` (amd64 e arm64
 
 O cliente tem o endereço `mu.server-pups.space` compilado. Para apontá-lo para um servidor próprio sem recompilar, adicione a linha `127.0.0.1 mu.server-pups.space` em `C:\Windows\System32\drivers\etc\hosts` (como administrador) e remova-a ao terminar.
 
-#### Windows x86 e dependências
+#### Dependências no Windows
 
-x64 é o build recomendado. x86 (Win32) fica como base histórica: é a arquitetura do MuEmu original e o CI continua compilando, mas deixou de ser o caminho deste guia. Para compilá-lo, também a partir de `server`:
+O servidor só compila em 64 bits: os builds x86 do MuEmu original (e a sua solução MSBuild) foram removidos. Também existe `windows-x64-debug`. O JoinServer e o DataServer falam com o MySQL pela API em C (`mysql.h`): o CMake baixa o código-fonte do **MariaDB Connector/C 3.4.11** (SHA256 fixado em `server/cmake/MuMySQLPackages.cmake`) e o compila como biblioteca estática, com Schannel para TLS. Por ser API em C, funciona igual com MSVC e MinGW. O MySQL 8.4 autentica com `caching_sha2_password`, que exige TLS; o conector o solicita sem verificar o certificado autoassinado do server. No Linux usa-se o `libmysqlclient-dev` (ou `libmariadb-dev`) do sistema. A primeira configuração precisa acessar o GitHub.
 
-```powershell
-cmake --preset windows-x86-release
-cmake --build --preset windows-x86-release --parallel 4
-```
-
-Também estão disponíveis `windows-x86-debug` e `windows-x64-debug`; os executáveis ficam na mesma pasta que os de x64. O JoinServer e o DataServer falam com o MySQL pela API em C (`mysql.h`): o CMake baixa o código-fonte do **MariaDB Connector/C 3.4.11** (SHA256 fixado em `server/cmake/MuMySQLPackages.cmake`) e o compila como biblioteca estática, com Schannel para TLS. Por ser API em C, funciona igual com MSVC e MinGW. O MySQL 8.4 autentica com `caching_sha2_password`, que exige TLS; o conector o solicita sem verificar o certificado autoassinado do server. No Linux usa-se o `libmysqlclient-dev` (ou `libmariadb-dev`) do sistema. A primeira configuração precisa acessar o GitHub. Os projetos MSBuild antigos compilam o mesmo conector em `Debug_MySQL` e `Release_MySQL`, com o toolset do projeto, e precisam do CMake no PATH.
-
-O CI compila os quatro serviços para Windows x86/x64 e Linux x64/ARM64, em Debug e Release. ARM64 continua apenas compilado, sem validação em jogo. A Fase 3 corrige larguras de ponteiros em callbacks, IOCP e timers, e usa uma fila de envio de 256 KiB para o catálogo de login; cada pacote continua limitado a 8 KiB. O teste local de Windows x64 incluiu login, jogo, reset, compra/venda e máquina de Chaos; não foi um teste de carga.
+O CI compila os quatro serviços para Windows x64 e Linux x64/ARM64, em Debug e Release. ARM64 continua apenas compilado, sem validação em jogo. A Fase 3 corrige larguras de ponteiros em callbacks, IOCP e timers, e usa uma fila de envio de 256 KiB para o catálogo de login; cada pacote continua limitado a 8 KiB. O teste local de Windows x64 incluiu login, jogo, reset, compra/venda e máquina de Chaos; não foi um teste de carga.
 
 #### Compilar com MinGW
 
-Os quatro serviços e o `mu-data` também compilam com MinGW-w64 (GCC), em x64 e x86. Os presets são para compilação cruzada a partir do Linux; no Debian/Ubuntu são necessários `g++-mingw-w64-x86-64-posix`, `g++-mingw-w64-i686-posix` e `ninja-build`:
+Os quatro serviços e o `mu-data` também compilam com MinGW-w64 (GCC), em x64. O preset é para compilação cruzada a partir do Linux; no Debian/Ubuntu são necessários `g++-mingw-w64-x86-64-posix` e `ninja-build`:
 
 ```sh
 cd server
@@ -384,7 +460,7 @@ cmake --preset mingw-x64-release
 cmake --build --preset mingw-x64-release --parallel 4
 ```
 
-Os `.exe` ficam em `server/out/build/mingw-x64-release/bin/` (`mingw-x86-release` para 32 bits) e saem estáticos: não pedem as DLL do toolchain. Copie-os para `server/MuServer/` como os do MSVC. Compilar com MSYS2 no Windows ainda não foi testado.
+Os `.exe` ficam em `server/out/build/mingw-x64-release/bin/` e saem estáticos: não pedem as DLL do toolchain. Copie-os para `server/MuServer/` como os do MSVC. Compilar com MSYS2 no Windows ainda não foi testado.
 
 ### Administração: eventos GM e recargas
 

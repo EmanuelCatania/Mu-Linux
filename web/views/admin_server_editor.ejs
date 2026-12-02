@@ -23,6 +23,12 @@
 
     <div class="editor-grid">
     <div class="card-sub">
+      <h3><%= t("Versión y parches") %></h3>
+      <p class="muted"><%= t("Qué versión del cliente instala el launcher y los parches para los jugadores, sin comandos.") %></p>
+      <a class="button-link" href="/admin/server-editor/version-patches"><%= t("Abrir versión y parches") %></a>
+    </div>
+
+    <div class="card-sub">
       <h3><%= t("Editor de shops") %></h3>
       <p class="muted"><%= t("Edita los archivos") %> <code>MuServer/Data/Shop</code> <%= t("con grid grafico.") %></p>
       <a class="button-link" href="/admin/server-editor/shops"><%= t("Abrir editor de shops") %></a>
@@ -154,6 +160,12 @@
       <h3><%= t("CFG chaos mix") %></h3>
       <p class="muted"><%= t("Edita") %> <code>GameServerInfo - ChaosMix.dat</code> <%= t("(maquina del chaos).") %></p>
       <a class="button-link" href="/admin/server-editor/chaosmix"><%= t("Abrir CFG chaos mix") %></a>
+    </div>
+
+    <div class="card-sub">
+      <h3><%= t("Recetas del Chaos") %></h3>
+      <p class="muted"><%= t("Recetas agregadas de la máquina del Chaos:") %> <code>Data/ChaosMix/Recipes.toml</code>.</p>
+      <a class="button-link" href="/admin/server-editor/chaos-recipes"><%= t("Abrir recetas del Chaos") %></a>
     </div>
 
     <div class="card-sub">

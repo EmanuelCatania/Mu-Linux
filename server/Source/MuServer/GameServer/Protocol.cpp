@@ -9,9 +9,9 @@
 #include "DevilSquare.h"
 #include "DSProtocol.h"
 #include "EffectManager.h"
-#include "Filter.h"
 #include "Fruit.h"
 #include "GoldenArcher.h"
+#include "GuardLink.h"
 #include "GameMaster.h"
 #include "Guild.h"
 #include "GuildManager.h"
@@ -28,6 +28,7 @@
 #include "PacketTrace.h"
 #include "Party.h"
 #include "Quest.h"
+#include "SecureLink.h"
 #include "ServerInfo.h"
 #include "SkillManager.h"
 #include "Trade.h"
@@ -466,6 +467,18 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 		case 0xF1:
 		{
+			// Un F1 en C2 (llegó como C4) sólo puede ser la lista de caché del
+			// catálogo cuando no entra en un C3; el resto de los F1 son C1.
+			if (lpMsg[0] == 0xC2)
+			{
+				if (lpMsg[4] == 0x06 && gObj[aIndex].Connected >= OBJECT_CONNECTED)
+				{
+					gContentCatalog.SetClientCache(aIndex, lpMsg, size);
+				}
+
+				break;
+			}
+
 			switch (lpMsg[3])
 			{
 				case 0x01:
@@ -500,11 +513,24 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 				{
 					if (gObj[aIndex].Connected >= OBJECT_CONNECTED)
 					{
-						gContentCatalog.SetClientCache(aIndex, (PMSG_CATALOG_CACHE_RECV*)lpMsg);
+						gContentCatalog.SetClientCache(aIndex, lpMsg, size);
 					}
 
 					break;
 				}
+
+#if defined(MU_GUARD) && !defined(_WIN32)
+				// MU-Guard: ticket nuevo de una sesión que entró con mu-guard caído.
+				case 0x08:
+				{
+					if (gObj[aIndex].Connected >= OBJECT_LOGGED && size >= 4 + 16 + 32)
+					{
+						gGuardLink.Revalidate(aIndex, lpMsg + 4, lpMsg + 4 + 16);
+					}
+
+					break;
+				}
+#endif
 			}
 
 			break;
@@ -562,6 +588,13 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 					break;
 				}
+
+				case 0xEB:
+				{
+					gItemManager.CGItemInfoQueryRecv((PMSG_ITEM_INFO_QUERY_RECV*)lpMsg, size, aIndex);
+
+					break;
+				}
 			}
 
 			break;
@@ -590,8 +623,6 @@ void CGChatRecv(PMSG_CHAT_RECV* lpMsg, int aIndex)
 	lpMsg->message[(sizeof(lpMsg->message) - 1)] = 0;
 
 	gLog.Output(LOG_CHAT, "[General][%s][%s] - (Message: %s)", lpObj->Account, lpObj->Name, lpMsg->message);
-
-	gFilter.CheckSyntax(lpMsg->message);
 
 	if (lpMsg->message[0] == '/')
 	{
@@ -709,8 +740,6 @@ void CGChatWhisperRecv(PMSG_CHAT_WHISPER_RECV* lpMsg, int aIndex)
 
 	gLog.Output(LOG_CHAT, "[Whisper][%s][%s] - (Name: %s, Message: %s)", lpObj->Account, lpObj->Name, name, lpMsg->message);
 
-	gFilter.CheckSyntax(lpMsg->message);
-
 	GCChatWhisperSend(lpTarget->Index, lpObj->Name, lpMsg->message);
 }
 
@@ -759,6 +788,52 @@ void CGLiveClientRecv(PMSG_LIVE_CLIENT_RECV* lpMsg, int aIndex)
 	// traza activa.  Velocidades que reporta el cliente contra las del server y
 	// la deriva del reloj del cliente.
 	TRACE_NOTE(aIndex, 0x0E, -1, "vivo: PhysiSpeed cliente=%d server=%d MagicSpeed cliente=%d server=%d deriva=%d ms", (int)lpMsg->PhysiSpeed, lpObj->PhysiSpeed, (int)lpMsg->MagicSpeed, lpObj->MagicSpeed, (int)((GetTickCount() - lpObj->ServerTickCount) - (lpMsg->TickCount - lpObj->ClientTickCount)));
+
+	// CheckClockHack: el ritmo del reloj del cliente contra el del server, en
+	// mediciones de CheckClockHackWindow segundos.  Un speedhack acelera el reloj
+	// del juego, así que el cliente cuenta más tiempo del que pasó.  Se mide el
+	// ritmo y no la diferencia acumulada desde el login (CheckLatencyHack): dos
+	// relojes reales difieren menos de 0,1 por mil, y eso en una sesión larga
+	// suma segundos sin trampa.  Sólo cuenta el cliente adelantado.
+	if (gServerInfo.m_CheckClockHack != 0)
+	{
+		const DWORD now = GetTickCount();
+
+		if (lpObj->ClockServerStart == 0)
+		{
+			lpObj->ClockServerStart = now;
+
+			lpObj->ClockClientStart = lpMsg->TickCount;
+		}
+		else if ((now - lpObj->ClockServerStart) >= (DWORD)gServerInfo.m_CheckClockHackWindow * 1000)
+		{
+			const DWORD server = now - lpObj->ClockServerStart;
+
+			const DWORD client = lpMsg->TickCount - lpObj->ClockClientStart;
+
+			const long long rate = ((long long)client * 1000) / (long long)server;
+
+			lpObj->ClockServerStart = now;
+
+			lpObj->ClockClientStart = lpMsg->TickCount;
+
+			TRACE_NOTE(aIndex, 0x0E, -1, "reloj: cliente %u ms, server %u ms (%lld por mil)", client, server, rate);
+
+			if (rate > 1000 + gServerInfo.m_CheckClockHackTolerance)
+			{
+				const bool enforce = gServerInfo.m_CheckClockHack >= 2;
+
+				gLog.Output(LOG_HACK, "[%s][%s] Reloj del cliente acelerado: %u ms contra %u del server (%lld por mil)%s", lpObj->Account, lpObj->Name, client, server, rate, enforce ? "" : " [observado]");
+
+				if (enforce)
+				{
+					GCCloseClientSend(aIndex, 0);
+
+					return;
+				}
+			}
+		}
+	}
 
 	if (gServerInfo.m_CheckLatencyHack != 0 && abs((int)((GetTickCount() - lpObj->ServerTickCount) - (lpMsg->TickCount - lpObj->ClientTickCount))) > gServerInfo.m_CheckLatencyHackTolerance)
 	{
@@ -1416,13 +1491,50 @@ void CGConnectAccountRecv(PMSG_CONNECT_ACCOUNT_RECV* lpMsg, int aIndex, int size
 
 	if (lpObj->LoginMessageSend == 0)
 	{
+#if defined(MU_GUARD) && !defined(_WIN32)
+		// MU-Guard: el ticket del guardián, atado a esta conexión por el hash del
+		// saludo del canal.  Se mide contra el offset, como ProtocolVersion.
+		const bool hasTicket = size >= (int)(offsetof(PMSG_CONNECT_ACCOUNT_RECV, GuardMac) + sizeof(lpMsg->GuardMac));
+
+		const GuardLogin guard = gGuardLink.CheckLogin(lpObj->IpAddr, hasTicket ? lpMsg->GuardTicket : nullptr,
+			hasTicket ? lpMsg->GuardMac : nullptr, gSecureLink.Transcript(aIndex), lpObj->WebClient);
+
+		if (guard == GuardLogin::Reject)
+		{
+			GCConnectAccountSend(aIndex, 0xE0);
+
+			return;
+		}
+
+		// IP baneada por MU-Guard: el mismo "cuenta bloqueada" del ban de cuenta.
+		if (guard == GuardLogin::Banned)
+		{
+			GCConnectAccountSend(aIndex, 5);
+
+			return;
+		}
+#endif
+
 		lpObj->LoginMessageSend++;
 
 		lpObj->LoginMessageCount++;
 
 		lpObj->ConnectTickCount = GetTickCount();
 
+#if defined(MU_GUARD) && !defined(_WIN32)
+		if (guard == GuardLogin::Accept && hasTicket)
+		{
+			gGuardLink.Bind(lpMsg->GuardTicket, aIndex);
+		}
+		else if (guard == GuardLogin::Pending)
+		{
+			gGuardLink.MarkPending(aIndex);
+		}
+#endif
+
 		lpObj->ClientTickCount = lpMsg->TickCount;
+
+		lpObj->ClockServerStart = 0;
 
 		lpObj->ServerTickCount = GetTickCount();
 

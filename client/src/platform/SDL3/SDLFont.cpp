@@ -1,3 +1,4 @@
+#include "platform/Web/WebFiles.h"
 #include "platform/SDL3/SDLFont.h"
 #include "platform/SessionLog.h"
 #include <ft2build.h>
@@ -18,6 +19,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cctype>
+#include "platform/StdFile.h"
 
 namespace Platform {
 namespace {
@@ -212,6 +214,7 @@ bool SDLFont::Open(std::unique_ptr<Impl> next, const char* path, int height, std
     if (FT_Property_Set(next->library, "truetype", "interpreter-version", &interpreter)) {
         error = "No se pudo seleccionar el intérprete TrueType"; return false;
     }
+    if (path) WebFiles::Ensure(path);
     const FT_Error opened = path
         ? FT_New_Face(next->library, path, FT_Long(faceIndex), &next->face)
         : FT_New_Memory_Face(next->library, next->bytes.data(), FT_Long(next->bytes.size()), FT_Long(faceIndex), &next->face);
@@ -523,8 +526,10 @@ const InstalledFontTable& InstalledFonts()
         InstalledFontTable result;
         std::vector<std::filesystem::path> roots;
 #ifdef _WIN32
-        if (const char* root = std::getenv("WINDIR")) roots.emplace_back(std::filesystem::path(root) / "Fonts");
-        if (const char* root = std::getenv("LOCALAPPDATA")) roots.emplace_back(std::filesystem::path(root) / "Microsoft/Windows/Fonts");
+        const std::string windir = Platform::GetEnv("WINDIR");
+        if (!windir.empty()) roots.emplace_back(std::filesystem::path(windir) / "Fonts");
+        const std::string local = Platform::GetEnv("LOCALAPPDATA");
+        if (!local.empty()) roots.emplace_back(std::filesystem::path(local) / "Microsoft/Windows/Fonts");
 #else
         roots.emplace_back("/usr/share/fonts");
         roots.emplace_back("/usr/local/share/fonts");
@@ -560,6 +565,7 @@ const InstalledFontTable& InstalledFonts()
             long faces = 1;
             for (long index = 0; index < faces; ++index) {
                 FT_Face face = nullptr;
+                if (isCollection) WebFiles::Ensure(path);
                 const FT_Error opened = isCollection
                     ? FT_New_Face(library, path.c_str(), FT_Long(index), &face)
                     : FT_New_Memory_Face(library, bytes.data(), FT_Long(bytes.size()), FT_Long(index), &face);
@@ -651,7 +657,8 @@ bool SDLFont::LoadFamily(const char* family, bool bold, bool italic, int height,
     const bool fallback = !loaded;
     if (fallback) syntheticBold = false;
     if (fallback) {
-        const char* root = assetRoot && *assetRoot ? assetRoot : std::getenv("MU_ASSET_ROOT");
+        const std::string envRoot = Platform::GetEnv("MU_ASSET_ROOT");
+        const char* root = assetRoot && *assetRoot ? assetRoot : envRoot.c_str();
         // Igual que el resto de los assets: relativo a la carpeta del cliente.
         std::filesystem::path base = root && *root ? std::filesystem::path(root) : std::filesystem::path();
         const char* style = bold ? (italic ? "BoldItalic" : "Bold") : (italic ? "Italic" : "Regular");

@@ -399,8 +399,8 @@ void __cdecl Chat_InputTick(void)
                     if (obj && *(int*)obj) {
                         void** vt = ChatWidget_GetVTable(obj);
                         typedef int (__fastcall *FnScroll)(DWORD*, int, int);
-                        typedef int (__fastcall *FnRows)(DWORD*, int);
-                        int rows = ((FnRows)vt[13])(obj, 0);   // IDA: vtable +52
+                        typedef int (__fastcall *FnRows)(DWORD*);
+                        int rows = ((FnRows)vt[13])(obj);   // IDA: vtable +52
                         ((FnScroll)vt[12])(obj, 0, -rows);
                     }
                 }
@@ -421,8 +421,8 @@ void __cdecl Chat_InputTick(void)
                     if (obj && *(int*)obj) {
                         void** vt = ChatWidget_GetVTable(obj);
                         typedef int (__fastcall *FnScroll)(DWORD*, int, int);
-                        typedef int (__fastcall *FnRows)(DWORD*, int);
-                        int rows = ((FnRows)vt[13])(obj, 0);   // IDA: vtable +52
+                        typedef int (__fastcall *FnRows)(DWORD*);
+                        int rows = ((FnRows)vt[13])(obj);   // IDA: vtable +52
                         ((FnScroll)vt[12])(obj, 0, rows);
                     }
                 }
@@ -491,7 +491,9 @@ void __cdecl Chat_InputTick(void)
             // El cuerpo fiel vive en `HUD_BottomBarButtons_HitTest`
             // (src/game/core/Player_InputTick.cpp), que ya trae los cuatro botones
             // con sus sonidos, paquetes y efectos sobre los otros flags.
-            HUD_BottomBarButtons_HitTest();
+            // Interfaz táctil: esos botones y el ícono del skill no se
+            // dibujan (los tiene la página), así que tampoco se atienden.
+            if (!gWindow.IsTouchHud()) HUD_BottomBarButtons_HitTest();
 
             // ── 5. Hotkey assignment grid ────────────────────────────────────
             // chardata+0x56 != 0: item grid is visible.
@@ -499,7 +501,7 @@ void __cdecl Chat_InputTick(void)
             // Hotkey area: X=[0x12f..0x150], Y=[0x1bb..0x1e0] — click → open grid.
             // Item cells: stride 0x20, hit Y=[0x171..0x19c].
             // Keys 1-9: write to chardata+0xd7+slot (value 1..9); clear old.
-            if (*(char *)((char *)CharacterAttribute + 0x56) != '\0')
+            if (*(char *)((char *)CharacterAttribute + 0x56) != '\0' && !gWindow.IsTouchHud())
             {
                 // Outer click area (open toggle)
                 if ((0x12f < mouseX) && (mouseX < 0x150) &&
@@ -546,7 +548,14 @@ void __cdecl Chat_InputTick(void)
                                 // IDA L2406-2589: con Ctrl apretado, las teclas
                                 // 1..9 y 0 asignan ese numero a la skill bajo el
                                 // cursor (y lo sacan de la que lo tenia).
-                                if (((unsigned short)Platform::GetInput().KeyState(VK_CONTROL) >> 8) != 0)
+                                // DESVIACION (versión web): fuera de pantalla
+                                // completa Ctrl+número cambia de pestaña y el
+                                // juego no lo ve; ahí también vale Shift.
+                                if (((unsigned short)Platform::GetInput().KeyState(VK_CONTROL) >> 8) != 0
+#ifdef __EMSCRIPTEN__
+                                    || ((unsigned short)Platform::GetInput().KeyState(VK_SHIFT) >> 8) != 0
+#endif
+                                    )
                                 {
                                     for (int k = 1; k <= 10; ++k)
                                     {
@@ -596,7 +605,6 @@ void __cdecl Chat_InputTick(void)
             // ── 7. Chat input — 9 channels ───────────────────────────────────
             // Channels 0-8 each have a 0x100-byte input buffer at MacroText+ch*0x100.
             // FUN_00494520 reads a key press into the buffer, returns ch != '\0' if Enter.
-            // Chat_Validate validates the text (profanity/length); '\0' = ok.
             // Rate-limit: ChatTime starts at 0x46, counts down each frame.
             //             If > 0x32, reject (too fast). Resets to 0x46 on send.
             // Duplicate check: compare buffer vs DAT_05826adc (last sent).
@@ -628,9 +636,6 @@ void __cdecl Chat_InputTick(void)
                              (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333)) ||
                              (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
                             CheckChatText((char *)chBuf);   // IDA: sub_497C70
-
-                        if ((char)Chat_Validate((char *)chBuf) != '\0')
-                            continue;  // invalid text
 
                         // Rate-limit and duplicate check
                         if (ChatTime >= 0x33) {
@@ -725,7 +730,7 @@ void __cdecl Chat_InputTick(void)
                              (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
                             CheckChatText(&DAT_07e108c8);   // IDA: sub_497C70
 
-                        if ((char)Chat_Validate(&DAT_07e108c8) == '\0') {
+                        {
                             if (ChatTime < 0x33) {
                                 bool bDupWhisper = (ChatTime > 0) &&
                                                    (strcmp(&DAT_07e108c8, &DAT_05826adc[0]) == 0);
@@ -747,7 +752,6 @@ void __cdecl Chat_InputTick(void)
                                         memcpy(pkt + msgOff, &DAT_07e108c8, tlen);
                                         for (int xi = 3; xi < pktLen; ++xi)
                                             pkt[xi] ^= CNetwork::XorKey[xi & 0x1f];
-                                        CSimpleModulus_Encode(0, pkt, pktLen);
                                         gNetwork.SendRaw((char *)pkt, pktLen);
                                     }
                                 }

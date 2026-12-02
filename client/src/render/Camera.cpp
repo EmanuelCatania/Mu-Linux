@@ -337,7 +337,6 @@ void __cdecl Camera_ProjectWorldToScreen(float *param_1,int *param_2,int *param_
 // depth test, blending, fog; saves modelview matrix to CameraMatrix.
 void __cdecl GL_BeginViewport(int param_1,int param_2,int param_3,int param_4)
 {
-  uint uVar1;
   uint uVar2;
   uint uVar3;
   uint uVar4;

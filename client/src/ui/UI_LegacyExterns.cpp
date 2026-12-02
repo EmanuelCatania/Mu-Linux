@@ -23,6 +23,7 @@ void __fastcall Cloth_Integrate(int*, float);
 int  __cdecl    Cloth_Solve(DWORD *a1);
 
 #include "net/Net.h"
+#include "assets/data/ContentCatalog.h"
 
 extern "C" BYTE OffsetInventoryItems[];
 extern void __cdecl operator_delete(void* ptr);
@@ -162,15 +163,11 @@ void __cdecl RenderSkillTooltip(float a1, int a2, int a3)
 
     unsigned char* skillBaseRec = skillBaseTbl ? skillBaseTbl + (int)skillType * 0x28 : nullptr;
     unsigned char* skillStatRec = skillStatTbl ? skillStatTbl + (int)skillType * 0x28 : skillBaseRec;
-    const char* skillName = "";
-    if (skillBaseRec && ((const char*)skillBaseRec)[0] != '\0')
-        skillName = (const char*)skillBaseRec;
-    else if (skillStatRec && ((const char*)skillStatRec)[0] != '\0')
+    const char* skillName = gContentCatalog.GetSkillName((int)skillType);
+    if (!skillName[0] && skillStatRec && memchr(skillStatRec, 0, 32) && ((const char*)skillStatRec)[0] != '\0')
         skillName = (const char*)skillStatRec;
-    if (skillName && skillName[0]) {
-        Platform::TextCopySecure(szName, sizeof(szName), skillName, 31);
-        szName[31] = '\0';
-    }
+    if (skillName[0])
+        Platform::TextCopySecure(szName, sizeof(szName), skillName, sizeof(szName) - 1);
     GetSkillInformation((int)skillType, 1, szName[0] ? NULL : szName, &piMana, &piDistance, &piSkillMana);
 
     if (skillStatRec) {
@@ -899,7 +896,12 @@ void __cdecl CUIRenderText_RenderText(HDC /*hdc_unused*/, int x, int y, const ch
                 // GDI son los 256 de 1252.
                 const std::string legacy = TextEngine::ToWindows1252(
                     std::string_view(drawText + startChar, size_t(endChar - startChar)));
-                GlyphAtlas::Draw(s_fontAtlas, runX, (float)rasterY, legacy.c_str(), (int)legacy.size(), vw, vh);
+                // El viewport del atlas tiene que ser el de GL_Begin2D (toda la
+                // ventana): la posicion raster sale en pixeles de ese viewport.
+                // Con el ancho logico (vw) se recortaba en pantalla ancha todo
+                // glifo mas alla de UiWidth: los textos del lado derecho.
+                const DWORD rw = gWindow.GetRealWidth() ? gWindow.GetRealWidth() : vw;
+                GlyphAtlas::Draw(s_fontAtlas, runX, (float)rasterY, legacy.c_str(), (int)legacy.size(), rw, vh);
             }
 #endif
         }

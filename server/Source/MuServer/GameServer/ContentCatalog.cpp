@@ -16,6 +16,8 @@
 #include "ItemValue.h"
 #include "Log.h"
 #include "MonsterManager.h"
+#include "Quest.h"
+#include "QuestObjective.h"
 #include "ReadScript.h"
 #include "TextName.h"
 #include "Util.h"
@@ -39,11 +41,13 @@ static_assert(sizeof(CATALOG_EFFECT) == 132, "catalog effect");
 static_assert(sizeof(CATALOG_TOOLTIP) == 64, "catalog tooltip");
 static_assert(sizeof(CATALOG_TEXT) == 68, "catalog text");
 static_assert(sizeof(CATALOG_GATE) == 16, "catalog gate");
-static_assert(sizeof(CATALOG_SKILL) == 8, "catalog skill");
+static_assert(sizeof(CATALOG_SKILL) == 12, "catalog skill");
 static_assert(sizeof(CATALOG_MAP_MUSIC) == 32, "catalog map music");
 static_assert(sizeof(CATALOG_CACHE_ENTRY) == 12, "catalog cache entry");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) == 8 + 12 * CATALOG_CACHE_MAX, "catalog sync");
-static_assert(sizeof(PMSG_CATALOG_SYNC_SEND) <= 255, "catalog sync entra en un C1");
+static_assert(sizeof(PMSG_CATALOG_CACHE_LIST) == CATALOG_CACHE_LIST_OFFSET + 12 * CATALOG_CACHE_MAX, "catalog cache list");
+static_assert(sizeof(PSWMSG_HEAD) + 3 == CATALOG_CACHE_LIST_OFFSET, "catalog cache list C2");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheSub) == CATALOG_CACHE_MAX, "User.h: CatalogCacheSub");
+static_assert(sizeof(((OBJECTSTRUCT*)0)->CatalogCacheHash) == CATALOG_CACHE_MAX * 8, "User.h: CatalogCacheHash");
 
 bool IsSafeModelPath(const char* path);
 
@@ -475,6 +479,43 @@ const ITEM_POSE_INFO* CContentCatalog::GetPose(int index) const
 	return (it == this->m_ItemPose.end()) ? 0 : &it->second;
 }
 
+// Agrega un texto a la tabla F3:F0.  Si no entra en Text[64] va partido en
+// registros de 64 bytes con CATALOG_TEXT_CONTINUED; el último lleva el 0.
+static void AppendCatalogText(std::vector<CATALOG_TEXT>& out, BYTE table, BYTE reserved, WORD index, const std::string& text)
+{
+	CATALOG_TEXT entry;
+
+	memset(&entry, 0, sizeof(entry));
+
+	entry.Table = table;
+
+	entry.Reserved = reserved;
+
+	entry.Index = index;
+
+	if (text.size() < sizeof(entry.Text))
+	{
+		memcpy(entry.Text, text.data(), text.size());
+
+		out.push_back(entry);
+
+		return;
+	}
+
+	entry.Table = (BYTE)(table | CATALOG_TEXT_CONTINUED);
+
+	for (size_t offset = 0; offset <= text.size(); offset += sizeof(entry.Text))
+	{
+		memset(entry.Text, 0, sizeof(entry.Text));
+
+		const size_t part = (text.size() - offset < sizeof(entry.Text)) ? text.size() - offset : sizeof(entry.Text);
+
+		memcpy(entry.Text, text.data() + offset, part);
+
+		out.push_back(entry);
+	}
+}
+
 void CContentCatalog::BuildSection(BYTE subh, const BYTE* records, int recordSize, int count, std::vector<std::vector<BYTE>>& packets)
 {
 	int perPacket = (CATALOG_MAX_PACKET_SIZE - (int)sizeof(PMSG_CATALOG_HEAD)) / recordSize;
@@ -810,6 +851,8 @@ void CContentCatalog::Build()
 
 		entry.Range = (BYTE)((info.Range < 0) ? 0 : ((info.Range > 255) ? 255 : info.Range));
 
+		entry.Damage = (WORD)((info.Damage < 0) ? 0 : ((info.Damage > 65535) ? 65535 : info.Damage));
+
 		skills.push_back(entry);
 	}
 
@@ -822,6 +865,100 @@ void CContentCatalog::Build()
 	this->m_Packets.insert(this->m_Packets.end(), this->m_SkillPackets.begin(), this->m_SkillPackets.end());
 
 	this->MarkSection(0xF4, sectionBegin);
+
+	// Quests (F3:E4): nivel, zen e items que pide el server.
+	std::vector<CATALOG_QUEST> quests;
+
+	for (int n = 0; n < MAX_QUEST; n++)
+	{
+		QUEST_INFO* lpInfo = gQuest.GetInfo(n);
+
+		if (lpInfo == 0)
+		{
+			break;
+		}
+
+		if (lpInfo->Index < 0 || lpInfo->Index >= MAX_CATALOG_QUEST || lpInfo->CurrentState != QUEST_NORMAL)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpInfo->Index;
+
+		entry.Kind = 0;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpInfo->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.MinLevel = (WORD)((lpInfo->RequireMinLevel < 0) ? 0 : ((lpInfo->RequireMinLevel > 65535) ? 65535 : lpInfo->RequireMinLevel));
+
+		entry.MaxLevel = (WORD)((lpInfo->RequireMaxLevel < 0) ? 0 : ((lpInfo->RequireMaxLevel > 65535) ? 65535 : lpInfo->RequireMaxLevel));
+
+		for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+		{
+			QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+			if (lpObjective == 0)
+			{
+				break;
+			}
+
+			if (lpObjective->Type == QUEST_OBJECTIVE_MONEY && lpObjective->RequireIndex == lpInfo->Index && lpObjective->RequireState == QUEST_NORMAL && lpObjective->Value > 0)
+			{
+				entry.Money = (DWORD)lpObjective->Value;
+			}
+		}
+
+		quests.push_back(entry);
+	}
+
+	for (int o = 0; o < MAX_QUEST_OBJECTIVE; o++)
+	{
+		QUEST_OBJECTIVE_INFO* lpObjective = gQuestObjective.GetInfo(o);
+
+		if (lpObjective == 0)
+		{
+			break;
+		}
+
+		if (lpObjective->Type != QUEST_OBJECTIVE_ITEM || lpObjective->RequireState != QUEST_ACCEPT || lpObjective->RequireIndex < 0 || lpObjective->RequireIndex >= MAX_CATALOG_QUEST || lpObjective->Index < 0)
+		{
+			continue;
+		}
+
+		CATALOG_QUEST entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		entry.Quest = (BYTE)lpObjective->RequireIndex;
+
+		entry.Kind = 1;
+
+		for (int c = 0; c < MAX_CLASS; c++)
+		{
+			entry.ClassMask |= (lpObjective->RequireClass[c] != 0) ? (1 << c) : 0;
+		}
+
+		entry.ItemLevel = ClampByte(lpObjective->Level);
+
+		entry.Item = (WORD)lpObjective->Index;
+
+		entry.Count = (WORD)((lpObjective->Value < 1) ? 1 : ((lpObjective->Value > 65535) ? 65535 : lpObjective->Value));
+
+		quests.push_back(entry);
+	}
+
+	sectionBegin = this->m_Packets.size();
+
+	this->BuildSection(0xE4, quests.empty() ? 0 : (const BYTE*)&quests[0], sizeof(CATALOG_QUEST), (int)quests.size(), this->m_Packets);
+
+	this->MarkSection(0xE4, sectionBegin);
 
 	std::vector<CATALOG_MAP_MUSIC> music;
 
@@ -1006,7 +1143,37 @@ void CContentCatalog::Build()
 	{
 		this->m_TextPackets[lang].clear();
 
-		const std::vector<CATALOG_TEXT>& texts = this->m_Texts[lang];
+		std::vector<CATALOG_TEXT> texts = this->m_Texts[lang];
+
+		// Un item agregado cuyo nombre de Item.txt no entra en los 31 bytes del
+		// E7 va entero acá, salvo que el idioma ya lo traduzca.  Los vanilla no:
+		// su nombre sale del item.bmd del idioma del cliente.
+		for (const auto& name : gItemManager.GetLongNames())
+		{
+			if (name.first < MAX_ITEM_VANILLA || name.first > 0xFFFF)
+			{
+				continue;
+			}
+
+			bool translated = false;
+
+			for (const CATALOG_TEXT& text : this->m_Texts[lang])
+			{
+				if ((text.Table & ~CATALOG_TEXT_CONTINUED) == CATALOG_TEXT_ITEM && text.Index == name.first)
+				{
+					translated = true;
+
+					break;
+				}
+			}
+
+			const std::string display = TextName::ToDisplay(name.second.c_str(), name.second.size());
+
+			if (!translated && !display.empty())
+			{
+				AppendCatalogText(texts, CATALOG_TEXT_ITEM, 0, (WORD)name.first, display);
+			}
+		}
 
 		if (!texts.empty())
 		{
@@ -1081,31 +1248,39 @@ void CContentCatalog::MarkSection(BYTE subh, size_t begin)
 	this->m_Sections.push_back(range);
 }
 
-void CContentCatalog::SetClientCache(int aIndex, const PMSG_CATALOG_CACHE_RECV* lpMsg)
+void CContentCatalog::SetClientCache(int aIndex, const BYTE* lpMsg, int size)
 {
 	LPOBJ lpObj = &gObj[aIndex];
 
 	lpObj->CatalogCacheCount = 0;
 
-	const int size = lpMsg->header.size;
+	if (size < CATALOG_CACHE_LIST_OFFSET)
+	{
+		return;
+	}
 
-	int count = lpMsg->count;
+	// C1: [C1][size][F1][06][count]...   C2: [C2][hi][lo][F1][06][count]...
+	int count = (lpMsg[0] == 0xC1) ? lpMsg[4] : lpMsg[5];
 
 	if (count > CATALOG_CACHE_MAX)
 	{
 		count = CATALOG_CACHE_MAX;
 	}
 
-	if (size < (int)(8 + count * sizeof(CATALOG_CACHE_ENTRY)))
+	if (size < (int)(CATALOG_CACHE_LIST_OFFSET + count * sizeof(CATALOG_CACHE_ENTRY)))
 	{
-		count = (size < 8) ? 0 : (int)((size - 8) / sizeof(CATALOG_CACHE_ENTRY));
+		count = (int)((size - CATALOG_CACHE_LIST_OFFSET) / sizeof(CATALOG_CACHE_ENTRY));
 	}
 
 	for (int n = 0; n < count; n++)
 	{
-		lpObj->CatalogCacheSub[n] = lpMsg->entry[n].subh;
+		CATALOG_CACHE_ENTRY entry;
 
-		memcpy(lpObj->CatalogCacheHash[n], lpMsg->entry[n].hash, sizeof(lpObj->CatalogCacheHash[n]));
+		memcpy(&entry, lpMsg + CATALOG_CACHE_LIST_OFFSET + n * sizeof(entry), sizeof(entry));
+
+		lpObj->CatalogCacheSub[n] = entry.subh;
+
+		memcpy(lpObj->CatalogCacheHash[n], entry.hash, sizeof(lpObj->CatalogCacheHash[n]));
 	}
 
 	lpObj->CatalogCacheCount = (BYTE)count;
@@ -1174,7 +1349,7 @@ void CContentCatalog::Send(int aIndex)
 
 	// Lista de secciones con su hash: las que el cliente ya tiene con el mismo
 	// hash las toma de su caché y no se mandan.
-	PMSG_CATALOG_SYNC_SEND sync;
+	PMSG_CATALOG_CACHE_LIST sync;
 
 	memset(&sync, 0, sizeof(sync));
 
@@ -1207,9 +1382,33 @@ void CContentCatalog::Send(int aIndex)
 
 	lpObj->CatalogCacheCount = 0;
 
-	const BYTE syncSize = (BYTE)(8 + sync.count * sizeof(CATALOG_CACHE_ENTRY));
+	// La cabecera C2 pisa el campo count (byte 4): de acá en más se usa listCount.
+	const int listCount = sync.count;
 
-	sync.header.set(0xF3, 0xF6, syncSize);
+	const int syncSize = CATALOG_CACHE_LIST_OFFSET + listCount * (int)sizeof(CATALOG_CACHE_ENTRY);
+
+	if (syncSize <= 255)
+	{
+		sync.header.set(0xF3, 0xF6, (BYTE)syncSize);
+	}
+	else
+	{
+		// No entra en un C1: misma lista con cabecera C2.  Las entradas siguen
+		// en el byte 8; la cantidad pasa al byte 5.
+		PSWMSG_HEAD head;
+
+		head.set(0xF3, 0xF6, (WORD)syncSize);
+
+		BYTE* raw = (BYTE*)&sync;
+
+		memcpy(raw, &head, sizeof(head));
+
+		raw[sizeof(head)] = (BYTE)listCount;
+
+		raw[sizeof(head) + 1] = 0;
+
+		raw[sizeof(head) + 2] = 0;
+	}
 
 	// Firma del manifiesto (C3), antes del F3:F6 que el cliente verifica con ella.
 	if (gServerIdentity.IsLoaded())
@@ -1220,9 +1419,9 @@ void CContentCatalog::Send(int aIndex)
 
 		memcpy(message, CATALOG_SIGNATURE_CONTEXT, length);
 
-		message[length++] = sync.count;
+		message[length++] = (BYTE)listCount;
 
-		for (int n = 0; n < sync.count; n++)
+		for (int n = 0; n < listCount; n++)
 		{
 			message[length++] = sync.entry[n].subh;
 
@@ -1351,12 +1550,21 @@ namespace
 
 				memset(&entry, 0, sizeof(entry));
 
-				// Una línea de tooltip entra en el Text[60] de CATALOG_TOOLTIP (59 bytes y el 0).
-				const size_t maxText = (table == CATALOG_TEXT_TOOLTIP) ? sizeof(CATALOG_TOOLTIP::Text) : sizeof(entry.Text);
+				// Los textos del cliente y los nombres de items y skills no tienen
+				// máximo: el cliente los guarda enteros aparte de las tablas del
+				// 0.97k.  Los de monstruos sí (los copia al nombre de la entidad),
+				// y una línea de tooltip entra en el Text[60] de CATALOG_TOOLTIP
+				// (59 bytes y el 0).  Una fila de GlobalText, 299 bytes: es el
+				// tamaño de la fila del cliente.
+				const bool unlimited = (table == CATALOG_TEXT_CLIENT || table == CATALOG_TEXT_ITEM || table == CATALOG_TEXT_SKILL);
+
+				const size_t maxText = unlimited ? (size_t)-1 : (table == CATALOG_TEXT_TOOLTIP) ? sizeof(CATALOG_TOOLTIP::Text) : (table == CATALOG_TEXT_GLOBAL) ? CATALOG_GLOBAL_TEXT_SIZE : sizeof(entry.Text);
 
 				const bool badLine = (table == CATALOG_TEXT_TOOLTIP && (line < 0 || line >= CATALOG_TOOLTIP_MAX_LINES));
 
-				if (index < 0 || index > 0xFFFF || badLine || text.empty() || text.size() >= maxText)
+				const bool badRow = (table == CATALOG_TEXT_GLOBAL && index >= CATALOG_GLOBAL_TEXT_ROWS);
+
+				if (index < 0 || index > 0xFFFF || badLine || badRow || text.empty() || text.size() >= maxText)
 				{
 					LogAdd(LOG_RED, "[ContentCatalog] %s: texto descartado (índice %d, línea %d, %d bytes; máximo %d)", path.c_str(), index, line, (int)strlen(raw), (int)maxText - 1);
 
@@ -1365,15 +1573,7 @@ namespace
 					continue;
 				}
 
-				entry.Table = table;
-
-				entry.Reserved = (BYTE)line;
-
-				entry.Index = (WORD)index;
-
-				memcpy(entry.Text, text.data(), text.size());
-
-				out.push_back(entry);
+				AppendCatalogText(out, table, (BYTE)line, (WORD)index, text);
 
 				loaded++;
 			}
@@ -1400,6 +1600,7 @@ void CContentCatalog::LoadTexts(const char* folder)
 		{ "Skill.txt", CATALOG_TEXT_SKILL },
 		{ "Client.txt", CATALOG_TEXT_CLIENT },
 		{ "Tooltip.txt", CATALOG_TEXT_TOOLTIP },
+		{ "GlobalText.txt", CATALOG_TEXT_GLOBAL },
 	};
 
 	for (int lang = 0; lang < MAX_LANGUAGE; lang++)
@@ -1499,17 +1700,60 @@ namespace
 			return false;
 		}
 
-		std::string on = effect.GetString("on", "equipped");
+		// "on": un texto o una lista ("equipped", "ground", "inventory").
+		// Sin "on", sólo puesto.
+		const JsonValue* on = effect.Get("on");
 
-		if (on == "equipped")
+		if (on == nullptr)
 		{
 			out.On = CATALOG_EFFECT_ON_EQUIPPED;
 		}
 		else
 		{
-			error = "'on' no soportado: " + on + " (por ahora sólo 'equipped')";
+			std::vector<const JsonValue*> places;
 
-			return false;
+			if (on->IsArray())
+			{
+				for (size_t n = 0; n < on->items.size(); n++)
+				{
+					places.push_back(&on->items[n]);
+				}
+			}
+			else
+			{
+				places.push_back(on);
+			}
+
+			for (size_t n = 0; n < places.size(); n++)
+			{
+				const std::string place = places[n]->IsString() ? places[n]->text : std::string();
+
+				if (place == "equipped")
+				{
+					out.On |= CATALOG_EFFECT_ON_EQUIPPED;
+				}
+				else if (place == "ground")
+				{
+					out.On |= CATALOG_EFFECT_ON_GROUND;
+				}
+				else if (place == "inventory")
+				{
+					out.On |= CATALOG_EFFECT_ON_INVENTORY;
+				}
+				else
+				{
+					error = "'on' no soportado: '" + place + "' (equipped, ground o inventory)";
+
+					return false;
+				}
+			}
+
+			if (out.On == 0)
+			{
+				error = "'on' no puede estar vacío";
+
+				return false;
+			}
 		}
 
 		std::string type = effect.GetString("type", "");
@@ -1538,6 +1782,15 @@ namespace
 		else
 		{
 			error = "'type' tiene que ser 'sprite' o 'particle'";
+
+			return false;
+		}
+
+		// Las grillas se dibujan con su propia cámara: las partículas viven en el
+		// mundo y no se verían ahí.
+		if (out.Type == CATALOG_EFFECT_PARTICLE && (out.On & CATALOG_EFFECT_ON_INVENTORY) != 0)
+		{
+			error = "'inventory' sólo admite sprites (las partículas se dibujan en el mundo)";
 
 			return false;
 		}

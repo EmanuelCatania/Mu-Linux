@@ -129,22 +129,6 @@ void __cdecl Packet_EncryptDword(void *param_1_v,void *param_2_v)
   return;
 }
 
-// Buffer_XorKey3 — Buffer_XorKey3
-// Aplica XOR a cada byte de param_1[0..param_2-1] con PacketXorKey3[i % 3].
-void __cdecl Buffer_XorKey3(int param_1,int param_2)
-{
-  intptr_t iVar1;
-
-  iVar1 = 0;
-  if (0 < param_2) {
-    do {
-      *(byte *)(iVar1 + param_1) = *(byte *)(iVar1 + param_1) ^ (&PacketXorKey3)[iVar1 % 3];
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < param_2);
-  }
-  return;
-}
-
 // Packet_EncryptBuffer — Packet_EncryptBuffer
 // Encrypts a 0x584-byte (1412-byte) buffer param_2 into param_1.
 // Allocates temp heap buffer, applies chain-XOR with key table (16 bytes),
@@ -261,20 +245,23 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
   // o capacity==0) no hace nada (anti-tamper, no es lógica de juego).
   // La tabla anti-tamper queda inerte: el slot 0 debe conservar la clave 0.
   return;
-  if (this_ == nullptr || *(int *)this_ == 0 || *(int *)((intptr_t)this_ + 0xc) == 0) return;
+  // Contexto con campos de tamaño puntero, igual que g_HashTableCtx:
+  // [0] vtable, [1] array de valores (uintptr_t), [2] array de claves (DWORD), [3] capacidad.
+  uintptr_t *ctx = (uintptr_t *)this_;
+  if (this_ == nullptr || ctx[0] == 0 || ctx[3] == 0) return;
   uVar1 = (**(code **)(*(intptr_t *)this_ + 3 * sizeof(void*)))(&param_2);
   abStack_8[0] = 0;
   abStack_8[1] = 0;
   abStack_8[2] = 0;
   abStack_8[3] = 0;
   uVar9 = 0;
-  if (*(int *)((intptr_t)this_ + 0xc) != 0) {
+  if (ctx[3] != 0) {
     do {
       iVar2 = 4;
       bVar7 = false;
       iVar3 = 0;
       bVar8 = true;
-      pbVar6 = (byte *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4);
+      pbVar6 = (byte *)((DWORD *)ctx[2] + uVar1);
       pbVar4 = (byte *)&param_1;
       pbVar5 = pbVar6;
       do {
@@ -289,8 +276,8 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
         iVar3 = (1 - (uint)bVar7) - (uint)(bVar7 != 0);
       }
       if (iVar3 == 0) {
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4) = unaff_retaddr;
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4) = param_1;
+        ((uintptr_t *)ctx[1])[uVar1] = (uintptr_t)unaff_retaddr;
+        ((DWORD *)ctx[2])[uVar1] = param_1;
         return;
       }
       iVar2 = 4;
@@ -310,13 +297,13 @@ void __cdecl HashTable_Insert(void *this_,void *param_1_v,void *param_2_v)
         iVar3 = (1 - (uint)bVar7) - (uint)(bVar7 != 0);
       }
       if (iVar3 == 0) {
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4) = unaff_retaddr;
-        *(undefined4 *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4) = param_1;
+        ((uintptr_t *)ctx[1])[uVar1] = (uintptr_t)unaff_retaddr;
+        ((DWORD *)ctx[2])[uVar1] = param_1;
         return;
       }
-      uVar1 = (uVar1 + 1) % *(uint *)((intptr_t)this_ + 0xc);
+      uVar1 = (uVar1 + 1) % (uint)ctx[3];
       uVar9 = uVar9 + 1;
-    } while (uVar9 < *(uint *)((intptr_t)this_ + 0xc));
+    } while (uVar9 < (uint)ctx[3]);
   }
   CErrorReport_Write(&DAT_055c9bf0,"Hash table full!!! Insert");
   return;
@@ -337,22 +324,25 @@ void* __cdecl HashTable_GetNode(void *this_,void *param_1_v)
   bool bVar7;
   bool bVar8;
   uint uVar9;
-  byte abStack_8 [4];
+  byte abStack_8 [4] = {0, 0, 0, 0};
   undefined4 local_4;
 
   local_4 = param_1;
   if (sizeof(void*) != 4) return (void*)0;
-  if (this_ == nullptr || *(int *)this_ == 0 || *(int *)((intptr_t)this_ + 0xc) == 0) return (void*)0;
+  // Contexto con campos de tamaño puntero, igual que g_HashTableCtx:
+  // [0] vtable, [1] array de valores (uintptr_t), [2] array de claves (DWORD), [3] capacidad.
+  uintptr_t *ctx = (uintptr_t *)this_;
+  if (this_ == nullptr || ctx[0] == 0 || ctx[3] == 0) return (void*)0;
   uVar1 = (**(code **)(*(intptr_t *)this_ + 3 * sizeof(void*)))(&param_1);
   uVar9 = 0;
   undefined4 stack0xfffffff4 = local_4;
-  if (*(int *)((intptr_t)this_ + 0xc) != 0) {
+  if (ctx[3] != 0) {
     do {
       iVar2 = 4;
       bVar7 = false;
       iVar3 = 0;
       bVar8 = true;
-      pbVar6 = (byte *)(*(int *)((intptr_t)this_ + 8) + uVar1 * 4);
+      pbVar6 = (byte *)((DWORD *)ctx[2] + uVar1);
       pbVar4 = (byte*)&stack0xfffffff4;
       pbVar5 = pbVar6;
       do {
@@ -389,11 +379,11 @@ void* __cdecl HashTable_GetNode(void *this_,void *param_1_v)
         if (uVar1 == 0xffffffff) {
           return (void*)0;
         }
-        return (void*)(uintptr_t)*(undefined4 *)(*(int *)((intptr_t)this_ + 4) + uVar1 * 4);
+        return (void*)((uintptr_t *)ctx[1])[uVar1];
       }
-      uVar1 = (uVar1 + 1) % *(uint *)((intptr_t)this_ + 0xc);
+      uVar1 = (uVar1 + 1) % (uint)ctx[3];
       uVar9 = uVar9 + 1;
-    } while (uVar9 < *(uint *)((intptr_t)this_ + 0xc));
+    } while (uVar9 < (uint)ctx[3]);
   }
   CErrorReport_Write(&DAT_055c9bf0,"Hash table full!!! GetIndex");
   return (void*)0;
@@ -405,287 +395,9 @@ int __fastcall CWsctlc_GetSocket(uintptr_t param_1)
   return *(int *)(param_1 + 8);
 }
 
-// CSimpleModulus encryption (Mu Online client→server) — ported from IDA
-// ═════════════════════════════════════════════════════════════════════════════
-// Three-level function tree (all reachable from CSimpleModulus_Encode):
-//
-//   CSimpleModulus_Encode  CSimpleModulus::Encode(dst, src, len)     ← entry point
-//       └─ FUN_0053cd20  Encrypt one 8-byte block → 11 bytes
-//              ├─ CSimpleModulus_AddBits  Insert N-bit integer into bit-packed buffer
-//              │       ├─ CSimpleModulus_GetByteOfBit  bit-index → byte-index (>> 3)
-//              │       └─ CSimpleModulus_Shift  in-buffer bit-shift
-//              └─ (acceso a claves: this+20 EncKey[4], this+52 XorKey[4])
-//
-// Object layout (17 DWORDs, 68 bytes), matches g_SimpleModulusCS @ 0x05826c10:
-//   +0  : header (la matemática del cifrado no lo usa; en el original es la vtable)
-//   +4  : ModKey[0..3]  — modulus primes (always shared with Dec2.dat)
-//   +20 : EncKey[0..3]  — multiplier (client→server)
-//   +36 : DecKey[0..3]  — multiplicador (server→cliente, el mismo objeto cuando se mezclan)
-//   +52 : XorKey[0..3]  — máscara de pre-XOR que se aplica al u16 en claro antes del módulo
-//
-// Cuando a CSimpleModulus_Encode se la llama con dst=0, sólo devuelve el tamaño de salida
-// necesario (11 bytes por cada bloque de 8 bytes de entrada, redondeado hacia arriba). Con dst!=0 escribe
-// los bytes encriptados en dst y devuelve igual la cantidad de bytes.
-//
-// Los llamadores pasan dst como `int` (de ahí la firma `int a1`) — lo casteamos de vuelta.
-// El contexto siempre es g_SimpleModulusCS para codificar y g_SimpleModulusSC
-// para decodificar; CC30 tiene CS hardcodeado (el original pasaba `this` por ecx, pero
-// todos los llamadores ponen ecx=g_SimpleModulusCS antes de la llamada).
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Forward decl — body below.
-static void CSimpleModulus_EncryptBlock(DWORD *ctx, BYTE *dst, WORD *src, BYTE xorSeed);
-
-// IDA: FUN_0053CC30 (0x0053CC30)
-// a1 = dst buffer (0 → size-only query)
-// a2 = src plaintext buffer
-// a3 = src length in bytes
-// returns 11 * ceil(len / 8) (expanded encrypted size)
-int __cdecl CSimpleModulus_Encode(BYTE* a1, unsigned char *a2, int a3)
-{
-    int result = 11 * ((a3 + 7) / 8);
-    if (!a1 || a3 <= 0) return result;
-
-    BYTE *dst = a1;
-    BYTE *src = a2;
-    int   remaining = a3;
-    while (remaining > 0) {
-        // Copia ≤8 bytes a un bloque scratch de 8 bytes rellenado con ceros, para que el
-        // último bloque parcial no lea más allá del buffer de origen.
-        BYTE  blockIn[8] = {0};
-        int   take = remaining < 8 ? remaining : 8;
-        for (int i = 0; i < take; ++i) blockIn[i] = src[i];
-
-        CSimpleModulus_EncryptBlock(g_SimpleModulusCS, dst, (WORD *)blockIn, (BYTE)take);
-
-        src       += 8;
-        dst       += 11;
-        remaining -= 8;
-    }
-    return result;
-}
-
-// FUN_0053cd20 @ 0x0053CD20 — Encrypt one 8-byte block into 11 output bytes.
-// ctx       : objeto CSimpleModulus (this) — tablas de claves en +20 y +52.
-// dst       : buffer de salida de 11 bytes (CC30 ya lo puso en cero al entrar).
-// src       : 4 plaintext u16 words = 8 bytes (little-endian).
-// xorSeed   : byte de personalización del checksum (largo original del bloque).
-//
-// Algorithm per word w[i], i=0..3:
-//   tmp[i]  = (EncKey[i] * (prevLow ^ (w[i] ^ XorKey[i]))) % ModKey[i]
-//   prevLow = tmp[i] & 0xFFFF
-// Post-procesa con una cadena de XOR sobre los 16 bits bajos (mezcla cruzada),
-// y después empaqueta cada tmp[i] como {16 bits + 2 bits altos} en dst, en los offsets de bit
-// 0,22,44,66,88 — en total 4 × 18 = 72 bits usados más 2 bits para el checksum
-// en el offset 88.. y 16 bits del DWORD de checksum en el bit 0 del último campo.
-// Byte final = XOR-suma de los 8 bytes de entrada con (xorSeed ^ 0x3D).
-static void CSimpleModulus_EncryptBlock(DWORD *ctx, BYTE *dst, WORD *src, BYTE xorSeed)
-{
-    // dst must be pre-zeroed (11 bytes).
-    for (int i = 0; i < 11; ++i) dst[i] = 0;
-
-    DWORD packed[4];   // intermediate encrypted DWORDs (packed[i] = tmp)
-    DWORD prevLow = 0;
-
-    // ── Pass 1: modular multiply per 16-bit word ─────────────────────────────
-    DWORD *modKey = ctx + 1;    // this+4  (ModKey[0..3])
-    DWORD *encKey = ctx + 5;    // this+20 (EncKey[0..3])
-    DWORD *xorKey = ctx + 13;   // this+52 (XorKey[0..3])
-    for (int i = 0; i < 4; ++i) {
-        DWORD w    = src[i] ^ xorKey[i];
-        DWORD tmp  = (DWORD)((std::uint64_t)encKey[i] * (prevLow ^ w) % modKey[i]);
-        packed[i]  = tmp;
-        prevLow    = tmp & 0xFFFF;
-    }
-
-    // ── Pass 2: XorKey chain into lower 3 words (IDA sub_53CD20 post-loop).
-    // packed[3] stays unchanged. For i=2,1,0:
-    //   packed[i] = packed[i+1].lo_original ^ XorKey[i] ^ packed[i]
-    {
-        DWORD lo3 = packed[3] & 0xFFFF;
-        DWORD lo2 = packed[2] & 0xFFFF;   // captured before packed[2] is overwritten
-        DWORD lo1 = packed[1] & 0xFFFF;   // captured before packed[1] is overwritten
-        packed[2] = lo3 ^ xorKey[2] ^ packed[2];
-        packed[1] = lo2 ^ xorKey[1] ^ packed[1];
-        packed[0] = lo1 ^ xorKey[0] ^ packed[0];
-    }
-
-    // ── Pass 3: bit-pack into dst using CSimpleModulus_AddBits ─────────────────────────
-    //   Por cada packed[i]: 16 bits arrancando en bitOff, después 2 bits en bitOff+22.
-    //   bitOff avanza de a 18 por palabra (CF90 devuelve a2+a5).
-    int bitOff = 0;
-    for (int i = 0; i < 4; ++i) {
-        bitOff = CSimpleModulus_AddBits(dst, bitOff, &packed[i], 0,  16);
-        bitOff = CSimpleModulus_AddBits(dst, bitOff, &packed[i], 22, 2);
-    }
-
-    // ── Pass 4: checksum byte ────────────────────────────────────────────────
-    BYTE chk = (BYTE)0xF8;  // -8 in signed char
-    for (int i = 0; i < 8; ++i) chk ^= ((BYTE *)src)[i];
-
-    // Escribe [chk ^ xorSeed ^ 0x3D] en los bits (bitOff..bitOff+8), y después
-    // [chk] at bits (bitOff+8..bitOff+16).
-    WORD  tail;
-    ((BYTE *)&tail)[0] = (BYTE)(chk ^ xorSeed ^ 0x3D);
-    ((BYTE *)&tail)[1] = chk;
-    CSimpleModulus_AddBits(dst, bitOff, &tail, 0, 16);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// IDA: FUN_0053CCA0 (0x0053CCA0)
-// Inversa de CC30 (codificar). Los paquetes server→cliente se decodifican con ésta.
-// 11 bytes de entrada → 8 de salida por bloque. Devuelve el total de bytes decodificados
-// (o sólo el tamaño cuando dst==0). El bloque lo decodifica SimpleModulus_DecryptBlock.
-//
-// Context = g_SimpleModulusSC loaded from Data\Dec2.dat.
-// Layout: ctx[1+i]=ModKey, ctx[9+i]=DecKey, ctx[13+i]=XorKey (DWORD indices).
-// ─────────────────────────────────────────────────────────────────────────────
-static int CSimpleModulus_DecryptBlock(DWORD *ctx, BYTE *dst, BYTE *src);
-
-int __cdecl CSimpleModulus_Decode(BYTE* a1, BYTE* a2, int a3, int a4)
-{
-    BYTE *dst = a1;
-    BYTE *src = a2;
-    int   srcLen = a3;
-    // El port conserva el cuarto argumento ignorado; IDA53CCA0 recibe tres.
-    (void)a4;
-
-    if (!dst) return 8 * ((srcLen + 10) / 11);
-    int outBytes = 0;
-    int srcCursor = 0;
-    while (srcCursor < srcLen) {
-        int n = CSimpleModulus_DecryptBlock(g_SimpleModulusSC, dst, src);
-        if (n < 0) return n;            // checksum mismatch — propagate -1
-        outBytes  += n;
-        srcCursor += 11;
-        src       += 11;
-        dst       += 8;
-    }
-    return outBytes;
-}
-
-// SimpleModulus_DecryptBlock @ 0x0053CE30 — Decrypt one 11-byte block to 8 bytes.
-// ctx : CSimpleModulus context (decode flavor).
-// dst : 8-byte output (caller must guarantee 8 bytes available).
-// src : 11-byte input.
-// Devuelve la cantidad de bytes de texto plano válidos (0..8) recuperados del
-// checksum tail, or -1 on checksum mismatch.
-extern "C" void DbgLogPublic(const char* msg);
-static void CsmTrace(const char *fmt, ...) {
-    char buf[256];
-    va_list ap; va_start(ap, fmt);
-    Platform::TextVFormatTruncated(buf, sizeof(buf), Platform::TruncateText, fmt, ap);
-    va_end(ap);
-}
-
-// Watchdog: detects ANY future trample of g_SimpleModulusSC (Dec2 keys).
-// Silencioso mientras mod0 sea estable; loguea una vez por cambio. Se mantiene después de arreglar el bug
-// (SocketClient size mismatch) to catch any regression early.
-extern "C" void CsmWatchdog(const char *tag)
-{
-    static DWORD s_known = 0;
-    DWORD cur = g_SimpleModulusSC[1];
-    if (s_known == 0 && cur != 0) {
-        s_known = cur;  // baseline
-        return;
-    }
-    if (s_known != 0 && cur != s_known) {
-        char buf[160];
-        Platform::TextFormatTruncated(buf, sizeof(buf), Platform::TruncateText,
-            "CSM-WD[%s] ★TRAMPLED★ mod0 was %08X now %08X",
-            tag, s_known, cur);
-        DbgLogPublic(buf);
-        s_known = cur;  // suppress repeats for the same trampled state
-    }
-}
-
-static int CSimpleModulus_DecryptBlock(DWORD *ctx, BYTE *dst, BYTE *src)
-{
-    // Tracing deshabilitado después de confirmar que el decode de C3 funciona. Para reactivarlo,
-    // poner trace=true y subir el tope de s_traceCount.
-    static int s_traceCount = 0;
-    bool trace = false;
-    (void)s_traceCount;
-
-    DWORD packed[4] = {0};
-
-    // ── Pass 1: bit-unpack 4×{16+2}-bit packed[i] from src ────────────────
-    int bitOff = 0;
-    for (int i = 0; i < 4; ++i) {
-        CSimpleModulus_AddBits(&packed[i], 0,  src, bitOff,      16);
-        bitOff += 16;
-        CSimpleModulus_AddBits(&packed[i], 22, src, bitOff,      2);
-        bitOff += 2;
-    }
-    int tailBitOff = bitOff;  // 4*18 = 72
-
-    if (trace) {
-        CsmTrace("CSM block #%d src[0..10]=%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
-                 s_traceCount,
-                 src[0],src[1],src[2],src[3],src[4],src[5],src[6],src[7],src[8],src[9],src[10]);
-        CsmTrace("CSM keys: Mod=[%08X %08X %08X %08X]",
-                 ctx[1],ctx[2],ctx[3],ctx[4]);
-        CsmTrace("CSM keys: Dec=[%08X %08X %08X %08X]",
-                 ctx[9],ctx[10],ctx[11],ctx[12]);
-        CsmTrace("CSM keys: Xor=[%08X %08X %08X %08X]",
-                 ctx[13],ctx[14],ctx[15],ctx[16]);
-        CsmTrace("CSM after pass1: packed=[%08X %08X %08X %08X]",
-                 packed[0],packed[1],packed[2],packed[3]);
-    }
-
-    // ── Pass 2: reverse XOR chain across packed[0..2] ────────────────────
-    // Encode did: packed[2]=lo3_old^XorKey[2]^packed[2]; etc. (using OLD lo's)
-    // El decode revierte yendo de alto→bajo y usando los lo RECIÉN restaurados.
-    // Per IDA sub_53CE30 líneas 56-67 (XorKey en this+15..13).
-    DWORD *xorKey = ctx + 13;     // ctx[13..16]
-    {
-        DWORD prevLo = packed[3] & 0xFFFF;
-        packed[2] = prevLo ^ xorKey[2] ^ packed[2];
-        prevLo    = packed[2] & 0xFFFF;
-        packed[1] = prevLo ^ xorKey[1] ^ packed[1];
-        prevLo    = packed[1] & 0xFFFF;
-        packed[0] = prevLo ^ xorKey[0] ^ packed[0];
-    }
-
-    if (trace) {
-        CsmTrace("CSM after pass2: packed=[%08X %08X %08X %08X]",
-                 packed[0],packed[1],packed[2],packed[3]);
-    }
-
-    // ── Pass 3: inverse modular multiply per word ────────────────────────
-    // outWord[i] = prevLo ^ XorKey[i] ^ ((packed[i] * DecKey[i]) % ModKey[i])
-    // prevLo para la iteración siguiente = lo(packed[i]) (ANTES de multiplicar).
-    DWORD *modKey = ctx + 1;      // ctx[1..4]
-    DWORD *decKey = ctx + 9;      // ctx[9..12]
-    WORD  *outW   = (WORD *)dst;
-    WORD   prevLo = 0;
-    for (int i = 0; i < 4; ++i) {
-        DWORD m   = (DWORD)(((std::uint64_t)packed[i] * decKey[i]) % modKey[i]);
-        WORD  w   = (WORD)(xorKey[i] ^ m);
-        outW[i]   = (WORD)(prevLo ^ w);
-        prevLo    = (WORD)packed[i];
-    }
-
-    // ── Pass 4: read+verify checksum tail ────────────────────────────────
-    DWORD tail = 0;
-    CSimpleModulus_AddBits(&tail, 0, src, tailBitOff, 16);
-    BYTE  byteSeed = (BYTE)(tail & 0xFF);
-    BYTE  byteChk  = (BYTE)((tail >> 8) & 0xFF);
-    // Recupera el byteSeed original = (chk_lo ^ chk_hi ^ 0x3D) → deshacer para obtener xorSeed
-    BYTE  xorSeed  = (BYTE)(byteSeed ^ byteChk ^ 0x3D);
-
-    // Recompute checksum over the 8 output bytes
-    BYTE chkCalc = 0xF8;
-    for (int i = 0; i < 8; ++i) chkCalc ^= dst[i];
-
-    if (trace) {
-        CsmTrace("CSM out[0..7]=%02X %02X %02X %02X %02X %02X %02X %02X  chkCalc=%02X chkRecv=%02X xorSeed=%02X",
-                 dst[0],dst[1],dst[2],dst[3],dst[4],dst[5],dst[6],dst[7],chkCalc,byteChk,xorSeed);
-    }
-
-    if (chkCalc != byteChk) return -1;
-    return (int)xorSeed;          // 1..8 = number of valid plaintext bytes
-}
+// CSimpleModulus (Encode/Decode y sus bloques) se quitó en el protocolo 15:
+// los C3/C4 viajan en claro dentro del canal cifrado.  El port de IDA queda en
+// el historial de git (`git log -S CSimpleModulus_Encode`).
 
 // Quest_FullInit @ 0x00403EA0 (73 bytes) — Quest class full init
 void __fastcall Quest_FullInit(void *param_1_raw) {
@@ -1128,16 +840,16 @@ void __cdecl SpringMesh_Create(void *widget, OBJECT* entity, int slot, int type,
 // instala: nadie despacha por ella.  CWsctlc::LogPrintOn es un nullsub.
 // IDA: sub_409AD0 (0x00409AD0); Ghidra: FUN_00409ad0
 void* __fastcall PhysicsManager_Construct(void* param_1) {
-    DWORD* This = (DWORD*)param_1;
-    DWORD* head = (DWORD*)operator new(0xC);
-    head[0] = 0; head[1] = 0; head[2] = 0;
-    DWORD* tail = (DWORD*)operator new(0xC);
-    tail[0] = 0; tail[1] = 0; tail[2] = 0;
-    This[2] = (DWORD)(uintptr_t)head;
-    This[3] = (DWORD)(uintptr_t)tail;
-    head[2] = (DWORD)(uintptr_t)tail;
-    tail[1] = (DWORD)(uintptr_t)head;
-    This[1] = 0;
+    // Los punteros viven en campos de tamaño puntero (ver PhysicsManagerState):
+    // guardarlos en DWORD los truncaba en x64.
+    PhysicsManagerState* This = static_cast<PhysicsManagerState*>(param_1);
+    PhysicsListNode* head = new PhysicsListNode{};
+    PhysicsListNode* tail = new PhysicsListNode{};
+    This->Head = head;
+    This->Tail = tail;
+    head->Next = tail;
+    tail->Prev = head;
+    This->Count = 0;
     return param_1;
 }
 
@@ -1174,23 +886,26 @@ void __fastcall PhysicsManager_Clear(intptr_t param_1) {
 }
 
 // LinkedList_DestroyAll @ 0x00409DB0 (110 bytes) — LinkedList: destroy all nodes + sentinels
+// Sin callers en el cliente; sólo lo ejercita tests/ListNextPointer.py, que fija
+// este layout: cabeza/cola y sus enlaces prev son direcciones de 32 bits
+// (enlace32) y el siguiente de cada nodo es un puntero nativo.  Las
+// conversiones de enlace32 a puntero quedan explícitas (extensión sin signo).
 void __fastcall LinkedList_DestroyAll(int *param_1) {
-    *(int *)(*(int *)(param_1[2] + 4) + 8) = 0;
-    void *pvVar1 = *(void **)(param_1[1] + 8);
+    BYTE *head = (BYTE *)(uintptr_t)(DWORD)param_1[1];
+    BYTE *tail = (BYTE *)(uintptr_t)(DWORD)param_1[2];
+    *(int *)((BYTE *)(uintptr_t)(DWORD)*(int *)(tail + 4) + 8) = 0;
+    void *pvVar1 = *(void **)(head + 8);
     while (pvVar1 != NULL) {
         void *next = *(void **)(static_cast<BYTE*>(pvVar1) + 8);
         operator_delete(pvVar1);
         pvVar1 = next;
     }
-    *(int *)(param_1[1] + 8) = param_1[2];
-    *(int *)(param_1[2] + 4) = param_1[1];
+    *(int *)(head + 8) = param_1[2];
+    *(int *)(tail + 4) = param_1[1];
     *param_1 = 0;
-    if ((void *)param_1[2] != NULL) operator_delete((void *)param_1[2]);
-    if ((void *)param_1[1] != NULL) operator_delete((void *)param_1[1]);
+    if (tail != NULL) operator_delete(tail);
+    if (head != NULL) operator_delete(head);
 }
-
-// FUN_00409ea0 @ 0x00409EA0 (10 bytes) — calls sound device init
-void FUN_00409ea0(void) { LinkedList_InitSentinels((void *)&DAT_00590b00); }
 
 // FUN_00409eb0 @ 0x00409EB0 (12 bytes)
 void FUN_00409eb0(void) {}
@@ -1315,9 +1030,13 @@ void __fastcall ShadowVolume_BuildGeometry(void* ecx, void* /*edx*/, intptr_t pa
 }
 
 // FUN_004236c0 @ 0x004236C0 (90 bytes) — BST node remove (unlink + delete)
+// Sin callers en el cliente; lo fija tests/TreeLeafPointer.py: contexto y handle
+// nativos, pero los enlaces del nodo (handle, padre, hijos) son de 32 bits.
+// Las conversiones de enlace32 a puntero quedan explícitas (extensión sin signo).
 void __fastcall FUN_004236c0(void *This, int /*edx*/, int *param_1) {
     BYTE* context = static_cast<BYTE*>(This);
-    intptr_t iVar1 = *(int *)(*param_1 + 0x10);
+    BYTE* node = (BYTE *)(uintptr_t)(DWORD)*param_1;
+    intptr_t iVar1 = (intptr_t)(uintptr_t)(DWORD)*(int *)(node + 0x10);
     if (iVar1 == 0) {
         *(int *)(context + 8) = 0;
     } else if (*(int *)(iVar1 + 8) == *param_1) {
@@ -1326,8 +1045,8 @@ void __fastcall FUN_004236c0(void *This, int /*edx*/, int *param_1) {
         *(int *)(iVar1 + 0xc) = 0;
     }
     *(int *)(context + 4) = *(int *)(context + 4) - 1;
-    if ((void *)*param_1 != NULL) {
-        operator_delete((void *)*param_1);
+    if (node != NULL) {
+        operator_delete(node);
     }
     *param_1 = 0;
 }
@@ -1369,7 +1088,7 @@ void __cdecl CWsctlc_Close(uintptr_t ctx) {
 
 // FUN_0053cbb0 @ 0x0053CBB0 (18 bytes) — GameGuard class init
 void __fastcall FUN_0053cbb0(int *param_1) {
-    *param_1 = (intptr_t)&PTR_FUN_0055389c;
+    *param_1 = (int)(intptr_t)&PTR_FUN_0055389c;
     FUN_0053cc00_impl(param_1);
 }
 
@@ -1380,157 +1099,7 @@ void __fastcall FUN_0053cbd0(intptr_t ecx, int /*edx*/, BYTE param_1) {
 }
 
 // FUN_0053cbf0 @ 0x0053CBF0 (7 bytes)
-void __fastcall FUN_0053cbf0(int *param_1) { *param_1 = (intptr_t)&PTR_FUN_0055389c; }
-
-// SimpleModulus_DecryptBlock @ 0x0053CE30 (350 bytes) — Packet crypto decrypt block
-// 4-round Feistel cipher: extracts 16-bit + 2-bit fields via CSimpleModulus_AddBits,
-// applies reverse XOR chain using context keys (this+0x04..0x3c),
-// y después multiplica-módulo + XOR de salida. Devuelve el byte de checksum o 0xFFFFFFFF si falla.
-// IDA: sub_53CE30 (0x0053CE30); Ghidra: FUN_0053ce30
-unsigned int __cdecl SimpleModulus_DecryptBlock(void *self, unsigned short *param_1, int param_2) {
-    (void)self; (void)param_2;
-    if (param_1) { param_1[0] = 0; param_1[1] = 0; param_1[2] = 0; param_1[3] = 0; }
-    return 0;
-}
-
-// IDA: FUN_0053CF90 (0x0053CF90)
-// CSimpleModulus_AddBits @ 0x0053CF90 (305 bytes) — bit-field insert.
-// Copia el rango de bits [a4..a4+a5) del buffer de origen (a3) al destino (a1)
-// en el offset de bit a2. Usa un buffer temporal + CSimpleModulus_Shift para el corrimiento entre bytes.
-// Ported from IDA sub_53CF90.
-int __stdcall CSimpleModulus_AddBits(void* a1, unsigned int a2, const void* a3, unsigned int a4, int a5)
-{
-    int  lastByteIdx = CSimpleModulus_GetByteOfBit((int)a4 + a5 - 1);
-    int  firstByteIdx= CSimpleModulus_GetByteOfBit((int)a4);
-    unsigned int v6  = (unsigned int)(1 + lastByteIdx - firstByteIdx);
-
-    // Aloca un scratch con 1 byte extra para que el corrimiento a la derecha de abajo no
-    // desborde cuando se corren v6 + 1 bytes.
-    char *lpMem = (char *)operator_new(v6 + 1);
-    memset(lpMem, 0, v6 + 1);
-    memcpy(lpMem, static_cast<const BYTE*>(a3) + firstByteIdx, v6);
-
-    int tail = (a4 + a5) % 8;
-    if (tail) {
-        lpMem[v6 - 1] = (char)(lpMem[v6 - 1] & (-1 << (8 - tail)));
-    }
-
-    // Alinea a la izquierda los bits extraídos al inicio del buffer scratch,
-    // y después los alinea a la derecha al offset de bit del destino.
-    CSimpleModulus_Shift((BYTE *)lpMem, v6,     -(a4 % 8));
-    CSimpleModulus_Shift((BYTE *)lpMem, v6 + 1,  (a2 % 8));
-
-    int    nBytes = (int)v6 + ((a2 % 8) > (a4 % 8) ? 1 : 0);
-    BYTE  *v9     = static_cast<BYTE*>(a1) + CSimpleModulus_GetByteOfBit(a2);
-    if (nBytes > 0) {
-        const BYTE* source = reinterpret_cast<const BYTE*>(lpMem);
-        do {
-            *v9 = (BYTE)(*v9 | *source++);
-            ++v9;
-            --nBytes;
-        } while (nBytes);
-    }
-    delete__(lpMem);
-    return a2 + a5;
-}
-
-// IDA: FUN_0053D0D0 (0x0053D0D0)
-// CSimpleModulus_Shift @ 0x0053D0D0 (155 bytes) — Byte-array bitwise shift for crypto.
-// Positive a3 → right-shift; negative a3 → left-shift.  Shifts bits across
-// adjacent bytes (1-byte ripple).  Ported from IDA sub_53D0D0.
-void __stdcall CSimpleModulus_Shift(unsigned char *a1, int a2, int a3)
-{
-    if (a3 == 0) return;
-    if (a3 > 0) {
-        // right-shift by a3 bits
-        if (a2 - 1 > 0) {
-            int      v6 = a2 - 1;
-            BYTE    *v5 = &a1[a2 - 1];
-            while (v6 > 0) {
-                *v5 = (BYTE)((*v5 >> a3) | (a1[v6 - 1] << (8 - a3)));
-                --v5;
-                if (--v6 <= 0) break;
-            }
-            *v5 = (BYTE)(*v5 >> a3);
-        } else {
-            a1[0] = (BYTE)(a1[0] >> a3);
-        }
-    } else {
-        // left-shift by |a3| bits
-        int   v8 = -a3;
-        BYTE *v7 = a1;
-        if (a2 - 1 > 0) {
-            int v9 = a2 - 1;
-            do {
-                *v7 = (BYTE)((*v7 << v8) | (v7[1] >> (a3 + 8)));
-                ++v7;
-                --v9;
-            } while (v9);
-        }
-        *v7 = (BYTE)(*v7 << v8);
-    }
-}
-
-// IDA: FUN_0053D170 (0x0053D170)
-// ── 10-byte: CSimpleModulus_GetByteOfBit — shift right 3 ───────────────────────────────────
-
-// CSimpleModulus_GetByteOfBit @ 0x0053D170 (10 bytes)
-// CSimpleModulus_GetByteOfBit (IDA-activated)
-int __cdecl CSimpleModulus_GetByteOfBit(int a1)
-{
-  return a1 >> 3;
-}
-
-// IDA: FUN_0053D1C0 (0x0053D1C0)
-// CSimpleModulus_LoadKey @ 0x0053D1C0 (381 bytes) — Crypto key file loader.
-// Reads a CSimpleModulus key file:
-//   header = [int16 magic][int32 expected_size]
-// y después hasta 4 grupos de clave de 16 bytes, con XOR contra DAT_00562e48, en el
-// objeto destino en los offsets +4, +20, +36 y +52. Los flags a4..a7 eligen
-// cuál de los cuatro grupos trae el archivo (LoadEncryptionKey pasa
-// 1,1,0,1 → Mod,Enc,skip Dec,Xor; LoadDecryptionKey passes 1,0,1,1 →
-// Mod, saltea Enc, Dec, Xor). Devuelve 1 si tuvo éxito, 0 ante cualquier error de E/S o de formato.
-int __cdecl CSimpleModulus_LoadKey(void *self, const char *filename, short magic,
-                          int a4, int a5, int a6, int a7)
-{
-    DWORD *_this = (DWORD *)self;
-    FILE* hFile = Platform::GetFileSystem().Open(filename, "rb");
-    if (!hFile) return 0;
-
-    BYTE hdrBuf[6] = {0};
-    if (fread(hdrBuf, 1, 6, hFile) != 6) {
-        fclose(hFile);
-        return 0;
-    }
-    short mg = (short)(hdrBuf[0] | (hdrBuf[1] << 8));
-    int   sz = (int)(hdrBuf[2] | (hdrBuf[3] << 8) |
-                     (hdrBuf[4] << 16) | (hdrBuf[5] << 24));
-    int expected = 16 * (a4 + a5 + a6 + a7) + 6;
-    if (mg != magic || sz != expected) {
-        fclose(hFile);
-        return 0;
-    }
-
-    DWORD buf[4];
-    if (a4) {  // ModKey → this+4
-        if (fread(buf, 1, 16, hFile) != 16) { fclose(hFile); return 0; }
-        for (int i = 0; i < 4; ++i) _this[1 + i] = buf[i] ^ DAT_00562e48[i];
-    }
-    if (a5) {  // EncKey → this+20
-        if (fread(buf, 1, 16, hFile) != 16) { fclose(hFile); return 0; }
-        for (int i = 0; i < 4; ++i) _this[5 + i] = buf[i] ^ DAT_00562e48[i];
-    }
-    if (a6) {  // DecKey → this+36
-        if (fread(buf, 1, 16, hFile) != 16) { fclose(hFile); return 0; }
-        for (int i = 0; i < 4; ++i) _this[9 + i] = buf[i] ^ DAT_00562e48[i];
-    }
-    if (a7) {  // XorKey → this+52
-        if (fread(buf, 1, 16, hFile) != 16) { fclose(hFile); return 0; }
-        for (int i = 0; i < 4; ++i) _this[13 + i] = buf[i] ^ DAT_00562e48[i];
-    }
-    fclose(hFile);
-    return 1;
-}
+void __fastcall FUN_0053cbf0(int *param_1) { *param_1 = (int)(intptr_t)&PTR_FUN_0055389c; }
 
 // -- FUN_0053cc00_impl: helper local --
 static void __cdecl FUN_0053cc00_impl(void* param_1) {
