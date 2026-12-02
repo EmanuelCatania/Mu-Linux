@@ -137,6 +137,7 @@
 152	0	"Karane"				2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
 200	1	"Soccer Ball"				12	1000	0	150	200	0	0	60	500	0	0	4	1	500	1000	5	1	200	20	0	0	0	0	0	0
 //Index	Rate	Name					Level	MaxLife	MaxMan	DmgMin	DmgMax	Defense	MgcDef	AtkRate	DefRate	MvRange	AtkType	AtkRang	View	MvSpeed	AtkSped	Regen	Attrib	ItmRate	Money	MItmLvl	Skill	Resis1	Resis2	Resis3	Resis4
+220	0	"Celestial Warden"			2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
 230	0	"Wandering Merchant Alex"		2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
 231	0	"Thompson Kenel"			2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
 232	0	"Archangel"				2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
