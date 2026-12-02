@@ -336,6 +336,8 @@ void Present() {
     wgpuInstanceProcessEvents(g.instance);
 }
 
+void DiscardFrame() { DropFrame(); }
+
 unsigned Width() { return g.width; }
 unsigned Height() { return g.height; }
 WGPUDevice GetDevice() { return g.device; }
