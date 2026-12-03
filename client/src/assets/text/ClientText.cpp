@@ -104,7 +104,10 @@ const char* const English[] = {
     "Auto",
     "Classic",
     "Gamepad",
-    "Touch"
+    "Touch",
+    "Recipes",
+    "No recipes",
+    "Put the dyed item alone in the chaos box"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

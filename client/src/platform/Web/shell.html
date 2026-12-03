@@ -1096,6 +1096,18 @@ document.getElementById('play').addEventListener('click', () => {
 // JSPI (WebAssembly.Suspending) deja pausar el juego sin reescribir el wasm:
 // el frame cuesta como sin pausas.  Sin él, el build con ASYNCIFY.
 {
+  // Sin aislamiento de origen no hay SharedArrayBuffer y el juego se cae al
+  // armar los hilos (en preRun, antes del chequeo de onRuntimeInitialized):
+  // avisar ya y no bajarlo.  El navegador ignora las cabeceras COOP/COEP fuera
+  // de un contexto seguro, así que por HTTP (salvo localhost) nunca se aísla.
+  const isolatedNote = !window.isSecureContext
+    ? 'La página se abrió por HTTP y el juego necesita HTTPS: el sitio tiene que tener un certificado '
+      + '(o abrirse desde el mismo equipo con http://localhost).'
+    : 'La página no quedó aislada (faltan las cabeceras Cross-Origin-Opener-Policy y '
+      + 'Cross-Origin-Embedder-Policy del sitio): el juego no puede arrancar.';
+  if (!window.crossOriginIsolated) setNote(blockedNote = isolatedNote);
+}
+if (window.crossOriginIsolated) {
   const script = document.createElement('script');
   // ?asyncify fuerza el de respaldo (pruebas).
   const jspi = ('Suspending' in WebAssembly) && !new URLSearchParams(location.search).has('asyncify');

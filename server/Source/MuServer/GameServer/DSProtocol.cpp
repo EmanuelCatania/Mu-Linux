@@ -13,6 +13,7 @@
 #include "GuardLink.h"
 #include "InvasionManager.h"
 #include "ItemBagManager.h"
+#include "ItemManager.h"
 #include "ItemStack.h"
 #include "ItemValue.h"
 #include "JSProtocol.h"
@@ -521,6 +522,37 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 	memcpy(send, &pMsg, sizeof(pMsg));
 
 	DataSend(lpMsg->index, send, size);
+
+	// El color de los Glow Crystals de las piezas puestas.  El DataServer lo deja
+	// en el byte 3 de cada pieza (el byte 8 del item en la base).
+	for (int n = 0; n < lpMsg->count; n++)
+	{
+		SDHP_CHARACTER_LIST* lpInfo = (SDHP_CHARACTER_LIST*)(((BYTE*)lpMsg) + sizeof(SDHP_CHARACTER_LIST_RECV) + (sizeof(SDHP_CHARACTER_LIST) * n));
+
+		PMSG_GLOW_CHARACTER_LIST_SEND glowInfo;
+
+		glowInfo.header.set(0xF3, 0xDB, sizeof(glowInfo));
+
+		glowInfo.slot = lpInfo->slot;
+
+		bool any = false;
+
+		for (int i = 0; i < GLOW_VIEWPORT_SLOTS; i++)
+		{
+			const BYTE* piece = &lpInfo->Inventory[i * 5];
+
+			const bool empty = piece[0] == 0xFF && (piece[2] & 0x80) == 0x80 && (piece[4] & 0xF0) == 0xF0;
+
+			glowInfo.glow[i] = (!empty && piece[3] <= ITEM_GLOW_MAX) ? piece[3] : (BYTE)ITEM_GLOW_NONE;
+
+			any = any || glowInfo.glow[i] != ITEM_GLOW_NONE;
+		}
+
+		if (any)
+		{
+			DataSend(lpMsg->index, (BYTE*)&glowInfo, glowInfo.header.size);
+		}
+	}
 
 	GCCharacterDeleteLevelSend(lpMsg->index, gServerInfo.m_CharacterDeleteMaxLevel[gObj[lpMsg->index].AccountLevel]);
 

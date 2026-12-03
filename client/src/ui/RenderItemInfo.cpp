@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "platform/GuardedOperation.h"
 #include "platform/IFileSystem.h"
 #include "assets/data/ContentCatalog.h"
@@ -280,6 +281,12 @@ static void RII_FormatName(const ITEM* ip, const ITEM_ATTRIBUTE* p, short type, 
     // tooltip es de 100 bytes.
     const char* itemName = gContentCatalog.GetItemName(ip->Type);
     (void)p;
+    // Glow Crystal: el nivel es el color ("Violet Glow Crystal"), sin "+N".
+    if (const char* crystal = ItemGlow::CrystalName(ip->Type, Level)) {
+        snprintf(name, 100, "%s", crystal);
+        color = 3;
+        return;
+    }
     if (type >= 471 && type <= 474) {
         snprintf(name, 100, "%s", itemName);
         color = 3;
@@ -591,6 +598,11 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     for (int i = 0; i < gContentCatalog.GetTooltipCount(ip->Type); ++i) {
         const Proto::CATALOG_TOOLTIP* line = gContentCatalog.GetTooltipLine(ip->Type, i);
         if (line) RII_ADD(line->Color, 0, "%s", line->Text);
+    }
+
+    // DESVIACION 0.97.51: el color del Glow Crystal, si el item está teñido.
+    if (ItemGlow::Sanitize(ip->Glow) != ItemGlow::kNone) {
+        RII_ADD(3, 0, "%s", ItemGlow::GetTooltip(ip->Glow));
     }
 
     // ── Durabilidad (LABEL_307..331) ────────────────────────────────────────

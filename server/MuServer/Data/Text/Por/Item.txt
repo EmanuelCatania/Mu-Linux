@@ -5,4 +5,6 @@
 //cliente los guarda enteros (sólo los de monstruos tienen hasta 63 bytes).
 //Sección	Índice	Nombre
 //0	0	"Kris"
+14	100	"Cristal de Brilho"
+14	101	"Cristal de Brilho"
 end

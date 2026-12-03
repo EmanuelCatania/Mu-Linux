@@ -372,6 +372,16 @@ end
 24	-1	0	1	2	1	1	0	"Broken Sword"					0	0
 25	-1	0	1	1	1	1	0	"Tear of Elf"					0	0
 26	-1	0	1	1	1	1	0	"Soul Shard of Wizard"					0	0
+// Glow Crystals (0.97.51): tiñen el brillo de los +N en el Celestial Warden.  El
+// nivel es el color (el cliente arma el nombre y tiñe el modelo):
+//   100 +0 cian, +1 verde, +2 violeta, +3 dorado, +4 naranja, +5 rojo, +6 azul,
+//       +7 blanco, +8 amarillo, +9 magenta, +10 lima, +11 negro
+//   101 (sale de mezclar dos del 100) +0 rosa, +1 celeste, +2 lila, +3 menta,
+//       +4 durazno, +5 turquesa, +6 índigo, +7 coral, +8 ámbar, +9 fucsia,
+//       +10 zafiro, +11 crema
+// Columnas opcionales: Behavior "Carpeta" "Modelo" ("*" = vanilla).
+100	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\100\"	"Jewel118"
+101	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\101\"	"Jewel118"
 end
 
 //=====================================

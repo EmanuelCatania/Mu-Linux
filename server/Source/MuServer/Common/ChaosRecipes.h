@@ -33,7 +33,11 @@ enum eChaosRecipeKind
 {
 	CHAOS_RECIPE_CREATE = 0,           // vacía el chaos box y crea `result`
 	CHAOS_RECIPE_ADD_SKILL = 1,        // le pone el skill al arma o escudo que acompaña a los ingredientes
+	CHAOS_RECIPE_DYE = 2,              // tiñe el brillo del arma, escudo o armadura que acompaña al cristal
+	CHAOS_RECIPE_UNDYE = 3,            // le saca el color al item teñido, que va solo en el chaos box
 };
+
+#define CHAOS_RECIPE_GLOW_MAX 24       // los colores de los Glow Crystals (ITEM_GLOW_MAX del GameServer)
 
 struct ChaosRecipeIngredient
 {
@@ -50,6 +54,11 @@ struct ChaosRecipeDef
 
 	int Npc = CHAOS_MIX_GOBLIN_NPC;    // índice de Monster.txt del NPC que la ofrece
 
+	// Botón del selector del NPC (1 o 2, Npcs.toml) en cuya guía de recetas
+	// aparece; 0 = en todos.  Es sólo para la guía: el server reconoce la
+	// receta por lo que hay en el chaos box, con cualquier botón.
+	int Menu = 0;
+
 	int Kind = CHAOS_RECIPE_CREATE;
 
 	// Por idioma (0 Eng, 1 Spn, 2 Por).  Un idioma sin texto usa el inglés.
@@ -64,6 +73,8 @@ struct ChaosRecipeDef
 	int RatePerLevel = 0;
 
 	int RateLuck = 0;
+
+	int Glow = 0;                      // sólo dye: el color, de 1 a CHAOS_RECIPE_GLOW_MAX
 
 	int Money = 0;                     // zen que cuesta mezclar
 

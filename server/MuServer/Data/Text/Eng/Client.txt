@@ -190,4 +190,10 @@
 93	"Improved water"
 //MountAsPet
 96	"Mounts as pets in safe zones"
+//ChaosGuide
+103	"Recipes"
+//ChaosGuideEmpty
+104	"No recipes"
+//ChaosGuideUndye
+105	"Put the dyed item alone in the chaos box"
 end

@@ -77,13 +77,32 @@
       <option value="${s.index}"${s.index === r.npc ? ' selected' : ''}>${s.index} — ${esc(s.name)}</option>`).join('')}</select>`;
   }
 
+  // El botón del selector del NPC en cuya guía de recetas aparece (0 = en todos).
+  // El Chaos Goblin no tiene selector de Npcs.toml: no se muestra.
+  function menuSelect(r, n) {
+    const station = state.stations.find((s) => s.index === r.npc);
+    if (!station || !Array.isArray(station.menu) || !station.menu.length) return '';
+    return `<label class="field">${esc(T('Botón del menú'))}
+      <select data-r="${n}" data-field="menu">
+        <option value="0"${!r.menu ? ' selected' : ''}>${esc(T('Todos'))}</option>${station.menu.map((name, k) => `
+        <option value="${k + 1}"${r.menu === k + 1 ? ' selected' : ''}>${k + 1} — ${esc(name)}</option>`).join('')}</select></label>`;
+  }
+
+  // Los colores de los Glow Crystals (glow = 1..8 en Recipes.toml).
+  const GLOW_NAMES = ['Cian', 'Verde', 'Violeta', 'Dorado', 'Naranja', 'Rojo', 'Azul', 'Blanco', 'Amarillo', 'Magenta', 'Lima', 'Negro', 'Rosa', 'Celeste', 'Lila', 'Menta', 'Durazno', 'Turquesa', 'Índigo', 'Coral', 'Ámbar', 'Fucsia', 'Zafiro', 'Crema'];
+
   function resultLabel(r) {
-    return r.kind === 'add_skill' ? T('skill al arma o escudo') : itemLabel(r.result.section, r.result.index);
+    if (r.kind === 'add_skill') return T('skill al arma o escudo');
+    if (r.kind === 'dye') return `${T('brillo')} ${T(GLOW_NAMES[(r.glow || 1) - 1])}`;
+    if (r.kind === 'undye') return T('saca el color del brillo');
+    return itemLabel(r.result.section, r.result.index);
   }
 
   function recipeCard(r, n) {
     const open = state.open.has(n);
     const addSkill = r.kind === 'add_skill';
+    const dye = r.kind === 'dye';
+    const undye = r.kind === 'undye';
     const total = r.ingredients.reduce((s, i) => s + (Number(i.count) || 0), 0);
     const names = LANGS.map((l) => `
       <label class="field">${esc(T(LANG_NAMES[l]))}
@@ -107,17 +126,25 @@
       <div class="custom-form-grid">
         <label class="field">${esc(T('Número'))}
           <input type="number" min="${state.limits.firstId}" max="${state.limits.lastId}" data-r="${n}" data-field="id" value="${r.id}"></label>
-        <label class="field">${esc(T('Éxito (%)'))}
-          <input type="number" min="0" max="100" data-r="${n}" data-field="rate" value="${r.rate}"></label>
+        ${dye || undye ? '' : `<label class="field">${esc(T('Éxito (%)'))}
+          <input type="number" min="0" max="100" data-r="${n}" data-field="rate" value="${r.rate}"></label>`}
         <label class="field">${esc(T('Costo (zen)'))}
           <input type="number" min="0" max="2000000000" data-r="${n}" data-field="money" value="${r.money}"></label>
         <label class="field">${esc(T('NPC'))} ${npcSelect(r, n)}</label>
+        ${menuSelect(r, n)}
         <label class="field">${esc(T('Tipo'))}
           <select data-r="${n}" data-field="kind">
-            <option value="create"${addSkill ? '' : ' selected'}>${esc(T('Crear un item'))}</option>
+            <option value="create"${r.kind === 'create' ? ' selected' : ''}>${esc(T('Crear un item'))}</option>
             <option value="add_skill"${addSkill ? ' selected' : ''}>${esc(T('Poner el skill a un arma o escudo'))}</option>
+            <option value="dye"${dye ? ' selected' : ''}>${esc(T('Teñir el brillo de un arma, escudo o armadura'))}</option>
+            <option value="undye"${undye ? ' selected' : ''}>${esc(T('Quitar el color del brillo'))}</option>
           </select></label>
+        ${dye ? `<label class="field">${esc(T('Color del brillo'))}
+          <select data-r="${n}" data-field="glow">${GLOW_NAMES.map((name, k) => `
+            <option value="${k + 1}"${r.glow === k + 1 ? ' selected' : ''}>${esc(T(name))}</option>`).join('')}</select></label>` : ''}
       </div>
+      ${dye ? `<p class="muted">${esc(T('Además de los ingredientes (el Glow Crystal), el chaos box lleva un arma, escudo o pieza de armadura. Siempre sale; el color se ve desde +7.'))}</p>` : ''}
+      ${undye ? `<p class="muted">${esc(T('El chaos box lleva sólo el item teñido, sin ingredientes. Siempre sale.'))}</p>` : ''}
       ${addSkill ? `
       <p class="muted">${esc(T('Además de los ingredientes, el chaos box lleva un arma o escudo que admita skill y no lo tenga. Si falla, vuelve con un nivel menos (en +0, con la mitad de la durabilidad).'))}</p>
       <div class="custom-form-grid">
@@ -134,15 +161,15 @@
         <thead><tr><th>#</th>${LANGS.map((l) => `<th>${esc(T(LANG_NAMES[l]))}</th>`).join('')}</tr></thead>
         <tbody>${helpRows.join('')}</tbody>
       </table>
-      <h4>${esc(T('Ingredientes'))} <small class="muted">(${total}/32)</small></h4>
+      ${undye ? '' : `<h4>${esc(T('Ingredientes'))} <small class="muted">(${total}/32)</small></h4>
       <p class="muted">${esc(T('El chaos box tiene que tener exactamente estos items, ni más ni menos. El nivel es el +N del item.'))}</p>
       <table class="table">
         <thead><tr><th>${esc(T('Item'))}</th><th>${esc(T('Cantidad'))}</th><th>${esc(T('Nivel (+N)'))}</th><th></th></tr></thead>
         <tbody>${ingRows}</tbody>
       </table>
       ${r.ingredients.length < state.limits.maxIngredients
-        ? `<button type="button" data-action="add-ing" data-r="${n}">${esc(T('Agregar ingrediente'))}</button>` : ''}
-      ${addSkill ? '' : `
+        ? `<button type="button" data-action="add-ing" data-r="${n}">${esc(T('Agregar ingrediente'))}</button>` : ''}`}
+      ${addSkill || dye || undye ? '' : `
       <h4>${esc(T('Resultado'))}</h4>
       <div class="custom-form-grid">
         <label class="field">${esc(T('Item'))} ${itemInput(`${n}.result`, r.result.section, r.result.index)}</label>
@@ -196,6 +223,13 @@
       // Cambia qué se muestra (el resultado o los porcentajes): se re-dibuja.
       r.kind = el.value;
       if (r.kind === 'create' && !r.result) r.result = { section: 14, index: 13, level: 0 };
+      if (r.kind === 'dye' && !r.glow) r.glow = 1;
+      if (r.kind === 'dye' || r.kind === 'undye') r.rate = 100;
+      return true;
+    } else if (el.dataset.field === 'npc') {
+      // Cambian los botones del menú: se re-dibuja.
+      r.npc = Number(el.value);
+      r.menu = 0;
       return true;
     } else if (el.dataset.field) r[el.dataset.field] = Number(el.value);
     return false;

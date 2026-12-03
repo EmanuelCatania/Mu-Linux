@@ -128,6 +128,8 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 
 			gChaosBox.GCChaosStationSend(lpObj->Index, *station);
 
+			gChaosBox.GCChaosGuideSend(lpObj->Index, station->Npc);
+
 			this->NpcChaosGoblin(lpNpc, lpObj);
 
 			break;

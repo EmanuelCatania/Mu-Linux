@@ -21,6 +21,25 @@
 #              count  cuántos (sin la clave, 1)
 #              level  [mínimo, máximo] del nivel (+N); sin la clave, cualquiera
 # result       el item que sale: { item = [sección, índice], level = N }
+# menu         botón del selector del NPC (1 o 2, Npcs.toml) en cuya guía de
+#              recetas aparece; sin la clave, en todos.  Sólo para la guía: la
+#              receta sale con cualquier botón.  El Chaos Goblin no lleva
+#
+# dye tiñe el brillo de los +N (desde +7) de un arma, escudo o pieza de
+# armadura con el color de un Glow Crystal.  El nivel del cristal es el color:
+# glow 1..12 = (14, 100) +0..+11 y glow 13..24 = (14, 101) +0..+11, el de
+# mezclas, que sale de juntar dos del 100 (Item.txt).  Además de los
+# ingredientes, el chaos box lleva un solo item de esos que no tenga ya ese
+# color. Siempre sale:
+# no lleva `rate` ni `result`, y sí:
+# glow         el color, de 1 a 24: 1 cian, 2 verde, 3 violeta, 4 dorado,
+#              5 naranja, 6 rojo, 7 azul, 8 blanco, 9 amarillo, 10 magenta,
+#              11 lima, 12 negro, 13 rosa, 14 celeste, 15 lila, 16 menta,
+#              17 durazno, 18 turquesa, 19 índigo, 20 coral, 21 ámbar,
+#              22 fucsia, 23 zafiro, 24 crema
+#
+# undye le saca el color al item teñido, que va solo en el chaos box: no lleva
+# ingredientes, ni `rate` ni `result`. Siempre sale.
 #
 # add_skill le pone el skill a un arma o escudo. Además de los ingredientes,
 # el chaos box lleva un solo arma o escudo que admita skill y no lo tenga. No
@@ -54,6 +73,7 @@ result = { item = [13, 400] }
 [[recipe]]
 id = 21
 npc = 220
+menu = 1
 kind = "add_skill"
 name = { Eng = "Weapon Skill", Spn = "Skill del arma", Por = "Skill da arma" }
 help = { Eng = ["A weapon or shield without skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "and 1 Jewel of Life"], Spn = ["Un arma o escudo sin skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "y 1 Jewel of Life"], Por = ["Uma arma ou escudo sem skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "e 1 Jewel of Life"] }
@@ -66,3 +86,492 @@ ingredients = [
   { item = [14, 22] },
   { item = [14, 16] },
 ]
+
+[[recipe]]
+id = 22
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Cyan Glow", Spn = "Brillo Cian", Por = "Brilho Ciano" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Cyan Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Cian"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Ciano"] }
+glow = 1
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [0, 0] },
+]
+
+[[recipe]]
+id = 23
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Green Glow", Spn = "Brillo Verde", Por = "Brilho Verde" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Green Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Verde"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Verde"] }
+glow = 2
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [1, 1] },
+]
+
+[[recipe]]
+id = 24
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Purple Glow", Spn = "Brillo Violeta", Por = "Brilho Violeta" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Purple Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Violeta"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Violeta"] }
+glow = 3
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [2, 2] },
+]
+
+[[recipe]]
+id = 25
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Gold Glow", Spn = "Brillo Dorado", Por = "Brilho Dourado" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Gold Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Dorado"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Dourado"] }
+glow = 4
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [3, 3] },
+]
+
+[[recipe]]
+id = 26
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Orange Glow", Spn = "Brillo Naranja", Por = "Brilho Laranja" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Orange Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Naranja"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Laranja"] }
+glow = 5
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [4, 4] },
+]
+
+[[recipe]]
+id = 27
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Red Glow", Spn = "Brillo Rojo", Por = "Brilho Vermelho" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Red Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Rojo"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Vermelho"] }
+glow = 6
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [5, 5] },
+]
+
+[[recipe]]
+id = 28
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Blue Glow", Spn = "Brillo Azul", Por = "Brilho Azul" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Blue Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Azul"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Azul"] }
+glow = 7
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [6, 6] },
+]
+
+[[recipe]]
+id = 29
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "White Glow", Spn = "Brillo Blanco", Por = "Brilho Branco" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 White Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Blanco"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Branco"] }
+glow = 8
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [7, 7] },
+]
+
+[[recipe]]
+id = 31
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Yellow Glow", Spn = "Brillo Amarillo", Por = "Brilho Amarelo" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Yellow Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Amarillo"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Amarelo"] }
+glow = 9
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [8, 8] },
+]
+
+[[recipe]]
+id = 32
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Magenta Glow", Spn = "Brillo Magenta", Por = "Brilho Magenta" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Magenta Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Magenta"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Magenta"] }
+glow = 10
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [9, 9] },
+]
+
+[[recipe]]
+id = 33
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Lime Glow", Spn = "Brillo Lima", Por = "Brilho Lima" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Lime Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Lima"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Lima"] }
+glow = 11
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [10, 10] },
+]
+
+[[recipe]]
+id = 34
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Black Glow", Spn = "Brillo Negro", Por = "Brilho Preto" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Black Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Negro"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Preto"] }
+glow = 12
+money = 1000000
+ingredients = [
+  { item = [14, 100], level = [11, 11] },
+]
+
+[[recipe]]
+id = 35
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Pink Glow", Spn = "Brillo Rosa", Por = "Brilho Rosa" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Pink Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Rosa"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Rosa"] }
+glow = 13
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [0, 0] },
+]
+
+[[recipe]]
+id = 36
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Sky Blue Glow", Spn = "Brillo Celeste", Por = "Brilho Celeste" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Sky Blue Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Celeste"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Celeste"] }
+glow = 14
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [1, 1] },
+]
+
+[[recipe]]
+id = 37
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Lilac Glow", Spn = "Brillo Lila", Por = "Brilho Lilás" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Lilac Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Lila"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Lilás"] }
+glow = 15
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [2, 2] },
+]
+
+[[recipe]]
+id = 38
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Mint Glow", Spn = "Brillo Menta", Por = "Brilho Menta" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Mint Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Menta"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Menta"] }
+glow = 16
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [3, 3] },
+]
+
+[[recipe]]
+id = 39
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Peach Glow", Spn = "Brillo Durazno", Por = "Brilho Pêssego" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Peach Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Durazno"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Pêssego"] }
+glow = 17
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [4, 4] },
+]
+
+[[recipe]]
+id = 40
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Turquoise Glow", Spn = "Brillo Turquesa", Por = "Brilho Turquesa" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Turquoise Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Turquesa"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Turquesa"] }
+glow = 18
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [5, 5] },
+]
+
+[[recipe]]
+id = 41
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Indigo Glow", Spn = "Brillo Índigo", Por = "Brilho Índigo" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Indigo Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Índigo"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Índigo"] }
+glow = 19
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [6, 6] },
+]
+
+[[recipe]]
+id = 42
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Coral Glow", Spn = "Brillo Coral", Por = "Brilho Coral" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Coral Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Coral"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Coral"] }
+glow = 20
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [7, 7] },
+]
+
+[[recipe]]
+id = 43
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Amber Glow", Spn = "Brillo Ámbar", Por = "Brilho Âmbar" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Amber Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Ámbar"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Âmbar"] }
+glow = 21
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [8, 8] },
+]
+
+[[recipe]]
+id = 44
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Fuchsia Glow", Spn = "Brillo Fucsia", Por = "Brilho Fúcsia" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Fuchsia Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Fucsia"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Fúcsia"] }
+glow = 22
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [9, 9] },
+]
+
+[[recipe]]
+id = 45
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Sapphire Glow", Spn = "Brillo Zafiro", Por = "Brilho Safira" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Sapphire Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Zafiro"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Safira"] }
+glow = 23
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [10, 10] },
+]
+
+[[recipe]]
+id = 46
+npc = 220
+menu = 2
+kind = "dye"
+name = { Eng = "Cream Glow", Spn = "Brillo Crema", Por = "Brilho Creme" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Cream Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cristal de Brillo Crema"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cristal de Brilho Creme"] }
+glow = 24
+money = 1000000
+ingredients = [
+  { item = [14, 101], level = [11, 11] },
+]
+
+[[recipe]]
+id = 47
+npc = 220
+menu = 2
+name = { Eng = "Pink Glow Crystal", Spn = "Cristal de Brillo Rosa", Por = "Cristal de Brilho Rosa" }
+help = { Eng = ["1 Red and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Rojo", "y 1 Blanco"], Por = ["1 Cristal de Brilho Vermelho", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [5, 5] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101] }
+
+[[recipe]]
+id = 48
+npc = 220
+menu = 2
+name = { Eng = "Sky Blue Glow Crystal", Spn = "Cristal de Brillo Celeste", Por = "Cristal de Brilho Celeste" }
+help = { Eng = ["1 Blue and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Azul", "y 1 Blanco"], Por = ["1 Cristal de Brilho Azul", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [6, 6] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101], level = 1 }
+
+[[recipe]]
+id = 49
+npc = 220
+menu = 2
+name = { Eng = "Lilac Glow Crystal", Spn = "Cristal de Brillo Lila", Por = "Cristal de Brilho Lilás" }
+help = { Eng = ["1 Purple and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Violeta", "y 1 Blanco"], Por = ["1 Cristal de Brilho Violeta", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [2, 2] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101], level = 2 }
+
+[[recipe]]
+id = 50
+npc = 220
+menu = 2
+name = { Eng = "Mint Glow Crystal", Spn = "Cristal de Brillo Menta", Por = "Cristal de Brilho Menta" }
+help = { Eng = ["1 Green and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Verde", "y 1 Blanco"], Por = ["1 Cristal de Brilho Verde", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [1, 1] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101], level = 3 }
+
+[[recipe]]
+id = 51
+npc = 220
+menu = 2
+name = { Eng = "Peach Glow Crystal", Spn = "Cristal de Brillo Durazno", Por = "Cristal de Brilho Pêssego" }
+help = { Eng = ["1 Orange and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Naranja", "y 1 Blanco"], Por = ["1 Cristal de Brilho Laranja", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [4, 4] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101], level = 4 }
+
+[[recipe]]
+id = 52
+npc = 220
+menu = 2
+name = { Eng = "Turquoise Glow Crystal", Spn = "Cristal de Brillo Turquesa", Por = "Cristal de Brilho Turquesa" }
+help = { Eng = ["1 Cyan and 1 Green Glow Crystal"], Spn = ["1 Cristal de Brillo Cian", "y 1 Verde"], Por = ["1 Cristal de Brilho Ciano", "e 1 Verde"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [0, 0] },
+  { item = [14, 100], level = [1, 1] },
+]
+result = { item = [14, 101], level = 5 }
+
+[[recipe]]
+id = 53
+npc = 220
+menu = 2
+name = { Eng = "Indigo Glow Crystal", Spn = "Cristal de Brillo Índigo", Por = "Cristal de Brilho Índigo" }
+help = { Eng = ["1 Blue and 1 Purple Glow Crystal"], Spn = ["1 Cristal de Brillo Azul", "y 1 Violeta"], Por = ["1 Cristal de Brilho Azul", "e 1 Violeta"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [6, 6] },
+  { item = [14, 100], level = [2, 2] },
+]
+result = { item = [14, 101], level = 6 }
+
+[[recipe]]
+id = 54
+npc = 220
+menu = 2
+name = { Eng = "Coral Glow Crystal", Spn = "Cristal de Brillo Coral", Por = "Cristal de Brilho Coral" }
+help = { Eng = ["1 Red and 1 Orange Glow Crystal"], Spn = ["1 Cristal de Brillo Rojo", "y 1 Naranja"], Por = ["1 Cristal de Brilho Vermelho", "e 1 Laranja"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [5, 5] },
+  { item = [14, 100], level = [4, 4] },
+]
+result = { item = [14, 101], level = 7 }
+
+[[recipe]]
+id = 55
+npc = 220
+menu = 2
+name = { Eng = "Amber Glow Crystal", Spn = "Cristal de Brillo Ámbar", Por = "Cristal de Brilho Âmbar" }
+help = { Eng = ["1 Gold and 1 Orange Glow Crystal"], Spn = ["1 Cristal de Brillo Dorado", "y 1 Naranja"], Por = ["1 Cristal de Brilho Dourado", "e 1 Laranja"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [3, 3] },
+  { item = [14, 100], level = [4, 4] },
+]
+result = { item = [14, 101], level = 8 }
+
+[[recipe]]
+id = 56
+npc = 220
+menu = 2
+name = { Eng = "Fuchsia Glow Crystal", Spn = "Cristal de Brillo Fucsia", Por = "Cristal de Brilho Fúcsia" }
+help = { Eng = ["1 Red and 1 Purple Glow Crystal"], Spn = ["1 Cristal de Brillo Rojo", "y 1 Violeta"], Por = ["1 Cristal de Brilho Vermelho", "e 1 Violeta"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [5, 5] },
+  { item = [14, 100], level = [2, 2] },
+]
+result = { item = [14, 101], level = 9 }
+
+[[recipe]]
+id = 57
+npc = 220
+menu = 2
+name = { Eng = "Sapphire Glow Crystal", Spn = "Cristal de Brillo Zafiro", Por = "Cristal de Brilho Safira" }
+help = { Eng = ["1 Cyan and 1 Blue Glow Crystal"], Spn = ["1 Cristal de Brillo Cian", "y 1 Azul"], Por = ["1 Cristal de Brilho Ciano", "e 1 Azul"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [0, 0] },
+  { item = [14, 100], level = [6, 6] },
+]
+result = { item = [14, 101], level = 10 }
+
+[[recipe]]
+id = 58
+npc = 220
+menu = 2
+name = { Eng = "Cream Glow Crystal", Spn = "Cristal de Brillo Crema", Por = "Cristal de Brilho Creme" }
+help = { Eng = ["1 Yellow and 1 White Glow Crystal"], Spn = ["1 Cristal de Brillo Amarillo", "y 1 Blanco"], Por = ["1 Cristal de Brilho Amarelo", "e 1 Branco"] }
+rate = 100
+money = 500000
+ingredients = [
+  { item = [14, 100], level = [8, 8] },
+  { item = [14, 100], level = [7, 7] },
+]
+result = { item = [14, 101], level = 11 }
+
+[[recipe]]
+id = 59
+npc = 220
+menu = 2
+kind = "undye"
+name = { Eng = "Remove Glow Color", Spn = "Quitar color del brillo", Por = "Tirar cor do brilho" }
+help = { Eng = ["Only the dyed item"], Spn = ["Sólo el item teñido"], Por = ["Só o item tingido"] }
+money = 0

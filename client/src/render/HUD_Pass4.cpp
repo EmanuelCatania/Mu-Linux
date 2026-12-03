@@ -19,6 +19,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "render/text/TextCore.h"
 #include "render/Gfx.h"
 #include "app/config/UserSettings.h"
@@ -512,6 +513,7 @@ int __cdecl sub_4E38B0(float a1, float a2, const void* items, int a4,
                                 ITEM_ATTRIBUTE* v8 = &ItemAttribute[v7];
                                 float Height = (float)((double)v8->Height * 20.0);
                                 float Width  = (float)((double)v8->Width  * 20.0);
+                                ItemGlow::Scope glowScope(AsItem(v6_addr)->Glow);
                                 RenderItem3D(sxa, sy, Width, Height, v7,
                                              AsItem(v6_addr)->Level,
                                              AsItem(v6_addr)->Option1, 0, 0);

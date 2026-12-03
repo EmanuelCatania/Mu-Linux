@@ -130,4 +130,5 @@ inline void ItemWire_FromItem(const BYTE* item68, BYTE* wire)
     wire[3] = item68[60];
     wire[4] = item68[61];   // byColorState, como el formato viejo
     ItemWire_SetType(wire, *(const short*)item68);
+    wire[6] = item68[65];   // ITEM::Glow, el color del Glow Crystal
 }

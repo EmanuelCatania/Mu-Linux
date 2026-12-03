@@ -27,6 +27,8 @@ int currentMap;bool blocked;
 struct Map {int GetCurrentMap(){return currentMap;}}gMapManager;
 struct Settings {bool GetAntilag(int id){Require(id==ANTILAG_GLOW);Record(12,{static_cast<unsigned>(blocked)});return blocked;}}gUserSettings;
 struct Catalog {int LogicModel(int type){Record(13,{static_cast<unsigned>(type)});return type;}}gContentCatalog;
+// Ningun modelo es un Glow Crystal: el render sigue el camino de siempre.
+namespace ItemGlow {int CrystalGlowForModel(int,int){return 0;}bool GetColor(int,float*){return false;}}
 namespace Gfx {void Color3f(float r,float g,float b){Record(14,{Bits(r),Bits(g),Bits(b)});}void Color4f(float r,float g,float b,float a){Record(15,{Bits(r),Bits(g),Bits(b),Bits(a)});}}
 void GL_ResetState(){Record(16,{});}void EnableAlphaTest(bool enabled){Require(enabled);Record(17,{});}
 void BMD__RenderBodyShadow(void* model,int blend,int hidden){Require(model==activeModel);Record(18,{static_cast<unsigned>(blend),static_cast<unsigned>(hidden)});}

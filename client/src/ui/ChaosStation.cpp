@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ui/ChaosStation.h"
+#include "ui/ChaosGuide.h"
 #include "net/NetText.h"
 
 #include <cstring>
@@ -30,6 +31,8 @@ void Receive(const BYTE* msg, int size)
     memcpy(&packet, msg, sizeof(packet));
     const int count = packet.count < Proto::CHAOS_STATION_MENU_ITEMS ? packet.count : Proto::CHAOS_STATION_MENU_ITEMS;
     if (count <= 0) return;
+    // La guía de recetas (F3:DC) llega después, si el NPC tiene alguna.
+    ChaosGuide::Clear();
     s_Title = Text(packet.name, sizeof(packet.name));
     s_Count = count;
     for (int i = 0; i < count; ++i) {

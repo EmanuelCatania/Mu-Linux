@@ -16,6 +16,9 @@ CMapItem::~CMapItem()
 void CMapItem::Init()
 {
 	this->m_State = OBJECT_EMPTY;
+
+	// El slot se reusa: sin esto un drop heredaría el color del item anterior.
+	this->m_Glow = ITEM_GLOW_NONE;
 }
 
 void CMapItem::CreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial)

@@ -5,6 +5,7 @@
 #include "game/core/RenderSnapshots.h"
 #include "render/EquipmentVisuals.h"
 #include "game/core/MapManager.h"
+#include "game/item/ItemGlow.h"
 #include <vector>
 
 namespace {
@@ -26,6 +27,7 @@ struct Mesh {
     float light[3], alpha, lod;
     unsigned int level, flags;
     unsigned char option;
+    unsigned char glow;   // color del Glow Crystal vigente al grabar
     char translate;
 };
 struct Command { bool mesh; unsigned int index; int stage; };
@@ -126,6 +128,9 @@ void Equipment_AddMesh(int model, const void *object, const float *light,
     const BMD &context=*AsModel(Models+model* BMD_STRIDE);
     for (int axis=0;axis<3;++axis) mesh.extraOrigin[axis]=context.BodyOrigin[axis]-owner.Position[axis]-rotated[axis];
     mesh.option = option; mesh.flags = flags; mesh.translate = translate;
+    // El color lo pone RenderLinkObject con un ItemGlow::Scope que ya terminó
+    // cuando Equipment_Draw dibuja la malla: se guarda acá y se repone allá.
+    mesh.glow = (unsigned char)ItemGlow::Current();
     mesh.lod = _DAT_005597c8;
     memcpy(mesh.context, (void *)(Models + model * BMD_STRIDE), sizeof(mesh.context));
     memcpy(mesh.bones, g_BoneScratch, sizeof(mesh.bones));
@@ -223,6 +228,7 @@ void Equipment_Draw(const CHARACTER* entity, int stage) {
         memcpy(object, mesh.object, sizeof(object));
         float light[3]; memcpy(light, mesh.light, sizeof(light));
         MaterialVisualScope material(&mesh.material);
+        ItemGlow::Scope glowScope(mesh.glow);
         RenderPartObjectEffect((intptr_t)object, mesh.model, light, drawAlpha,
             mesh.level, mesh.option, 0, mesh.flags);
     }

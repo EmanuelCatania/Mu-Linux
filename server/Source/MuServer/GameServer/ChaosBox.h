@@ -82,6 +82,45 @@ struct PMSG_CHAOS_STATION_SEND
 static_assert(sizeof(PMSG_CHAOS_STATION_ITEM) == 2 + CHAOS_RECIPE_TEXT_SIZE * (1 + CHAOS_STATION_MENU_HELP), "F3:E5 opción");
 static_assert(sizeof(PMSG_CHAOS_STATION_SEND) == 8 + CHAOS_RECIPE_TEXT_SIZE + CHAOS_STATION_MENU_ITEMS * sizeof(PMSG_CHAOS_STATION_ITEM), "F3:E5");
 
+// C2:F3:DC — las recetas de un NPC de mezclas, para la guía del panel del
+// chaos box (el botón "Recetas").  Va después del F3:E5.  Un cliente anterior
+// lo ignora.
+#define CHAOS_GUIDE_MAX_RECIPES 64      // 64 * 105 bytes: entra en un paquete de 8192
+
+struct PMSG_CHAOS_GUIDE_INGREDIENT
+{
+	BYTE section;
+	BYTE index[2];		// little endian
+	BYTE count;
+	BYTE minLevel;
+	BYTE maxLevel;
+};
+
+struct PMSG_CHAOS_GUIDE_RECIPE
+{
+	BYTE kind;		// eChaosRecipeKind
+	BYTE glow;		// dye: el color
+	BYTE ingredients;
+	BYTE resultSection;	// create: el item que sale
+	BYTE resultIndex[2];
+	BYTE resultLevel;
+	BYTE rate;
+	BYTE menu;		// botón del selector (1 o 2); 0 = en todos
+	char name[CHAOS_RECIPE_TEXT_SIZE];
+	PMSG_CHAOS_GUIDE_INGREDIENT ingredient[CHAOS_RECIPE_MAX_INGREDIENTS];
+};
+
+struct PMSG_CHAOS_GUIDE_SEND
+{
+	PSWMSG_HEAD header; // C2:F3:DC
+	BYTE count;
+	// PMSG_CHAOS_GUIDE_RECIPE recipe[count];
+};
+
+static_assert(sizeof(PMSG_CHAOS_GUIDE_INGREDIENT) == 6, "F3:DC ingrediente");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_RECIPE) == 9 + CHAOS_RECIPE_TEXT_SIZE + 6 * CHAOS_RECIPE_MAX_INGREDIENTS, "F3:DC receta");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_SEND) == 6, "F3:DC");
+
 //**********************************************//
 //************ Client -> GameServer ************//
 //**********************************************//
@@ -136,7 +175,7 @@ public:
 	const ChaosRecipeDef* FindRecipe(int id) const;
 
 	// La receta del NPC que abrió el chaos box que coincide con su contenido.
-	// En una add_skill, `targetSlot` es el lugar del arma o escudo.
+	// En una add_skill, dye o undye, `targetSlot` es el lugar del item que se modifica.
 	const ChaosRecipeDef* MatchRecipe(LPOBJ lpObj, int* targetSlot = nullptr) const;
 
 	// El NPC de mezclas con el que habla el jugador (índice de Monster.txt).
@@ -146,11 +185,15 @@ public:
 
 	void GCChaosStationSend(int aIndex, const ChaosStationDef& station);
 
+	void GCChaosGuideSend(int aIndex, int npc);
+
 	bool GetRecipeRate(LPOBJ lpObj, const ChaosRecipeDef& recipe, DWORD& rate, int& targetSlot) const;
 
 	void RecipeMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
 
 	void SkillMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
+
+	void GlowMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
 
 	void ChaosItemMix(LPOBJ lpObj);
 	bool GetChaosItemMixRates(int aIndex, DWORD& rate, DWORD& money);

@@ -107,7 +107,7 @@ struct PART_t {
     BYTE     LinkBone;              // 0x04  hueso donde se cuelga
     BYTE     CurrentAction;         // 0x05
     BYTE     PriorAction;           // 0x06
-    BYTE     _unk07;
+    BYTE     Glow;                  // 0x07  color del Glow Crystal (game/item/ItemGlow.h)
     float    AnimationFrame;        // 0x08
     float    PriorAnimationFrame;   // 0x0C
     float    PlaySpeed;             // 0x10  IDA: RenderCharacter (alas, 1.0 / 0.25)

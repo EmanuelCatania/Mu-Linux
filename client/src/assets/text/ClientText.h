@@ -74,6 +74,10 @@ enum class ClientTextId {
     ControlClassic,
     ControlGamepad,
     ControlTouch,
+    // Guía de recetas de un NPC de mezclas (botón y título; lista vacía).
+    ChaosGuide,
+    ChaosGuideEmpty,
+    ChaosGuideUndye,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

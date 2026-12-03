@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "game/entity/CharacterEffects.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
@@ -320,6 +321,8 @@ void *CharacterEffects_TickLate(intptr_t entity, CharacterEffectScratch &scratch
         // ── 5. Full set body glow: PartObjectColor + 6 sparkles (3 bones × 2) ──
         // IDA línea 2191: PartObjectColor(c->Boot.Type, alpha, 0.5, Light, 0)
         // → escribe en Light[3] el RGB del glow basado en el tipo de bota.
+        // El color del set sigue al de las botas si están teñidas.
+        ItemGlow::Scope setGlow(((CHARACTER*)(uintptr_t)(param_1))->BodyPart[5].Glow);
         PartObjectColor(*(short*)&((CHARACTER*)(uintptr_t)(param_1))->BodyPart[5].Type,
                      *(float *)&((OBJECT*)(uintptr_t)(puVar13))->Alpha,
                      0.5f, &local_60, '\0');

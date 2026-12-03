@@ -11,6 +11,12 @@
 #define MAX_ITEM_PRICE 2000000000
 #define MAX_ITEM_BYTE_SIZE 10
 
+// Colores de los Glow Crystals (CItem::m_Glow).  El cliente tiene la misma
+// paleta: el índice viaja tal cual.
+#define ITEM_GLOW_NONE 0
+#define ITEM_GLOW_MAX 24                // 1..12 el Glow Crystal (14, 100) +0..+11,
+                                        // 13..24 el de mezclas (14, 101) +0..+11
+
 enum eSpecialNumber
 {
 	SPECIAL_SKILL_OPTION = 0, // SKILL
@@ -23,6 +29,10 @@ enum eSpecialNumber
 	SPECIAL_EXCELLENT5 = 7,
 	SPECIAL_EXCELLENT6 = 8,
 };
+
+// Las armas, los escudos y las cinco piezas de armadura (las secciones 0 a 11),
+// sin las flechas y las saetas: los items que tienen el brillo de los +N.
+bool ItemGlow_Supports(int index);
 
 class CItem
 {
@@ -159,4 +169,8 @@ public:
 	bool m_IsValidItem;
 
 	BYTE m_OptionsQuant;
+
+	// Color del brillo de los +N teñido con un Glow Crystal (ITEM_GLOW_*): 0 =
+	// el del item.  Va en el byte 8 del item en la base y en el 6 por la red.
+	BYTE m_Glow;
 };

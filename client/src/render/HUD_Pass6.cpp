@@ -30,6 +30,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/ChaosGuide.h"
+#include "game/item/ItemGlow.h"
 #include "ui/ChatListBox.h"
 #include "ui/MoveList.h"
 #include "net/NetText.h"
@@ -152,6 +154,7 @@ void __cdecl sub_4F6420(int, int, int, int)
     float Height = (float)((double)v0->Height * 20.0);
     float sx = (float)((double)MouseX - Width  * 0.5);
     float sy = (float)((double)MouseY - Height * 0.5);
+    ItemGlow::Scope glowScope(picked->Glow);
     RenderItem3D(sx, sy, Width, Height,
                  picked->Type, picked->Level, picked->Option1, 0, 1);
 }
@@ -1686,6 +1689,10 @@ extern "C" void __cdecl RenderChaosMix(void)
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 255, GlobalText[589], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 270, GlobalText[590], 0, 0, 0);
     }
+
+    // DESVIACION 0.97.51: guía de recetas de un NPC de mezclas.
+    ChaosGuide::RenderButton(dword_7EAA0C8, dword_7EAA0CC);
+    ChaosGuide::Render();
 
     const float x = (float)dword_7EAA0C8 + 75.0f;
     const float y = (float)dword_7EAA0CC + 300.0f;

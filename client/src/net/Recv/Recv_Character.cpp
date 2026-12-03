@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "ui/ChaosGuide.h"
 #include "game/item/ItemServerInfo.h"
 #include "game/combat/PlayerAttackSpeed.h"
 #include "net/Protocol/RejectReason.h"
@@ -22,6 +23,7 @@
 #include "ui/MoveList.h"
 #include "ui/HealthBar.h"
 #include "ui/ChaosStation.h"
+#include "game/item/ItemGlow.h"
 #include "net/Recv/NetRecv.h"
 #include "net/ServerCharacterStats.h"
 
@@ -1330,6 +1332,10 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0xE3: WarehouseTax_Receive((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.51: selector de un NPC de mezclas (Data/ChaosMix/Npcs.toml).
         case 0xE5: ChaosStation::Receive((const BYTE*)Msg, Size); break;
+        case 0xDC: ChaosGuide::Receive((const BYTE*)Msg, Size); break;
+        // DESVIACION 0.97.51: el color de los Glow Crystals de los demás jugadores.
+        case 0xDA: ItemGlow::ReceiveViewport((const BYTE*)Msg, Size); break;
+        case 0xDB: ItemGlow::ReceiveCharacterList((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.50: valores de items calculados por el server.
         case 0xEB: ItemServerInfo::Receive((const BYTE*)Msg, Size); break;
         case 0xF6: gContentCatalog.ReceiveSync((const BYTE*)Msg, Size); break;

@@ -1,6 +1,7 @@
 // Render_LegacyBillboards.cpp
 
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "game/physics/ClothTypes.h"
 #include "render/Gfx.h"
 #include "render/BufferedDraw.h"
@@ -85,6 +86,19 @@ void __cdecl RenderPlane(int cls, float *pos, float *rot, float sc) {
 // flag=1 or flag=8 overrides selection for type 0x129/0x1f9.
 void __cdecl PartObjectColor(int param_1, float param_2, float param_3, float *param_4, char param_5)
 {
+    // DESVIACION (Glow Crystals): una pieza o un item teñido usa el color del
+    // cristal, con la misma intensidad que el brillo de siempre (el blanco es
+    // el caso 5 de abajo).  PartObjectColor sólo se pide desde +7.
+    {
+        float rgb[3];
+        if (ItemGlow::GetColor(ItemGlow::Current(), rgb)) {
+            const float k = param_2 * param_3;
+            param_4[0] = rgb[0] * k;
+            param_4[1] = rgb[1] * k;
+            param_4[2] = rgb[2] * k;
+            return;
+        }
+    }
     // DESVIACION (DLL CustomGlow, ahora catálogo 0.97.20): un item con color de
     // brillo propio usa ese color tal cual, como PartObjectColorHook del DLL.
     {
