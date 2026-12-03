@@ -30,6 +30,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "ui/ChatListBox.h"
 #include "ui/MoveList.h"
 #include "net/NetText.h"
@@ -152,6 +153,7 @@ void __cdecl sub_4F6420(int, int, int, int)
     float Height = (float)((double)v0->Height * 20.0);
     float sx = (float)((double)MouseX - Width  * 0.5);
     float sy = (float)((double)MouseY - Height * 0.5);
+    ItemGlow::Scope glowScope(picked->Glow);
     RenderItem3D(sx, sy, Width, Height,
                  picked->Type, picked->Level, picked->Option1, 0, 1);
 }

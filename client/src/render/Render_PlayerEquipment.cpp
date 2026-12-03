@@ -685,9 +685,13 @@ extern "C" int RenderCharacterBackItem(intptr_t c, intptr_t o)
         }
 
         g_BackItemHand = i;      // lo lee la tabla de poses de RenderLinkObject
+        // El PART del ala hace de scratch: lleva el color del arma mientras tanto.
+        const BYTE wingGlow = AsCharacter(c)->Wing.Glow;
+        AsCharacter(c)->Wing.Glow = AsCharacter(partBase)->Weapon[0].Glow;
         RenderLinkObject(0.0f, 0.0f, 15.0f, c, FieldAddress(c, &AsCharacter(c)->Wing.Type),
                      iType, (char)iLevel, (unsigned int)iOption1,
                      Link, '\x01', 0);
+        AsCharacter(c)->Wing.Glow = wingGlow;
         g_BackItemHand = 0;
 
         *(unsigned int *)&AsCharacter(c)->Wing.AnimationFrame = fAnimationFrameBackUp;

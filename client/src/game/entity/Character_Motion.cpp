@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "assets/model/Model_CustomAnim.h"
 #include "ui/ChatListBox.h"
 extern "C" const char* Guild_GetMarkName(int row);
@@ -612,6 +613,9 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     AsCharacter(c)->Weapon[1].Level = (unsigned char)((*(int*)(v7 + 72)  >> 3) & 0xF);
     AsCharacter(c)->Weapon[0].Option1 = *(unsigned char*)(v7 + 27);
     AsCharacter(c)->Weapon[1].Option1 = *(unsigned char*)(v7 + 95);
+    // El color de los Glow Crystals viene del item puesto (ITEM::Glow, +65).
+    AsCharacter(c)->Weapon[0].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 65));
+    AsCharacter(c)->Weapon[1].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 68 + 65));
     unsigned char v11 = AsCharacter(c)->Object.CurrentAction;   // anim_state @ 0x105
     AsCharacter(c)->Wing.Level = (unsigned char)((*(int*)(v7 + 480) >> 3) & 0xF);
     AsCharacter(c)->Helper.Level = (unsigned char)((*(int*)(v7 + 548) >> 3) & 0xF);
@@ -660,6 +664,10 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     AsCharacter(c)->BodyPart[3].Level = (unsigned char)((*(int*)(v7 + 276) >> 3) & 0xF);
     AsCharacter(c)->BodyPart[4].Level = (unsigned char)((*(int*)(v7 + 344) >> 3) & 0xF);
     AsCharacter(c)->BodyPart[5].Level = (unsigned char)((*(int*)(v7 + 412) >> 3) & 0xF);
+    for (int n = 1; n <= 5; n++) {
+        // BodyPart[1..5] = slots 2..6 (casco, armadura, pantalón, guantes, botas).
+        AsCharacter(c)->BodyPart[n].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 68 * (n + 1) + 65));
+    }
     AsCharacter(c)->BodyPart[1].Option1 = *(unsigned char*)(v7 + 163);
     AsCharacter(c)->BodyPart[2].Option1 = *(unsigned char*)(v7 + 231);
     AsCharacter(c)->BodyPart[3].Option1 = *(unsigned char*)(v7 + 299);

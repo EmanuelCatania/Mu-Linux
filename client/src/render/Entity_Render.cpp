@@ -151,6 +151,7 @@
 //   DAT_00552488  → Z oscillation scale factor
 
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "assets/model/ModelTypes.h"
 #include "assets/data/ContentCatalog.h"
 #include "render/Entity_Render.h"
@@ -335,6 +336,9 @@ void __cdecl
 RenderPartObject(intptr_t param_1,int param_2,const PART_t* param_3,float *param_4,float param_5,uint param_6,
             byte param_7,char param_8,undefined1 param_9,char param_10,int param_11,uint param_12)
 {
+  // Una pieza puesta trae su color de Glow Crystal; sin pieza (items del
+  // inventario, objetos) queda el que puso quien llama.
+  ItemGlow::Scope glowScope(param_3 ? param_3->Glow : ItemGlow::Current());
   void *this_;
   uint uVar1;
   undefined *puVar2;

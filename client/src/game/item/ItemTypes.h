@@ -36,6 +36,7 @@ struct ITEM  // size = 68
     /*+62*/ std::uint8_t   x;
     /*+63*/ std::uint8_t   y;
     /*+64*/ std::uint8_t   Color;
+    /*+65*/ std::uint8_t   Glow;        // color del Glow Crystal (ItemGlow.h), 0 = el del item; antes relleno
 };
 static_assert(sizeof(ITEM) == 68, "ITEM");
 static_assert(offsetof(ITEM, Type) == 0, "ITEM::Type");
@@ -65,6 +66,7 @@ static_assert(offsetof(ITEM, byColorState) == 61, "ITEM::byColorState");
 static_assert(offsetof(ITEM, x) == 62, "ITEM::x");
 static_assert(offsetof(ITEM, y) == 63, "ITEM::y");
 static_assert(offsetof(ITEM, Color) == 64, "ITEM::Color");
+static_assert(offsetof(ITEM, Glow) == 65, "ITEM::Glow");
 static_assert(alignof(ITEM) == 4, "Alineacion de ITEM");
 static_assert(std::is_standard_layout<ITEM>::value, "Layout estandar de ITEM");
 static_assert(std::is_trivially_copyable<ITEM>::value, "ITEM copiable por bytes");

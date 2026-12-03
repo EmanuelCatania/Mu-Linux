@@ -44,6 +44,7 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
 #include "globals.h"
@@ -60,6 +61,8 @@ void __cdecl RenderLinkObject(float param_1, float param_2, float param_3,
                           char param_7, unsigned int param_8, char param_9,
                           char param_10, unsigned int param_11)
 {
+    // El arma (o el ala, el helper) trae el color de su Glow Crystal en el PART.
+    ItemGlow::Scope glowScope(param_5 ? ((const PART_t*)param_5)->Glow : ItemGlow::Current());
     // ── local storage ─────────────────────────────────────────────────────────
     // afStack_264 layout used for various vec3/matrix temps throughout:
     //   [0..2]  = Light color vec3

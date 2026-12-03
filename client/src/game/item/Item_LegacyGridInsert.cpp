@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
@@ -33,6 +34,29 @@ extern "C" void __cdecl AddItemToGrid(BYTE* gridBase, int gridW, int gridH,
                                       int slotIdx, int type, int level,
                                       BYTE optByte, BYTE fillFlag, BYTE durability, BYTE byteHi, BYTE extByte);
 extern "C" BYTE OffsetInventoryItems[];
+// Byte 6 del item: el color del Glow Crystal.  AddItemToGrid no lo conoce; se
+// escribe después en el wear slot o en todas las celdas del item.
+static void ItemGlow_StoreInSlot(BYTE* Inv, int Width, int Height, int Index, BYTE glowByte)
+{
+    const std::uint8_t glow = ItemGlow::Sanitize(glowByte);
+    if (Inv == &OffsetInventoryItems[0] && Index >= 0 && Index < 12) {
+        if (CharacterMachine) {
+            ITEM* wear = AsItem((BYTE*)(uintptr_t)CharacterMachine + 536 + 68 * Index);
+            if (wear->Type != -1) wear->Glow = glow;
+        }
+        return;
+    }
+    const int cellIndex = (Inv == &OffsetInventoryItems[0]) ? (Index - 12) : Index;
+    if (cellIndex < 0 || cellIndex >= Width * Height) return;
+    ITEM* primary = AsItem(Inv + cellIndex * 0x44);
+    if (primary->Type == -1) return;
+    for (int n = 0; n < Width * Height; ++n) {
+        ITEM* cell = AsItem(Inv + n * 0x44);
+        if (cell->Type == primary->Type && cell->x == primary->x && cell->y == primary->y)
+            cell->Glow = glow;
+    }
+}
+
 // IDA: InsertInventoryItem (0x004CC660)
 extern "C" void __cdecl InsertInventoryItem(BYTE* Inv, int Width, int Height,
                                             int Index, BYTE* Item, bool First)
@@ -96,6 +120,7 @@ extern "C" void __cdecl InsertInventoryItem(BYTE* Inv, int Width, int Height,
 
         AddItemToGrid(Inv, Width, Height, Index, type, level, optByte,
                       First ? 1 : 0, durability, byteHi, extByte);
+        ItemGlow_StoreInSlot(Inv, Width, Height, Index, Item[6]);
         return;
     }
     // ─────────────────────────────────────────────────────────────────────────

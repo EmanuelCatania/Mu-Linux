@@ -4,6 +4,7 @@
 // Pases de render del inventario y del equipo.
 
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "render/Gfx.h"
 #include "render/MaterialVisuals.h"
 #include "globals.h"
@@ -228,6 +229,7 @@ void __cdecl RenderEquipmentPart3D(int Index, float sx, float sy, float Width, f
 
     ITEM* src = GetPanelEquipmentSourceItem(Index);
     if (!IsVisualEquipSlotOccupied(src)) return;
+    ItemGlow::Scope glowScope(src->Glow);
 
     if (IsCharacterMachineEquipPointer(src)) {
         int itemType = (int)src->Type;
@@ -354,6 +356,7 @@ void __cdecl RenderItems3D(float p1, float p2, short* p3, int p4, int p5, char p
                     if (primaryOccupied) {
                         if (0 < (int)cell->Key) {
                             int idx = (int)itemType;
+                            ItemGlow::Scope glowScope(cell->Glow);
                             RenderItem3D(x, y,
                                 (float)itemAttr[idx].Width * 20.0f,
                                 (float)itemAttr[idx].Height * 20.0f,

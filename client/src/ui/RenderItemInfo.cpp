@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "platform/GuardedOperation.h"
 #include "platform/IFileSystem.h"
 #include "assets/data/ContentCatalog.h"
@@ -591,6 +592,11 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     for (int i = 0; i < gContentCatalog.GetTooltipCount(ip->Type); ++i) {
         const Proto::CATALOG_TOOLTIP* line = gContentCatalog.GetTooltipLine(ip->Type, i);
         if (line) RII_ADD(line->Color, 0, "%s", line->Text);
+    }
+
+    // DESVIACION 0.97.51: el color del Glow Crystal, si el item está teñido.
+    if (ItemGlow::Sanitize(ip->Glow) != ItemGlow::kNone) {
+        RII_ADD(3, 0, "%s", ItemGlow::GetTooltip(ip->Glow));
     }
 
     // ── Durabilidad (LABEL_307..331) ────────────────────────────────────────
