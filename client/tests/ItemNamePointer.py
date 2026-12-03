@@ -59,6 +59,8 @@ struct Catalog {
 } gContentCatalog;
 namespace Platform { int TextLength(const char* text) { ++textCalls; return static_cast<int>(std::strlen(text)); } }
 namespace Gfx { void Color3f(float r,float g,float b) { colors.push_back(r); colors.push_back(g); colors.push_back(b); } }
+// Ningun modelo es un Glow Crystal: el nombre sale como siempre.
+namespace ItemGlow { const char* CrystalNameForModel(int,int) { return nullptr; } }
 void RenderText(int x,int y,const char* text,int a,int b,SIZE* alignment) {
     Require(a==0 && b==0 && reinterpret_cast<std::uintptr_t>(alignment)==3); ++labelCalls;
     labelX=x; labelY=y; label=text;
