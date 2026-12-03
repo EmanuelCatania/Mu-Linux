@@ -2149,6 +2149,16 @@ async function readChaosRecipes() {
   return readEditorFile(chaosRecipes.RECIPES_FILE);
 }
 
+// Los NPC de mezclas (Data/ChaosMix/Npcs.toml): sólo para elegir el `npc` de
+// una receta y revisarlo al guardar.  Sin el archivo sólo está el Chaos Goblin.
+async function readChaosStations() {
+  const dir = chaosRecipes.STATIONS_FILE.split('/').slice(0, -1).join('/');
+  const name = chaosRecipes.STATIONS_FILE.split('/').pop();
+  const entries = (await listEditorDir(dir)) || [];
+  if (!entries.some((e) => e.type === 'file' && e.name === name)) return [];
+  return chaosRecipes.parseStations(await readEditorFile(chaosRecipes.STATIONS_FILE));
+}
+
 app.get('/admin/server-editor/chaos-recipes', requireAdmin, requireAdminPasswordChange, (req, res) => {
   res.render('admin_chaos_recipes_editor');
 });
@@ -2158,10 +2168,11 @@ app.get('/admin/server-editor/api/chaos-recipes', requireAdmin, requireAdminPass
     return res.status(503).json({ error: 'Editor disabled' });
   }
   try {
-    const [content, items] = await Promise.all([readChaosRecipes(), readItemList()]);
+    const [content, items, stations] = await Promise.all([readChaosRecipes(), readItemList(), readChaosStations()]);
     const { recipes } = chaosRecipes.parse(content);
     return res.json({
       recipes,
+      stations: [{ index: chaosRecipes.GOBLIN_NPC, name: 'Chaos Goblin' }, ...stations],
       items: items.map((item) => ({ section: item.key[0], index: item.key[1], name: item.name })),
       limits: {
         firstId: chaosRecipes.FIRST_ID,
@@ -2183,6 +2194,7 @@ app.post('/admin/server-editor/api/chaos-recipes', requireAdmin, requireAdminPas
   }
   try {
     const recipes = chaosRecipes.validate(req.body);
+    chaosRecipes.checkNpcs(recipes, await readChaosStations());
     const current = await readChaosRecipes();
     // Si el archivo actual no se puede leer, se conserva igual su encabezado.
     let header = chaosRecipes.DEFAULT_HEADER;

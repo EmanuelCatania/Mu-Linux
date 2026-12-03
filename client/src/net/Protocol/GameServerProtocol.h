@@ -116,6 +116,30 @@ static_assert(sizeof(PMSG_CHAOS_MIX_RECIPE_SEND) == 212, "C1:88 receta");
 static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, type) == CHAOS_MIX_RATE_TYPE_OFFSET, "C1:88 receta type");
 static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, name) == 20, "C1:88 receta name");
 
+// ── C2:F3:E5 ─ selector de un NPC de mezclas ── ChaosBox.h:PMSG_CHAOS_STATION_SEND ──
+// Data/ChaosMix/Npcs.toml.  Llega justo antes del 0x30 que abre el chaos box y
+// reemplaza el selector del Chaos Goblin (ui/ChaosStation.cpp).
+const std::int32_t CHAOS_STATION_MENU_ITEMS = 2;
+const std::int32_t CHAOS_STATION_MENU_HELP = 2;
+struct PMSG_CHAOS_STATION_ITEM
+{
+    std::uint8_t enabled;
+    std::uint8_t lines;
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    char help[CHAOS_STATION_MENU_HELP][CHAOS_RECIPE_TEXT_SIZE];
+};
+struct PMSG_CHAOS_STATION_SEND
+{
+    PSWMSG_HEAD header;     // C2:F3:E5
+    std::uint8_t count;
+    std::uint16_t npc;
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    PMSG_CHAOS_STATION_ITEM item[CHAOS_STATION_MENU_ITEMS];
+};
+static_assert(sizeof(PMSG_CHAOS_STATION_ITEM) == 146, "F3:E5 opción");
+static_assert(offsetof(PMSG_CHAOS_STATION_SEND, npc) == 6, "F3:E5 npc");
+static_assert(sizeof(PMSG_CHAOS_STATION_SEND) == 348, "F3:E5");
+
 // ── C1:8E ─ niveles de Devil Square ── DevilSquare.h:37 ───────────────────────
 // Net/Net_Events.cpp Recv_DevilSquareRequiredLevels.
 const std::int32_t MAX_DS_LEVEL = 4;     // DevilSquare.h:6

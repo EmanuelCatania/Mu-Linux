@@ -118,7 +118,19 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 
 		default:
 		{
-			return 0;
+			// Un NPC de mezclas de Data/ChaosMix/Npcs.toml.
+			const ChaosStationDef* station = gChaosBox.FindStation(lpNpc->Class);
+
+			if (station == nullptr)
+			{
+				return 0;
+			}
+
+			gChaosBox.GCChaosStationSend(lpObj->Index, *station);
+
+			this->NpcChaosGoblin(lpNpc, lpObj);
+
+			break;
 		}
 	}
 

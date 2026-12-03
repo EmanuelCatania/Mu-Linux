@@ -8,6 +8,7 @@
 #include "game/item/ItemDefines.h"
 #include "game/item/ChaosMixRates.h"
 #include "net/NetText.h"
+#include "ui/ChaosStation.h"
 #include <algorithm>
 #include "net/Recv/NetRecv.h"
 
@@ -408,6 +409,8 @@ void NetRecv_30(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             MixState = 0;     // MixState = 0
             for (int i = 0; i < 4; i++)
                 DAT_0055a3e8[i] = Msg[4 + i];
+            // Un NPC de mezclas mandó su selector (F3:E5) justo antes.
+            ChaosStation::OnChaosOpened();
             SetErrorMessage(MESSAGE_SELECT_CHAOS);
             break;
         case 4:  // Event window (type 0)

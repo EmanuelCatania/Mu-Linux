@@ -1,0 +1,26 @@
+# NPC de mezclas además del Chaos Goblin.
+#
+# Hablarle a uno de estos NPC abre el mismo chaos box, pero el server sólo
+# reconoce las recetas de Recipes.toml que dicen su `npc`: ni las nueve del
+# 0.97k ni las del Chaos Goblin. Antes de abrirlo, el cliente muestra un
+# selector con el título y el menú de acá, como el del Chaos Goblin.
+#
+# index  índice del NPC en Monster.txt (no el Chaos Goblin, 238)
+# name   título del selector y del panel: un texto, o
+#        { Eng = "...", Spn = "...", Por = "..." }; hasta 47 bytes
+# menu   1 o 2 opciones (los dos botones del selector):
+#        name     el texto del botón
+#        help     hasta 2 líneas arriba del botón
+#        enabled  false = se ve en gris y no se puede elegir (sin la clave, true)
+#
+# El menú es una guía: la receta la reconoce el server por lo que hay en el
+# chaos box. Se revisa con `mu-data validate <Data>` y se recarga con la
+# configuración del Chaos, sin reiniciar el server.
+
+[[npc]]
+index = 220
+name = { Eng = "Celestial Warden", Spn = "Guardián Celestial", Por = "Guardião Celestial" }
+menu = [
+  { name = { Eng = "Weapon Skill", Spn = "Skill del arma", Por = "Skill da arma" }, help = { Eng = ["Add the skill to a weapon or shield", "with Chaos, Creation and Life"], Spn = ["Agrega el skill a un arma o escudo", "con Chaos, Creation y Life"], Por = ["Adiciona o skill a uma arma ou escudo", "com Chaos, Creation e Life"] } },
+  { name = { Eng = "Glow Dye", Spn = "Tinte del brillo", Por = "Tinta do brilho" }, help = { Eng = ["Change the glow color", "Coming soon"], Spn = ["Cambia el color del brillo", "Próximamente"], Por = ["Muda a cor do brilho", "Em breve"] }, enabled = false },
+]

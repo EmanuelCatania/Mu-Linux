@@ -1,0 +1,6 @@
+# NPC (registro de la Fase 5): los archivos de esta carpeta responden por los
+# de Data/Npc/CelestialWarden con el mismo nombre.
+source = "Npc/CelestialWarden"
+name = "Celestial Warden"
+# Custom del server: CustomMonster.txt lo pide como "Npc\\CelestialWarden\\"
+# (índice 220, NPC de mezclas de Data/ChaosMix/Npcs.toml).

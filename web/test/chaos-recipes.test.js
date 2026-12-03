@@ -5,15 +5,47 @@ const path = require('node:path');
 const recipes = require('../lib/chaos-recipes');
 
 const REPO_FILE = path.join(__dirname, '..', '..', 'server', 'MuServer', 'Data', 'ChaosMix', 'Recipes.toml');
+const STATIONS_FILE = path.join(__dirname, '..', '..', 'server', 'MuServer', 'Data', 'ChaosMix', 'Npcs.toml');
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
 test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   const text = read(REPO_FILE);
   const { header, recipes: list } = recipes.parse(text);
-  assert.equal(list.length, 1);
+  assert.equal(list.length, 2);
   assert.equal(list[0].id, 20);
+  assert.equal(list[0].npc, recipes.GOBLIN_NPC);
   assert.deepEqual(list[0].result, { section: 13, index: 400, level: 0 });
+  // El Celestial Warden: skill al arma, sin resultado.
+  assert.equal(list[1].kind, 'add_skill');
+  assert.equal(list[1].npc, 220);
+  assert.equal(list[1].ratePerLevel, 3);
+  assert.equal(list[1].rateLuck, 20);
+  assert.equal(list[1].result, null);
   assert.equal(recipes.build(list, header), text);
+  // Cada `npc` es el Chaos Goblin o un NPC de Npcs.toml.
+  const stations = recipes.parseStations(read(STATIONS_FILE));
+  assert.deepEqual(stations, [{ index: 220, name: 'Celestial Warden' }]);
+  recipes.checkNpcs(list, stations);
+  assert.throws(() => recipes.checkNpcs(list, []), /'npc' = 220/);
+});
+
+test('chaos-recipes: add_skill lo arma el panel y no lleva resultado', () => {
+  const sent = [{
+    id: 40, npc: 220, kind: 'add_skill', ratePerLevel: 3, rateLuck: 20,
+    name: { Eng: 'Skill', Spn: '', Por: '' }, help: { Eng: [], Spn: [], Por: [] }, rate: 50, money: 1000000,
+    ingredients: [{ section: 12, index: 15, count: 1, minLevel: 0, maxLevel: 15 }],
+    result: { section: 14, index: 13, level: 0 }
+  }];
+  const list = recipes.validate({ recipes: sent });
+  assert.equal(list[0].result, null);
+  const text = recipes.build(list);
+  assert.match(text, /npc = 220\nkind = "add_skill"\n/);
+  assert.match(text, /rate_per_level = 3\nrate_luck = 20\n/);
+  assert.doesNotMatch(text, /result/);
+  assert.deepEqual(recipes.parse(text).recipes, list);
+  // Un `result` en una add_skill es un error, igual que en el server.
+  assert.throws(() => recipes.parse(`${text}result = { item = [14, 13] }\n`), /campo desconocido 'result'/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\nrate = 1\ningredients = [{ item = [12, 15] }]\n'), /'kind'/);
 });
 
 test('chaos-recipes: sin archivo no hay recetas y queda el encabezado por defecto', () => {
@@ -62,7 +94,8 @@ test('chaos-recipes: las mismas reglas que el server', () => {
   bad((r) => { r.help.Eng = ['a', 'b', 'c', 'd']; }, /hasta 3/);
   bad((r) => { r.ingredients = []; }, /1 a 8/);
   bad((r) => { r.ingredients[0].count = 33; }, /'count'/);
-  bad((r) => { r.ingredients[0].count = 20; r.ingredients.push({ ...r.ingredients[0] }); }, /32 lugares/);
+  bad((r) => { r.ingredients[0].count = 20; r.ingredients.push({ ...r.ingredients[0] }); }, /lugar para 32/);
+  bad((r) => { r.kind = 'add_skill'; r.ingredients[0].count = 32; }, /lugar para 31/);
   bad((r) => { r.ingredients[0].minLevel = 9; r.ingredients[0].maxLevel = 3; }, /mínimo, máximo/);
   bad((r) => { r.result.level = 16; }, /'level'/);
   assert.throws(() => recipes.validate({ recipes: [base(), base()] }), /dos veces/);

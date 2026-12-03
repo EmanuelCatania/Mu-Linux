@@ -1,12 +1,17 @@
 #pragma once
 
-// Recetas del Chaos agregadas, en TOML (Data/ChaosMix/Recipes.toml).
+// Mezclas agregadas del Chaos, en TOML:
+//
+//   Data/ChaosMix/Recipes.toml  las recetas
+//   Data/ChaosMix/Npcs.toml     los NPC de mezclas además del Chaos Goblin
 //
 // Las nueve recetas del 0.97k (CHAOS_MIX_* del GameServer) siguen en el código,
-// con sus porcentajes en GameServerInfo - ChaosMix.dat.  Este archivo agrega
-// recetas nuevas: qué items lleva el chaos box, qué porcentaje y qué costo
-// tiene, y qué item sale.  El server las reconoce y le manda al cliente el
-// nombre y la ayuda del panel en el idioma de cada jugador.
+// con sus porcentajes en GameServerInfo - ChaosMix.dat, y sólo las ofrece el
+// Chaos Goblin.  Cada receta agregada dice qué NPC la ofrece (`npc`, por
+// defecto el Chaos Goblin): un NPC de Npcs.toml abre el mismo chaos box, pero
+// el server sólo reconoce sus recetas.  El server le manda al cliente el nombre
+// y la ayuda de cada receta, y el título y el menú de cada NPC, en el idioma de
+// cada jugador.
 //
 // Este módulo no depende del GameServer: lo usan CChaosBox y mu-data.
 
@@ -19,6 +24,16 @@
 #define CHAOS_RECIPE_TEXT_SIZE 48      // nombre y cada línea de ayuda: 47 bytes y el 0
 #define CHAOS_RECIPE_HELP_LINES 3
 #define CHAOS_RECIPE_MAX_INGREDIENTS 8
+
+#define CHAOS_MIX_GOBLIN_NPC 238       // el Chaos Goblin: las recetas del 0.97k y las que no dicen `npc`
+#define CHAOS_STATION_MENU_ITEMS 2     // el selector del cliente tiene dos botones
+#define CHAOS_STATION_MENU_HELP 2      // y dos líneas de explicación arriba de cada uno
+
+enum eChaosRecipeKind
+{
+	CHAOS_RECIPE_CREATE = 0,           // vacía el chaos box y crea `result`
+	CHAOS_RECIPE_ADD_SKILL = 1,        // le pone el skill al arma o escudo que acompaña a los ingredientes
+};
 
 struct ChaosRecipeIngredient
 {
@@ -33,6 +48,10 @@ struct ChaosRecipeDef
 {
 	int Id = 0;
 
+	int Npc = CHAOS_MIX_GOBLIN_NPC;    // índice de Monster.txt del NPC que la ofrece
+
+	int Kind = CHAOS_RECIPE_CREATE;
+
 	// Por idioma (0 Eng, 1 Spn, 2 Por).  Un idioma sin texto usa el inglés.
 	std::string Name[CHAOS_RECIPE_LANGUAGES];
 
@@ -40,11 +59,17 @@ struct ChaosRecipeDef
 
 	int Rate = 0;                      // porcentaje de éxito, 0 a 100
 
+	// Sólo add_skill: lo que suma cada +N del arma y el luck.  El total se
+	// recorta a 100.
+	int RatePerLevel = 0;
+
+	int RateLuck = 0;
+
 	int Money = 0;                     // zen que cuesta mezclar
 
 	std::vector<ChaosRecipeIngredient> Ingredients;
 
-	int ResultSection = 0;             // el item que sale
+	int ResultSection = 0;             // create: el item que sale
 	int ResultIndex = 0;
 
 	int ResultLevel = 0;               // sale un solo item: el server vacía el chaos box al crearlo
@@ -52,8 +77,41 @@ struct ChaosRecipeDef
 	std::string Source;                // archivo:línea, para los mensajes de error
 };
 
+// Un botón del selector que el cliente muestra al hablar con el NPC.  Como el
+// del Chaos Goblin, es una guía: la receta la reconoce el server por lo que hay
+// en el chaos box.  Uno deshabilitado sale en gris y no se puede elegir.
+struct ChaosStationMenuItem
+{
+	std::string Name[CHAOS_RECIPE_LANGUAGES];
+
+	std::vector<std::string> Help[CHAOS_RECIPE_LANGUAGES];
+
+	bool Enabled = true;
+};
+
+struct ChaosStationDef
+{
+	int Npc = 0;                       // índice de Monster.txt
+
+	std::string Name[CHAOS_RECIPE_LANGUAGES];   // título del selector y del panel
+
+	std::vector<ChaosStationMenuItem> Menu;
+
+	std::string Source;
+};
+
+struct ChaosMixData
+{
+	std::vector<ChaosRecipeDef> Recipes;
+
+	std::vector<ChaosStationDef> Stations;
+};
+
 std::string ChaosRecipes_Path(const std::string& dataDir);
 
-// Lee Recipes.toml.  Sin el archivo no hay recetas agregadas (y no es error).
-// Falla si un número se repite o un texto no entra en el panel del cliente.
-bool ChaosRecipes_Load(const std::string& dataDir, std::vector<ChaosRecipeDef>& out, std::string& error);
+std::string ChaosStations_Path(const std::string& dataDir);
+
+// Lee Recipes.toml y Npcs.toml.  Sin los archivos no hay mezclas agregadas (y
+// no es error).  Falla si un número se repite, un texto no entra en el cliente
+// o una receta dice un `npc` que no es el Chaos Goblin ni está en Npcs.toml.
+bool ChaosRecipes_Load(const std::string& dataDir, ChaosMixData& out, std::string& error);

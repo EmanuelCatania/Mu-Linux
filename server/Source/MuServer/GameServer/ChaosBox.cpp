@@ -281,7 +281,11 @@ void CChaosBox::CGChaosMixRecv(PMSG_CHAOS_MIX_RECV* lpMsg, int aIndex)
 		{
 			const ChaosRecipeDef* recipe = this->FindRecipe(type);
 
-			if (recipe != nullptr)
+			if (recipe != nullptr && recipe->Kind == CHAOS_RECIPE_ADD_SKILL)
+			{
+				this->SkillMix(lpObj, *recipe);
+			}
+			else if (recipe != nullptr)
 			{
 				this->RecipeMix(lpObj, *recipe);
 			}
@@ -363,7 +367,14 @@ void CChaosBox::CGChaosMixRateRecv(PMSG_CHAOS_MIX_RATE_RECV* lpMsg, int aIndex)
 
 	ITEM_INFO info;
 
-	if (gItemManager.GetInfo(GET_ITEM(recipe->ResultSection, recipe->ResultIndex), &info))
+	// add_skill devuelve el mismo arma o escudo: su tamaño es el del resultado.
+	int targetSlot = -1;
+
+	const int resultIndex = (recipe->Kind == CHAOS_RECIPE_ADD_SKILL)
+		? ((this->MatchRecipe(&gObj[aIndex], &targetSlot) == recipe && CHAOS_BOX_RANGE(targetSlot)) ? gObj[aIndex].ChaosBox[targetSlot].m_Index : -1)
+		: GET_ITEM(recipe->ResultSection, recipe->ResultIndex);
+
+	if (resultIndex >= 0 && gItemManager.GetInfo(resultIndex, &info))
 	{
 		pRecipe.width = (BYTE)info.Width;
 
@@ -386,17 +397,19 @@ void CChaosBox::CGChaosMixRateRecv(PMSG_CHAOS_MIX_RATE_RECV* lpMsg, int aIndex)
 
 void CChaosBox::LoadRecipes(const char* dataDir)
 {
-	std::vector<ChaosRecipeDef> recipes;
+	ChaosMixData mixes;
 
 	std::string error;
 
-	if (!ChaosRecipes_Load(dataDir, recipes, error))
+	if (!ChaosRecipes_Load(dataDir, mixes, error))
 	{
 		// Como las gates: en una recarga quedan las recetas de antes.
-		LogAdd(LOG_RED, "[ChaosMix] Recipes.toml no se cargó%s: %s", this->m_Recipes.empty() ? "" : " (quedan las recetas de antes)", error.c_str());
+		LogAdd(LOG_RED, "[ChaosMix] Recipes.toml / Npcs.toml no se cargaron%s: %s", this->m_Recipes.empty() ? "" : " (quedan las mezclas de antes)", error.c_str());
 
 		return;
 	}
+
+	std::vector<ChaosRecipeDef>& recipes = mixes.Recipes;
 
 	// Sin Item.txt cargado (al arrancar, antes de ReadItemInfo) no hay contra
 	// qué revisar los items: se revisan en la carga siguiente.
@@ -406,7 +419,7 @@ void CChaosBox::LoadRecipes(const char* dataDir)
 	{
 		ITEM_INFO info;
 
-		bool ok = gItemManager.GetInfo(GET_ITEM(it->ResultSection, it->ResultIndex), &info);
+		bool ok = it->Kind != CHAOS_RECIPE_CREATE || gItemManager.GetInfo(GET_ITEM(it->ResultSection, it->ResultIndex), &info);
 
 		for (const ChaosRecipeIngredient& ing : it->Ingredients)
 		{
@@ -427,10 +440,196 @@ void CChaosBox::LoadRecipes(const char* dataDir)
 
 	this->m_Recipes = recipes;
 
+	this->m_Stations = mixes.Stations;
+
 	if (checkItems)
 	{
-		LogAdd(LOG_BLUE, "[ChaosMix] %d recetas agregadas", (int)this->m_Recipes.size());
+		LogAdd(LOG_BLUE, "[ChaosMix] %d recetas agregadas y %d NPC de mezclas", (int)this->m_Recipes.size(), (int)this->m_Stations.size());
 	}
+}
+
+int CChaosBox::GetMixNpc(LPOBJ lpObj) const
+{
+	// Sin NPC registrado se trata como el Chaos Goblin, como antes de Npcs.toml;
+	// CGChaosMixRecv igual exige el NPC (CheckInterfaceNpc).
+	const int index = lpObj->InterfaceNpc;
+
+	if (OBJECT_RANGE(index) == 0 || gObj[index].Type != OBJECT_NPC)
+	{
+		return CHAOS_MIX_GOBLIN_NPC;
+	}
+
+	return gObj[index].Class;
+}
+
+const ChaosStationDef* CChaosBox::FindStation(int npc) const
+{
+	for (const ChaosStationDef& station : this->m_Stations)
+	{
+		if (station.Npc == npc)
+		{
+			return &station;
+		}
+	}
+
+	return nullptr;
+}
+
+void CChaosBox::GCChaosStationSend(int aIndex, const ChaosStationDef& station)
+{
+	PMSG_CHAOS_STATION_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0xF3, 0xE5, sizeof(pMsg));
+
+	pMsg.npc = (WORD)station.Npc;
+
+	const int lang = (gObj[aIndex].Lang >= 0 && gObj[aIndex].Lang < CHAOS_RECIPE_LANGUAGES) ? gObj[aIndex].Lang : 0;
+
+	strcpy_s(pMsg.name, station.Name[lang].c_str());
+
+	for (size_t n = 0; n < station.Menu.size() && n < CHAOS_STATION_MENU_ITEMS; n++)
+	{
+		const ChaosStationMenuItem& item = station.Menu[n];
+
+		PMSG_CHAOS_STATION_ITEM& out = pMsg.item[n];
+
+		out.enabled = item.Enabled ? 1 : 0;
+
+		strcpy_s(out.name, item.Name[lang].c_str());
+
+		for (size_t line = 0; line < item.Help[lang].size() && line < CHAOS_STATION_MENU_HELP; line++)
+		{
+			strcpy_s(out.help[line], item.Help[lang][line].c_str());
+
+			out.lines++;
+		}
+
+		pMsg.count++;
+	}
+
+	DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
+}
+
+// add_skill: un arma o escudo que admite skill y todavía no lo tiene.  Se
+// prueba igual que el resto del server: con el skill puesto, ¿GetItemSkill da
+// uno?  Así también valen los items agregados de Item.txt.
+static bool CanAddSkill(const CItem& item)
+{
+	const int section = GET_ITEM_SECTION(item.GetKind());
+
+	if (section < 0 || section > 6 || item.m_SkillOption != 0)
+	{
+		return false;
+	}
+
+	CItem test = item;
+
+	test.m_SkillOption = 1;
+
+	return test.GetItemSkill() != 0;
+}
+
+bool CChaosBox::GetRecipeRate(LPOBJ lpObj, const ChaosRecipeDef& recipe, DWORD& rate, int& targetSlot) const
+{
+	int total = recipe.Rate;
+
+	if (recipe.Kind == CHAOS_RECIPE_ADD_SKILL)
+	{
+		if (CHAOS_BOX_RANGE(targetSlot) == 0)
+		{
+			return false;
+		}
+
+		const CItem& item = lpObj->ChaosBox[targetSlot];
+
+		total += item.m_Level * recipe.RatePerLevel;
+
+		if (item.m_LuckOption != 0)
+		{
+			total += recipe.RateLuck;
+		}
+	}
+
+	rate = (DWORD)((total > 100) ? 100 : total);
+
+	return true;
+}
+
+void CChaosBox::SkillMix(LPOBJ lpObj, const ChaosRecipeDef& recipe)
+{
+	int targetSlot = -1;
+
+	DWORD rate = 0;
+
+	if (this->MatchRecipe(lpObj, &targetSlot) != &recipe || this->GetRecipeRate(lpObj, recipe, rate, targetSlot) == false)
+	{
+		this->GCChaosMixSend(lpObj->Index, 0, 0);
+
+		return;
+	}
+
+	lpObj->ChaosSuccessRate = rate;
+
+	lpObj->ChaosMoney = recipe.Money;
+
+	if (lpObj->Money < ((DWORD)lpObj->ChaosMoney))
+	{
+		this->GCChaosMixSend(lpObj->Index, 2, 0);
+
+		return;
+	}
+
+	lpObj->Money -= lpObj->ChaosMoney;
+
+	GCMoneySend(lpObj->Index, lpObj->Money);
+
+	CItem item = lpObj->ChaosBox[targetSlot];
+
+	const int oldLevel = item.m_Level;
+
+	if ((GetLargeRand() % 100) < lpObj->ChaosSuccessRate)
+	{
+		item.Convert(item.m_Index, 1, item.m_LuckOption, item.m_AddOption, item.m_ExceOption);
+
+		this->ChaosBoxInit(lpObj);
+
+		gItemManager.ChaosBoxAddItem(lpObj->Index, item, 0);
+
+		this->GCChaosMixSend(lpObj->Index, 1, &item);
+
+		gLog.Output(LOG_CHAOS_MIX, "[SkillMix][Success][%s][%s] - (Recipe: %d, Item: %d, Level: %d, ChaosSuccessRate: %d, ChaosMoney: %d)", lpObj->Account, lpObj->Name, recipe.Id, item.m_Index, oldLevel, lpObj->ChaosSuccessRate, lpObj->ChaosMoney);
+
+		return;
+	}
+
+	// Falla: se pierden los ingredientes y el arma vuelve con un nivel menos,
+	// o en +0 con la mitad de la durabilidad.
+	if (item.m_Level > 0)
+	{
+		const float ratio = (item.m_BaseDurability > 0) ? (item.m_Durability / item.m_BaseDurability) : 1.0f;
+
+		item.m_Level--;
+
+		item.Convert(item.m_Index, item.m_SkillOption, item.m_LuckOption, item.m_AddOption, item.m_ExceOption);
+
+		item.m_Durability = (float)(int)(item.m_BaseDurability * ratio);
+	}
+	else
+	{
+		item.m_Durability = (float)((int)item.m_Durability / 2);
+	}
+
+	this->ChaosBoxInit(lpObj);
+
+	gItemManager.ChaosBoxAddItem(lpObj->Index, item, 0);
+
+	this->GCChaosBoxSend(lpObj);
+
+	this->GCChaosMixSend(lpObj->Index, 0, 0);
+
+	gLog.Output(LOG_CHAOS_MIX, "[SkillMix][Failure][%s][%s] - (Recipe: %d, Item: %d, Level: %d -> %d, Durability: %d, ChaosSuccessRate: %d, ChaosMoney: %d)", lpObj->Account, lpObj->Name, recipe.Id, item.m_Index, oldLevel, item.m_Level, (int)item.m_Durability, lpObj->ChaosSuccessRate, lpObj->ChaosMoney);
 }
 
 const ChaosRecipeDef* CChaosBox::FindRecipe(int id) const
@@ -448,16 +647,27 @@ const ChaosRecipeDef* CChaosBox::FindRecipe(int id) const
 
 // La primera receta cuyos ingredientes son exactamente los items del chaos
 // box: cada item cuenta para el primer ingrediente de la lista que le sirve.
-const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj) const
+const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj, int* targetSlot) const
 {
+	const int npc = this->GetMixNpc(lpObj);
+
 	for (const ChaosRecipeDef& recipe : this->m_Recipes)
 	{
+		if (recipe.Npc != npc)
+		{
+			continue;
+		}
+
+		const bool addSkill = recipe.Kind == CHAOS_RECIPE_ADD_SKILL;
+
 		std::vector<int> missing;
 
 		for (const ChaosRecipeIngredient& ing : recipe.Ingredients)
 		{
 			missing.push_back(ing.Count);
 		}
+
+		int target = -1;
 
 		bool ok = true;
 
@@ -485,6 +695,14 @@ const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj) const
 					break;
 				}
 			}
+
+			// add_skill: además de los ingredientes, un solo arma o escudo.
+			if (!ok && addSkill && target == -1 && CanAddSkill(item))
+			{
+				target = n;
+
+				ok = true;
+			}
 		}
 
 		for (int count : missing)
@@ -492,8 +710,18 @@ const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj) const
 			ok = ok && count == 0;
 		}
 
+		if (ok && addSkill && target == -1)
+		{
+			ok = false;
+		}
+
 		if (ok)
 		{
+			if (targetSlot != nullptr)
+			{
+				*targetSlot = target;
+			}
+
 			return &recipe;
 		}
 	}
@@ -545,6 +773,15 @@ void CChaosBox::RecipeMix(LPOBJ lpObj, const ChaosRecipeDef& recipe)
 // después validan la receta con sus propias reglas.
 int CChaosBox::GetChaosMixType(LPOBJ lpObj)
 {
+	// Un NPC de Npcs.toml sólo ofrece sus recetas: ni las del 0.97k ni las del
+	// Chaos Goblin.
+	if (this->GetMixNpc(lpObj) != CHAOS_MIX_GOBLIN_NPC)
+	{
+		const ChaosRecipeDef* recipe = this->MatchRecipe(lpObj);
+
+		return (recipe != nullptr) ? recipe->Id : 0;
+	}
+
 	int total = 0, chaos = 0, optionItems = 0, plainItems = 0, excellentItems = 0, chaosWeapons = 0;
 
 	int level9 = 0, level10 = 0, bless = 0, soul = 0, creation = 0, uniria = 0, feather = 0, wing1 = 0;
@@ -802,12 +1039,14 @@ bool CChaosBox::GetChaosMixRateAndMoney(int aIndex, int type, DWORD& rate, DWORD
 			// Una receta agregada, si el chaos box todavía es esa receta.
 			const ChaosRecipeDef* recipe = this->FindRecipe(type);
 
-			if (recipe == nullptr || this->MatchRecipe(&gObj[aIndex]) != recipe)
+			int targetSlot = -1;
+
+			if (recipe == nullptr || this->MatchRecipe(&gObj[aIndex], &targetSlot) != recipe)
 			{
 				return false;
 			}
 
-			rate = recipe->Rate;
+			this->GetRecipeRate(&gObj[aIndex], *recipe, rate, targetSlot);
 
 			money = recipe->Money;
 

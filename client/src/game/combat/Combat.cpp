@@ -2058,7 +2058,11 @@ void __cdecl Action(intptr_t c, intptr_t o)
         // IDA L822-825: solo se le habla a los tipos >= 230 de Monster.txt.  Es
         // el rango de los NPC (el ultimo monstruo real queda por debajo).
         const BYTE npcType = *(unsigned char*)&((CHARACTER*)(uintptr_t)(npcEnt))->MonsterIndex;  // IDA: v162
-        if (npcType < 230)
+        // DESVIACION: un NPC agregado por el catálogo (kind 0 en CustomMonster.txt)
+        // puede tener un índice menor a 230 (el tipo del viewport viaja en un byte
+        // y los libres están por debajo), así que también se le habla.
+        const CatalogMonster* customNpc = gContentCatalog.GetMonster(npcType);
+        if (npcType < 230 && !(customNpc && customNpc->Kind == 0))
             return;                                          // IDA: goto LABEL_335
 
         // IDA L827-830.  El decompile lo escribe con el operador coma

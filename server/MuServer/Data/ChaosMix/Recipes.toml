@@ -6,6 +6,9 @@
 # recetas nuevas. Si el chaos box coincide con una del 0.97k, gana esa.
 #
 # id           número de la receta, de 20 a 127; no se repite
+# npc          índice de Monster.txt del NPC que la ofrece: sin la clave, el
+#              Chaos Goblin (238); otro NPC tiene que estar en Npcs.toml
+# kind         "create" (sin la clave) o "add_skill"
 # name         nombre que muestra el panel del Chaos: un texto, o
 #              { Eng = "...", Spn = "...", Por = "..." }; un idioma que falta
 #              usa el inglés. Hasta 47 bytes (una letra con acento ocupa 2).
@@ -19,7 +22,15 @@
 #              level  [mínimo, máximo] del nivel (+N); sin la clave, cualquiera
 # result       el item que sale: { item = [sección, índice], level = N }
 #
-# Si falla se pierden los ingredientes, como en las recetas del 0.97k. Se
+# add_skill le pone el skill a un arma o escudo. Además de los ingredientes,
+# el chaos box lleva un solo arma o escudo que admita skill y no lo tenga. No
+# lleva `result` y suma al porcentaje:
+# rate_per_level  lo que suma cada +N del arma
+# rate_luck       lo que suma si tiene luck
+# El total se recorta a 100. Si falla se pierden los ingredientes y el arma
+# vuelve con un nivel menos, o en +0 con la mitad de la durabilidad.
+#
+# Si una receta create falla se pierden los ingredientes, como en las del 0.97k. Se
 # revisa con `mu-data validate <Data>` y se recarga con la configuración del
 # Chaos, sin reiniciar el server.
 #
@@ -39,3 +50,19 @@ ingredients = [
   { item = [12, 15] },
 ]
 result = { item = [13, 400] }
+
+[[recipe]]
+id = 21
+npc = 220
+kind = "add_skill"
+name = { Eng = "Weapon Skill", Spn = "Skill del arma", Por = "Skill da arma" }
+help = { Eng = ["A weapon or shield without skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "and 1 Jewel of Life"], Spn = ["Un arma o escudo sin skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "y 1 Jewel of Life"], Por = ["Uma arma ou escudo sem skill,", "1 Jewel of Chaos, 1 Jewel of Creation", "e 1 Jewel of Life"] }
+rate = 50
+rate_per_level = 3
+rate_luck = 20
+money = 1000000
+ingredients = [
+  { item = [12, 15] },
+  { item = [14, 22] },
+  { item = [14, 16] },
+]

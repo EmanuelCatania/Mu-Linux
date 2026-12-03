@@ -21,6 +21,7 @@
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
 #include "ui/HealthBar.h"
+#include "ui/ChaosStation.h"
 #include "net/Recv/NetRecv.h"
 #include "net/ServerCharacterStats.h"
 
@@ -1327,6 +1328,8 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0xFC: gContentCatalog.ReceiveSignature((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.50: impuesto del baúl calculado por el server.
         case 0xE3: WarehouseTax_Receive((const BYTE*)Msg, Size); break;
+        // DESVIACION 0.97.51: selector de un NPC de mezclas (Data/ChaosMix/Npcs.toml).
+        case 0xE5: ChaosStation::Receive((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.50: valores de items calculados por el server.
         case 0xEB: ItemServerInfo::Receive((const BYTE*)Msg, Size); break;
         case 0xF6: gContentCatalog.ReceiveSync((const BYTE*)Msg, Size); break;

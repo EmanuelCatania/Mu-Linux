@@ -19,6 +19,7 @@
 
 #include "net/MuEmu.h"
 #include "net/Net.h"  // gNetwork.Send (proper C3 wrap with serial)
+#include "ui/ChaosStation.h"
 
 // byte_7EA5249: slot de inventario del item que abrio ShowCheckBox.  Vive
 // dentro del buffer DAT_07ea5240 (0x44 bytes) que copia el click derecho.
@@ -742,6 +743,15 @@ void __cdecl UI_InGameMenu(void)
             else if (mouseY >= 265 && mouseY <= 300) choice = 1;
         }
         if (choice < 0) return; // el modal no se cierra al click exterior
+
+        // DESVIACION 0.97.51: en el selector de un NPC de mezclas (F3:E5), un
+        // botón que no existe o está deshabilitado no responde.
+        if (ChaosStation::Active()) {
+            const ChaosStation::MenuItem* item = ChaosStation::Menu(choice);
+            if (!item || !item->Enabled) return;
+            ChaosStation::Select(choice);
+            choice = 0;   // el panel no usa la categoría Chaos Weapon del Goblin
+        }
 
         MouseLButtonPush = 0;
         DAT_083a7c2c = (DWORD)choice;
