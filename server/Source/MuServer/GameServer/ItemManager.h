@@ -200,6 +200,15 @@ struct PMSG_GLOW_VIEWPORT_SEND
 	BYTE glow[GLOW_VIEWPORT_SLOTS];
 };
 
+// El mismo color para un personaje de la lista del char-select, después del
+// F3:00.  El CharSet no tiene lugar: va aparte, sólo si hay alguna pieza teñida.
+struct PMSG_GLOW_CHARACTER_LIST_SEND
+{
+	PSBMSG_HEAD header; // C1:F3:DB
+	BYTE slot;
+	BYTE glow[GLOW_VIEWPORT_SLOTS];
+};
+
 struct PMSG_ITEM_DELETE_SEND
 {
 	PBMSG_HEAD header; // C1:28

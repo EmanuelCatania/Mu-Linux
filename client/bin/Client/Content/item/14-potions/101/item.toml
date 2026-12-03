@@ -1,6 +1,0 @@
-# Registro de la Fase 5: los archivos de esta carpeta responden por los de
-# Data/Item/14-potions/101 con el mismo nombre.
-source = "Item/14-potions/101"
-section = 14
-index = 101
-# Item custom del server (catálogo): Green Glow Crystal.

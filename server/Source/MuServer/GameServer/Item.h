@@ -14,8 +14,8 @@
 // Colores de los Glow Crystals (CItem::m_Glow).  El cliente tiene la misma
 // paleta: el índice viaja tal cual.
 #define ITEM_GLOW_NONE 0
-#define ITEM_GLOW_MAX 8                 // 1 cian, 2 verde, 3 violeta, 4 dorado,
-                                        // 5 naranja, 6 rojo, 7 azul, 8 blanco
+#define ITEM_GLOW_MAX 24                // 1..12 el Glow Crystal (14, 100) +0..+11,
+                                        // 13..24 el de mezclas (14, 101) +0..+11
 
 enum eSpecialNumber
 {

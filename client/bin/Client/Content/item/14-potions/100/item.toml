@@ -3,4 +3,5 @@
 source = "Item/14-potions/100"
 section = 14
 index = 100
-# Item custom del server (catálogo): Cyan Glow Crystal.
+# Item custom del server (catálogo): Glow Crystal.  Un solo modelo con la
+# textura gris: el cliente lo tiñe con el color de su nivel (ItemGlow).
