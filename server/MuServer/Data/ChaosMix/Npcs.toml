@@ -22,5 +22,5 @@ index = 220
 name = { Eng = "Celestial Warden", Spn = "Guardián Celestial", Por = "Guardião Celestial" }
 menu = [
   { name = { Eng = "Weapon Skill", Spn = "Skill del arma", Por = "Skill da arma" }, help = { Eng = ["Add the skill to a weapon or shield", "with Chaos, Creation and Life"], Spn = ["Agrega el skill a un arma o escudo", "con Chaos, Creation y Life"], Por = ["Adiciona o skill a uma arma ou escudo", "com Chaos, Creation e Life"] } },
-  { name = { Eng = "Glow Dye", Spn = "Tinte del brillo", Por = "Tinta do brilho" }, help = { Eng = ["Change the glow color", "Coming soon"], Spn = ["Cambia el color del brillo", "Próximamente"], Por = ["Muda a cor do brilho", "Em breve"] }, enabled = false },
+  { name = { Eng = "Glow Dye", Spn = "Tinte del brillo", Por = "Tinta do brilho" }, help = { Eng = ["Item and 1 Glow Crystal,", "or the dyed item alone to remove it"], Spn = ["Item y 1 Glow Crystal,", "o el item teñido solo para quitarlo"], Por = ["Item e 1 Glow Crystal,", "ou o item tingido só para tirar"] } },
 ]

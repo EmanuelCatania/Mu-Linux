@@ -22,6 +22,16 @@
 #              level  [mínimo, máximo] del nivel (+N); sin la clave, cualquiera
 # result       el item que sale: { item = [sección, índice], level = N }
 #
+# dye tiñe el brillo de los +N (desde +7) de un arma, escudo o pieza de
+# armadura con el color de un Glow Crystal. Además de los ingredientes, el
+# chaos box lleva un solo item de esos que no tenga ya ese color. Siempre sale:
+# no lleva `rate` ni `result`, y sí:
+# glow         el color, de 1 a 8: 1 cian, 2 verde, 3 violeta, 4 dorado,
+#              5 naranja, 6 rojo, 7 azul, 8 blanco
+#
+# undye le saca el color al item teñido, que va solo en el chaos box: no lleva
+# ingredientes, ni `rate` ni `result`. Siempre sale.
+#
 # add_skill le pone el skill a un arma o escudo. Además de los ingredientes,
 # el chaos box lleva un solo arma o escudo que admita skill y no lo tenga. No
 # lleva `result` y suma al porcentaje:
@@ -66,3 +76,107 @@ ingredients = [
   { item = [14, 22] },
   { item = [14, 16] },
 ]
+
+[[recipe]]
+id = 22
+npc = 220
+kind = "dye"
+name = { Eng = "Cyan Glow", Spn = "Brillo Cian", Por = "Brilho Ciano" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Cyan Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Cyan Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Cyan Glow Crystal"] }
+glow = 1
+money = 1000000
+ingredients = [
+  { item = [14, 100] },
+]
+
+[[recipe]]
+id = 23
+npc = 220
+kind = "dye"
+name = { Eng = "Green Glow", Spn = "Brillo Verde", Por = "Brilho Verde" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Green Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Green Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Green Glow Crystal"] }
+glow = 2
+money = 1000000
+ingredients = [
+  { item = [14, 101] },
+]
+
+[[recipe]]
+id = 24
+npc = 220
+kind = "dye"
+name = { Eng = "Purple Glow", Spn = "Brillo Violeta", Por = "Brilho Violeta" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Purple Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Purple Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Purple Glow Crystal"] }
+glow = 3
+money = 1000000
+ingredients = [
+  { item = [14, 102] },
+]
+
+[[recipe]]
+id = 25
+npc = 220
+kind = "dye"
+name = { Eng = "Gold Glow", Spn = "Brillo Dorado", Por = "Brilho Dourado" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Gold Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Gold Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Gold Glow Crystal"] }
+glow = 4
+money = 1000000
+ingredients = [
+  { item = [14, 103] },
+]
+
+[[recipe]]
+id = 26
+npc = 220
+kind = "dye"
+name = { Eng = "Orange Glow", Spn = "Brillo Naranja", Por = "Brilho Laranja" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Orange Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Orange Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Orange Glow Crystal"] }
+glow = 5
+money = 1000000
+ingredients = [
+  { item = [14, 104] },
+]
+
+[[recipe]]
+id = 27
+npc = 220
+kind = "dye"
+name = { Eng = "Red Glow", Spn = "Brillo Rojo", Por = "Brilho Vermelho" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Red Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Red Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Red Glow Crystal"] }
+glow = 6
+money = 1000000
+ingredients = [
+  { item = [14, 105] },
+]
+
+[[recipe]]
+id = 28
+npc = 220
+kind = "dye"
+name = { Eng = "Blue Glow", Spn = "Brillo Azul", Por = "Brilho Azul" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 Blue Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 Blue Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 Blue Glow Crystal"] }
+glow = 7
+money = 1000000
+ingredients = [
+  { item = [14, 106] },
+]
+
+[[recipe]]
+id = 29
+npc = 220
+kind = "dye"
+name = { Eng = "White Glow", Spn = "Brillo Blanco", Por = "Brilho Branco" }
+help = { Eng = ["A weapon, shield or armor piece", "and 1 White Glow Crystal"], Spn = ["Un arma, escudo o pieza de armadura", "y 1 White Glow Crystal"], Por = ["Uma arma, escudo ou peça de armadura", "e 1 White Glow Crystal"] }
+glow = 8
+money = 1000000
+ingredients = [
+  { item = [14, 107] },
+]
+
+[[recipe]]
+id = 30
+npc = 220
+kind = "undye"
+name = { Eng = "Remove Glow Color", Spn = "Quitar color del brillo", Por = "Tirar cor do brilho" }
+help = { Eng = ["Only the dyed item"], Spn = ["Sólo el item teñido"], Por = ["Só o item tingido"] }
+money = 0

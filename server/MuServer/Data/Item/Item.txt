@@ -372,6 +372,16 @@ end
 24	-1	0	1	2	1	1	0	"Broken Sword"					0	0
 25	-1	0	1	1	1	1	0	"Tear of Elf"					0	0
 26	-1	0	1	1	1	1	0	"Soul Shard of Wizard"					0	0
+// Glow Crystals (0.97.51): tiñen el brillo de los +N en el Celestial Warden.
+// Columnas opcionales: Behavior "Carpeta" "Modelo" ("*" = vanilla).
+100	-1	0	1	1	1	0	0	"Cyan Glow Crystal"					0	0	*	"Item\14-potions\100\"	"Jewel111"
+101	-1	0	1	1	1	0	0	"Green Glow Crystal"					0	0	*	"Item\14-potions\101\"	"Jewel112"
+102	-1	0	1	1	1	0	0	"Purple Glow Crystal"					0	0	*	"Item\14-potions\102\"	"Jewel113"
+103	-1	0	1	1	1	0	0	"Gold Glow Crystal"					0	0	*	"Item\14-potions\103\"	"Jewel114"
+104	-1	0	1	1	1	0	0	"Orange Glow Crystal"					0	0	*	"Item\14-potions\104\"	"Jewel115"
+105	-1	0	1	1	1	0	0	"Red Glow Crystal"					0	0	*	"Item\14-potions\105\"	"Jewel116"
+106	-1	0	1	1	1	0	0	"Blue Glow Crystal"					0	0	*	"Item\14-potions\106\"	"Jewel117"
+107	-1	0	1	1	1	0	0	"White Glow Crystal"					0	0	*	"Item\14-potions\107\"	"Jewel118"
 end
 
 //=====================================

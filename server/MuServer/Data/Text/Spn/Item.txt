@@ -5,4 +5,12 @@
 //cliente los guarda enteros (sólo los de monstruos tienen hasta 63 bytes).
 //Sección	Índice	Nombre
 //0	0	"Kris"
+14	100	"Cristal de Brillo Cian"
+14	101	"Cristal de Brillo Verde"
+14	102	"Cristal de Brillo Violeta"
+14	103	"Cristal de Brillo Dorado"
+14	104	"Cristal de Brillo Naranja"
+14	105	"Cristal de Brillo Rojo"
+14	106	"Cristal de Brillo Azul"
+14	107	"Cristal de Brillo Blanco"
 end
