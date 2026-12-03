@@ -983,5 +983,20 @@
   "No se pudo publicar launcher.json: {message}": "Não foi possível publicar o launcher.json: {message}",
   "La última publicación de parches falló: {message}": "A última publicação de patches falhou: {message}",
   "El parche publicado se armó con el cliente {requires}, pero el launcher baja la base {tag}: los jugadores no van a poder instalarlo. Subí un parche con el main.exe de la {tag} o cambiá la base a la {requires}.": "O patch publicado foi montado com o cliente {requires}, mas o launcher baixa a base {tag}: os jogadores não vão conseguir instalá-lo. Envie um patch com o main.exe da {tag} ou mude a base para a {requires}.",
-  "vacío": "vazio"
+  "vacío": "vazio",
+  "Teñir el brillo de un arma, escudo o armadura": "Tingir o brilho de uma arma, escudo ou armadura",
+  "Quitar el color del brillo": "Tirar a cor do brilho",
+  "Color del brillo": "Cor do brilho",
+  "brillo": "brilho",
+  "saca el color del brillo": "tira a cor do brilho",
+  "Además de los ingredientes (el Glow Crystal), el chaos box lleva un arma, escudo o pieza de armadura. Siempre sale; el color se ve desde +7.": "Além dos ingredientes (o Glow Crystal), o chaos box leva uma arma, escudo ou peça de armadura. Sempre dá certo; a cor aparece a partir de +7.",
+  "El chaos box lleva sólo el item teñido, sin ingredientes. Siempre sale.": "O chaos box leva só o item tingido, sem ingredientes. Sempre dá certo.",
+  "Cian": "Ciano",
+  "Verde": "Verde",
+  "Violeta": "Violeta",
+  "Dorado": "Dourado",
+  "Naranja": "Laranja",
+  "Rojo": "Vermelho",
+  "Azul": "Azul",
+  "Blanco": "Branco"
 }

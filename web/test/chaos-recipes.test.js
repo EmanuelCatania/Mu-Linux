@@ -11,7 +11,7 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   const text = read(REPO_FILE);
   const { header, recipes: list } = recipes.parse(text);
-  assert.equal(list.length, 2);
+  assert.equal(list.length, 11);
   assert.equal(list[0].id, 20);
   assert.equal(list[0].npc, recipes.GOBLIN_NPC);
   assert.deepEqual(list[0].result, { section: 13, index: 400, level: 0 });
@@ -21,6 +21,11 @@ test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   assert.equal(list[1].ratePerLevel, 3);
   assert.equal(list[1].rateLuck, 20);
   assert.equal(list[1].result, null);
+  // Los ocho tintes del brillo (un Glow Crystal por color) y el que lo saca.
+  assert.deepEqual(list.slice(2, 10).map((r) => [r.kind, r.glow, r.ingredients[0].index]),
+    [1, 2, 3, 4, 5, 6, 7, 8].map((glow) => ['dye', glow, 99 + glow]));
+  assert.equal(list[10].kind, 'undye');
+  assert.deepEqual(list[10].ingredients, []);
   assert.equal(recipes.build(list, header), text);
   // Cada `npc` es el Chaos Goblin o un NPC de Npcs.toml.
   const stations = recipes.parseStations(read(STATIONS_FILE));
@@ -45,7 +50,30 @@ test('chaos-recipes: add_skill lo arma el panel y no lleva resultado', () => {
   assert.deepEqual(recipes.parse(text).recipes, list);
   // Un `result` en una add_skill es un error, igual que en el server.
   assert.throws(() => recipes.parse(`${text}result = { item = [14, 13] }\n`), /campo desconocido 'result'/);
-  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\nrate = 1\ningredients = [{ item = [12, 15] }]\n'), /'kind'/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "paint"\nname = "A"\nrate = 1\ningredients = [{ item = [12, 15] }]\n'), /'kind'/);
+});
+
+test('chaos-recipes: dye lleva el color y undye va sin ingredientes; los dos siempre salen', () => {
+  const sent = [{
+    id: 22, npc: 220, kind: 'dye', glow: 6,
+    name: { Eng: 'Red Glow', Spn: '', Por: '' }, help: { Eng: [], Spn: [], Por: [] }, money: 1000000,
+    ingredients: [{ section: 14, index: 105, count: 1, minLevel: 0, maxLevel: 15 }]
+  }, {
+    id: 30, npc: 220, kind: 'undye',
+    name: { Eng: 'Remove Glow Color', Spn: '', Por: '' }, help: { Eng: [], Spn: [], Por: [] }, money: 0
+  }];
+  const list = recipes.validate({ recipes: sent });
+  assert.equal(list[0].rate, 100);
+  assert.equal(list[0].glow, 6);
+  assert.deepEqual(list[1].ingredients, []);
+  const text = recipes.build(list);
+  assert.match(text, /kind = "dye"\n[^[]*glow = 6\n/);
+  assert.doesNotMatch(text, /rate = /);
+  assert.deepEqual(recipes.parse(text).recipes, list);
+  // Sin color, con un color fuera de la paleta o con `rate`: error, igual que en el server.
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\ningredients = [{ item = [14, 100] }]\n'), /'glow'/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\nglow = 9\ningredients = [{ item = [14, 100] }]\n'), /'glow'/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "undye"\nname = "A"\nrate = 50\n'), /campo desconocido 'rate'/);
 });
 
 test('chaos-recipes: sin archivo no hay recetas y queda el encabezado por defecto', () => {

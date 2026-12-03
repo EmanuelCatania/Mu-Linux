@@ -22,7 +22,8 @@ const MAX_INGREDIENTS = 8;
 const CHAOS_BOX_SLOTS = 32;
 const MAX_MONEY = 2000000000;
 const GOBLIN_NPC = 238;       // sin `npc`: las ofrece el Chaos Goblin
-const KINDS = ['create', 'add_skill'];
+const KINDS = ['create', 'add_skill', 'dye', 'undye'];
+const GLOW_MAX = 8;   // los colores de los Glow Crystals (1 cian .. 8 blanco)
 
 const DEFAULT_HEADER = `# Recetas del Chaos agregadas.
 #
@@ -133,35 +134,45 @@ function readIngredient(node, where) {
 // Una receta ya leída del TOML (o mandada por el panel con la misma forma).
 // add_skill le pone el skill al arma o escudo que acompaña a los ingredientes:
 // no lleva `result` y suma rate_per_level por cada +N y rate_luck con luck.
+// dye tiñe el brillo del item que acompaña al cristal con el color `glow`, y
+// undye se lo saca al item teñido, que va solo: los dos siempre salen (sin
+// `rate`) y no llevan `result`; undye tampoco lleva ingredientes.
 function readRecipe(table, where) {
   if (!plain(table)) throw new RecipeError(`${where}: cada receta es una tabla [[recipe]]`);
   const kind = table.kind === undefined ? 'create' : table.kind;
-  if (!KINDS.includes(kind)) throw new RecipeError(`${where}: 'kind' es "create" o "add_skill"`);
+  if (!KINDS.includes(kind)) throw new RecipeError(`${where}: 'kind' es "create", "add_skill", "dye" o "undye"`);
   const addSkill = kind === 'add_skill';
-  checkKeys(table, addSkill
-    ? ['id', 'npc', 'kind', 'name', 'help', 'rate', 'rate_per_level', 'rate_luck', 'money', 'ingredients']
-    : ['id', 'npc', 'kind', 'name', 'help', 'rate', 'money', 'ingredients', 'result'], where);
+  const dye = kind === 'dye';
+  const undye = kind === 'undye';
+  if (addSkill) checkKeys(table, ['id', 'npc', 'kind', 'name', 'help', 'rate', 'rate_per_level', 'rate_luck', 'money', 'ingredients'], where);
+  else if (dye) checkKeys(table, ['id', 'npc', 'kind', 'name', 'help', 'glow', 'money', 'ingredients'], where);
+  else if (undye) checkKeys(table, ['id', 'npc', 'kind', 'name', 'help', 'money'], where);
+  else checkKeys(table, ['id', 'npc', 'kind', 'name', 'help', 'rate', 'money', 'ingredients', 'result'], where);
   if (table.id === undefined) throw new RecipeError(`${where}: falta 'id' (${FIRST_ID} a ${LAST_ID})`);
   const id = readInt(table, 'id', FIRST_ID, LAST_ID, -1, where);
   const npc = readInt(table, 'npc', 0, 999, GOBLIN_NPC, where);
   const name = readName(table.name, where);
   const help = readHelp(table.help, where);
-  if (table.rate === undefined) throw new RecipeError(`${where}: falta 'rate' (0 a 100)`);
-  const rate = readInt(table, 'rate', 0, 100, -1, where);
+  if (!dye && !undye && table.rate === undefined) throw new RecipeError(`${where}: falta 'rate' (0 a 100)`);
+  const rate = (dye || undye) ? 100 : readInt(table, 'rate', 0, 100, -1, where);
   const money = readInt(table, 'money', 0, MAX_MONEY, 0, where);
   const ratePerLevel = readInt(table, 'rate_per_level', 0, 100, 0, where);
   const rateLuck = readInt(table, 'rate_luck', 0, 100, 0, where);
+  if (dye && table.glow === undefined) throw new RecipeError(`${where}: falta 'glow' (el color, de 1 a ${GLOW_MAX})`);
+  const glow = dye ? readInt(table, 'glow', 1, GLOW_MAX, 0, where) : 0;
+  if (undye) return { id, npc, kind, name, help, rate, money, ingredients: [], ratePerLevel: 0, rateLuck: 0, glow: 0, result: null };
   const list = table.ingredients;
   if (!Array.isArray(list) || list.length < 1 || list.length > MAX_INGREDIENTS) {
     throw new RecipeError(`${where}: 'ingredients' es una lista de 1 a ${MAX_INGREDIENTS} ingredientes`);
   }
   const ingredients = list.map((ing, n) => readIngredient(ing, `${where}: ingrediente ${n + 1}`));
   const total = ingredients.reduce((sum, ing) => sum + ing.count, 0);
-  // add_skill: el arma o escudo ocupa un lugar más.
-  const slots = addSkill ? CHAOS_BOX_SLOTS - 1 : CHAOS_BOX_SLOTS;
+  // add_skill y dye: el item que se modifica ocupa un lugar más.
+  const slots = (addSkill || dye) ? CHAOS_BOX_SLOTS - 1 : CHAOS_BOX_SLOTS;
   if (total > slots) throw new RecipeError(`${where}: los ingredientes suman ${total} items y el chaos box tiene lugar para ${slots}`);
-  const common = { id, npc, kind, name, help, rate, money, ingredients };
+  const common = { id, npc, kind, name, help, rate, money, ingredients, glow };
   if (addSkill) return { ...common, ratePerLevel, rateLuck, result: null };
+  if (dye) return { ...common, ratePerLevel: 0, rateLuck: 0, result: null };
   if (!plain(table.result)) throw new RecipeError(`${where}: falta 'result' = { item = [sección, índice], level = N }`);
   checkKeys(table.result, ['item', 'level'], `${where}: result`);
   const [section, index] = readPair(table.result, 'item', true, 0, 511, null, `${where}: result`);
@@ -227,14 +238,20 @@ function validate(body) {
       item: [ing.section, ing.index], count: ing.count, level: [ing.minLevel, ing.maxLevel]
     } : ing)) : r.ingredients;
     const addSkill = r.kind === 'add_skill';
+    const dye = r.kind === 'dye';
+    const undye = r.kind === 'undye';
     const result = plain(r.result) ? { item: [r.result.section, r.result.index], level: r.result.level } : r.result;
-    const table = { id: r.id, name, rate: r.rate, money: r.money, ingredients };
+    const table = { id: r.id, name, money: r.money };
+    if (!dye && !undye) table.rate = r.rate;
+    if (!undye) table.ingredients = ingredients;
     if (r.npc !== undefined && r.npc !== GOBLIN_NPC) table.npc = r.npc;
     if (r.kind !== undefined && r.kind !== 'create') table.kind = r.kind;
     if (addSkill) {
       table.rate_per_level = r.ratePerLevel === undefined ? 0 : r.ratePerLevel;
       table.rate_luck = r.rateLuck === undefined ? 0 : r.rateLuck;
-    } else {
+    } else if (dye) {
+      table.glow = r.glow;
+    } else if (!undye) {
       table.result = result;
     }
     if (help) table.help = help;
@@ -308,15 +325,19 @@ function build(recipes, headerText = DEFAULT_HEADER) {
     out += `name = ${nameText(r.name)}\n`;
     const help = helpText(r.help);
     if (help) out += `help = ${help}\n`;
-    out += `rate = ${r.rate}\n`;
+    const fixed = r.kind === 'dye' || r.kind === 'undye';   // siempre salen
+    if (!fixed) out += `rate = ${r.rate}\n`;
     if (r.kind === 'add_skill') {
       if (r.ratePerLevel) out += `rate_per_level = ${r.ratePerLevel}\n`;
       if (r.rateLuck) out += `rate_luck = ${r.rateLuck}\n`;
     }
-    if (r.money) out += `money = ${r.money}\n`;
-    out += 'ingredients = [\n';
-    for (const ing of r.ingredients) out += `  ${ingredientText(ing)},\n`;
-    out += ']\n';
+    if (r.kind === 'dye') out += `glow = ${r.glow}\n`;
+    if (r.money || r.kind === 'undye') out += `money = ${r.money}\n`;
+    if (r.kind !== 'undye') {
+      out += 'ingredients = [\n';
+      for (const ing of r.ingredients) out += `  ${ingredientText(ing)},\n`;
+      out += ']\n';
+    }
     if (r.result) out += `result = { item = [${r.result.section}, ${r.result.index}]${r.result.level ? `, level = ${r.result.level}` : ''} }\n`;
   });
   return out;
@@ -333,6 +354,7 @@ module.exports = {
   DEFAULT_HEADER,
   GOBLIN_NPC,
   KINDS,
+  GLOW_MAX,
   RecipeError,
   STATIONS_FILE,
   parse,
