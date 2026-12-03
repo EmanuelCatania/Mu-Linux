@@ -136,7 +136,7 @@ public:
 	const ChaosRecipeDef* FindRecipe(int id) const;
 
 	// La receta del NPC que abrió el chaos box que coincide con su contenido.
-	// En una add_skill, `targetSlot` es el lugar del arma o escudo.
+	// En una add_skill, dye o undye, `targetSlot` es el lugar del item que se modifica.
 	const ChaosRecipeDef* MatchRecipe(LPOBJ lpObj, int* targetSlot = nullptr) const;
 
 	// El NPC de mezclas con el que habla el jugador (índice de Monster.txt).
@@ -151,6 +151,8 @@ public:
 	void RecipeMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
 
 	void SkillMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
+
+	void GlowMix(LPOBJ lpObj, const ChaosRecipeDef& recipe);
 
 	void ChaosItemMix(LPOBJ lpObj);
 	bool GetChaosItemMixRates(int aIndex, DWORD& rate, DWORD& money);

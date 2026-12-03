@@ -305,7 +305,7 @@ namespace
 			&& ReadPair(*table, "level", false, 0, 15, ing.MinLevel, ing.MaxLevel, where, error);
 	}
 
-	// "create" (o sin la clave) o "add_skill".
+	// "create" (o sin la clave), "add_skill", "dye" o "undye".
 	bool ReadKind(const toml::table& table, int& kind, const std::string& where, std::string& error)
 	{
 		const toml::node* node = table.get("kind");
@@ -327,9 +327,17 @@ namespace
 		{
 			kind = CHAOS_RECIPE_ADD_SKILL;
 		}
+		else if (value && *value == "dye")
+		{
+			kind = CHAOS_RECIPE_DYE;
+		}
+		else if (value && *value == "undye")
+		{
+			kind = CHAOS_RECIPE_UNDYE;
+		}
 		else
 		{
-			error = where + "'kind' es \"create\" o \"add_skill\"";
+			error = where + "'kind' es \"create\", \"add_skill\", \"dye\" o \"undye\"";
 
 			return false;
 		}
@@ -350,9 +358,29 @@ namespace
 
 		const bool addSkill = def.Kind == CHAOS_RECIPE_ADD_SKILL;
 
-		const bool keysOk = addSkill
-			? CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "rate_per_level", "rate_luck", "money", "ingredients" }, where, error)
-			: CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "money", "ingredients", "result" }, where, error);
+		const bool dye = def.Kind == CHAOS_RECIPE_DYE;
+
+		const bool undye = def.Kind == CHAOS_RECIPE_UNDYE;
+
+		// dye y undye siempre salen: no llevan `rate`.
+		bool keysOk = false;
+
+		if (addSkill)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "rate_per_level", "rate_luck", "money", "ingredients" }, where, error);
+		}
+		else if (dye)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "glow", "money", "ingredients" }, where, error);
+		}
+		else if (undye)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "money" }, where, error);
+		}
+		else
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "money", "ingredients", "result" }, where, error);
+		}
 
 		if (!keysOk)
 		{
@@ -373,7 +401,7 @@ namespace
 			return false;
 		}
 
-		def.Rate = -1;
+		def.Rate = (dye || undye) ? 100 : -1;
 
 		def.Money = 0;
 
@@ -390,6 +418,29 @@ namespace
 			error = where + "falta 'rate' (0 a 100)";
 
 			return false;
+		}
+
+		if (dye)
+		{
+			def.Glow = 0;
+
+			if (!ReadInt(table, "glow", 1, CHAOS_RECIPE_GLOW_MAX, def.Glow, where, error))
+			{
+				return false;
+			}
+
+			if (def.Glow == 0)
+			{
+				error = where + "falta 'glow' (el color, de 1 a " + std::to_string(CHAOS_RECIPE_GLOW_MAX) + ")";
+
+				return false;
+			}
+		}
+
+		// undye: sólo el item teñido, sin ingredientes.
+		if (undye)
+		{
+			return true;
 		}
 
 		const toml::node* list = table.get("ingredients");
@@ -426,8 +477,8 @@ namespace
 			def.Ingredients.push_back(ing);
 		}
 
-		// add_skill: el arma o escudo ocupa un lugar más.
-		const int limit = addSkill ? 31 : 32;
+		// add_skill y dye: el item que se modifica ocupa un lugar más.
+		const int limit = (addSkill || dye) ? 31 : 32;
 
 		if (total > limit)
 		{
@@ -436,7 +487,7 @@ namespace
 			return false;
 		}
 
-		if (addSkill)
+		if (addSkill || dye)
 		{
 			return true;
 		}

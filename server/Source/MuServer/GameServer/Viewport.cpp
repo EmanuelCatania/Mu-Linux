@@ -725,6 +725,19 @@ void CViewport::GCViewportPlayerSend(int aIndex)
 
 		DataSend(aIndex, send, size);
 
+		// Después del 0x12: el color de los Glow Crystals de cada uno.
+		for (int n = 0; n < MAX_VIEWPORT; n++)
+		{
+			if (lpObj->VpPlayer[n].state != VIEWPORT_SEND || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == 0)
+			{
+				continue;
+			}
+
+			if (gObjIsChangeSkin(lpObj->VpPlayer[n].index) == 0)
+			{
+				gItemManager.GCGlowViewportSend(lpObj->VpPlayer[n].index, aIndex, false);
+			}
+		}
 	}
 }
 
@@ -1323,6 +1336,8 @@ void CViewport::GCViewportSimplePlayerSend(LPOBJ lpObj)
 	DataSend(lpObj->Index, send, size);
 
 	MsgSendV2(lpObj, send, size);
+
+	gItemManager.GCGlowViewportSend(lpObj->Index, -1, false);
 }
 
 void CViewport::GCViewportSimpleMonsterSend(LPOBJ lpObj)

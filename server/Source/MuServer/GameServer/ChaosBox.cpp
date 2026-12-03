@@ -285,6 +285,10 @@ void CChaosBox::CGChaosMixRecv(PMSG_CHAOS_MIX_RECV* lpMsg, int aIndex)
 			{
 				this->SkillMix(lpObj, *recipe);
 			}
+			else if (recipe != nullptr && (recipe->Kind == CHAOS_RECIPE_DYE || recipe->Kind == CHAOS_RECIPE_UNDYE))
+			{
+				this->GlowMix(lpObj, *recipe);
+			}
 			else if (recipe != nullptr)
 			{
 				this->RecipeMix(lpObj, *recipe);
@@ -367,10 +371,10 @@ void CChaosBox::CGChaosMixRateRecv(PMSG_CHAOS_MIX_RATE_RECV* lpMsg, int aIndex)
 
 	ITEM_INFO info;
 
-	// add_skill devuelve el mismo arma o escudo: su tamaño es el del resultado.
+	// add_skill, dye y undye devuelven el mismo item: su tamaño es el del resultado.
 	int targetSlot = -1;
 
-	const int resultIndex = (recipe->Kind == CHAOS_RECIPE_ADD_SKILL)
+	const int resultIndex = (recipe->Kind != CHAOS_RECIPE_CREATE)
 		? ((this->MatchRecipe(&gObj[aIndex], &targetSlot) == recipe && CHAOS_BOX_RANGE(targetSlot)) ? gObj[aIndex].ChaosBox[targetSlot].m_Index : -1)
 		: GET_ITEM(recipe->ResultSection, recipe->ResultIndex);
 
@@ -531,6 +535,22 @@ static bool CanAddSkill(const CItem& item)
 	return test.GetItemSkill() != 0;
 }
 
+// El item que modifica una receta add_skill, dye o undye.
+static bool CanBeMixTarget(const ChaosRecipeDef& recipe, const CItem& item)
+{
+	switch (recipe.Kind)
+	{
+	case CHAOS_RECIPE_ADD_SKILL:
+		return CanAddSkill(item);
+	case CHAOS_RECIPE_DYE:
+		return ItemGlow_Supports(item.m_Index) && item.m_Glow != recipe.Glow;
+	case CHAOS_RECIPE_UNDYE:
+		return ItemGlow_Supports(item.m_Index) && item.m_Glow != ITEM_GLOW_NONE;
+	default:
+		return false;
+	}
+}
+
 bool CChaosBox::GetRecipeRate(LPOBJ lpObj, const ChaosRecipeDef& recipe, DWORD& rate, int& targetSlot) const
 {
 	int total = recipe.Rate;
@@ -632,6 +652,49 @@ void CChaosBox::SkillMix(LPOBJ lpObj, const ChaosRecipeDef& recipe)
 	gLog.Output(LOG_CHAOS_MIX, "[SkillMix][Failure][%s][%s] - (Recipe: %d, Item: %d, Level: %d -> %d, Durability: %d, ChaosSuccessRate: %d, ChaosMoney: %d)", lpObj->Account, lpObj->Name, recipe.Id, item.m_Index, oldLevel, item.m_Level, (int)item.m_Durability, lpObj->ChaosSuccessRate, lpObj->ChaosMoney);
 }
 
+// dye y undye: siempre salen.  Se consume el cristal (dye) y el item vuelve con
+// el color nuevo, o con el suyo (undye).
+void CChaosBox::GlowMix(LPOBJ lpObj, const ChaosRecipeDef& recipe)
+{
+	int targetSlot = -1;
+
+	if (this->MatchRecipe(lpObj, &targetSlot) != &recipe || CHAOS_BOX_RANGE(targetSlot) == 0)
+	{
+		this->GCChaosMixSend(lpObj->Index, 0, 0);
+
+		return;
+	}
+
+	lpObj->ChaosSuccessRate = 100;
+
+	lpObj->ChaosMoney = recipe.Money;
+
+	if (lpObj->Money < ((DWORD)lpObj->ChaosMoney))
+	{
+		this->GCChaosMixSend(lpObj->Index, 2, 0);
+
+		return;
+	}
+
+	lpObj->Money -= lpObj->ChaosMoney;
+
+	GCMoneySend(lpObj->Index, lpObj->Money);
+
+	CItem item = lpObj->ChaosBox[targetSlot];
+
+	const int oldGlow = item.m_Glow;
+
+	item.m_Glow = (recipe.Kind == CHAOS_RECIPE_DYE) ? (BYTE)recipe.Glow : (BYTE)ITEM_GLOW_NONE;
+
+	this->ChaosBoxInit(lpObj);
+
+	gItemManager.ChaosBoxAddItem(lpObj->Index, item, 0);
+
+	this->GCChaosMixSend(lpObj->Index, 1, &item);
+
+	gLog.Output(LOG_CHAOS_MIX, "[GlowMix][Success][%s][%s] - (Recipe: %d, Item: %d, Level: %d, Glow: %d -> %d, ChaosMoney: %d)", lpObj->Account, lpObj->Name, recipe.Id, item.m_Index, item.m_Level, oldGlow, item.m_Glow, lpObj->ChaosMoney);
+}
+
 const ChaosRecipeDef* CChaosBox::FindRecipe(int id) const
 {
 	for (const ChaosRecipeDef& recipe : this->m_Recipes)
@@ -659,6 +722,9 @@ const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj, int* targetSlot) const
 		}
 
 		const bool addSkill = recipe.Kind == CHAOS_RECIPE_ADD_SKILL;
+
+		// dye y undye también llevan un item a modificar.
+		const bool needsTarget = recipe.Kind != CHAOS_RECIPE_CREATE;
 
 		std::vector<int> missing;
 
@@ -697,7 +763,9 @@ const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj, int* targetSlot) const
 			}
 
 			// add_skill: además de los ingredientes, un solo arma o escudo.
-			if (!ok && addSkill && target == -1 && CanAddSkill(item))
+			// dye: un solo item con brillo que no tenga ya ese color.
+			// undye: un solo item teñido.
+			if (!ok && needsTarget && target == -1 && CanBeMixTarget(recipe, item))
 			{
 				target = n;
 
@@ -710,7 +778,7 @@ const ChaosRecipeDef* CChaosBox::MatchRecipe(LPOBJ lpObj, int* targetSlot) const
 			ok = ok && count == 0;
 		}
 
-		if (ok && addSkill && target == -1)
+		if (ok && needsTarget && target == -1)
 		{
 			ok = false;
 		}

@@ -33,7 +33,11 @@ enum eChaosRecipeKind
 {
 	CHAOS_RECIPE_CREATE = 0,           // vacía el chaos box y crea `result`
 	CHAOS_RECIPE_ADD_SKILL = 1,        // le pone el skill al arma o escudo que acompaña a los ingredientes
+	CHAOS_RECIPE_DYE = 2,              // tiñe el brillo del arma, escudo o armadura que acompaña al cristal
+	CHAOS_RECIPE_UNDYE = 3,            // le saca el color al item teñido, que va solo en el chaos box
 };
+
+#define CHAOS_RECIPE_GLOW_MAX 8        // los colores de los Glow Crystals (ITEM_GLOW_MAX del GameServer)
 
 struct ChaosRecipeIngredient
 {
@@ -64,6 +68,8 @@ struct ChaosRecipeDef
 	int RatePerLevel = 0;
 
 	int RateLuck = 0;
+
+	int Glow = 0;                      // sólo dye: el color, de 1 a CHAOS_RECIPE_GLOW_MAX
 
 	int Money = 0;                     // zen que cuesta mezclar
 

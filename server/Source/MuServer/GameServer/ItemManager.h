@@ -187,6 +187,19 @@ struct PMSG_ITEM_CHANGE_SEND
 	BYTE ItemInfo[MAX_ITEM_INFO];
 };
 
+// C1:F3:DA — el color de los Glow Crystals del equipo de un jugador (las armas y
+// las cinco piezas de armadura, slots 0 a 6), para que los demás lo vean.  Va
+// después del 0x12 que crea al jugador y después de cada 0x25 que le cambia una
+// pieza.  Un cliente anterior lo ignora y ve el brillo de siempre.
+#define GLOW_VIEWPORT_SLOTS 7
+
+struct PMSG_GLOW_VIEWPORT_SEND
+{
+	PSBMSG_HEAD header; // C1:F3:DA
+	BYTE index[2];
+	BYTE glow[GLOW_VIEWPORT_SLOTS];
+};
+
 struct PMSG_ITEM_DELETE_SEND
 {
 	PBMSG_HEAD header; // C1:28
@@ -465,6 +478,10 @@ public:
 	void GCItemMoveSend(int aIndex, BYTE result, BYTE slot, BYTE* ItemInfo);
 
 	void GCItemChangeSend(int aIndex, BYTE slot);
+
+	// El F3:DA de `aIndex`: a `receiver`, o (con -1) a él y a los que lo ven.
+	// Sin `always` no se manda si no tiene ninguna pieza teñida.
+	void GCGlowViewportSend(int aIndex, int receiver, bool always);
 
 	void GCItemDeleteSend(int aIndex, BYTE slot, BYTE flag);
 
