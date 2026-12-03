@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "game/item/ItemGlow.h"
+#include "game/entity/EntityTypes.h"
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
@@ -43,6 +44,14 @@ static void ItemGlow_StoreInSlot(BYTE* Inv, int Width, int Height, int Index, BY
         if (CharacterMachine) {
             ITEM* wear = AsItem((BYTE*)(uintptr_t)CharacterMachine + 536 + 68 * Index);
             if (wear->Type != -1) wear->Glow = glow;
+        }
+        // AddItemToGrid ya reconstruyó el héroe (SetCharacterClass) con el slot
+        // sin color, y no siempre hay otra reconstrucción después: la pieza
+        // puesta toma el color acá.  Slots 0..1 = armas, 2..6 = BodyPart[1..5].
+        if (Hero && Index <= 6) {
+            CHARACTER* hero = AsCharacter(Hero);
+            if (Index <= 1) hero->Weapon[Index].Glow = glow;
+            else            hero->BodyPart[Index - 1].Glow = glow;
         }
         return;
     }

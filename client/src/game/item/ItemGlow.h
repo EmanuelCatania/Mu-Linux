@@ -5,13 +5,13 @@
 // Warden).  El server lo guarda en el item (CItem::m_Glow) y lo manda en el
 // byte 6 de los 7 del item; el cliente lo guarda en ITEM::Glow (+65) y, para
 // las piezas puestas de un personaje, en PART_t::Glow.  Los demás jugadores
-// llegan por el F3:E6.  El índice es el mismo que la paleta del server
-// (ITEM_GLOW_* en Item.h).
+// llegan por el F3:DA, y los de la lista del char-select por el F3:DB.  El
+// índice es el mismo que la paleta del server (ITEM_GLOW_* en Item.h).
 namespace ItemGlow {
 
 constexpr int kNone = 0;
-constexpr int kMax = 8;           // 1 cian, 2 verde, 3 violeta, 4 dorado,
-                                  // 5 naranja, 6 rojo, 7 azul, 8 blanco
+constexpr int kMax = 24;          // 1..12 el Glow Crystal (14, 100) +0..+11,
+                                  // 13..24 el de mezclas (14, 101) +0..+11
 
 // Un valor fuera de la paleta (de un server que usaba el byte para otra cosa)
 // vale como sin teñir.
@@ -35,6 +35,23 @@ int Current();
 // piezas de armadura de un jugador, después del 0x12 que lo crea y de cada 0x25.
 //   [C1][13][F3][DA] index[2] glow[7]   (slots 0..6)
 void ReceiveViewport(const unsigned char* msg, int size);
+
+// C1:F3:DB: lo mismo para un personaje de la lista del char-select, después
+// del F3:00 (sólo si tiene alguna pieza teñida).
+//   [C1][12][F3][DB] slot glow[7]
+void ReceiveCharacterList(const unsigned char* msg, int size);
+
+// Los Glow Crystals son dos items y el nivel es el color, como la Box of Luck
+// (14, 11) cambia de nombre y de modelo según el nivel: (14, 100) +0..+11 =
+// glow 1..12 y el de mezclas (14, 101) +0..+11 = glow 13..24.  El modelo tiene
+// la textura gris y se tiñe con la paleta.
+// El color de un cristal de ese tipo y nivel (0..15); kNone si no es cristal.
+int CrystalGlow(int itemType, int level);
+// Lo mismo a partir del modelo (el suelo y RenderPartObjectEffect sólo lo tienen).
+int CrystalGlowForModel(int model, int level);
+// "Violet Glow Crystal" / "Cristal de Brillo Violeta"; nullptr si no es cristal.
+const char* CrystalName(int itemType, int level);
+const char* CrystalNameForModel(int model, int level);
 
 class Scope {
 public:

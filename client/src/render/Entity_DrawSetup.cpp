@@ -35,6 +35,7 @@
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
 #include "app/config/UserSettings.h"
+#include "game/item/ItemGlow.h"
 
 void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_3,
                            float param_4, uint param_5, byte param_6,
@@ -321,6 +322,20 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         if (gMapManager.GetCurrentMap() != MAP_ICARUS)
             BMD__RenderBodyShadow(this_, *(int *)(param_1 + 100), *(int *)(param_1 + 88));
         return;
+    }
+
+    // DESVIACION (Glow Crystals): el cristal es un solo modelo con la textura
+    // gris; el nivel elige el color (como la Box of Luck elige el modelo) y no
+    // lleva el brillo de los +N.
+    {
+        float rgb[3];
+        if (ItemGlow::GetColor(ItemGlow::CrystalGlowForModel(param_2, (int)param_5), rgb)) {
+            *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = param_3[0] * rgb[0];
+            *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = param_3[1] * rgb[1];
+            *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = param_3[2] * rgb[2];
+            BMD_SetupRenderByType(this_, param_1, param_2, param_4, param_8);
+            goto LAB_after_render;
+        }
     }
 
     bVar4 = (byte)*(uint *)(param_1 + 0x78);
