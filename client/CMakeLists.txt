@@ -193,6 +193,7 @@ set(MU_SOURCES
     src/ui/Chat_CommandParser.cpp
     src/ui/ChatListBox.cpp
     src/ui/ChaosStation.cpp
+    src/ui/ChaosGuide.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp
@@ -558,6 +559,7 @@ set(MU_HEADERS
     src/net/ServerCharacterStats.h
     src/game/item/ChaosMixRates.h
     src/ui/ChaosStation.h
+    src/ui/ChaosGuide.h
     src/game/item/ItemServerInfo.h
     src/game/item/ItemGlow.h
     src/ui/HealthBar.h

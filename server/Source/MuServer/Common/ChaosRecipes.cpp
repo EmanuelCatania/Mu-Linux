@@ -367,19 +367,19 @@ namespace
 
 		if (addSkill)
 		{
-			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "rate_per_level", "rate_luck", "money", "ingredients" }, where, error);
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "rate", "rate_per_level", "rate_luck", "money", "ingredients" }, where, error);
 		}
 		else if (dye)
 		{
-			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "glow", "money", "ingredients" }, where, error);
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "glow", "money", "ingredients" }, where, error);
 		}
 		else if (undye)
 		{
-			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "money" }, where, error);
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "money" }, where, error);
 		}
 		else
 		{
-			keysOk = CheckKeys(table, { "id", "npc", "kind", "name", "help", "rate", "money", "ingredients", "result" }, where, error);
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "rate", "money", "ingredients", "result" }, where, error);
 		}
 
 		if (!keysOk)
@@ -405,7 +405,7 @@ namespace
 
 		def.Money = 0;
 
-		if (!ReadInt(table, "npc", 0, 999, def.Npc, where, error)
+		if (!ReadInt(table, "npc", 0, 999, def.Npc, where, error) || !ReadInt(table, "menu", 1, CHAOS_STATION_MENU_ITEMS, def.Menu, where, error)
 			|| !ReadName(table, def.Name, where, error) || !ReadHelp(table, def.Help, CHAOS_RECIPE_HELP_LINES, where, error)
 			|| !ReadInt(table, "rate", 0, 100, def.Rate, where, error) || !ReadInt(table, "money", 0, 2000000000, def.Money, where, error)
 			|| !ReadInt(table, "rate_per_level", 0, 100, def.RatePerLevel, where, error) || !ReadInt(table, "rate_luck", 0, 100, def.RateLuck, where, error))
@@ -711,6 +711,13 @@ bool ChaosRecipes_Load(const std::string& dataDir, ChaosMixData& out, std::strin
 
 	std::map<int, std::string> used;
 
+	std::map<int, int> menus;
+
+	for (const ChaosStationDef& station : out.Stations)
+	{
+		menus[station.Npc] = (int)station.Menu.size();
+	}
+
 	for (const ChaosRecipeDef& def : out.Recipes)
 	{
 		if (used.count(def.Id) != 0)
@@ -725,6 +732,14 @@ bool ChaosRecipes_Load(const std::string& dataDir, ChaosMixData& out, std::strin
 		if (def.Npc != CHAOS_MIX_GOBLIN_NPC && stations.count(def.Npc) == 0)
 		{
 			error = def.Source + ": 'npc' = " + std::to_string(def.Npc) + " no es el Chaos Goblin (238) ni un NPC de Npcs.toml";
+
+			return false;
+		}
+
+		// El Chaos Goblin no tiene selector de Npcs.toml: sus recetas no llevan `menu`.
+		if (def.Menu != 0 && (def.Npc == CHAOS_MIX_GOBLIN_NPC || def.Menu > menus[def.Npc]))
+		{
+			error = def.Source + ": 'menu' = " + std::to_string(def.Menu) + " no es un botón del menú de su NPC en Npcs.toml";
 
 			return false;
 		}

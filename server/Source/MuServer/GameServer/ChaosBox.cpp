@@ -516,6 +516,88 @@ void CChaosBox::GCChaosStationSend(int aIndex, const ChaosStationDef& station)
 	DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
 }
 
+void CChaosBox::GCChaosGuideSend(int aIndex, int npc)
+{
+	BYTE send[sizeof(PMSG_CHAOS_GUIDE_SEND) + CHAOS_GUIDE_MAX_RECIPES * sizeof(PMSG_CHAOS_GUIDE_RECIPE)];
+
+	PMSG_CHAOS_GUIDE_SEND pMsg;
+
+	pMsg.count = 0;
+
+	int size = sizeof(pMsg);
+
+	const int lang = (gObj[aIndex].Lang >= 0 && gObj[aIndex].Lang < CHAOS_RECIPE_LANGUAGES) ? gObj[aIndex].Lang : 0;
+
+	for (const ChaosRecipeDef& recipe : this->m_Recipes)
+	{
+		if (recipe.Npc != npc || pMsg.count >= CHAOS_GUIDE_MAX_RECIPES)
+		{
+			continue;
+		}
+
+		PMSG_CHAOS_GUIDE_RECIPE info;
+
+		memset(&info, 0, sizeof(info));
+
+		info.kind = (BYTE)recipe.Kind;
+
+		info.glow = (BYTE)recipe.Glow;
+
+		info.resultSection = (BYTE)recipe.ResultSection;
+
+		info.resultIndex[0] = SET_NUMBERLB(recipe.ResultIndex);
+
+		info.resultIndex[1] = SET_NUMBERHB(recipe.ResultIndex);
+
+		info.resultLevel = (BYTE)recipe.ResultLevel;
+
+		info.rate = (BYTE)recipe.Rate;
+
+		info.menu = (BYTE)recipe.Menu;
+
+		strcpy_s(info.name, recipe.Name[lang].c_str());
+
+		for (const ChaosRecipeIngredient& ing : recipe.Ingredients)
+		{
+			if (info.ingredients >= CHAOS_RECIPE_MAX_INGREDIENTS)
+			{
+				break;
+			}
+
+			PMSG_CHAOS_GUIDE_INGREDIENT& out = info.ingredient[info.ingredients++];
+
+			out.section = (BYTE)ing.Section;
+
+			out.index[0] = SET_NUMBERLB(ing.Index);
+
+			out.index[1] = SET_NUMBERHB(ing.Index);
+
+			out.count = (BYTE)ing.Count;
+
+			out.minLevel = (BYTE)ing.MinLevel;
+
+			out.maxLevel = (BYTE)ing.MaxLevel;
+		}
+
+		memcpy(&send[size], &info, sizeof(info));
+
+		size += sizeof(info);
+
+		pMsg.count++;
+	}
+
+	if (pMsg.count == 0)
+	{
+		return;
+	}
+
+	pMsg.header.set(0xF3, 0xDC, size);
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	DataSend(aIndex, send, size);
+}
+
 // add_skill: un arma o escudo que admite skill y todavía no lo tiene.  Se
 // prueba igual que el resto del server: con el skill puesto, ¿GetItemSkill da
 // uno?  Así también valen los items agregados de Item.txt.

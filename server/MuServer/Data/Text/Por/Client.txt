@@ -190,4 +190,10 @@
 93	"Água melhorada"
 //MountAsPet
 96	"Montarias como pet na zona segura"
+//ChaosGuide
+103	"Receitas"
+//ChaosGuideEmpty
+104	"Sem receitas"
+//ChaosGuideUndye
+105	"Coloque o item tingido sozinho no chaos box"
 end

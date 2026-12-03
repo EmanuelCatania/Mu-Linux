@@ -140,6 +140,41 @@ static_assert(sizeof(PMSG_CHAOS_STATION_ITEM) == 146, "F3:E5 opción");
 static_assert(offsetof(PMSG_CHAOS_STATION_SEND, npc) == 6, "F3:E5 npc");
 static_assert(sizeof(PMSG_CHAOS_STATION_SEND) == 348, "F3:E5");
 
+// ── C2:F3:DC ─ recetas de un NPC de mezclas ── ChaosBox.h:PMSG_CHAOS_GUIDE_SEND ──
+// Llega después del F3:E5; la muestra el botón "Recetas" del chaos box
+// (ui/ChaosGuide.cpp).
+const std::int32_t CHAOS_RECIPE_MAX_INGREDIENTS = 8;
+struct PMSG_CHAOS_GUIDE_INGREDIENT
+{
+    std::uint8_t section;
+    std::uint8_t index[2];  // little endian
+    std::uint8_t count;
+    std::uint8_t minLevel;
+    std::uint8_t maxLevel;
+};
+struct PMSG_CHAOS_GUIDE_RECIPE
+{
+    std::uint8_t kind;      // eChaosRecipeKind
+    std::uint8_t glow;
+    std::uint8_t ingredients;
+    std::uint8_t resultSection;
+    std::uint8_t resultIndex[2];
+    std::uint8_t resultLevel;
+    std::uint8_t rate;
+    std::uint8_t menu;      // botón del selector (1 o 2); 0 = en todos
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    PMSG_CHAOS_GUIDE_INGREDIENT ingredient[CHAOS_RECIPE_MAX_INGREDIENTS];
+};
+struct PMSG_CHAOS_GUIDE_SEND
+{
+    PSWMSG_HEAD header;     // C2:F3:DC
+    std::uint8_t count;
+    // PMSG_CHAOS_GUIDE_RECIPE recipe[count];
+};
+static_assert(sizeof(PMSG_CHAOS_GUIDE_INGREDIENT) == 6, "F3:DC ingrediente");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_RECIPE) == 105, "F3:DC receta");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_SEND) == 6, "F3:DC");
+
 // ── C1:8E ─ niveles de Devil Square ── DevilSquare.h:37 ───────────────────────
 // Net/Net_Events.cpp Recv_DevilSquareRequiredLevels.
 const std::int32_t MAX_DS_LEVEL = 4;     // DevilSquare.h:6

@@ -37,7 +37,7 @@ enum eChaosRecipeKind
 	CHAOS_RECIPE_UNDYE = 3,            // le saca el color al item teñido, que va solo en el chaos box
 };
 
-#define CHAOS_RECIPE_GLOW_MAX 8        // los colores de los Glow Crystals (ITEM_GLOW_MAX del GameServer)
+#define CHAOS_RECIPE_GLOW_MAX 24       // los colores de los Glow Crystals (ITEM_GLOW_MAX del GameServer)
 
 struct ChaosRecipeIngredient
 {
@@ -53,6 +53,11 @@ struct ChaosRecipeDef
 	int Id = 0;
 
 	int Npc = CHAOS_MIX_GOBLIN_NPC;    // índice de Monster.txt del NPC que la ofrece
+
+	// Botón del selector del NPC (1 o 2, Npcs.toml) en cuya guía de recetas
+	// aparece; 0 = en todos.  Es sólo para la guía: el server reconoce la
+	// receta por lo que hay en el chaos box, con cualquier botón.
+	int Menu = 0;
 
 	int Kind = CHAOS_RECIPE_CREATE;
 

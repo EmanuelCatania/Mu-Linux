@@ -77,8 +77,19 @@
       <option value="${s.index}"${s.index === r.npc ? ' selected' : ''}>${s.index} — ${esc(s.name)}</option>`).join('')}</select>`;
   }
 
+  // El botón del selector del NPC en cuya guía de recetas aparece (0 = en todos).
+  // El Chaos Goblin no tiene selector de Npcs.toml: no se muestra.
+  function menuSelect(r, n) {
+    const station = state.stations.find((s) => s.index === r.npc);
+    if (!station || !Array.isArray(station.menu) || !station.menu.length) return '';
+    return `<label class="field">${esc(T('Botón del menú'))}
+      <select data-r="${n}" data-field="menu">
+        <option value="0"${!r.menu ? ' selected' : ''}>${esc(T('Todos'))}</option>${station.menu.map((name, k) => `
+        <option value="${k + 1}"${r.menu === k + 1 ? ' selected' : ''}>${k + 1} — ${esc(name)}</option>`).join('')}</select></label>`;
+  }
+
   // Los colores de los Glow Crystals (glow = 1..8 en Recipes.toml).
-  const GLOW_NAMES = ['Cian', 'Verde', 'Violeta', 'Dorado', 'Naranja', 'Rojo', 'Azul', 'Blanco'];
+  const GLOW_NAMES = ['Cian', 'Verde', 'Violeta', 'Dorado', 'Naranja', 'Rojo', 'Azul', 'Blanco', 'Amarillo', 'Magenta', 'Lima', 'Negro', 'Rosa', 'Celeste', 'Lila', 'Menta', 'Durazno', 'Turquesa', 'Índigo', 'Coral', 'Ámbar', 'Fucsia', 'Zafiro', 'Crema'];
 
   function resultLabel(r) {
     if (r.kind === 'add_skill') return T('skill al arma o escudo');
@@ -120,6 +131,7 @@
         <label class="field">${esc(T('Costo (zen)'))}
           <input type="number" min="0" max="2000000000" data-r="${n}" data-field="money" value="${r.money}"></label>
         <label class="field">${esc(T('NPC'))} ${npcSelect(r, n)}</label>
+        ${menuSelect(r, n)}
         <label class="field">${esc(T('Tipo'))}
           <select data-r="${n}" data-field="kind">
             <option value="create"${r.kind === 'create' ? ' selected' : ''}>${esc(T('Crear un item'))}</option>
@@ -213,6 +225,11 @@
       if (r.kind === 'create' && !r.result) r.result = { section: 14, index: 13, level: 0 };
       if (r.kind === 'dye' && !r.glow) r.glow = 1;
       if (r.kind === 'dye' || r.kind === 'undye') r.rate = 100;
+      return true;
+    } else if (el.dataset.field === 'npc') {
+      // Cambian los botones del menú: se re-dibuja.
+      r.npc = Number(el.value);
+      r.menu = 0;
       return true;
     } else if (el.dataset.field) r[el.dataset.field] = Number(el.value);
     return false;

@@ -11,7 +11,7 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   const text = read(REPO_FILE);
   const { header, recipes: list } = recipes.parse(text);
-  assert.equal(list.length, 11);
+  assert.equal(list.length, 39);
   assert.equal(list[0].id, 20);
   assert.equal(list[0].npc, recipes.GOBLIN_NPC);
   assert.deepEqual(list[0].result, { section: 13, index: 400, level: 0 });
@@ -21,17 +21,36 @@ test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   assert.equal(list[1].ratePerLevel, 3);
   assert.equal(list[1].rateLuck, 20);
   assert.equal(list[1].result, null);
-  // Los ocho tintes del brillo (un Glow Crystal por color) y el que lo saca.
-  assert.deepEqual(list.slice(2, 10).map((r) => [r.kind, r.glow, r.ingredients[0].index]),
-    [1, 2, 3, 4, 5, 6, 7, 8].map((glow) => ['dye', glow, 99 + glow]));
-  assert.equal(list[10].kind, 'undye');
-  assert.deepEqual(list[10].ingredients, []);
+  // En la guía del panel, el skill va con el botón 1 y el resto del Warden con el 2.
+  assert.equal(list[0].menu, 0);
+  assert.equal(list[1].menu, 1);
+  assert.ok(list.slice(2).every((r) => r.menu === 2));
+  // Los ocho tintes del brillo (el Glow Crystal con el nivel del color) y el que lo saca.
+  assert.deepEqual(list.slice(2, 10).map((r) => [r.kind, r.glow, r.ingredients[0].index, r.ingredients[0].minLevel, r.ingredients[0].maxLevel]),
+    [1, 2, 3, 4, 5, 6, 7, 8].map((glow) => ['dye', glow, 100, glow - 1, glow - 1]));
+  // Los otros 16 colores: glow 9..12 del (14, 100) +8..+11 y 13..24 del de mezclas (14, 101).
+  assert.deepEqual(list.slice(10, 26).map((r) => [r.kind, r.glow, r.ingredients[0].index, r.ingredients[0].minLevel]),
+    Array.from({ length: 16 }, (_, k) => k + 9).map((glow) => ['dye', glow, glow <= 12 ? 100 : 101, glow <= 12 ? glow - 1 : glow - 13]));
+  // Y las 12 mezclas: dos Glow Crystals del 100 dan uno del 101, siempre.
+  for (const [n, r] of list.slice(26, 38).entries()) {
+    assert.equal(r.kind, 'create');
+    assert.equal(r.rate, 100);
+    assert.deepEqual(r.ingredients.map((ing) => ing.index), [100, 100]);
+    assert.deepEqual(r.result, { section: 14, index: 101, level: n });
+  }
+  // El que saca el color va último: en la guía del panel no muestra ítems.
+  assert.equal(list[38].kind, 'undye');
+  assert.deepEqual(list[38].ingredients, []);
   assert.equal(recipes.build(list, header), text);
   // Cada `npc` es el Chaos Goblin o un NPC de Npcs.toml.
   const stations = recipes.parseStations(read(STATIONS_FILE));
-  assert.deepEqual(stations, [{ index: 220, name: 'Celestial Warden' }]);
+  assert.deepEqual(stations, [{ index: 220, name: 'Celestial Warden', menu: ['Weapon Skill', 'Glow Dye'] }]);
   recipes.checkNpcs(list, stations);
   assert.throws(() => recipes.checkNpcs(list, []), /'npc' = 220/);
+  // Un botón que el NPC no tiene, o el Chaos Goblin con `menu`: error.
+  assert.throws(() => recipes.checkNpcs(list, [{ index: 220, name: 'W', menu: ['A'] }]), /'menu' = 2/);
+  assert.throws(() => recipes.checkNpcs([{ ...list[0], menu: 1 }], stations), /'menu' = 1/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nnpc = 220\nmenu = 3\nkind = "undye"\nname = "A"\n'), /'menu'/);
 });
 
 test('chaos-recipes: add_skill lo arma el panel y no lleva resultado', () => {
@@ -72,7 +91,7 @@ test('chaos-recipes: dye lleva el color y undye va sin ingredientes; los dos sie
   assert.deepEqual(recipes.parse(text).recipes, list);
   // Sin color, con un color fuera de la paleta o con `rate`: error, igual que en el server.
   assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\ningredients = [{ item = [14, 100] }]\n'), /'glow'/);
-  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\nglow = 9\ningredients = [{ item = [14, 100] }]\n'), /'glow'/);
+  assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "dye"\nname = "A"\nglow = 25\ningredients = [{ item = [14, 100] }]\n'), /'glow'/);
   assert.throws(() => recipes.parse('[[recipe]]\nid = 41\nkind = "undye"\nname = "A"\nrate = 50\n'), /campo desconocido 'rate'/);
 });
 
