@@ -652,6 +652,8 @@ Com as imagens publicadas, `docker-compose.images.yml` já traz o editor e a ver
 
 A pasta é montada do host, então sobrevive a recriar o contêiner. Não a copie para dentro com `docker cp`: ela se perde na próxima vez que o `mu-web` for recriado, por exemplo ao ativar o editor.
 
+Os dados do servidor (`/opt/mu/Data` e `/opt/mu/GameServer/Data`) ficam nos volumes `mu_data` e `mu_gameserver_data`, com ou sem o editor: o que se edita continua valendo com o editor desligado. Os volumes são preenchidos a partir da imagem ao serem criados e depois não se atualizam sozinhos; ao passar para outra versão, copie os arquivos novos de `Data` à mão, como com as imagens publicadas. Até a 0.97.50, compilando, o servidor usava esses volumes só com o editor ligado e sem ele usava os dados da imagem: se ligar o editor trouxer dados velhos (de uma instalação anterior na mesma pasta), confira a data com `docker volume inspect <projeto>_mu_data --format '{{.CreatedAt}}'` e atualize-os antes.
+
 Ele mantém backups por arquivo e snapshots de `server/MuServer/Data` e `server/MuServer/GameServer/DATA`. `mu-web` oferece registro, login, rankings e notícias na porta externa `8085` (interna `8080`). Admin inicial: `admin / 123456`, com troca obrigatória no primeiro login.
 
 - Senhas: o JoinServer e o painel as guardam com bcrypt (`PasswordHash=1` no `JoinServer.ini`). As antigas (texto ou MD5, conforme `MD5Encryption`) continuam entrando e são trocadas pelo hash no primeiro login de cada conta. `memb__pwd` precisa de 60 bytes: o painel ajusta ao iniciar, ou rode `Migrate-password-hash.sql`.

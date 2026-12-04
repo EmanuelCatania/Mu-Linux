@@ -77,6 +77,14 @@ services:
       # mu-guard (MU_GUARD_ENABLED=1): el guardián del cliente se conecta acá.
       - "${MU_GUARD_PORT:-28980}:${MU_GUARD_PORT:-28980}/tcp"
     volumes:
+      # Los datos del server, en volúmenes: los mismos con o sin el editor (que
+      # los edita).  Se llenan desde la imagen al crearse y después no se
+      # actualizan solos: al pasar a otra versión, los archivos nuevos de Data
+      # se copian a mano (ver "Cómo actualizar").
+      - mu_data:/opt/mu/Data:rw
+      - mu_gameserver_data:/opt/mu/GameServer/Data:rw
+      # Logs y traza de paquetes (mu-trace): sobreviven a recrear el contenedor.
+      - mu_gameserver_log:/opt/mu/GameServer/LOG:rw
       # Clave de identidad del server (docs/identidad-del-server.md): tiene que
       # sobrevivir a reconstruir la imagen, o los clientes dejan de reconocerlo.
       - mu_keys:/opt/mu/Data/Keys
@@ -137,6 +145,9 @@ services:
 
 volumes:
   mu_mysql:
+  mu_data:
+  mu_gameserver_data:
+  mu_gameserver_log:
   mu_keys:
   mu_patches:
 

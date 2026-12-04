@@ -662,6 +662,8 @@ Con las imágenes publicadas, `docker-compose.images.yml` ya trae el editor y la
 
 La carpeta se monta desde el host, así que sobrevive a recrear el contenedor. No la copies adentro con `docker cp`: se pierde la próxima vez que `mu-web` se recree, por ejemplo al activar el editor.
 
+Los datos del server (`/opt/mu/Data` y `/opt/mu/GameServer/Data`) viven en los volúmenes `mu_data` y `mu_gameserver_data`, con o sin el editor: lo que se edita sigue valiendo con el editor apagado. Los volúmenes se llenan desde la imagen al crearse y después no se actualizan solos; al pasar a otra versión, los archivos nuevos de `Data` se copian a mano, como con las imágenes publicadas. Hasta 0.97.50, compilando, el server usaba esos volúmenes sólo con el editor prendido y sin él tomaba los datos de la imagen: si prender el editor trae datos viejos (de una instalación anterior en la misma carpeta), revisá la fecha con `docker volume inspect <proyecto>_mu_data --format '{{.CreatedAt}}'` y actualizalos antes de seguir.
+
 Mantiene backups por archivo y snapshots de `server/MuServer/Data` y `server/MuServer/GameServer/DATA`. `mu-web` ofrece registro, login, rankings y noticias en el puerto externo `8085` (interno `8080`). Admin inicial: `admin / 123456`, con cambio obligatorio al primer login. Incluye editores gráficos para cuentas, personajes, inventario, shops, spawns, gates, configuración, GM, eventos, drops y customs.
 
 ## Datos, seguridad y logs
