@@ -619,6 +619,7 @@ Em ARM com 1 GB de RAM ou menos, ative 2 GB de swap antes do primeiro build. `un
 - Servidor: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
 - Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` e `ACQUISITION_TRACKING` ficam em `0`: bandeiras de país e origem do cadastro só ligam quando configurados. `GEOIP_ENABLED` precisa do pacote opcional `geoip-lite` (`INSTALL_GEOIP=1` ao construir a imagem). `GEOIP_HIDDEN_COUNTRIES` é uma lista vazia de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena as listas de nível e classe por resets antes do nível. `WEB_RATE_LIMIT_PER_MINUTE` (600 por padrão) limita as requisições por minuto e por IP; atrás de um proxy precisa de `TRUST_PROXY=1`, senão todos os visitantes compartilham o IP do proxy.
 - Dados de teste: `SEED_TEST_DATA`; editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
+- Versão web: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (veja "Versão web (/jugar)").
 
 Depois de mudar credenciais MySQL, recrie o volume:
 
@@ -634,6 +635,22 @@ O editor opcional usa os volumes internos do `mu-server`:
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.editor.yml up -d --build
 ```
+
+Todos os `docker compose` precisam usar os mesmos arquivos: um que sobe o `mu-web` sem `docker-compose.editor.yml` o recria sem o editor, e o painel mostra "Editor desabilitado". Para não repetir os `-f`, coloque-os no `.env` (no Windows o separador é `;`):
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.editor.yml
+```
+
+Com as imagens publicadas, `docker-compose.images.yml` já traz o editor e a versão web: `COMPOSE_FILE=docker-compose.images.yml`.
+
+### Versão web (/jugar)
+
+1. Gere uma chave com `openssl rand -hex 24` e coloque em `MU_WEB_GATEWAY_KEY` no `.env`. É a mesma para `mu-server` e `mu-web`; com menos de 16 caracteres o servidor não abre a ponte e a web não conecta.
+2. Monte a pasta de `/jugar` no host com `client/tools/web/stage-site.py <build web> <pasta do cliente> web-client`. `MU_WEB_CLIENT_PATH` muda a pasta (por padrão `./web-client`).
+3. Recrie os dois serviços com os arquivos de sempre: `docker compose up -d mu-server mu-web`.
+
+A pasta é montada do host, então sobrevive a recriar o contêiner. Não a copie para dentro com `docker cp`: ela se perde na próxima vez que o `mu-web` for recriado, por exemplo ao ativar o editor.
 
 Ele mantém backups por arquivo e snapshots de `server/MuServer/Data` e `server/MuServer/GameServer/DATA`. `mu-web` oferece registro, login, rankings e notícias na porta externa `8085` (interna `8080`). Admin inicial: `admin / 123456`, com troca obrigatória no primeiro login.
 
