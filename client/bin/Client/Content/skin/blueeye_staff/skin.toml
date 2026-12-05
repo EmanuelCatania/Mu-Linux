@@ -1,0 +1,44 @@
+# Arma de skin: Blue Eye Staff (de GM-SIGN, Weapons Blue Eye S15; los efectos de
+# su CustomEffectStatic.txt, con las texturas de la 0.97).  Reemplaza las armas puestas de la categoría.
+kind = "weapon"
+weapon = "staff"
+name = "Blue Eye Staff"
+name_spn = "Báculo Ojo Azul"
+name_por = "Cajado Olho Azul"
+model = "blue_eye_ws"
+
+[[effect]]   # BITMAP_FLARE
+bitmap = 1249
+bones = [11, 12, 13, 14, 15, 16, 17, 19, 22, 25, 10]
+color = [0.18, 0.1, 0.95]
+scale = 0.5
+
+[[effect]]   # BITMAP_FLARE_BLUE
+bitmap = 1277
+bones = [21]
+color = [1.0, 1.0, 1.0]
+scale = 0.9
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [23, 24]
+color = [0.0627, 0.3098, 1.0]
+scale = 0.125
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [23, 24]
+color = [0.0, 0.1765, 0.6824]
+scale = 0.5
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [21]
+color = [0.0627, 0.3098, 1.0]
+scale = 0.45
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [21]
+color = [0.0, 0.1765, 0.6824]
+scale = 1.8

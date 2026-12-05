@@ -1,0 +1,8 @@
+# Pet de skin: Butterfree (de GM-SIGN, custompet204.bmd).  Reescalado al tamaño
+# del Angel (101 -> 55 de alto/ancho máximo).  Reemplaza sólo al Angel.
+kind = "pet"
+name = "Butterfree"
+name_spn = "Butterfree"
+name_por = "Butterfree"
+model = "Pet"
+pet = "angel"
