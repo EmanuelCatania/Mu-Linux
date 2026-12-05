@@ -442,7 +442,11 @@ void __cdecl Game_MainLoop(HDC param_1)
             pkt.header = { 0xC1, sizeof(pkt), 0x0E };
             pkt.TickCount = now;
             // F3/E1 ya trae la velocidad del server: no descontar bebida dos veces.
-            if (!gServerCharacterStats.GetSpeeds(pkt.PhysiSpeed, pkt.MagicSpeed) && CharacterAttribute) {
+            // Fuera del mundo (char-select, carga) CharacterAttribute puede ser
+            // todavía el del personaje anterior: van en 0, que el server no
+            // compara (sólo corta si el cliente dice MÁS que él).
+            if (!gServerCharacterStats.GetSpeeds(pkt.PhysiSpeed, pkt.MagicSpeed) && CharacterAttribute &&
+                SceneFlag == 5) {
                 const CharacterAttributeView attributes((void*)(uintptr_t)CharacterAttribute);
                 const WORD physical = attributes.PhysicalSpeed();
                 const WORD magic = attributes.MagicSpeed();

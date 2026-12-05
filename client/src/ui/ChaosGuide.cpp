@@ -71,13 +71,7 @@ void Refresh()
     s_Page = 0;
 }
 
-int ItemType(int section, int index)
-{
-    if (section < 0 || section >= ITEM_MAX_SECTION || index < 0) return -1;
-    if (index < ITEM_MAX_TYPE_VANILLA) return section * ITEM_MAX_TYPE_VANILLA + index;
-    if (index - ITEM_MAX_TYPE_VANILLA >= ITEM_MAX_EX_PER_SECTION) return -1;
-    return ITEM_MAX_VANILLA + section * ITEM_MAX_EX_PER_SECTION + (index - ITEM_MAX_TYPE_VANILLA);
-}
+int ItemType(int section, int index) { return GetItemIndex(section, index); }
 
 int PanelX() { return gWindow.PanelOrigin(Ui::ChaosGuide); }
 int ChaosX() { return gWindow.PanelOrigin(Ui::Chaos); }

@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "ui/ChaosGuide.h"
+#include "game/item/Skins.h"
 #include "game/item/ItemServerInfo.h"
 #include "game/combat/PlayerAttackSpeed.h"
 #include "net/Protocol/RejectReason.h"
@@ -176,6 +177,10 @@ short s_PendingHeroGuildMarkRow = -1;
 // ---------------------------------------------------------------------------
 void Recv_CharList(const BYTE* Msg, int Size)
 {
+    // Las velocidades del personaje anterior no valen para el próximo: el
+    // keepalive 0x0E las mandaría hasta el F3:E1 del nuevo y el server, que ya
+    // tiene las suyas, lo corta por speedhack (CGLiveClientRecv).
+    gServerCharacterStats.Reset();
     // DESVIACION (DLL Reconnect.cpp): durante la reconexión se entra directo
     // con el mismo personaje, sin pasar por char-select.
     if (gReconnect.OnCharacterList()) return;
@@ -1333,6 +1338,12 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         // DESVIACION 0.97.51: selector de un NPC de mezclas (Data/ChaosMix/Npcs.toml).
         case 0xE5: ChaosStation::Receive((const BYTE*)Msg, Size); break;
         case 0xDC: ChaosGuide::Receive((const BYTE*)Msg, Size); break;
+        // DESVIACION 0.97.51: skins (game/item/Skins.h) y el bonus del set completo.
+        case 0xD5: Skins::ReceiveSetBonus((const BYTE*)Msg, Size); break;
+        case 0xD6: Skins::ReceiveUnlock((const BYTE*)Msg, Size); break;
+        case 0xD7: Skins::ReceiveCodeResult((const BYTE*)Msg, Size); break;
+        case 0xD8: Skins::ReceiveList((const BYTE*)Msg, Size); break;
+        case 0xD9: Skins::ReceiveViewport((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.51: el color de los Glow Crystals de los demás jugadores.
         case 0xDA: ItemGlow::ReceiveViewport((const BYTE*)Msg, Size); break;
         case 0xDB: ItemGlow::ReceiveCharacterList((const BYTE*)Msg, Size); break;

@@ -1,0 +1,38 @@
+# Arma de skin: Blue Eye Magic Sword (de GM-SIGN, Weapons Blue Eye S15; los efectos de
+# su CustomEffectStatic.txt, con las texturas de la 0.97).  Reemplaza las armas puestas de la categoría.
+kind = "weapon"
+weapon = "sword"
+name = "Blue Eye Magic Sword"
+name_spn = "Espada Mágica Ojo Azul"
+name_por = "Espada Mágica Olho Azul"
+model = "blue_eye_magicsword01"
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [1]
+color = [0.18, 0.1, 0.95]
+scale = 0.4
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [6]
+color = [0.18, 0.1, 0.95]
+scale = 0.7
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [7, 8, 9, 10, 11, 12, 14]
+color = [0.18, 0.1, 0.95]
+scale = 1.0
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [14, 15, 16, 17, 18, 4, 5]
+color = [0.0627, 0.3098, 1.0]
+scale = 0.125
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [14, 15, 16, 17, 18, 4, 5]
+color = [0.0, 0.1765, 0.6824]
+scale = 0.5

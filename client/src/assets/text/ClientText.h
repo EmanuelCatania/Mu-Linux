@@ -78,6 +78,27 @@ enum class ClientTextId {
     ChaosGuide,
     ChaosGuideEmpty,
     ChaosGuideUndye,
+    // Bonus del set completo (panel C) y skins.
+    ArmorSetBonusRate,
+    ArmorSetBonusDefense,
+    Skins,
+    SkinUnlockedSet,
+    SkinUnlockedGlow,
+    SkinUnlocked,
+    SkinCodeOk,
+    SkinCodeInvalid,
+    SkinCodeUsed,
+    SkinCodeNotReady,
+    SkinNone,
+    SkinSets,
+    SkinWings,
+    SkinRedeem,
+    SkinCodeHint,
+    SkinGlowNone,
+    SkinPets,
+    SkinWeapons,
+    SkinExcellent,
+    SkinNormal,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

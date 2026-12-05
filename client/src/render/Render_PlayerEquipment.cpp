@@ -45,6 +45,7 @@
 #include "platform/Text.h"
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
+#include "game/item/Skins.h"
 #include "game/core/MapManager.h"
 #include "globals.h"
 #include "functions.h"
@@ -863,7 +864,9 @@ extern "C" void Render_PlayerWeaponLoop(intptr_t c, intptr_t o)
 
         // ── Weapon-specific FX (sólo en world bajo 6 y level != 4) ──────────
         unsigned char v126 = AsCharacter(c)->PK;
-        if (SceneFlag == 4 || (v126 < 6 && *(short *)&AsCharacter(c)->Level != 4)) {
+        // Con arma de skin los efectos son los de su skin.toml, no los del arma real.
+        if ((SceneFlag == 4 || (v126 < 6 && *(short *)&AsCharacter(c)->Level != 4)) &&
+            !Skins::WeaponSkinned((const void*)c, v120)) {
             RenderWeaponFX(c, o, v121, Targetj, Light);
         }
         }

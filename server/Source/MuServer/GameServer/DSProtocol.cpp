@@ -28,6 +28,7 @@
 #include "Quest.h"
 #include "Reconnect.h"
 #include "ServerInfo.h"
+#include "SkinSystem.h"
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
@@ -196,6 +197,22 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 					gCommandManager.DGCommandGrandResetRecv((SDHP_COMMAND_RESET_RECV*)lpMsg);
 
 					break;
+				}
+			}
+
+			break;
+		}
+
+		case 0x08:
+		{
+			// Skins (0.97.51).
+			if (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]) == 0x00 && size >= (int)sizeof(SDHP_SKIN_GET_RECV))
+			{
+				SDHP_SKIN_GET_RECV* lpInfo = (SDHP_SKIN_GET_RECV*)lpMsg;
+
+				if (size >= (int)(sizeof(SDHP_SKIN_GET_RECV) + lpInfo->unlocks * sizeof(SKIN_DB_UNLOCK) + lpInfo->codes * sizeof(SKIN_DB_CODE)))
+				{
+					gSkinSystem.DGSkinGetRecv(lpInfo);
 				}
 			}
 
@@ -785,6 +802,9 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 	GDConnectCharacterSend(lpObj->Index);
 
 	GDOptionDataSend(lpObj->Index);
+
+	// Skins (0.97.51): los desbloqueos de la cuenta y la skin del personaje.
+	gSkinSystem.GDSkinGetSend(lpObj->Index);
 
 	gGuild.GDGuildMemberGetInfoSend(lpObj->Index, lpObj->Name);
 

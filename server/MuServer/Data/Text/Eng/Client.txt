@@ -196,4 +196,44 @@
 104	"No recipes"
 //ChaosGuideUndye
 105	"Put the dyed item alone in the chaos box"
+//ArmorSetBonusRate
+106	"Set: def. rate +%d%%"
+//ArmorSetBonusDefense
+107	"def. +%d%%"
+//Skins
+108	"Skins"
+//SkinUnlockedSet
+109	"You unlocked the %s set +%d in skins"
+//SkinUnlockedGlow
+110	"You unlocked the %s color of the %s set in skins"
+//SkinUnlocked
+111	"You unlocked the %s skin"
+//SkinCodeOk
+112	"Code redeemed"
+//SkinCodeInvalid
+113	"That code does not exist"
+//SkinCodeUsed
+114	"You already redeemed that code"
+//SkinCodeNotReady
+115	"Try again in a moment"
+//SkinNone
+116	"None"
+//SkinSets
+117	"Sets"
+//SkinWings
+118	"Wings"
+//SkinRedeem
+119	"Redeem"
+//SkinCodeHint
+120	"Skin code:"
+//SkinGlowNone
+121	"No color"
+//SkinPets
+122	"Pets"
+//SkinWeapons
+123	"Weapons"
+//SkinExcellent
+124	"Excellent"
+//SkinNormal
+125	"Normal"
 end

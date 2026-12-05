@@ -127,6 +127,11 @@ public:
 	int m_DisconnectOnlineAccount;
 	int m_PersonalCodeCheck;
 	int m_MonsterLifeRate;
+
+	// 0.97.51: extra del set completo con las cinco piezas excellent (%).
+	int m_ArmorSetExcellentDefense;
+
+	int m_ArmorSetExcellentDefenseRate;
 	int m_MonsterHealthBarSwitch;
 	int m_NonPK;
 	int m_PKLimitFree;

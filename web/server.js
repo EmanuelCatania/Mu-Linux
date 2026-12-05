@@ -25,6 +25,7 @@ const gatesLib = require('./lib/gates');
 const summonsLib = require('./lib/summons');
 const launcherPanel = require('./lib/launcher-panel');
 const chaosRecipes = require('./lib/chaos-recipes');
+const skinsLib = require('./lib/skins');
 const zonesLib = require('./lib/zones');
 const mapFoldersLib = require('./lib/map-folders');
 const muGuard = require('./lib/mu-guard');
@@ -2208,6 +2209,48 @@ app.post('/admin/server-editor/api/chaos-recipes', requireAdmin, requireAdminPas
     return res.json({ ok: true, backups: data.backups || [] });
   } catch (err) {
     const status = err instanceof chaosRecipes.RecipeError ? 400 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+// Skins y códigos (Data/Skins/Skins.toml, ver lib/skins.js).  Sin el archivo
+// no hay skins: se crea al guardar.  Los archivos de cada skin van por parches.
+app.get('/admin/server-editor/skins', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_skins_editor');
+});
+
+app.get('/admin/server-editor/api/skins', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const { skins, codes } = skinsLib.parse(await readEditorFileOptional(skinsLib.SKINS_FILE));
+    return res.json({ skins, codes, kinds: skinsLib.KINDS, classes: skinsLib.CLASSES, keyMax: skinsLib.KEY_MAX });
+  } catch (err) {
+    const status = err instanceof skinsLib.SkinError ? 422 : (err.status || 502);
+    return res.status(status).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/skins', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    const data = skinsLib.validate(req.body);
+    // Si el archivo actual no se puede leer, se conserva igual su encabezado.
+    let header = skinsLib.DEFAULT_HEADER;
+    try {
+      header = skinsLib.parse(await readEditorFileOptional(skinsLib.SKINS_FILE)).header;
+    } catch {
+      header = skinsLib.DEFAULT_HEADER;
+    }
+    const saved = await editorRequest('POST', '/api/file', { path: skinsLib.SKINS_FILE, content: skinsLib.build(data, header) });
+    // El server las vuelve a leer en unos segundos, sin reiniciar.
+    await editorRequest('POST', '/api/reload', { target: 'skins' });
+    return res.json({ ok: true, backups: saved.backups || [] });
+  } catch (err) {
+    const status = err instanceof skinsLib.SkinError ? 400 : (err.status || 502);
     return res.status(status).json({ error: err.message });
   }
 });

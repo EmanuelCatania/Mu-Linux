@@ -31,6 +31,7 @@
 #include "Reconnect.h"
 #include "SerialCheck.h"
 #include "ServerInfo.h"
+#include "SkinSystem.h"
 #include "SkillManager.h"
 #include "Trade.h"
 #include "Util.h"
@@ -2342,6 +2343,31 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		}
 	}
 
+	// Skins (0.97.51): el set completo desbloquea su skin para la cuenta.
+	gSkinSystem.CheckSetUnlock(lpObj);
+
+	// Y cada arma o escudo puesto, la suya (sin aviso).
+	gSkinSystem.CheckWeaponUnlock(lpObj);
+
+	// DESVIACION 0.97.51: el set completo con las cinco piezas excellent suma
+	// un extra (GameServerInfo - Common.dat, ArmorSetExcellent*; 0 = como el
+	// 0.97k).  El MG no lleva casco.
+	bool ArmorSetExcellent = lpObj->ArmorSetBonus != 0;
+
+	int ArmorSetMinLevel = 15;
+
+	for (int n = 2; n <= 6 && lpObj->ArmorSetBonus != 0; n++)
+	{
+		if (n == 2 && lpObj->Class == CLASS_MG)
+		{
+			continue;
+		}
+
+		ArmorSetExcellent = ArmorSetExcellent && (lpObj->Inventory[n].m_ExceOption & 0x3F) != 0;
+
+		ArmorSetMinLevel = (lpObj->Inventory[n].m_Level < ArmorSetMinLevel) ? lpObj->Inventory[n].m_Level : ArmorSetMinLevel;
+	}
+
 	int Level11Count = 0;
 
 	int Level10Count = 0;
@@ -2392,6 +2418,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		}
 
 		lpObj->DefenseSuccessRate += (lpObj->DefenseSuccessRate * 10) / 100;
+
+		if (ArmorSetExcellent && gServerInfo.m_ArmorSetExcellentDefenseRate > 0)
+		{
+			lpObj->DefenseSuccessRate += (lpObj->DefenseSuccessRate * gServerInfo.m_ArmorSetExcellentDefenseRate) / 100;
+		}
 	}
 
 	if (lpObj->Class == CLASS_DW)
@@ -2451,6 +2482,48 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		{
 			lpObj->Defense += (lpObj->Defense * 5) / 100;
 		}
+	}
+
+	if (lpObj->ArmorSetBonus != 0 && ArmorSetExcellent && gServerInfo.m_ArmorSetExcellentDefense > 0)
+	{
+		lpObj->Defense += (lpObj->Defense * gServerInfo.m_ArmorSetExcellentDefense) / 100;
+	}
+
+	// DESVIACION 0.97.51: lo que suma el set completo, para la línea del panel
+	// de personaje (C).  La misma cuenta de arriba: +10% de tasa de defensa y,
+	// con las cinco piezas +10 o más, de +5% a +30% de defensa según la menor.
+	{
+		PMSG_ARMOR_SET_BONUS_SEND pMsg;
+
+		pMsg.header.set(0xF3, 0xD5, sizeof(pMsg));
+
+		pMsg.defenseRate = 0;
+
+		pMsg.defense = 0;
+
+		pMsg.level = 0;
+
+		pMsg.excellent = 0;
+
+		if (lpObj->ArmorSetBonus != 0)
+		{
+			pMsg.defenseRate = 10;
+
+			pMsg.defense = (ArmorSetMinLevel >= 10) ? (BYTE)((ArmorSetMinLevel - 9) * 5) : 0;
+
+			pMsg.level = (BYTE)ArmorSetMinLevel;
+
+			if (ArmorSetExcellent)
+			{
+				pMsg.excellent = 1;
+
+				pMsg.defenseRate += (BYTE)gServerInfo.m_ArmorSetExcellentDefenseRate;
+
+				pMsg.defense += (BYTE)gServerInfo.m_ArmorSetExcellentDefense;
+			}
+		}
+
+		DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
 	}
 
 	lpObj->Resistance[0] = GET_MAX_RESISTANCE(Amulet->m_Resistance[0], Ring1->m_Resistance[0], Ring2->m_Resistance[0]);

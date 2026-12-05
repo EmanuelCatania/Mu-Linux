@@ -46,9 +46,12 @@ void HUD_BeginGridPass(int pass);
 #include "game/item/ChaosMixRates.h"
 #include "assets/text/ClientText.h"
 #include "ui/BuffBar.h"
+#include "game/item/Skins.h"
 
 // Color de las líneas de buffs del panel C (lo que suman mientras duran).
 static constexpr DWORD kBuffBonusColor = 0xFF64E664u;
+// Color de la línea del set completo (F3:D5) del panel C.
+static constexpr DWORD kSetBonusColor = 0xFF64C8FFu;
 #include "game/core/MapManager.h"
 #include "globals.h"
 #include "structs.h"
@@ -1067,11 +1070,33 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
             if (Buffer[0]) Platform::TextConcatSecure(Buffer, sizeof(Buffer), ", ");
             Platform::TextConcatSecure(Buffer, sizeof(Buffer), part);
         }
+        // DESVIACION 0.97.51: lo que suma el set completo puesto (F3:D5), en
+        // dorado y antes de los buffs, en la misma línea.
+        int x = iPosX + 24;
+        int setRate = 0, setDefense = 0;
+        if (Skins::GetSetBonus(setRate, setDefense)) {
+            char set[96];
+            Platform::TextFormatSecure(set, gClientText.Get(ClientTextId::ArmorSetBonusRate), setRate);
+            if (setDefense) {
+                char part[48];
+                Platform::TextFormatSecure(part, gClientText.Get(ClientTextId::ArmorSetBonusDefense), setDefense);
+                Platform::TextConcatSecure(set, sizeof(set), ", ");
+                Platform::TextConcatSecure(set, sizeof(set), part);
+            }
+            if (Buffer[0]) Platform::TextConcatSecure(set, sizeof(set), ";");
+            SIZE size{};
+            gFont.MeasureText(gFont.GetTextDC(), set, (int)strlen(set), &size);
+            const float rate = gWindow.GetScreenRateX();
+            const int width = (rate > 0.0f) ? (int)((float)size.cx / rate) : size.cx;
+            m_dwTextColor = kSetBonusColor;
+            RenderText(x, iPosY + 228, set, width * (int)gWindow.GetWidth() / 0x280, 0, 0);
+            x += width + 4;
+        }
         if (Buffer[0]) {
             m_dwTextColor = kBuffBonusColor;
-            RenderText(iPosX + 24, iPosY + 228, Buffer, 130 * (int)gWindow.GetWidth() / 0x280, 0, 0);
-            m_dwTextColor = 0xFFFFFFFFu;
+            RenderText(x, iPosY + 228, Buffer, (iPosX + 154 - x) * (int)gWindow.GetWidth() / 0x280, 0, 0);
         }
+        m_dwTextColor = 0xFFFFFFFFu;
     }
 
     // ── Vitality row + HP ───────────────────────────────────────────────────

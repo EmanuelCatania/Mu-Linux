@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/item/Skins.h"
 #include "render/GmSign.h"
 #include "game/entity/EntityView.h"
 #include "ui/HealthBar.h"
@@ -91,6 +92,8 @@ void Recv_ChangePlayer(const BYTE* Msg, int Size)
         return;
     }
     BYTE* c = (BYTE*)(uintptr_t)CharactersClient + (size_t)idx * CHARACTER_STRIDE;
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(c);
 
     const bool  empty  = (Msg[5] == 0xFF);
     const int   type   = ConvertItemType((BYTE*)Msg + 5);   // 0x0047B110

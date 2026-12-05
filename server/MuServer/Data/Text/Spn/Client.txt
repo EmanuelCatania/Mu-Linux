@@ -196,4 +196,44 @@
 104	"Sin recetas"
 //ChaosGuideUndye
 105	"Poné el item teñido solo en el chaos box"
+//ArmorSetBonusRate
+106	"Set: tasa def. +%d%%"
+//ArmorSetBonusDefense
+107	"def. +%d%%"
+//Skins
+108	"Skins"
+//SkinUnlockedSet
+109	"Desbloqueaste el set %s +%d en skins"
+//SkinUnlockedGlow
+110	"Desbloqueaste el color %s del set %s en skins"
+//SkinUnlocked
+111	"Desbloqueaste la skin %s"
+//SkinCodeOk
+112	"Código canjeado"
+//SkinCodeInvalid
+113	"Ese código no existe"
+//SkinCodeUsed
+114	"Ya canjeaste ese código"
+//SkinCodeNotReady
+115	"Probá de nuevo en un momento"
+//SkinNone
+116	"Ninguna"
+//SkinSets
+117	"Sets"
+//SkinWings
+118	"Alas"
+//SkinRedeem
+119	"Canjear"
+//SkinCodeHint
+120	"Código de skin:"
+//SkinGlowNone
+121	"Sin color"
+//SkinPets
+122	"Pets"
+//SkinWeapons
+123	"Armas"
+//SkinExcellent
+124	"Excelente"
+//SkinNormal
+125	"Normal"
 end

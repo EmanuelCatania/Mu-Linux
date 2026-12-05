@@ -194,6 +194,7 @@ set(MU_SOURCES
     src/ui/ChatListBox.cpp
     src/ui/ChaosStation.cpp
     src/ui/ChaosGuide.cpp
+    src/ui/SkinWindow.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp
@@ -273,6 +274,7 @@ set(MU_SOURCES
     src/game/entity/Entity_LegacyPoolCleanup.cpp
     src/game/item/Item_LegacyGridInsert.cpp
     src/game/item/ItemGlow.cpp
+    src/game/item/Skins.cpp
     src/game/item/Item_TypeLegacy.cpp
     src/game/entity/Entity_LegacyTeleport.cpp
     src/game/combat/Skills_WarriorLegacy.cpp
@@ -560,8 +562,10 @@ set(MU_HEADERS
     src/game/item/ChaosMixRates.h
     src/ui/ChaosStation.h
     src/ui/ChaosGuide.h
+    src/ui/SkinWindow.h
     src/game/item/ItemServerInfo.h
     src/game/item/ItemGlow.h
+    src/game/item/Skins.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h
     src/game/combat/Combat.h
