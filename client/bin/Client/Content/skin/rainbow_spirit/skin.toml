@@ -1,0 +1,8 @@
+# Alas de skin: las Wings of Spirit con la textura arcoíris (de GM-SIGN,
+# convertidas con tools/skin/glb2bmd.py).  Reemplazan el modelo de las alas
+# puestas; sólo para la elfa (Data/Skins/Skins.toml del server).
+kind = "wings"
+name = "Rainbow Spirit Wings"
+name_spn = "Alas del Espíritu Arcoíris"
+name_por = "Asas do Espírito Arco-íris"
+model = "Wing04"

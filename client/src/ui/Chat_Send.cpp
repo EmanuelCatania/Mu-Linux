@@ -7,6 +7,7 @@
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "game/item/Skins.h"
 
 // SendChat @ 0x004C1B90
 // Sends a chat message packet to server.
@@ -41,6 +42,9 @@ void __cdecl SendChat(char* Text) {
 
     // Comando temporal de pruebas de animaciones propias (no va al server).
     if (Chat_TryFortniteCommand(Text)) return;
+
+    // 0.97.51: /skin <código> canjea un código de skins (no va al chat).
+    if (Skins::TryChatCommand(Text)) return;
 
     // Duplicate check: compare with last-sent text
     if ((int)ChatTime > 0 && strcmp(DAT_05826adc, Text) == 0) return;

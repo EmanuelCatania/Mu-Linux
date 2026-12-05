@@ -3,6 +3,7 @@
 // IDA: WndProc (0x004149D0), segunda pasada del dispatch (mouse/IME) y WM_CHAR.
 
 #include "stdafx.h"
+#include "ui/SkinWindow.h"
 #include "ui/EmoteMenu.h"
 #include "platform/IInput.h"
 #include "net/NetText.h"
@@ -171,6 +172,8 @@ void Input_OnEvent(const Platform::InputEvent& event)
     //   byte_55CA038 (Enter)  → DAT_055ca038   (lo lee el disparador de login de Game_SceneUpdate)
     case Platform::InputEventType::Text:          // 0x102
     {
+        // DESVIACION 0.97.51: el campo del código de la ventana de skins.
+        if (SkinWindow::OnChar((int)event.character)) break;
         // Diagnóstico: confirma que WM_CHAR está llegando a la ventana y loguea
         // el estado de los flags del subsistema de input, para poder distinguir
         // "la tecla se perdió" de "la tecla se ignoró".

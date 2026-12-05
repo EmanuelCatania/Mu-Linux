@@ -12,6 +12,7 @@
 // Manejan el scroll del panel de char-select / lista de clases y la elección de slot.
 
 #include "stdafx.h"
+#include "game/item/Skins.h"
 #include "render/Gfx.h"
 #include "assets/model/ModelTypes.h"
 #include "game/core/RenderFxSnapshots.h"
@@ -417,6 +418,9 @@ void Characters_FreeAllBMDBuffers()
 void __cdecl Character_UpdateEquipSlotAnimations(CHARACTER* param_1)
 {
     if (AsCharacter(param_1)->Object.Type != 0x186) return;
+    // 0.97.51: SetCharacterScale rehace la cabeza (BodyPart[0]) con el casco
+    // real; con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(param_1);
 
     BYTE v1 = AsCharacter(param_1)->Object.CurrentAction;
     bool v2 = true;
@@ -1842,6 +1846,8 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
     // 916 (0x394) = entity stride. Slot at DAT_07abf5d0 + 916*Key.
     intptr_t c = CharactersClient + CHARACTER_STRIDE * Key;
     if (*(WORD *)&AsCharacter(c)->Object.Type != 390) return;
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope((void*)(uintptr_t)c);
     // 0.97.20: el CharSet sólo lleva vanilla; el único agregado que viaja es
     // el ala custom (más abajo).
     gContentCatalog.ClearEntityParts((const void*)(uintptr_t)c);

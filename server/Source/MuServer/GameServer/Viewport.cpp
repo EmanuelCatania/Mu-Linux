@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Viewport.h"
+#include "SkinSystem.h"
 #include "GameMaster.h"
 #include "EffectManager.h"
 #include "Guild.h"
@@ -736,6 +737,8 @@ void CViewport::GCViewportPlayerSend(int aIndex)
 			if (gObjIsChangeSkin(lpObj->VpPlayer[n].index) == 0)
 			{
 				gItemManager.GCGlowViewportSend(lpObj->VpPlayer[n].index, aIndex, false);
+
+				gSkinSystem.GCSkinViewportSend(lpObj->VpPlayer[n].index, aIndex, true);
 			}
 		}
 	}
@@ -1338,6 +1341,8 @@ void CViewport::GCViewportSimplePlayerSend(LPOBJ lpObj)
 	MsgSendV2(lpObj, send, size);
 
 	gItemManager.GCGlowViewportSend(lpObj->Index, -1, false);
+
+	gSkinSystem.GCSkinViewportSend(lpObj->Index, -1, true);
 }
 
 void CViewport::GCViewportSimpleMonsterSend(LPOBJ lpObj)

@@ -2,6 +2,7 @@
 #include "ContentCatalog.h"
 #include "CustomPet.h"
 #include "ServerInfo.h"
+#include "SkinSystem.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
 #include "BonusManager.h"
@@ -369,6 +370,9 @@ void CServerInfo::ReadItemInfo()
 
 	// Las recetas del Chaos se revisan contra los items que acaban de cargarse.
 	gChaosBox.LoadRecipes(gPath.GetFullPath(""));
+
+	// Skins (0.97.51): Data/Skins/Skins.toml.
+	gSkinSystem.Load(gPath.GetFullPath(""));
 
 	// El apilado y los precios viajan en el catálogo (F3:F8 y F3:F9).
 	gContentCatalog.Invalidate();
@@ -1628,6 +1632,10 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 	this->m_PersonalCodeCheck = GetPrivateProfileInt(section, "PersonalCodeCheck", 0, path);
 
 	this->m_MonsterLifeRate = GetPrivateProfileInt(section, "MonsterLifeRate", 0, path);
+
+	this->m_ArmorSetExcellentDefense = GetPrivateProfileInt(section, "ArmorSetExcellentDefense", 0, path);
+
+	this->m_ArmorSetExcellentDefenseRate = GetPrivateProfileInt(section, "ArmorSetExcellentDefenseRate", 0, path);
 
 	this->m_MonsterHealthBarSwitch = GetPrivateProfileInt(section, "MonsterHealthBarSwitch", 0, path);
 

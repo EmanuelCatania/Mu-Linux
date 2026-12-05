@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
 #include "assets/model/Model_CustomAnim.h"
 #include "ui/ChatListBox.h"
@@ -511,6 +512,8 @@ void Hero_ApplyCatalogEquipment(CHARACTER* character)
 {
     BYTE* c = reinterpret_cast<BYTE*>(character);
     if (!CharacterMachine || *(short*)(c + 2) != 390) return;
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(character);
     const BYTE* v7 = static_cast<const BYTE*>(CharacterMachine) + 536;
     static const int kWearOff[9] = { 136, 204, 272, 340, 408, 0, 68, 476, 544 };
     for (int part = 0; part < 9; ++part)
@@ -542,6 +545,8 @@ void Hero_ApplyCatalogEquipment(CHARACTER* character)
 void __cdecl SetCharacterClass(CHARACTER* character) {
     BYTE* c = reinterpret_cast<BYTE*>(character);
     if (AsCharacter(c)->Object.Type != 390) return;   // 390 = 0x186 = local player
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(character);
 
     char* cd = (char*)CharacterMachine;
     BYTE* v7 = reinterpret_cast<BYTE*>(cd) + 536;   // matches IDA: CharacterMachine + 536

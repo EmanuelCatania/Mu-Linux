@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "game/item/ItemGlow.h"
+#include "game/item/Skins.h"
 #include "app/config/UserSettings.h"
 #include "game/entity/EntityTypes.h"
 #include "globals.h"
@@ -76,6 +77,14 @@ const char* GetTooltip(int glow)
     return line;
 }
 
+const char* ColorName(int glow)
+{
+    if (Sanitize(glow) == kNone) return "";
+    int lang = gUserSettings.GetLanguage();
+    if (lang < USER_LANG_ENGLISH || lang >= MAX_USER_LANGUAGE) lang = USER_LANG_ENGLISH;
+    return kNames[lang][glow - 1];
+}
+
 int Current()
 {
     return s_Current;
@@ -89,6 +98,8 @@ void ReceiveViewport(const unsigned char* msg, int size)
     const int index = FindCharacterIndex(key);
     if (index < 0 || index >= 400) return;
     CHARACTER* c = AsCharacter((char*)(uintptr_t)CharactersClient + (size_t)index * CHARACTER_STRIDE);
+    // 0.97.51: con skin, el color va a las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(c);
     const unsigned char* glow = msg + 6;
     c->Weapon[0].Glow = Sanitize(glow[0]);
     c->Weapon[1].Glow = Sanitize(glow[1]);

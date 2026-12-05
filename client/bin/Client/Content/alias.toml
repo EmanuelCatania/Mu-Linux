@@ -49,6 +49,9 @@
 # Sprites de efectos (los modelos de Data/Skill van por entidad en effect/model).
 "Effect" = "effect/sprite"
 
+# 0.97.51: skins (Content/skin/<clave>/skin.toml).
+"Skin" = "skin"
+
 # Data/Local repartido. Font/ y Macro.txt quedan en Data (lo
 # mínimo para arrancar).
 #

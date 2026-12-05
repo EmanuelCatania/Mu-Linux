@@ -25,6 +25,8 @@ bool GetColor(int glow, float rgb[3]);
 
 // La línea del tooltip ("Brillo: Rojo") en el idioma del jugador; "" sin teñir.
 const char* GetTooltip(int glow);
+// El nombre del color ("Rojo") en el idioma del jugador; "" sin teñir.
+const char* ColorName(int glow);
 
 // El color que usa PartObjectColor mientras se dibuja una pieza o un item.
 // Lo pone quien sabe de qué item se trata (la pieza del personaje, el item del
