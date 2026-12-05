@@ -12,6 +12,7 @@
 #include "game/item/ItemDefines.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include <string>
+#include <vector>
 
 struct CatalogItemPose
 {
@@ -130,6 +131,11 @@ public:
     // 7 alas, 8 helper.
     void SetEntityPart(const void* c, int part, int itemType);
     void ClearEntityParts(const void* c);
+    // Lo mismo, crudo: el modelo lógico y el propio de una pieza (-1 = sin
+    // modelo propio).  Lo usan las skins para cambiar el modelo que se
+    // dibuja y después devolver el de la pieza puesta.
+    void GetEntityPartModels(const void* c, int part, short& logic, short& own) const;
+    void SetEntityPartModels(const void* c, int part, short logic, short own);
     // Modelo a dibujar para una pieza cuyo modelo lógico es `model`.
     int  EntityDrawModel(const void* c, int model) const;
     // Modelo propio del helper puesto (pet o montura), o -1.
@@ -149,6 +155,9 @@ public:
     // modelo (`scale`, la escala del objeto de la grilla).
     void RunGroundEffects(const void* object, int model, void* modelPtr) const;
     void RunInventoryEffects(int model, void* modelPtr, float scale) const;
+    // Efectos de un modelo que no es un item (los skins de Content/skin): se
+    // disparan igual que los del item, buscados por el modelo dibujado.
+    void SetModelEffects(int model, const std::vector<Proto::CATALOG_EFFECT>& effects);
 
     // Wear slot (0..11) de un agregado sin comportamiento vanilla (columna
     // Slot de Item.txt), o -1.
@@ -192,6 +201,8 @@ public:
     // Modelo propio del cliente (no del catálogo) en un slot dinámico; una vez por
     // ruta.  -1 si no se pudo cargar.
     int LoadClientModel(const char* folder, const char* name) { return LoadModel(folder, name, -1); }
+    // Una textura suelta del cliente (ventanas propias); una vez por ruta.
+    int LoadClientTexture(const char* path) { return LoadTexture(path); }
 
 private:
     void Publish();
