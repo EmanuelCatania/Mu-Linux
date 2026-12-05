@@ -41,6 +41,7 @@
 void HUD_BeginGridPass(int pass);
 #include <algorithm>
 #include "platform/Text.h"
+#include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/HeroVitals.h"
 #include "game/item/ChaosMixRates.h"
@@ -1648,7 +1649,7 @@ bool WarehouseNumber_Click()
     const bool left = InWarehouseArrow(kWareArrowLeft);
     if (!left && !InWarehouseArrow(kWareArrowRight)) return false;
     if (pPickedItemKey || ErrorMessage) return true;
-    const DWORD now = GetTickCount();
+    const DWORD now = Platform::GetTimer().Ticks();
     if (now - s_WarehouseSwitchTime < 1000) return true;   // el server tampoco deja más seguido
     s_WarehouseSwitchTime = now;
     const int number = (s_WarehouseNumber + (left ? s_WarehouseCount - 1 : 1)) % s_WarehouseCount;
