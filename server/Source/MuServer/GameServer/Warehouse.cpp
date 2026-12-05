@@ -2,6 +2,7 @@
 #include "Warehouse.h"
 #include "DSProtocol.h"
 #include "GameMain.h"
+#include "Log.h"
 #include "NpcTalk.h"
 #include "PacketTrace.h"
 #include "ServerInfo.h"
@@ -276,6 +277,93 @@ void CWarehouse::CGWarehousePasswordRecv(PMSG_WAREHOUSE_PASSWORD_RECV* lpMsg, in
 	}
 }
 
+int CWarehouse::GetWarehouseCount(LPOBJ lpObj)
+{
+	if (lpObj->AccountLevel < 0 || lpObj->AccountLevel >= MAX_ACCOUNT_LEVEL)
+	{
+		return 1;
+	}
+
+	int count = gServerInfo.m_CommandWareNumber[lpObj->AccountLevel];
+
+	return (count < 1) ? 1 : ((count > 255) ? 255 : count);
+}
+
+// Con el baúl abierto, pasar a otro: lo mismo que cerrarlo, "/ware N" y
+// volver a abrirlo, sin pasar por el NPC.  Se guarda el baúl de ahora y se
+// pide el otro al DataServer, que contesta en orden (DGWarehouseItemRecv o
+// DGWarehouseFreeRecv) y lo abre de nuevo.
+void CWarehouse::CGWarehouseNumberRecv(PMSG_WAREHOUSE_NUMBER_RECV* lpMsg, int aIndex)
+{
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Interface.use == 0 || lpObj->Interface.type != INTERFACE_WAREHOUSE || lpObj->Interface.state == 0 || lpObj->LoadWarehouse == 0)
+	{
+		return;
+	}
+
+	if (lpMsg->number >= this->GetWarehouseCount(lpObj) || lpMsg->number == lpObj->WarehouseNumber)
+	{
+		return;
+	}
+
+	// Cada cambio guarda y carga un baúl entero en el DataServer.
+	if ((GetTickCount() - lpObj->WarehouseSwitchTime) < 1000)
+	{
+		return;
+	}
+
+	lpObj->WarehouseSwitchTime = GetTickCount();
+
+	GDInventoryItemSaveSend(aIndex);
+
+	this->GDWarehouseItemSaveSend(aIndex);
+
+	memset(lpObj->WarehouseMap, 0xFF, WAREHOUSE_SIZE);
+
+	for (int n = 0; n < WAREHOUSE_SIZE; n++)
+	{
+		lpObj->Warehouse[n].Clear();
+	}
+
+	lpObj->WarehouseMoney = 0;
+
+	lpObj->WarehouseNumber = lpMsg->number;
+
+	// Sigue en la interfaz del baúl, cargando: así lo aceptan las respuestas
+	// del DataServer y nada mueve items mientras tanto.
+	lpObj->Interface.state = 0;
+
+	lpObj->LoadWarehouse = 0;
+
+	this->GDWarehouseItemSend(aIndex, lpObj->Account);
+
+	gLog.Output(LOG_COMMAND, "[WarehouseSwitch][%s][%s] - (Number: %d)", lpObj->Account, lpObj->Name, lpObj->WarehouseNumber);
+}
+
+void CWarehouse::GCWarehouseNumberSend(int aIndex)
+{
+	if (OBJECT_RANGE(aIndex) == 0)
+	{
+		return;
+	}
+
+	PMSG_WAREHOUSE_NUMBER_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0xDD, sizeof(pMsg));
+
+	pMsg.number = (BYTE)gObj[aIndex].WarehouseNumber;
+
+	pMsg.count = (BYTE)this->GetWarehouseCount(&gObj[aIndex]);
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
 void CWarehouse::GCWarehouseListSend(LPOBJ lpObj)
 {
 	BYTE send[4096];
@@ -418,6 +506,8 @@ void CWarehouse::DGWarehouseItemRecv(SDHP_WAREHOUSE_ITEM_RECV* lpMsg)
 
 	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
 
+	gWarehouse.GCWarehouseNumberSend(lpObj->Index);
+
 	gWarehouse.GCWarehouseListSend(lpObj);
 
 	gWarehouse.GCWarehouseStateSend(lpObj->Index, ((lpObj->WarehousePW > 0) ? ((lpObj->WarehouseLock == 0) ? 12 : 1) : 0));
@@ -471,7 +561,11 @@ void CWarehouse::DGWarehouseFreeRecv(SDHP_WAREHOUSE_FREE_RECV* lpMsg)
 
 	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
 
-	gWarehouse.GCWarehouseMoneySend(lpObj->Index, 1, lpObj->Money, lpObj->WarehouseMoney);
+	gWarehouse.GCWarehouseNumberSend(lpObj->Index);
+
+	// La lista vacía (y el zen): al pasar desde otro baúl, el cliente tiene
+	// que soltar los items del anterior.
+	gWarehouse.GCWarehouseListSend(lpObj);
 
 	lpObj->Interface.use = 1;
 
