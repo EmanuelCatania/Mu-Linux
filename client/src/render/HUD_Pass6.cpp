@@ -1603,6 +1603,93 @@ void WarehouseTax_Reset()
     s_WarehouseTax = -1;
 }
 
+// DESVIACION 0.97.51: los baúles del comando /ware (C1:F3:DD).  El server
+// dice cuál está abierto y cuántos tiene la cuenta; con más de uno el título
+// lleva el número y dos flechas a los lados para pasar de uno a otro.
+static int s_WarehouseNumber = 0;
+static int s_WarehouseCount = 1;
+static DWORD s_WarehouseSwitchTime = 0;
+
+void WarehouseNumber_Receive(const BYTE* msg, int size)
+{
+    if (size < 6) return;   // C1:F3:DD + número + cantidad
+    s_WarehouseCount = msg[5] < 1 ? 1 : msg[5];
+    s_WarehouseNumber = msg[4] < s_WarehouseCount ? msg[4] : 0;
+}
+
+void WarehouseNumber_Reset()
+{
+    s_WarehouseNumber = 0;
+    s_WarehouseCount = 1;
+}
+
+// Las flechas: a los lados del título, en la barra de arriba del panel.
+static constexpr int kWareArrowY = 9, kWareArrowW = 20, kWareArrowH = 18;
+static constexpr int kWareArrowLeft = 15, kWareArrowRight = 155;
+
+static bool WarehouseArrowsShown()
+{
+    return WarehouseOpened && s_WarehouseCount > 1;
+}
+
+static bool InWarehouseArrow(int left)
+{
+    const int x = (int)dword_7EAA0C8 + left, y = (int)dword_7EAA0CC + kWareArrowY;
+    const int mx = (int)MouseX, my = (int)MouseY;
+    return mx >= x && mx < x + kWareArrowW && my >= y && my < y + kWareArrowH;
+}
+
+// Click en una flecha: pide el baúl anterior o el siguiente.  No con un item
+// en el cursor ni con un cartel abierto (el monto de zen, el candado).  true
+// si el click era de una flecha.
+bool WarehouseNumber_Click()
+{
+    if (!WarehouseArrowsShown()) return false;
+    const bool left = InWarehouseArrow(kWareArrowLeft);
+    if (!left && !InWarehouseArrow(kWareArrowRight)) return false;
+    if (pPickedItemKey || ErrorMessage) return true;
+    const DWORD now = GetTickCount();
+    if (now - s_WarehouseSwitchTime < 1000) return true;   // el server tampoco deja más seguido
+    s_WarehouseSwitchTime = now;
+    const int number = (s_WarehouseNumber + (left ? s_WarehouseCount - 1 : 1)) % s_WarehouseCount;
+    BYTE pkt[5] = { 0xC1, 5, 0xF3, 0xDD, (BYTE)number };
+    gNetwork.SendC1(pkt, sizeof(pkt));
+    PlayBuffer(25, 0, 0);
+    return true;
+}
+
+// Triángulo relleno en coordenadas de pantalla 640x480 (mismo cambio de
+// espacio que GL_DrawRect).  dir = -1 apunta a la izquierda, 1 a la derecha.
+static void DrawWarehouseArrow(float cx, float cy, float halfW, float halfH, int dir)
+{
+    const float H = (float)gWindow.GetHeight();
+    auto gx = [](float v) { return (float)Screen_ToGLX(v); };
+    auto gy = [H](float v) { return H - (float)Screen_ToGLY(v); };
+    BufferedDraw::Begin(BufferedDraw::Primitive::Triangles);
+    BufferedDraw::Vertex2f(gx(cx + dir * halfW), gy(cy));
+    BufferedDraw::Vertex2f(gx(cx - dir * halfW), gy(cy - halfH));
+    BufferedDraw::Vertex2f(gx(cx - dir * halfW), gy(cy + halfH));
+    BufferedDraw::End();
+}
+
+static void RenderWarehouseArrows()
+{
+    if (!WarehouseArrowsShown()) return;
+    GL_SetAlphaTest('\0');   // sin textura: triángulos de color plano
+    for (int left : { kWareArrowLeft, kWareArrowRight }) {
+        const int dir = left == kWareArrowLeft ? -1 : 1;
+        const float cx = (float)(dword_7EAA0C8 + left) + kWareArrowW * 0.5f;
+        const float cy = (float)(dword_7EAA0CC + kWareArrowY) + kWareArrowH * 0.5f;
+        BufferedDraw::Color4f(0.0f, 0.0f, 0.0f, 1.0f);   // borde
+        DrawWarehouseArrow(cx, cy, 6.0f, 7.0f, dir);
+        if (InWarehouseArrow(left)) BufferedDraw::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        else                        BufferedDraw::Color4f(1.0f, 0.8f, 0.25f, 1.0f);
+        DrawWarehouseArrow(cx, cy, 4.5f, 5.5f, dir);
+    }
+    BufferedDraw::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+    EnableAlphaTest(true);
+}
+
 extern "C" void __cdecl RenderChaosMix(void)
 {
     if (!ChaosMixOpened) return;
@@ -1766,10 +1853,14 @@ extern "C" void __cdecl RenderWarehouse(void)
     const int lock = (DAT_00559f5f != 0) ? 1 : 0;
     if (lock) BufferedDraw::Color3f(1.0f, 1.0f, 0.0f);
     CHAR Title[128];
-    Platform::TextFormat(Title, "%s (%s)", GlobalText[234], GlobalText[240 + lock]);
+    if (s_WarehouseCount > 1)   // DESVIACION 0.97.51: cuál de los baúles de /ware
+        Platform::TextFormat(Title, "%s %d (%s)", GlobalText[234], s_WarehouseNumber + 1, GlobalText[240 + lock]);
+    else
+        Platform::TextFormat(Title, "%s (%s)", GlobalText[234], GlobalText[240 + lock]);
     RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12,
                Title, 120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
     BufferedDraw::Color3f(1.0f, 1.0f, 1.0f);
+    RenderWarehouseArrows();
 
     // ── Barra del zen guardado (bitmap 271 = 0x10F) ──────────────────────────
     float x = (float)((double)dword_7EAA0C8 + 50.0);
