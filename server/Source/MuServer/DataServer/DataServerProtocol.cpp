@@ -11,6 +11,7 @@
 #include "SocketManager.h"
 #include "Util.h"
 #include "Warehouse.h"
+#include "Skin.h"
 
 void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 {
@@ -263,6 +264,43 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 				case 0x01:
 				{
 					GDRankingDevilSquareSaveRecv((SDHP_RANKING_SAVE_RECV*)lpMsg);
+
+					break;
+				}
+			}
+
+			break;
+		}
+
+		case 0x08:
+		{
+			// Skins (0.97.51): Skin.cpp.
+			switch (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]))
+			{
+				case 0x00:
+				{
+					gSkin.GDSkinGetRecv((SDHP_SKIN_GET_SEND*)lpMsg, index);
+
+					break;
+				}
+
+				case 0x01:
+				{
+					gSkin.GDSkinUnlockSaveRecv((SDHP_SKIN_UNLOCK_SAVE_SEND*)lpMsg);
+
+					break;
+				}
+
+				case 0x02:
+				{
+					gSkin.GDSkinSelectSaveRecv((SDHP_SKIN_SELECT_SAVE_SEND*)lpMsg);
+
+					break;
+				}
+
+				case 0x03:
+				{
+					gSkin.GDSkinCodeSaveRecv((SDHP_SKIN_CODE_SAVE_SEND*)lpMsg);
 
 					break;
 				}

@@ -4,6 +4,7 @@
 #include "AllowableIpList.h"
 #include "BadSyntax.h"
 #include "GuildManager.h"
+#include "Skin.h"
 #include "MiniDump.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
@@ -93,6 +94,9 @@ int main()
 			// primero, un cliente que conecta en ese instante consulta datos de
 			// gremio que todavia no se cargaron.
 			gGuildManager.Init();
+
+			// Skins (0.97.51): sus tablas, si la base todavía no las tiene.
+			gSkin.CreateTables();
 
 			if (gSocketManager.Start(DS_TCP_Port) == false)
 			{

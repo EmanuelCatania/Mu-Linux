@@ -30,6 +30,7 @@
 #include "Quest.h"
 #include "SecureLink.h"
 #include "ServerInfo.h"
+#include "SkinSystem.h"
 #include "SkillManager.h"
 #include "Trade.h"
 #include "ContentCatalog.h"
@@ -592,6 +593,27 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 				case 0xEB:
 				{
 					gItemManager.CGItemInfoQueryRecv((PMSG_ITEM_INFO_QUERY_RECV*)lpMsg, size, aIndex);
+
+					break;
+				}
+
+				// Skins (0.97.51): elegir una y canjear un código.
+				case 0xD8:
+				{
+					if (size >= (int)sizeof(PMSG_SKIN_SELECT_RECV))
+					{
+						gSkinSystem.CGSkinSelectRecv((PMSG_SKIN_SELECT_RECV*)lpMsg, aIndex);
+					}
+
+					break;
+				}
+
+				case 0xD7:
+				{
+					if (size >= (int)sizeof(PMSG_SKIN_CODE_RECV))
+					{
+						gSkinSystem.CGSkinCodeRecv((PMSG_SKIN_CODE_RECV*)lpMsg, aIndex);
+					}
 
 					break;
 				}

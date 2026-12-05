@@ -84,6 +84,15 @@ DisconnectOnlineAccount=0
 PersonalCodeCheck=0
 
 ;==================================================
+; Armor Set Bonus
+;==================================================
+; A full set (the five pieces of the same set; the MG has no helm) adds 10% of
+; defense rate, and with every piece +10 or higher, 5% to 30% of defense.
+; Extra percent when the five pieces are excellent (0 = none, as in 0.97k)
+ArmorSetExcellentDefense=10
+ArmorSetExcellentDefenseRate=5
+
+;==================================================
 ; Monster Settings
 ;==================================================
 ; Rate of life of all Monsters
