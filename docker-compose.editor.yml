@@ -30,13 +30,6 @@ services:
       EDITOR_API_URL: ${EDITOR_API_URL}
       EDITOR_MAX_SNAPSHOTS: ${EDITOR_MAX_SNAPSHOTS}
 
-  mu-server:
-    volumes:
-      - mu_data:/opt/mu/Data:rw
-      - mu_gameserver_data:/opt/mu/GameServer/Data:rw
-      # Logs y traza de paquetes (mu-trace): sobreviven a recrear el contenedor.
-      - mu_gameserver_log:/opt/mu/GameServer/LOG:rw
-
 networks:
   proxy_net:
     external: true

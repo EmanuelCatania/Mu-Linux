@@ -621,6 +621,7 @@ On ARM with 1 GB RAM or less, enable 2 GB swap before the first build. `uname -m
 - Server: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
 - Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` and `ACQUISITION_TRACKING` stay `0`: country flags and registration source stay off until configured. `GEOIP_ENABLED` needs the optional `geoip-lite` package (`INSTALL_GEOIP=1` when building the image). `GEOIP_HIDDEN_COUNTRIES` is an empty list of ISO codes. `RANKINGS_RESETS_FIRST=1` sorts the level and class lists by resets before level. `WEB_RATE_LIMIT_PER_MINUTE` (600 by default) caps requests per minute per IP; behind a proxy it needs `TRUST_PROXY=1`, or every visitor shares the proxy's IP.
 - Test data: `SEED_TEST_DATA`; editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
+- Web version: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (see "Web version (/jugar)").
 
 After changing MySQL credentials, recreate the volume:
 
@@ -636,6 +637,24 @@ The optional editor uses `mu-server` internal volumes:
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.editor.yml up -d --build
 ```
+
+Every `docker compose` command must use the same files: one that brings up `mu-web` without `docker-compose.editor.yml` recreates it without the editor, and the panel shows "Editor disabled". To avoid repeating the `-f` flags, put them in `.env` (on Windows the separator is `;`):
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.editor.yml
+```
+
+With the published images, `docker-compose.images.yml` already includes the editor and the web version: `COMPOSE_FILE=docker-compose.images.yml`.
+
+### Web version (/jugar)
+
+1. Generate a key with `openssl rand -hex 24` and put it in `MU_WEB_GATEWAY_KEY` in `.env`. The same key is used by `mu-server` and `mu-web`; with fewer than 16 characters the server does not open the bridge and the web version cannot connect.
+2. Build the `/jugar` folder on the host with `client/tools/web/stage-site.py <web build> <client folder> web-client`. `MU_WEB_CLIENT_PATH` changes the folder (`./web-client` by default).
+3. Recreate both services with your usual files: `docker compose up -d mu-server mu-web`.
+
+The folder is mounted from the host, so it survives recreating the container. Do not copy it inside with `docker cp`: it is lost the next time `mu-web` is recreated, for example when enabling the editor.
+
+The server data (`/opt/mu/Data` and `/opt/mu/GameServer/Data`) lives in the `mu_data` and `mu_gameserver_data` volumes, with or without the editor: what you edit still applies with the editor off. The volumes are filled from the image when created and are not updated afterwards; when moving to another version, copy the new `Data` files by hand, as with the published images. Up to 0.97.50, when building from source, the server used those volumes only with the editor on and took the image data without it: if enabling the editor brings old data (from an earlier install in the same folder), check its date with `docker volume inspect <project>_mu_data --format '{{.CreatedAt}}'` and update it first.
 
 It keeps per-file backups and snapshots of `server/MuServer/Data` and `server/MuServer/GameServer/DATA`. `mu-web` provides registration, login, rankings and news on external port `8085` (internal `8080`). Initial admin is `admin / 123456` and must change password at first login.
 
