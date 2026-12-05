@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <h2><%= t("Skins y códigos") %></h2>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
+      <a class="button-link" href="/admin/server-editor/version-patches"><%= t("Versión y parches") %></a>
+      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+    </div>
+  </div>
+
+  <% if (!editorEnabled) { %>
+    <div class="alert">
+      <%= t("El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con") %>
+      <code>EDITOR_ENABLED=1</code> <%= t("y el compose del editor.") %>
+    </div>
+  <% } else { %>
+    <p class="muted"><%= t("Las skins cambian cómo se ve un personaje, no sus estadísticas. Se guardan en Data/Skins/Skins.toml; los sets del juego se desbloquean solos al completarlos y no van acá.") %></p>
+    <div id="skins-editor"></div>
+  <% } %>
+</section>
+
+<% if (editorEnabled) { %>
+<script src="/js/skins-editor.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>
