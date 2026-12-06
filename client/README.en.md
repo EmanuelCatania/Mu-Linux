@@ -884,6 +884,29 @@ the same numbering, but the server only gets a new tag when it changes. Each
 client Release states which server tag it works with (for example, client
 `0.97.32` works with server `0.97.30`).
 
+### Compiled version (`MU_VERSION`)
+
+The tag says where the project is; `MU_VERSION` says which Webzen version the
+code reproduces. It is defined in `src/app/config/MuVersion.h`, the same file in
+the client and the server (`server/Source/MuServer/Common/`).
+
+```cpp
+#if MU_VERSION >= MU_VERSION_099
+    // what 0.99 adds (Dark Lord)
+#endif
+```
+
+- Always compare with `>=`, so each version inherits everything before it.
+- The scale leaves room for intermediate versions (`9700` is 0.97, `9800`,
+  `9900` is 0.99, `10100` is Season 1...).
+- The whole `0.97.xx` line builds with `MU_VERSION_097`, the only one
+  implemented for now.
+
+Interface code that changes between versions lives in its own folders:
+`src/scenes/v097/` holds the 0.97 intro, loading screen, login, server select and
+character select. What an admin can pick without rebuilding (interface, content)
+is not gated by `MU_VERSION`: it goes as a profile in the data.
+
 ### Branches
 
 ```mermaid
@@ -914,6 +937,8 @@ gitGraph
   `chore/…`) branch off `fase/N` and come back through a PR.
 - A fix on a published version branches off the affected tag, is merged into
   `main` with its new tag and also into the phase in progress.
+- `line/0.97` keeps the 0.97 line once `main` moves on to 0.99: 0.97 fixes
+  branch off it and go back to it, with their own tag.
 
 ---
 
