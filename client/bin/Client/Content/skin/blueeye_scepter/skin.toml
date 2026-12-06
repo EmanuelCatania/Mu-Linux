@@ -1,0 +1,44 @@
+# Arma de skin: Blue Eye Scepter (de GM-SIGN, Weapons Blue Eye S15; los efectos de
+# su CustomEffectStatic.txt, con las texturas de la 0.97).  Reemplaza las armas puestas de la categoría.
+kind = "weapon"
+weapon = "mace"
+name = "Blue Eye Scepter"
+name_spn = "Cetro Ojo Azul"
+name_por = "Cetro Olho Azul"
+model = "Blue_eye_road_secpter"
+
+[[effect]]   # BITMAP_FLARE_BLUE
+bitmap = 1277
+bones = [18, 19, 6, 9, 12, 15]
+color = [1.0, 1.0, 1.0]
+scale = 0.2
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [6, 9, 12, 15]
+color = [0.0, 0.0784, 0.1392]
+scale = 0.3375
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [6, 9, 12, 15]
+color = [0.0, 0.0784, 0.1392]
+scale = 0.675
+
+[[effect]]   # BITMAP_FLARE_BLUE
+bitmap = 1277
+bones = [18, 19]
+color = [0.68, 0.1, 0.45]
+scale = 0.45
+
+[[effect]]   # BITMAP_FLARE
+bitmap = 1249
+bones = [20]
+color = [0.18, 0.1, 0.95]
+scale = 0.8
+
+[[effect]]   # BITMAP_FLARE
+bitmap = 1249
+bones = [5]
+color = [0.18, 0.1, 0.95]
+scale = 4.5

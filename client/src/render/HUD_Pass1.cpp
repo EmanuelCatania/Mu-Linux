@@ -19,6 +19,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/SkinWindow.h"
+#include "ui/ChaosGuide.h"
 #include "game/entity/EntityName.h"
 #include "ui/ChatTypes.h"
 #include "render/Gfx.h"
@@ -478,6 +480,10 @@ void Render_HotbarItems3D_(void)
     // nombre del item ("Scroll of Emperor x 1", que lo dibuja la otra llamada
     // con a3 = 1 desde sub_403320) pero nunca su modelo.
     if (g_csQuest) Quest_RenderRequiredItems((void*)(uintptr_t)g_csQuest, 0, 1, 0);
+    // DESVIACION 0.97.51: los ítems de la guía de recetas del chaos box.
+    ChaosGuide::Render3D();
+    // DESVIACION 0.97.51: el personaje de la ventana de skins.
+    SkinWindow::Render3D();
 
     if (!HUD_IsGoldenArcherPanelRuntime()) {
         FUN_004f5ce0(0, 0, 0, 0);

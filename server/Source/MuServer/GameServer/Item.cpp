@@ -14,6 +14,18 @@ CItem::CItem()
 	this->Clear();
 }
 
+bool ItemGlow_Supports(int index)
+{
+	const int section = GET_ITEM_SECTION(index);
+
+	if (section < 0 || section > 11)
+	{
+		return false;
+	}
+
+	return index != GET_ITEM(4, 7) && index != GET_ITEM(4, 15);
+}
+
 void CItem::Clear()
 {
 	this->m_Serial = 0;
@@ -67,6 +79,8 @@ void CItem::Clear()
 	this->m_QuestItem = 0;
 
 	this->m_OptionsQuant = 0;
+
+	this->m_Glow = 0;
 }
 
 bool CItem::IsItem()

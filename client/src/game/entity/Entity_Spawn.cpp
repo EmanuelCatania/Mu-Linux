@@ -6,6 +6,7 @@
 // hash-table anti-tamper (líneas 1-480 del decompile); acá se escriben directo.
 
 #include "stdafx.h"
+#include "game/item/Skins.h"
 #include "game/core/RenderSnapshots.h"
 #include "game/entity/EntityTypes.h"
 #include "scenes/ObjectRegistry.h"
@@ -25,6 +26,8 @@ void __cdecl CreateCharacterPointer(unsigned char *param_1, int Type,
 
     // 0.97.20: la entidad nueva no hereda los modelos propios del slot.
     gContentCatalog.ClearEntityParts(param_1);
+    // 0.97.51: tampoco las piezas guardadas por una skin.
+    Skins::Clear(param_1);
     // 0.97.40: el nombre completo del slot anterior no se hereda.
     EntityName::Clear(param_1);
 
@@ -219,6 +222,7 @@ void __cdecl CreateCharacterPointer(unsigned char *param_1, int Type,
             c->Weapon[i].Type = (short)0xffff;
             c->Weapon[i].Level = 0;
             c->Weapon[i].Option1 = 0;
+            c->Weapon[i].Glow = 0;
         }
     }
     // BodyPart[0..5]
@@ -227,6 +231,7 @@ void __cdecl CreateCharacterPointer(unsigned char *param_1, int Type,
             c->BodyPart[i].Type = (short)0xffff;
             c->BodyPart[i].Level = 0;
             c->BodyPart[i].Option1 = 0;
+            c->BodyPart[i].Glow = 0;
         }
     }
 

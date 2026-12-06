@@ -45,10 +45,10 @@ set(MU_SOURCES
     src/platform/GLFunctions.cpp
     src/assets/text/Text_Data.cpp
     src/scenes/Scene_Dispatch.cpp
-    src/scenes/Scene_Intro.cpp
-    src/scenes/Scene_Login.cpp
-    src/scenes/Scene_Loading.cpp
-    src/scenes/Scene_CharSelect.cpp
+    src/scenes/v097/Scene_Intro.cpp
+    src/scenes/v097/Scene_Login.cpp
+    src/scenes/v097/Scene_Loading.cpp
+    src/scenes/v097/Scene_CharSelect.cpp
     src/render/GlyphAtlas.cpp
     src/render/BufferedDraw.cpp
     src/render/Skinning.cpp
@@ -187,11 +187,14 @@ set(MU_SOURCES
     src/render/Scene_CharPreview.cpp
     src/scenes/Scene_Resources.cpp
     src/scenes/Scene_MapTick.cpp
-    src/scenes/Scene_ServerSelect_Input.cpp
+    src/scenes/v097/Scene_ServerSelect_Input.cpp
     src/ui/Chat.cpp
     src/ui/Chat_Bubbles.cpp
     src/ui/Chat_CommandParser.cpp
     src/ui/ChatListBox.cpp
+    src/ui/ChaosStation.cpp
+    src/ui/ChaosGuide.cpp
+    src/ui/SkinWindow.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp
@@ -270,6 +273,8 @@ set(MU_SOURCES
     src/render/Entity_AnimationLegacy.cpp
     src/game/entity/Entity_LegacyPoolCleanup.cpp
     src/game/item/Item_LegacyGridInsert.cpp
+    src/game/item/ItemGlow.cpp
+    src/game/item/Skins.cpp
     src/game/item/Item_TypeLegacy.cpp
     src/game/entity/Entity_LegacyTeleport.cpp
     src/game/combat/Skills_WarriorLegacy.cpp
@@ -376,7 +381,7 @@ set(MU_SOURCES
     src/render/Trail_Render.cpp
     src/render/Weather.cpp
     src/render/Weather_Particles.cpp
-    src/scenes/Scene_Login_ServerSelect.cpp
+    src/scenes/v097/Scene_Login_ServerSelect.cpp
     src/audio/Sound.cpp
     src/game/terrain/Terrain.cpp
     src/ui/UI_InGameMenu.cpp
@@ -432,6 +437,7 @@ set(MU_HEADERS
     src/ghidra_compat.h
     src/types.h
     src/app/config/Config.h
+    src/app/config/MuVersion.h
     src/app/config/Release.h
     src/app/config/ServerConfig.h
     src/app/config/OptionTable.h
@@ -555,7 +561,12 @@ set(MU_HEADERS
     src/net/Ping.h
     src/net/ServerCharacterStats.h
     src/game/item/ChaosMixRates.h
+    src/ui/ChaosStation.h
+    src/ui/ChaosGuide.h
+    src/ui/SkinWindow.h
     src/game/item/ItemServerInfo.h
+    src/game/item/ItemGlow.h
+    src/game/item/Skins.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h
     src/game/combat/Combat.h
@@ -599,12 +610,12 @@ set(MU_HEADERS
     src/render/text/TextAtlas.h
     src/render/Texture/Texture.h
     src/scenes/Scene.h
-    src/scenes/Scene_CharSelect.h
+    src/scenes/v097/Scene_CharSelect.h
     src/scenes/Scene_Dispatch.h
-    src/scenes/Scene_Intro.h
-    src/scenes/Scene_Loading.h
-    src/scenes/Scene_Login.h
-    src/scenes/Scene_Login_ServerSelect.h
+    src/scenes/v097/Scene_Intro.h
+    src/scenes/v097/Scene_Loading.h
+    src/scenes/v097/Scene_Login.h
+    src/scenes/v097/Scene_Login_ServerSelect.h
     src/audio/Sound.h
     src/game/terrain/Terrain.h
     src/ui/UI.h

@@ -100,6 +100,16 @@ constexpr int GetItemSection(int index)
                                       : ((index - ITEM_MAX_VANILLA) / ITEM_MAX_EX_PER_SECTION);
 }
 
+// Índice de item de una sección y su sub-índice (vanilla 0..31, agregado
+// 32..511); -1 si no existe.
+constexpr int GetItemIndex(int section, int sub)
+{
+    return (section < 0 || section >= ITEM_MAX_SECTION || sub < 0) ? -1
+         : (sub < ITEM_MAX_TYPE_VANILLA) ? section * ITEM_MAX_TYPE_VANILLA + sub
+         : (sub - ITEM_MAX_TYPE_VANILLA >= ITEM_MAX_EX_PER_SECTION) ? -1
+         : ITEM_MAX_VANILLA + section * ITEM_MAX_EX_PER_SECTION + (sub - ITEM_MAX_TYPE_VANILLA);
+}
+
 constexpr int GetItemSub(int index)
 {
     return (index < ITEM_MAX_VANILLA) ? (index % ITEM_MAX_TYPE_VANILLA)
@@ -130,4 +140,5 @@ inline void ItemWire_FromItem(const BYTE* item68, BYTE* wire)
     wire[3] = item68[60];
     wire[4] = item68[61];   // byColorState, como el formato viejo
     ItemWire_SetType(wire, *(const short*)item68);
+    wire[6] = item68[65];   // ITEM::Glow, el color del Glow Crystal
 }

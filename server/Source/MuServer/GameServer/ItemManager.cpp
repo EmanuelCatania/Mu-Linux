@@ -1813,7 +1813,8 @@ void CItemManager::ItemByteConvert(BYTE* lpMsg, CItem item)
 
 	lpMsg[5] = ((item.m_Index >> 9) & 0x0F) << 4;
 
-	lpMsg[6] = 0;
+	// El color del Glow Crystal.  Un cliente anterior no lee este byte.
+	lpMsg[6] = item.m_Glow;
 }
 
 void CItemManager::DBItemByteConvert(BYTE* lpMsg, CItem* lpItem)
@@ -1852,7 +1853,7 @@ void CItemManager::DBItemByteConvert(BYTE* lpMsg, CItem* lpItem)
 	lpMsg[7] |= ((lpItem->m_AddOption > 3) ? 64 : 0);
 	lpMsg[7] |= lpItem->m_ExceOption;
 
-	lpMsg[8] = 0;
+	lpMsg[8] = lpItem->m_Glow;   // el color del Glow Crystal (antes siempre 0)
 
 	// Nibble alto: bits 9-12 del índice (los lee ConvertItemByte y la lista de
 	// personajes).  Nibble bajo: la sección, como siempre (la lee el editor web).
@@ -1891,6 +1892,10 @@ bool CItemManager::ConvertItemByte(CItem* lpItem, BYTE* lpMsg)
 	lpItem->m_ExceOption = lpMsg[7] & 63;
 
 	lpItem->Convert(lpItem->m_Index, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption);
+
+	// Byte 8: el color del Glow Crystal.  Un valor fuera de la paleta (de una
+	// base que usaba el byte para otra cosa) se descarta.
+	lpItem->m_Glow = (lpMsg[8] <= ITEM_GLOW_MAX && ItemGlow_Supports(lpItem->m_Index)) ? lpMsg[8] : ITEM_GLOW_NONE;
 
 	return 1;
 }
@@ -2813,7 +2818,7 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 	}
 	else
 	{
-		if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpMsg->x, lpMsg->y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex) == 0)
+		if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpMsg->x, lpMsg->y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex, lpItem->m_Glow) == 0)
 		{
 			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -3633,6 +3638,51 @@ void CItemManager::GCItemChangeSend(int aIndex, BYTE slot)
 	pMsg.ItemInfo[1] = slot * 16;
 
 	pMsg.ItemInfo[1] |= (LevelSmallConvert(lpObj->Inventory[slot].m_Level) & 0x0F);
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+
+	// Después del 0x25, para que la pieza nueva tome su color (o pierda el de
+	// la anterior).
+	if (slot < GLOW_VIEWPORT_SLOTS)
+	{
+		this->GCGlowViewportSend(aIndex, -1, true);
+	}
+}
+
+void CItemManager::GCGlowViewportSend(int aIndex, int receiver, bool always)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	PMSG_GLOW_VIEWPORT_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0xDA, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	bool any = false;
+
+	for (int n = 0; n < GLOW_VIEWPORT_SLOTS; n++)
+	{
+		pMsg.glow[n] = lpObj->Inventory[n].IsItem() ? lpObj->Inventory[n].m_Glow : ITEM_GLOW_NONE;
+
+		any = any || pMsg.glow[n] != ITEM_GLOW_NONE;
+	}
+
+	if (!any && !always)
+	{
+		return;
+	}
+
+	if (receiver >= 0)
+	{
+		DataSend(receiver, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
 	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
 }

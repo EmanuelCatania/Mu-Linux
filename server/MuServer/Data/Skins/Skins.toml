@@ -1,0 +1,73 @@
+# Skins: cambian cómo se ve un personaje, no sus estadísticas.
+#
+# Los sets del juego no van acá: completar un set (las cinco piezas; el MG no
+# lleva casco) lo desbloquea para la cuenta hasta el +N más bajo de las piezas,
+# y un color de Glow Crystal sólo si las cinco están teñidas de ese color.
+#
+# [[skin]] — una skin de la carpeta Content/skin/<key>/ del cliente:
+#   key      1..15 letras (a-z, 0-9, _ y -); es el nombre de la carpeta.
+#   kind     "set" (las cinco piezas), "wings" (reemplaza las alas puestas),
+#            "pet" (reemplaza al Angel o al Imp, o a la montura que diga su
+#            skin.toml) o "weapon" (reemplaza las armas
+#            puestas de la categoría que dice su skin.toml).
+#   classes  quién puede usarla: "dw", "dk", "fe", "mg".  Sin la lista, todas.
+#   free     true: la tienen todas las cuentas sin canjear nada.
+#
+# [[code]] — un código que se canjea en el chat con "/skin <código>":
+#   code     1..15 letras (a-z y 0-9); una sola vez por cuenta.
+#   skins    las claves de [[skin]] que desbloquea.
+#
+# Este archivo lo puede escribir el panel web: se conserva este bloque de
+# comentarios y el resto se reescribe.  Los archivos de cada skin se reparten
+# con el menú de parches del launcher.
+
+[[skin]]
+key = "rainbow_spirit"
+kind = "wings"
+classes = ["fe"]
+
+[[skin]]
+key = "blueeye_sword"
+kind = "weapon"
+classes = ["dk"]
+
+[[skin]]
+key = "blueeye_msword"
+kind = "weapon"
+classes = ["mg"]
+
+[[skin]]
+key = "blueeye_bow"
+kind = "weapon"
+classes = ["fe"]
+
+[[skin]]
+key = "blueeye_staff"
+kind = "weapon"
+classes = ["dw"]
+
+[[skin]]
+key = "blueeye_stick"
+kind = "weapon"
+classes = ["dw"]
+
+[[skin]]
+key = "blueeye_scepter"
+kind = "weapon"
+classes = ["dk", "mg"]
+
+[[skin]]
+key = "butterfree"
+kind = "pet"
+
+[[code]]
+code = "arcoiris"
+skins = ["rainbow_spirit"]
+
+[[code]]
+code = "blueeye"
+skins = ["blueeye_sword", "blueeye_msword", "blueeye_bow", "blueeye_staff", "blueeye_stick", "blueeye_scepter"]
+
+[[code]]
+code = "butterfree"
+skins = ["butterfree"]

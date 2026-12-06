@@ -60,8 +60,8 @@
 #include "app/config/UserSettings.h"
 #include "platform/Text.h"
 #include "platform/ITimer.h"
-#include "scenes/Scene_Login.h"
-#include "scenes/Scene_Login_ServerSelect.h"
+#include "scenes/v097/Scene_Login.h"
+#include "scenes/v097/Scene_Login_ServerSelect.h"
 #include <cmath>
 
 

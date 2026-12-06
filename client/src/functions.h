@@ -463,6 +463,9 @@ unsigned int __cdecl Item_CalculateRepairCost(int Gold, int Durability, int MaxD
 // Impuesto del baúl que manda el server (C1:F3:E3, HUD_Pass6.cpp).
 void WarehouseTax_Receive(const BYTE* msg, int size);
 void WarehouseTax_Reset();
+void WarehouseNumber_Receive(const BYTE* msg, int size);   // C1:F3:DD
+void WarehouseNumber_Reset();
+bool WarehouseNumber_Click();
 unsigned int __cdecl Item_CalculateRepairCostFor(const void* item, int Gold, int Durability, int MaxDurability, short Type, char* Text);   // con el valor del server
 // GetScreenWidth — declared above as int(void) GetLoginAnimTime
 void  __cdecl RenderMonsterName(int, int, int, int);

@@ -31,6 +31,8 @@ bool Configure(unsigned width, unsigned height, bool vsync);
 bool BeginFrame();
 // Presenta la textura del cuadro (la toma BeginFrame).
 void Present();
+// Suelta la textura del cuadro sin presentarla: el próximo BeginFrame toma otra.
+void DiscardFrame();
 // Tamaño configurado de la superficie.
 unsigned Width();
 unsigned Height();

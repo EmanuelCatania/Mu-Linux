@@ -171,6 +171,9 @@ struct ItemEffect
     int Bitmap;          // slot de textura a usar
 };
 std::map<int, std::vector<ItemEffect>> s_Effects;   // item -> efectos
+// Modelo -> efectos, para modelos que no son items (skins).  No se borra en
+// Clear: los modelos de los skins siguen cargados entre conexiones.
+std::map<int, std::vector<ItemEffect>> s_ModelEffects;
 std::map<std::string, int> s_LoadedTextures;        // ruta -> slot
 
 std::vector<BYTE> s_VanillaAttributes;   // item.bmd, para volver a él en Clear()
@@ -1523,8 +1526,27 @@ static void RunItemEffects(const std::map<int, std::vector<ItemEffect>>& effects
 
 void CContentCatalog::RunEquippedEffects(const void* c, int model, void* modelPtr) const
 {
+    if (s_ModelEffects.count(model)) {
+        RunItemEffects(s_ModelEffects, model, EffectPlace::Equipped, c, modelPtr, 1.0f);
+        return;
+    }
     if (s_Effects.empty()) return;
     RunItemEffects(s_Effects, GetModelItemType(model), EffectPlace::Equipped, c, modelPtr, 1.0f);
+}
+
+void CContentCatalog::SetModelEffects(int model, const std::vector<Proto::CATALOG_EFFECT>& effects)
+{
+    if (model < 0) return;
+    std::vector<ItemEffect>& out = s_ModelEffects[model];
+    out.clear();
+    for (const Proto::CATALOG_EFFECT& data : effects) {
+        if (data.BoneCount == 0 || data.BoneCount > Proto::CATALOG_EFFECT_MAX_BONES) continue;
+        ItemEffect effect = {};
+        effect.Data = data;
+        effect.Bitmap = data.Bitmap;
+        out.push_back(effect);
+    }
+    if (out.empty()) s_ModelEffects.erase(model);
 }
 
 void CContentCatalog::RunGroundEffects(const void* object, int model, void* modelPtr) const
@@ -1535,6 +1557,10 @@ void CContentCatalog::RunGroundEffects(const void* object, int model, void* mode
 
 void CContentCatalog::RunInventoryEffects(int model, void* modelPtr, float scale) const
 {
+    if (s_ModelEffects.count(model)) {
+        RunItemEffects(s_ModelEffects, model, EffectPlace::Inventory, nullptr, modelPtr, scale);
+        return;
+    }
     if (s_Effects.empty()) return;
     RunItemEffects(s_Effects, GetModelItemType(model), EffectPlace::Inventory, nullptr, modelPtr, scale);
 }
@@ -1715,6 +1741,23 @@ void CContentCatalog::ClearEntityParts(const void* c)
     const int idx = EntityIndex(c);
     if (idx < 0) return;
     for (EntityPart& part : s_EntityParts[idx]) part = { -1, -1 };
+}
+
+void CContentCatalog::GetEntityPartModels(const void* c, int part, short& logic, short& own) const
+{
+    logic = own = -1;
+    const int idx = EntityIndex(c);
+    if (!s_EntityPartsInit || idx < 0 || part < 0 || part >= ENTITY_PARTS) return;
+    logic = s_EntityParts[idx][part].Logic;
+    own = s_EntityParts[idx][part].Own;
+}
+
+void CContentCatalog::SetEntityPartModels(const void* c, int part, short logic, short own)
+{
+    InitEntityParts();
+    const int idx = EntityIndex(c);
+    if (idx < 0 || part < 0 || part >= ENTITY_PARTS) return;
+    s_EntityParts[idx][part] = { logic, own };
 }
 
 int CContentCatalog::EntityDrawModel(const void* c, int model) const

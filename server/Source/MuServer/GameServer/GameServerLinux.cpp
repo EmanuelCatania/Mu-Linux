@@ -11,6 +11,7 @@
 #include "SocketManager.h"
 #include "SocketManagerUdp.h"
 #include "Util.h"
+#include "SkinSystem.h"
 
 void CheckEditorReload()
 {
@@ -116,6 +117,11 @@ void CheckEditorReload()
 		{
 			gServerInfo.ReadCommandInfo();
 			LogAdd(LOG_BLUE, "[ServerInfo] Command reloaded by editor flag");
+		}
+		else if (_stricmp(token, "skins") == 0)
+		{
+			gSkinSystem.Load(gPath.GetFullPath(""));
+			LogAdd(LOG_BLUE, "[ServerInfo] Skins reloaded by editor flag");
 		}
 		else if (_stricmp(token, "custom") == 0)
 		{

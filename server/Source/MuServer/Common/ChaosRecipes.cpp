@@ -201,13 +201,13 @@ namespace
 		return true;
 	}
 
-	bool ReadLines(const toml::node& node, std::vector<std::string>& out, const std::string& where, const char* key, std::string& error)
+	bool ReadLines(const toml::node& node, std::vector<std::string>& out, size_t maxLines, const std::string& where, const char* key, std::string& error)
 	{
 		const toml::array* array = node.as_array();
 
-		if (array == nullptr || array->size() > CHAOS_RECIPE_HELP_LINES)
+		if (array == nullptr || array->size() > maxLines)
 		{
-			error = where + "'" + key + "' es una lista de hasta " + std::to_string(CHAOS_RECIPE_HELP_LINES) + " líneas";
+			error = where + "'" + key + "' es una lista de hasta " + std::to_string(maxLines) + " líneas";
 
 			return false;
 		}
@@ -233,7 +233,7 @@ namespace
 	}
 
 	// ["...", "..."] (todos los idiomas) o { Eng = [...], Spn = [...], Por = [...] }.
-	bool ReadHelp(const toml::table& table, std::vector<std::string> (&out)[CHAOS_RECIPE_LANGUAGES], const std::string& where, std::string& error)
+	bool ReadHelp(const toml::table& table, std::vector<std::string> (&out)[CHAOS_RECIPE_LANGUAGES], size_t maxLines, const std::string& where, std::string& error)
 	{
 		const toml::node* node = table.get("help");
 
@@ -253,7 +253,7 @@ namespace
 			{
 				const toml::node* lines = byLang->get(kLanguages[lang]);
 
-				if (lines != nullptr && !ReadLines(*lines, out[lang], where, "help", error))
+				if (lines != nullptr && !ReadLines(*lines, out[lang], maxLines, where, "help", error))
 				{
 					return false;
 				}
@@ -270,7 +270,7 @@ namespace
 			return true;
 		}
 
-		if (!ReadLines(*node, out[0], where, "help", error))
+		if (!ReadLines(*node, out[0], maxLines, where, "help", error))
 		{
 			return false;
 		}
@@ -305,13 +305,84 @@ namespace
 			&& ReadPair(*table, "level", false, 0, 15, ing.MinLevel, ing.MaxLevel, where, error);
 	}
 
+	// "create" (o sin la clave), "add_skill", "dye" o "undye".
+	bool ReadKind(const toml::table& table, int& kind, const std::string& where, std::string& error)
+	{
+		const toml::node* node = table.get("kind");
+
+		if (node == nullptr)
+		{
+			kind = CHAOS_RECIPE_CREATE;
+
+			return true;
+		}
+
+		std::optional<std::string> value = node->value<std::string>();
+
+		if (value && *value == "create")
+		{
+			kind = CHAOS_RECIPE_CREATE;
+		}
+		else if (value && *value == "add_skill")
+		{
+			kind = CHAOS_RECIPE_ADD_SKILL;
+		}
+		else if (value && *value == "dye")
+		{
+			kind = CHAOS_RECIPE_DYE;
+		}
+		else if (value && *value == "undye")
+		{
+			kind = CHAOS_RECIPE_UNDYE;
+		}
+		else
+		{
+			error = where + "'kind' es \"create\", \"add_skill\", \"dye\" o \"undye\"";
+
+			return false;
+		}
+
+		return true;
+	}
+
 	bool ReadRecipe(const toml::table& table, ChaosRecipeDef& def, const std::string& file, std::string& error)
 	{
 		const std::string where = Where(file, table);
 
 		def.Source = file + ":" + std::to_string(table.source().begin.line);
 
-		if (!CheckKeys(table, { "id", "name", "help", "rate", "money", "ingredients", "result" }, where, error))
+		if (!ReadKind(table, def.Kind, where, error))
+		{
+			return false;
+		}
+
+		const bool addSkill = def.Kind == CHAOS_RECIPE_ADD_SKILL;
+
+		const bool dye = def.Kind == CHAOS_RECIPE_DYE;
+
+		const bool undye = def.Kind == CHAOS_RECIPE_UNDYE;
+
+		// dye y undye siempre salen: no llevan `rate`.
+		bool keysOk = false;
+
+		if (addSkill)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "rate", "rate_per_level", "rate_luck", "money", "ingredients" }, where, error);
+		}
+		else if (dye)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "glow", "money", "ingredients" }, where, error);
+		}
+		else if (undye)
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "money" }, where, error);
+		}
+		else
+		{
+			keysOk = CheckKeys(table, { "id", "npc", "menu", "kind", "name", "help", "rate", "money", "ingredients", "result" }, where, error);
+		}
+
+		if (!keysOk)
 		{
 			return false;
 		}
@@ -330,12 +401,14 @@ namespace
 			return false;
 		}
 
-		def.Rate = -1;
+		def.Rate = (dye || undye) ? 100 : -1;
 
 		def.Money = 0;
 
-		if (!ReadName(table, def.Name, where, error) || !ReadHelp(table, def.Help, where, error)
-			|| !ReadInt(table, "rate", 0, 100, def.Rate, where, error) || !ReadInt(table, "money", 0, 2000000000, def.Money, where, error))
+		if (!ReadInt(table, "npc", 0, 999, def.Npc, where, error) || !ReadInt(table, "menu", 1, CHAOS_STATION_MENU_ITEMS, def.Menu, where, error)
+			|| !ReadName(table, def.Name, where, error) || !ReadHelp(table, def.Help, CHAOS_RECIPE_HELP_LINES, where, error)
+			|| !ReadInt(table, "rate", 0, 100, def.Rate, where, error) || !ReadInt(table, "money", 0, 2000000000, def.Money, where, error)
+			|| !ReadInt(table, "rate_per_level", 0, 100, def.RatePerLevel, where, error) || !ReadInt(table, "rate_luck", 0, 100, def.RateLuck, where, error))
 		{
 			return false;
 		}
@@ -345,6 +418,29 @@ namespace
 			error = where + "falta 'rate' (0 a 100)";
 
 			return false;
+		}
+
+		if (dye)
+		{
+			def.Glow = 0;
+
+			if (!ReadInt(table, "glow", 1, CHAOS_RECIPE_GLOW_MAX, def.Glow, where, error))
+			{
+				return false;
+			}
+
+			if (def.Glow == 0)
+			{
+				error = where + "falta 'glow' (el color, de 1 a " + std::to_string(CHAOS_RECIPE_GLOW_MAX) + ")";
+
+				return false;
+			}
+		}
+
+		// undye: sólo el item teñido, sin ingredientes.
+		if (undye)
+		{
+			return true;
 		}
 
 		const toml::node* list = table.get("ingredients");
@@ -381,11 +477,19 @@ namespace
 			def.Ingredients.push_back(ing);
 		}
 
-		if (total > 32)
+		// add_skill y dye: el item que se modifica ocupa un lugar más.
+		const int limit = (addSkill || dye) ? 31 : 32;
+
+		if (total > limit)
 		{
-			error = where + "los ingredientes suman " + std::to_string(total) + " items y el chaos box tiene 32 lugares";
+			error = where + "los ingredientes suman " + std::to_string(total) + " items y el chaos box tiene lugar para " + std::to_string(limit);
 
 			return false;
+		}
+
+		if (addSkill || dye)
+		{
+			return true;
 		}
 
 		const toml::node* resultNode = table.get("result");
@@ -405,6 +509,170 @@ namespace
 			&& ReadPair(*result, "item", true, 0, 511, def.ResultSection, def.ResultIndex, resultWhere, error)
 			&& ReadInt(*result, "level", 0, 15, def.ResultLevel, resultWhere, error);
 	}
+
+	bool ReadMenuItem(const toml::node& node, ChaosStationMenuItem& item, const std::string& file, std::string& error)
+	{
+		const std::string where = Where(file, node);
+
+		const toml::table* table = node.as_table();
+
+		if (table == nullptr)
+		{
+			error = where + "cada opción del menú es { name = ..., help = [...], enabled = true }";
+
+			return false;
+		}
+
+		if (!CheckKeys(*table, { "name", "help", "enabled" }, where, error)
+			|| !ReadName(*table, item.Name, where, error) || !ReadHelp(*table, item.Help, CHAOS_STATION_MENU_HELP, where, error))
+		{
+			return false;
+		}
+
+		if (const toml::node* enabled = table->get("enabled"))
+		{
+			std::optional<bool> value = enabled->value<bool>();
+
+			if (!value)
+			{
+				error = where + "'enabled' es true o false";
+
+				return false;
+			}
+
+			item.Enabled = *value;
+		}
+
+		return true;
+	}
+
+	bool ReadStation(const toml::table& table, ChaosStationDef& def, const std::string& file, std::string& error)
+	{
+		const std::string where = Where(file, table);
+
+		def.Source = file + ":" + std::to_string(table.source().begin.line);
+
+		def.Npc = -1;
+
+		if (!CheckKeys(table, { "index", "name", "menu" }, where, error)
+			|| !ReadInt(table, "index", 0, 999, def.Npc, where, error) || !ReadName(table, def.Name, where, error))
+		{
+			return false;
+		}
+
+		if (def.Npc < 0)
+		{
+			error = where + "falta 'index' (el índice del NPC en Monster.txt)";
+
+			return false;
+		}
+
+		if (def.Npc == CHAOS_MIX_GOBLIN_NPC)
+		{
+			error = where + "el Chaos Goblin (238) ya es un NPC de mezclas y usa el selector del 0.97k";
+
+			return false;
+		}
+
+		const toml::node* list = table.get("menu");
+
+		const toml::array* menu = (list != nullptr) ? list->as_array() : nullptr;
+
+		if (menu == nullptr || menu->empty() || menu->size() > CHAOS_STATION_MENU_ITEMS)
+		{
+			error = where + "'menu' es una lista de 1 a " + std::to_string(CHAOS_STATION_MENU_ITEMS) + " opciones";
+
+			return false;
+		}
+
+		for (const toml::node& node : *menu)
+		{
+			ChaosStationMenuItem item;
+
+			if (!ReadMenuItem(node, item, file, error))
+			{
+				return false;
+			}
+
+			def.Menu.push_back(item);
+		}
+
+		return true;
+	}
+
+	// Lee la lista `section` de un archivo; sin el archivo no hay nada.
+	template <typename Def, typename Reader>
+	bool LoadList(const std::string& path, const char* section, std::vector<Def>& out, Reader read, std::string& error)
+	{
+		std::error_code ec;
+
+		if (!fs::is_regular_file(Utf8Path(path), ec))
+		{
+			return true;
+		}
+
+		toml::parse_result parsed = toml::parse_file(path);
+
+		if (!parsed)
+		{
+			const toml::parse_error& e = parsed.error();
+
+			error = path + ":" + std::to_string(e.source().begin.line) + ": " + std::string(e.description());
+
+			return false;
+		}
+
+		const toml::table& root = parsed.table();
+
+		for (const auto& [key, node] : root)
+		{
+			if (key.str() != section)
+			{
+				error = Where(path, node) + "sección desconocida '" + std::string(key.str()) + "' (vale [[" + section + "]])";
+
+				return false;
+			}
+		}
+
+		const toml::node* list = root.get(section);
+
+		if (list == nullptr)
+		{
+			return true;
+		}
+
+		const toml::array* array = list->as_array();
+
+		if (array == nullptr)
+		{
+			error = Where(path, *list) + "'" + section + "' va como [[" + section + "]]";
+
+			return false;
+		}
+
+		for (const toml::node& item : *array)
+		{
+			const toml::table* table = item.as_table();
+
+			if (table == nullptr)
+			{
+				error = Where(path, item) + "cada entrada es una tabla [[" + section + "]]";
+
+				return false;
+			}
+
+			Def def;
+
+			if (!read(*table, def, path, error))
+			{
+				return false;
+			}
+
+			out.push_back(def);
+		}
+
+		return true;
+	}
 }
 
 std::string ChaosRecipes_Path(const std::string& dataDir)
@@ -412,78 +680,46 @@ std::string ChaosRecipes_Path(const std::string& dataDir)
 	return PathToUtf8(Utf8Path(dataDir) / "ChaosMix" / "Recipes.toml");
 }
 
-bool ChaosRecipes_Load(const std::string& dataDir, std::vector<ChaosRecipeDef>& out, std::string& error)
+std::string ChaosStations_Path(const std::string& dataDir)
 {
-	out.clear();
+	return PathToUtf8(Utf8Path(dataDir) / "ChaosMix" / "Npcs.toml");
+}
 
-	const std::string path = ChaosRecipes_Path(dataDir);
+bool ChaosRecipes_Load(const std::string& dataDir, ChaosMixData& out, std::string& error)
+{
+	out = ChaosMixData();
 
-	std::error_code ec;
-
-	if (!fs::is_regular_file(Utf8Path(path), ec))
+	if (!LoadList(ChaosStations_Path(dataDir), "npc", out.Stations, ReadStation, error)
+		|| !LoadList(ChaosRecipes_Path(dataDir), "recipe", out.Recipes, ReadRecipe, error))
 	{
-		return true;
-	}
-
-	toml::parse_result parsed = toml::parse_file(path);
-
-	if (!parsed)
-	{
-		const toml::parse_error& e = parsed.error();
-
-		error = path + ":" + std::to_string(e.source().begin.line) + ": " + std::string(e.description());
-
 		return false;
 	}
 
-	const toml::table& root = parsed.table();
+	std::map<int, std::string> stations;
 
-	for (const auto& [key, node] : root)
+	for (const ChaosStationDef& station : out.Stations)
 	{
-		if (key.str() != "recipe")
+		if (stations.count(station.Npc) != 0)
 		{
-			error = Where(path, node) + "sección desconocida '" + std::string(key.str()) + "' (vale [[recipe]])";
+			error = station.Source + ": el NPC " + std::to_string(station.Npc) + " ya está en " + stations[station.Npc];
 
 			return false;
 		}
-	}
 
-	const toml::node* list = root.get("recipe");
-
-	if (list == nullptr)
-	{
-		return true;
-	}
-
-	const toml::array* array = list->as_array();
-
-	if (array == nullptr)
-	{
-		error = Where(path, *list) + "'recipe' va como [[recipe]]";
-
-		return false;
+		stations[station.Npc] = station.Source;
 	}
 
 	std::map<int, std::string> used;
 
-	for (const toml::node& item : *array)
+	std::map<int, int> menus;
+
+	for (const ChaosStationDef& station : out.Stations)
 	{
-		const toml::table* table = item.as_table();
+		menus[station.Npc] = (int)station.Menu.size();
+	}
 
-		if (table == nullptr)
-		{
-			error = Where(path, item) + "cada receta es una tabla [[recipe]]";
-
-			return false;
-		}
-
-		ChaosRecipeDef def;
-
-		if (!ReadRecipe(*table, def, path, error))
-		{
-			return false;
-		}
-
+	for (const ChaosRecipeDef& def : out.Recipes)
+	{
 		if (used.count(def.Id) != 0)
 		{
 			error = def.Source + ": la receta " + std::to_string(def.Id) + " ya está en " + used[def.Id];
@@ -493,7 +729,20 @@ bool ChaosRecipes_Load(const std::string& dataDir, std::vector<ChaosRecipeDef>& 
 
 		used[def.Id] = def.Source;
 
-		out.push_back(def);
+		if (def.Npc != CHAOS_MIX_GOBLIN_NPC && stations.count(def.Npc) == 0)
+		{
+			error = def.Source + ": 'npc' = " + std::to_string(def.Npc) + " no es el Chaos Goblin (238) ni un NPC de Npcs.toml";
+
+			return false;
+		}
+
+		// El Chaos Goblin no tiene selector de Npcs.toml: sus recetas no llevan `menu`.
+		if (def.Menu != 0 && (def.Npc == CHAOS_MIX_GOBLIN_NPC || def.Menu > menus[def.Npc]))
+		{
+			error = def.Source + ": 'menu' = " + std::to_string(def.Menu) + " no es un botón del menú de su NPC en Npcs.toml";
+
+			return false;
+		}
 	}
 
 	return true;

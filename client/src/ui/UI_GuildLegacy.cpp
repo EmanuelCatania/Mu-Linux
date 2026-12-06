@@ -260,4 +260,4 @@ int __cdecl ItemList_Select(int param_1) {
     else                   ErrorMessage = MESSAGE_DIALOG;
     return 1;
 }
-// CServerSelWin_UpdateWhileActive — implemented in src/scenes/Scene_ServerSelect_Input.cpp
+// CServerSelWin_UpdateWhileActive — implemented in src/scenes/v097/Scene_ServerSelect_Input.cpp

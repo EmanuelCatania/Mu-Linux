@@ -5,6 +5,7 @@
 #include "platform/Text.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemDefines.h"
+#include "game/item/ItemGlow.h"
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
@@ -118,6 +119,14 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
         if ((v5 & 0x78) != 0) snprintf(String, sizeof(String), "%s +%d", name, v6);
         else                  snprintf(String, sizeof(String), "%s", name);
+        goto renderLabel;
+    }
+
+    // Glow Crystal: el nivel es el color, como la Box of Luck de abajo.
+    if (const char* crystal = ItemGlow::CrystalNameForModel(v7, v6)) {
+        gFont.SelectFont(gFont.GetTextDC(), (HGDIOBJ)gFont.GetFont(FONT_BOLD));
+        Gfx::Color3f(1.0f, 0.8f, 0.1f);
+        snprintf(String, sizeof(String), "%s", crystal);
         goto renderLabel;
     }
 

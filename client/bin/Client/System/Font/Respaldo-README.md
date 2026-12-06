@@ -10,6 +10,7 @@ familia y el resto el estilo (`Regular`, `Bold`).
 |---|---|---|---|---|
 | DroidSansFallbackFull.ttf | chino y japonés | AOSP `frameworks/base` (lollipop-release) `data/fonts` | Apache 2.0, `DroidSansFallback-LICENSE.txt`. Copyright (c) 2005-2008 The Android Open Source Project | acb6440a713d880a13a21b468ba7cd43f5a2b2934972e51be791c880730777b8 |
 | NanumGothic-Regular.ttf | coreano (hangul) | Google Fonts `ofl/nanumgothic` | OFL 1.1, `NanumGothic-LICENSE.txt`. Copyright (c) 2010 NHN Corporation | 76f45ef4a6bcff344c837c95a7dcc26e017e38b5846d5ae0cdcb5b86be2e2d31 |
+| NotoColorEmoji.ttf | emojis en color (mapa de bits CBDT) | `googlefonts/noto-emoji` commit 1ffdd21391dd1f25c081fa93a9dea0c7c029442b, `2D/fonts/NotoColorEmoji.ttf` | OFL 1.1, `Noto-LICENSE.txt`. Copyright 2013 Google LLC | 15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44 |
 | NotoEmoji-Regular.ttf | emojis (blanco y negro) | Google Fonts `ofl/notoemoji/NotoEmoji[wght].ttf` | OFL 1.1, `Noto-LICENSE.txt`. Copyright 2013 Google LLC | de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551 |
 | NotoSansArabic-Regular.ttf | árabe | Google Fonts `ofl/notosansarabic` | OFL 1.1. Copyright 2022 The Noto Project Authors | bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48 |
 | NotoSansDevanagari-Regular.ttf | devanagari (hindi) | Google Fonts `ofl/notosansdevanagari` | OFL 1.1. Copyright 2022 The Noto Project Authors | 4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313 |
@@ -20,6 +21,8 @@ familia y el resto el estilo (`Regular`, `Bold`).
 todas las fuentes Noto de esta carpeta.
 
 Los emojis en color salen de la fuente del sistema (Segoe UI Emoji en Windows,
-Noto Color Emoji en Linux). `NotoEmoji-Regular.ttf` es el respaldo en blanco y
-negro: se usa si el sistema no tiene una fuente de emoji en color o con
+Noto Color Emoji en Linux). Si el sistema no tiene una (y siempre en el cliente
+web, donde el navegador no le da fuentes del sistema) se usa
+`NotoColorEmoji.ttf`, que no es un respaldo más: sólo se usa para emojis.
+`NotoEmoji-Regular.ttf` es el respaldo en blanco y negro, para
 `[Font] ColorEmoji=0` en `Config.ini`.

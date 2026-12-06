@@ -1,5 +1,17 @@
 #pragma once
 
+#include "ProtocolDefines.h"
+
+// C1:F3:D5 (0.97.51): lo que suma el set completo, para el panel de personaje.
+struct PMSG_ARMOR_SET_BONUS_SEND
+{
+	PSBMSG_HEAD header;
+	BYTE defenseRate;   // % de tasa de defensa (0 = sin set completo)
+	BYTE defense;       // % de defensa
+	BYTE level;         // el +N menor del set
+	BYTE excellent;     // 1 = las cinco piezas excellent
+};
+
 #include "User.h"
 
 class CObjectManager

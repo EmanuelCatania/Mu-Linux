@@ -55,7 +55,7 @@ def server_structs(revision=None):
 
 
 def harness(revision=None):
-    source=read_source('src/scenes/Scene_Login_ServerSelect.cpp',revision)
+    source=read_source('src/scenes/v097/Scene_Login_ServerSelect.cpp',revision)
     start=source.index('    // ── PASS 2:');end=source.index('    // ── PASS 3:',start)
     # DAT_083a45ec era el alias de ServerList[0].Number hasta la T8j.
     alias=re.search(r'^#define DAT_083a45ec[^\n]+',read_source('src/globals.h',revision),re.M)

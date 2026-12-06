@@ -37,12 +37,12 @@ ROOT = Path(__file__).resolve().parents[1]
 #   "calls"          las líneas OpenJPG/OpenTGA de la función
 #   ("cut", a, b)    el código entre las marcas a y b (b = None: hasta el final de la función)
 GROUPS = [
-    ("src/scenes/Scene_Intro.cpp", "Scene_Intro(HDC", "interface/textures.toml", "intro", "calls"),
+    ("src/scenes/v097/Scene_Intro.cpp", "Scene_Intro(HDC", "interface/textures.toml", "intro", "calls"),
     ("src/scenes/Scene_Resources.cpp", "Scene_LoadAccountResources", "interface/textures.toml", "account",
      "calls"),
     ("src/scenes/Scene_Resources.cpp", "Scene_LoadCharSelectResources", "interface/textures.toml",
      "char_select", "calls"),
-    ("src/scenes/Scene_Loading.cpp", "Scene_Loading(HDC", "interface/textures.toml", "loading", "calls"),
+    ("src/scenes/v097/Scene_Loading.cpp", "Scene_Loading(HDC", "interface/textures.toml", "loading", "calls"),
     ("src/scenes/Scene_AssetLoad.cpp", "Scene_LoadGameAssets", "interface/textures.toml", "basic", "calls"),
     ("src/assets/model/PlayerModels.cpp", "Model_LoadPlayerAndItemMeshes", "player/models.toml", "models",
      ("cut", '    AccessModel(0x186, "Data\\\\Player\\\\", "Player", -1);', "    // Velocidades de animación")),

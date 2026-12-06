@@ -28,6 +28,7 @@ void Terrain_BeginBufferedPass();
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "ui/ChaosStation.h"
 
 // El rango de guild pide C1 plano (Encrypt=0).
 extern "C" void GuildCreator_CloseFromResult(void);
@@ -785,13 +786,14 @@ void __cdecl ChaosMix_HitTest(void) {
         // DESVIACION 0.97.50: una receta agregada del server (Recipes.toml)
         // también se puede combinar, con el tamaño del item que sale.
         const CChaosMixRates::Recipe* serverRecipe = gChaosMixRates.GetRecipe();
-        switch (serverRecipe ? 0x100 : (int)MixType) {
+        const int mixType = ChaosStation::EffectiveMixType((int)MixType, serverRecipe != nullptr);
+        switch (serverRecipe ? 0x100 : mixType) {
         case 0:
             UIChatLogWindow_AddText(&DAT_07eaa1a0, &DAT_07d544d4, 2);
             break;
         case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 0xb: case 0x100: {
             int iVar1 = 5, iVar3 = 4;
-            switch (serverRecipe ? 0x100 : (int)MixType) {
+            switch (serverRecipe ? 0x100 : mixType) {
             case 1: case 7: case 0xb:
                 break; // iVar1=5, iVar3=4 (defaults)
             case 8:
@@ -856,6 +858,12 @@ void __cdecl ChaosMix_HitTest(void) {
 //   3 → exit: Net_Disconnect_Clean(); MouseUpdateTime=0; MouseUpdateTimeMax=6
 void __cdecl Warehouse_HitTest(void) {
     if (WarehouseOpened == '\0') return;
+
+    // DESVIACION 0.97.51: las flechas para pasar a otro de los baúles de /ware.
+    if (IsClickPushed() && WarehouseNumber_Click()) {
+        MouseLButtonPush = '\0';
+        return;
+    }
 
     static const int xOff[4] = { 0x1a, 0x4c, 0x7e, 0xd7 };
     static const int yOff[4] = { 0x186, 0x186, 0x186, 0x18b };

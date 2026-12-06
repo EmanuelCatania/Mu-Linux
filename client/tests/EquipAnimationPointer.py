@@ -15,6 +15,7 @@ unsigned stopCalls,scaleCalls;
 BYTE scaleSnapshot[192];
 const BYTE* beforeStop;
 void SetPlayerStop(CHARACTER* character){Require(character==active && std::memcmp(reinterpret_cast<BYTE*>(character)+480,beforeStop+480,192)==0);++stopCalls;}
+namespace Skins{struct WriteScope{explicit WriteScope(void*){}};}
 void SetCharacterScale(CHARACTER* character){Require(character==active);++scaleCalls;std::memcpy(scaleSnapshot,reinterpret_cast<BYTE*>(character)+480,192);}
 '''
 MAIN=r'''

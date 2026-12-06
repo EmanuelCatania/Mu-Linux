@@ -24,6 +24,7 @@
 // All chat packets XOR-encrypted with same 32-byte key as login.
 
 #include "stdafx.h"
+#include "ui/SkinWindow.h"
 #include "ui/ChatListBox.h"
 #include "ui/ChatHistory.h"
 #include "render/text/TextCore.h"
@@ -589,7 +590,8 @@ void __cdecl Chat_InputTick(void)
             //           if (GetAsyncKeyState(n + 48) >> 8) sub_4B0E80(n);
             //       if (GetAsyncKeyState(48) >> 8)         sub_4B0E80(0);
             //   }
-            if ((InputEnable == 0) && (TabInputEnable == 0))
+            // DESVIACION 0.97.51: tampoco escribiendo un código en la ventana de skins.
+            if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus())
             {
                 if (((unsigned short)Platform::GetInput().KeyState(VK_MENU) >> 8) != 0x80)
                 {
@@ -791,6 +793,8 @@ void __cdecl Chat_InputTick(void)
     if (TradeOpened != 0) return;   // TradeOpened
     if (GuildCreatorOpened != 0) return;   // GuildCreatorOpened
     if (GuildInputEnable != 0) return;   // g_ChatMode
+    // DESVIACION 0.97.51: escribiendo un código en la ventana de skins.
+    if (SkinWindow::HasTextFocus()) return;
 
     // ── 9. 'B' key — toggle body rendering / battle mode ────────────────────
     // HashTable ops are obfuscation noise around the real toggle.

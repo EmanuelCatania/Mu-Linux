@@ -16,6 +16,13 @@ struct PMSG_WAREHOUSE_MONEY_RECV
 	DWORD money;
 };
 
+// C1:F3:DD — con el baúl abierto, pasar a otro (los del comando /ware).
+struct PMSG_WAREHOUSE_NUMBER_RECV
+{
+	PSBMSG_HEAD header; // C1:F3:DD
+	BYTE number;
+};
+
 struct PMSG_WAREHOUSE_PASSWORD_RECV
 {
 	PBMSG_HEAD header; // C1:83
@@ -49,6 +56,16 @@ struct PMSG_WAREHOUSE_TAX_SEND
 {
 	PSBMSG_HEAD header; // C1:F3:E3
 	DWORD tax;
+};
+
+// C1:F3:DD — qué baúl está abierto y cuántos tiene la cuenta (los del
+// comando /ware, CommandWareNumber_AL*).  Con uno solo el cliente no muestra
+// las flechas para cambiar.
+struct PMSG_WAREHOUSE_NUMBER_SEND
+{
+	PSBMSG_HEAD header; // C1:F3:DD
+	BYTE number;
+	BYTE count;
 };
 
 //**********************************************//
@@ -115,6 +132,11 @@ public:
 
 	void CGWarehousePasswordRecv(PMSG_WAREHOUSE_PASSWORD_RECV* lpMsg, int aIndex);
 
+	void CGWarehouseNumberRecv(PMSG_WAREHOUSE_NUMBER_RECV* lpMsg, int aIndex);
+
+	// Cuántos baúles tiene la cuenta: los que deja usar /ware (al menos 1).
+	int GetWarehouseCount(LPOBJ lpObj);
+
 	void GCWarehouseListSend(LPOBJ lpObj);
 
 	void GCWarehouseMoneySend(int aIndex, BYTE result, int InventoryMoney, int WarehouseMoney);
@@ -122,6 +144,8 @@ public:
 	void GCWarehouseStateSend(int aIndex, BYTE state);
 
 	void GCWarehouseTaxSend(int aIndex);
+
+	void GCWarehouseNumberSend(int aIndex);
 
 	void DGWarehouseItemRecv(SDHP_WAREHOUSE_ITEM_RECV* lpMsg);
 

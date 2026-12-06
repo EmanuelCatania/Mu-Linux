@@ -190,4 +190,50 @@
 93	"Água melhorada"
 //MountAsPet
 96	"Montarias como pet na zona segura"
+//ChaosGuide
+103	"Receitas"
+//ChaosGuideEmpty
+104	"Sem receitas"
+//ChaosGuideUndye
+105	"Coloque o item tingido sozinho no chaos box"
+//ArmorSetBonusRate
+106	"Set: taxa def. +%d%%"
+//ArmorSetBonusDefense
+107	"def. +%d%%"
+//Skins
+108	"Skins"
+//SkinUnlockedSet
+109	"Você desbloqueou o set %s +%d nas skins"
+//SkinUnlockedGlow
+110	"Você desbloqueou a cor %s do set %s nas skins"
+//SkinUnlocked
+111	"Você desbloqueou a skin %s"
+//SkinCodeOk
+112	"Código resgatado"
+//SkinCodeInvalid
+113	"Esse código não existe"
+//SkinCodeUsed
+114	"Você já resgatou esse código"
+//SkinCodeNotReady
+115	"Tente novamente em um momento"
+//SkinNone
+116	"Nenhuma"
+//SkinSets
+117	"Sets"
+//SkinWings
+118	"Asas"
+//SkinRedeem
+119	"Resgatar"
+//SkinCodeHint
+120	"Código de skin:"
+//SkinGlowNone
+121	"Sem cor"
+//SkinPets
+122	"Pets"
+//SkinWeapons
+123	"Armas"
+//SkinExcellent
+124	"Excelente"
+//SkinNormal
+125	"Normal"
 end

@@ -36,6 +36,22 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
 | Navegador | WebGPU | Em beta (`/jugar` do site) |
 
+### Novidades da 0.97.51
+
+- **Skins:** janela K com sets, asas, pets e armas, prévia giratória e desbloqueio
+  por código.
+- **Celestial Warden** (Noria): skill na arma e brilho tingido com Glow Crystals,
+  com guia de receitas no chaos box.
+- **Baús do `/ware`** com setas no título do painel.
+- **`MU_VERSION`** e as cenas da 0.97 em `src/scenes/v097/` (veja
+  [Versão compilada](#versão-compilada-mu_version)).
+- Correções: NPCs congelados ao voltar ao viewport; na versão web, emoji como
+  quadradinhos e a captura de tela.
+
+**Compatibilidade: cliente 0.97.51 ↔ [server 0.97.51](../README.pt-BR.md).** O
+protocolo continua na versão 15: entra também em um server 0.97.50, sem as funções
+novas.
+
 ### Novidades da 0.97.50 — conclusão da Fase 5
 
 - **Só 64 bits:** SDL3 com WebGPU (DirectX 12, DirectX 11 ou Vulkan) e OpenGL
@@ -881,6 +897,29 @@ mesma numeração, mas o servidor só recebe uma tag nova quando muda. Cada Rele
 do cliente indica com qual tag do servidor funciona (por exemplo, o cliente
 `0.97.32` funciona com o servidor `0.97.30`).
 
+### Versão compilada (`MU_VERSION`)
+
+A tag diz em que ponto do projeto o código está; `MU_VERSION` diz qual versão da
+Webzen ele reproduz. É definida em `src/app/config/MuVersion.h`, o mesmo arquivo
+no cliente e no server (`server/Source/MuServer/Common/`).
+
+```cpp
+#if MU_VERSION >= MU_VERSION_099
+    // o que a 0.99 adiciona (Dark Lord)
+#endif
+```
+
+- Compare sempre com `>=`, assim cada versão herda tudo o que veio antes.
+- A escala deixa espaço para versões intermediárias (`9700` é a 0.97, `9800`,
+  `9900` é a 0.99, `10100` é a Season 1...).
+- Toda a linha `0.97.xx` compila com `MU_VERSION_097`, a única implementada por
+  enquanto.
+
+O que muda de interface entre versões fica em pastas próprias:
+`src/scenes/v097/` tem a intro, a tela de carregamento, o login, o select server
+e o select character da 0.97. O que o admin pode escolher sem recompilar
+(interface, conteúdo) não depende de `MU_VERSION`: vai como perfil nos dados.
+
 ### Branches
 
 ```mermaid
@@ -911,6 +950,8 @@ gitGraph
   `chore/…`) saem de `fase/N` e voltam por PR.
 - Uma correção sobre uma versão publicada sai da tag afetada, é mergeada em
   `main` com sua nova tag e também na fase em andamento.
+- `line/0.97` mantém a linha 0.97 quando `main` passar para a 0.99: as
+  correções da 0.97 saem dela e voltam para ela, com sua própria tag.
 
 ---
 

@@ -7,6 +7,7 @@
 #include "render/Gfx.h"
 #include "platform/Text.h"
 #include "ui/OptionsMenu.h"
+#include "ui/ChaosStation.h"
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
@@ -259,6 +260,16 @@ LAB_0051c13d:
           uVar15 = 0x3f800000;
           uVar10 = 0x3f800000;
         }
+        // DESVIACION 0.97.51: el selector de un NPC de mezclas (F3:E5).  Una
+        // opción deshabilitada queda en gris y sin el resalte del mouse.
+        if (ChaosStation::Active() && !ChaosStation::Menu(iVar3)) { iVar3 = iVar3 + 1; continue; }
+        const ChaosStation::MenuItem* stationItem = ChaosStation::Menu(iVar3);
+        const bool stationDisabled = stationItem && !stationItem->Enabled;
+        if (stationDisabled) {
+          uVar16 = 0x3e99999a;   // 0.3f
+          uVar15 = 0x3e99999a;
+          uVar10 = 0x3e99999a;
+        }
 			// IDA stores the hover tint as float bit patterns (0.7f/1.0f).
 			// Preserve that representation when forwarding it to OpenGL.
 			Gfx::Color3f(*(float*)&uVar10, *(float*)&uVar15, *(float*)&uVar16);
@@ -271,6 +282,10 @@ LAB_0051c13d:
         // mistakenly routed through unpopulated legacy buffers, so the selector
         // frame rendered but its labels were blank.
         pCVar6 = GlobalText[735 + iVar3];
+        if (stationItem) {
+          pCVar6 = const_cast<char*>(stationItem->Name.c_str());
+          if (stationDisabled) m_dwTextColor = 0xff808080;
+        }
         iVar4 = Platform::TextLength(pCVar6);
         gFont.MeasureText(gFont.GetTextDC(),pCVar6,iVar4,ptVar17);
         uVar10 = 0;
@@ -281,7 +296,15 @@ LAB_0051c13d:
                      ptVar12,cVar13,uVar10);
         { float _fdc = *(float*)&local_dc + 85.0f; local_dc = *(unsigned int*)&_fdc; }
         gFont.SelectFont(gFont.GetTextDC(),(HGDIOBJ)gFont.GetFont(FONT_NORMAL));
-        m_dwTextColor = 0xffffffff;
+        m_dwTextColor = stationDisabled ? 0xff808080 : 0xffffffff;
+        if (ChaosStation::Active()) {
+          // Las líneas de ayuda de la opción, en el mismo lugar que las del Goblin.
+          const int helpY = iVar3 == 0 ? 0x96 : 0xf0;
+          for (int line = 0; stationItem && line < stationItem->Lines; ++line)
+            UI_RenderText(0xf8, helpY + 10 * line, const_cast<char*>(stationItem->Help[line].c_str()), (LPSIZE)0x0, '\0', 0);
+          iVar3 = iVar3 + 1;
+          continue;
+        }
         if (iVar3 == 0) {
           // General: the two explanatory lines immediately above button 0.
           UI_RenderText(0xf8,0x96,GlobalText[872],(LPSIZE)0x0,'\0',0);
@@ -844,9 +867,11 @@ LAB_0051c13d:
     m_dwTextColor = 0xff0080ff;
     gFont.SelectFont(gFont.GetTextDC(),(HGDIOBJ)gFont.GetFont(FONT_BOLD));
     ptVar17 = &local_e4;
-    iVar3 = Platform::TextLength((LPCSTR)GlobalText[734]);
-    gFont.MeasureText(gFont.GetTextDC(),(LPCSTR)GlobalText[734],iVar3,ptVar17);
     ppCVar11 = GlobalText[734];
+    // DESVIACION 0.97.51: el título del NPC de mezclas (F3:E5).
+    if (ChaosStation::Active()) ppCVar11 = const_cast<char*>(ChaosStation::Title());
+    iVar3 = Platform::TextLength((LPCSTR)ppCVar11);
+    gFont.MeasureText(gFont.GetTextDC(),(LPCSTR)ppCVar11,iVar3,ptVar17);
     break;
   case MESSAGE_SERVER_IMMIGRATION_RESIDENT:
     ptVar17 = &local_e4;

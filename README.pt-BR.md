@@ -18,6 +18,65 @@ Servidor e cliente do Mu Online 0.97k num único repositório. O servidor (Mu-Li
 
 Cliente e servidor compartilham a numeração e saem juntos em cada Release. Até a 0.97.40 o cliente ficava em [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), onde continuam os Releases anteriores.
 
+## Novidades da 0.97.51
+
+- **Skins.** Mudam a aparência do personagem, não seus atributos. São escolhidas
+  na janela K (tecla K), com abas de sets, asas, pets e armas e prévia giratória.
+  - Completar um set do jogo o desbloqueia para a conta; armas e escudos são
+    desbloqueados ao equipá-los.
+  - As skins de `Content/skin` são desbloqueadas com um código (`/skin <código>`
+    ou pela janela). Vêm as asas Rainbow Spirit, as seis armas Blue Eye e o pet
+    Butterfree (códigos `arcoiris`, `blueeye` e `butterfree`).
+  - São configuradas em `Data/Skins/Skins.toml`, também pelo painel web
+    (*Editor do servidor > Skins e códigos*).
+- **Celestial Warden**, novo NPC de misturas em Noria (185, 105).
+  - Adiciona um skill a uma arma ou escudo que não tenha.
+  - Tinge o brilho dos +7 ou mais com **Glow Crystals**: 24 cores, misturas
+    entre cristais e uma receita para remover a cor. O cristal base sai das
+    bolsas do Blood Castle.
+  - Os NPCs de misturas são definidos em `Data/ChaosMix/Npcs.toml` e cada
+    receita de `Recipes.toml` diz qual NPC a oferece. O chaos box tem um botão
+    **Receitas** com o guia de combinações.
+- **Baús do `/ware` pelo painel:** com mais de um baú, o título mostra o número e
+  duas setas passam para o anterior ou o seguinte.
+- **Bônus de set completo** visível no painel C, com um extra opcional para sets
+  excellent (`ArmorSetExcellent*` em `GameServerInfo - Common.dat`; em 0 fica
+  como no 0.97k).
+- `MU_VERSION` identifica a versão da Webzen que é compilada (veja o
+  [README do cliente](client/README.pt-BR.md)).
+- Correções:
+  - os NPCs congelavam ao voltar ao viewport (ferreiro, chaos goblin);
+  - na versão web os emoji apareciam como quadradinhos;
+  - a captura de tela da versão web deixava o quadro sem desenhar;
+  - `docker-compose.images.yml` não tinha a versão web.
+
+**Compatibilidade:** o protocolo continua na versão 15, então um cliente 0.97.50
+entra em um server 0.97.51. As funções novas usam pacotes novos: para tê-las é
+preciso cliente e server 0.97.51.
+
+### Como atualizar a partir da 0.97.50
+
+O banco de dados não exige passos: as tabelas de skins (`AccountSkin`,
+`AccountSkinCode` e `CharacterSkin`) são criadas ao iniciar.
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.51`.
+2. **Volumes:** `Data/` é um volume, então os arquivos novos não chegam
+   sozinhos. Copie desta versão:
+   - `Data/ChaosMix/Npcs.toml` e `Data/ChaosMix/Recipes.toml`;
+   - `Data/Skins/Skins.toml`;
+   - `Data/Item/Item.txt`, `Data/Monster/Monster.txt` e
+     `Data/Custom/Encoder/CustomMonster.txt`;
+   - `Data/Maps/03-Noria/Spawns.toml`;
+   - `Data/EventItemBag/017` a `022` (Blood Castle);
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Monster.txt`).
+
+   As chaves novas de `GameServerInfo - Common.dat` (`ArmorSetExcellent*`)
+   valem 0 se faltarem.
+3. **Cliente:** distribua o cliente 0.97.51 pelo launcher ou manualmente.
+
+**Pterodactyl:** selecione `0.97.51` em `MU_RELEASE_TAG` e substitua os binários
+como na 0.97.50.
+
 ## Novidades da 0.97.50 — conclusão da Fase 5
 
 A 0.97.50 conclui a Fase 5: conteúdo compartilhado entre cliente e servidor,
@@ -619,6 +678,7 @@ Em ARM com 1 GB de RAM ou menos, ative 2 GB de swap antes do primeiro build. `un
 - Servidor: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
 - Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` e `ACQUISITION_TRACKING` ficam em `0`: bandeiras de país e origem do cadastro só ligam quando configurados. `GEOIP_ENABLED` precisa do pacote opcional `geoip-lite` (`INSTALL_GEOIP=1` ao construir a imagem). `GEOIP_HIDDEN_COUNTRIES` é uma lista vazia de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena as listas de nível e classe por resets antes do nível. `WEB_RATE_LIMIT_PER_MINUTE` (600 por padrão) limita as requisições por minuto e por IP; atrás de um proxy precisa de `TRUST_PROXY=1`, senão todos os visitantes compartilham o IP do proxy.
 - Dados de teste: `SEED_TEST_DATA`; editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
+- Versão web: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (veja "Versão web (/jugar)").
 
 Depois de mudar credenciais MySQL, recrie o volume:
 
@@ -634,6 +694,24 @@ O editor opcional usa os volumes internos do `mu-server`:
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.editor.yml up -d --build
 ```
+
+Todos os `docker compose` precisam usar os mesmos arquivos: um que sobe o `mu-web` sem `docker-compose.editor.yml` o recria sem o editor, e o painel mostra "Editor desabilitado". Para não repetir os `-f`, coloque-os no `.env` (no Windows o separador é `;`):
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.editor.yml
+```
+
+Com as imagens publicadas, `docker-compose.images.yml` já traz o editor e a versão web: `COMPOSE_FILE=docker-compose.images.yml`.
+
+### Versão web (/jugar)
+
+1. Gere uma chave com `openssl rand -hex 24` e coloque em `MU_WEB_GATEWAY_KEY` no `.env`. É a mesma para `mu-server` e `mu-web`; com menos de 16 caracteres o servidor não abre a ponte e a web não conecta.
+2. Monte a pasta de `/jugar` no host com `client/tools/web/stage-site.py <build web> <pasta do cliente> web-client`. `MU_WEB_CLIENT_PATH` muda a pasta (por padrão `./web-client`).
+3. Recrie os dois serviços com os arquivos de sempre: `docker compose up -d mu-server mu-web`.
+
+A pasta é montada do host, então sobrevive a recriar o contêiner. Não a copie para dentro com `docker cp`: ela se perde na próxima vez que o `mu-web` for recriado, por exemplo ao ativar o editor.
+
+Os dados do servidor (`/opt/mu/Data` e `/opt/mu/GameServer/Data`) ficam nos volumes `mu_data` e `mu_gameserver_data`, com ou sem o editor: o que se edita continua valendo com o editor desligado. Os volumes são preenchidos a partir da imagem ao serem criados e depois não se atualizam sozinhos; ao passar para outra versão, copie os arquivos novos de `Data` à mão, como com as imagens publicadas. Até a 0.97.50, compilando, o servidor usava esses volumes só com o editor ligado e sem ele usava os dados da imagem: se ligar o editor trouxer dados velhos (de uma instalação anterior na mesma pasta), confira a data com `docker volume inspect <projeto>_mu_data --format '{{.CreatedAt}}'` e atualize-os antes.
 
 Ele mantém backups por arquivo e snapshots de `server/MuServer/Data` e `server/MuServer/GameServer/DATA`. `mu-web` oferece registro, login, rankings e notícias na porta externa `8085` (interna `8080`). Admin inicial: `admin / 123456`, com troca obrigatória no primeiro login.
 

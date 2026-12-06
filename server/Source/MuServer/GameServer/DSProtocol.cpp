@@ -13,6 +13,7 @@
 #include "GuardLink.h"
 #include "InvasionManager.h"
 #include "ItemBagManager.h"
+#include "ItemManager.h"
 #include "ItemStack.h"
 #include "ItemValue.h"
 #include "JSProtocol.h"
@@ -27,6 +28,7 @@
 #include "Quest.h"
 #include "Reconnect.h"
 #include "ServerInfo.h"
+#include "SkinSystem.h"
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
@@ -195,6 +197,22 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 					gCommandManager.DGCommandGrandResetRecv((SDHP_COMMAND_RESET_RECV*)lpMsg);
 
 					break;
+				}
+			}
+
+			break;
+		}
+
+		case 0x08:
+		{
+			// Skins (0.97.51).
+			if (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]) == 0x00 && size >= (int)sizeof(SDHP_SKIN_GET_RECV))
+			{
+				SDHP_SKIN_GET_RECV* lpInfo = (SDHP_SKIN_GET_RECV*)lpMsg;
+
+				if (size >= (int)(sizeof(SDHP_SKIN_GET_RECV) + lpInfo->unlocks * sizeof(SKIN_DB_UNLOCK) + lpInfo->codes * sizeof(SKIN_DB_CODE)))
+				{
+					gSkinSystem.DGSkinGetRecv(lpInfo);
 				}
 			}
 
@@ -522,6 +540,37 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 
 	DataSend(lpMsg->index, send, size);
 
+	// El color de los Glow Crystals de las piezas puestas.  El DataServer lo deja
+	// en el byte 3 de cada pieza (el byte 8 del item en la base).
+	for (int n = 0; n < lpMsg->count; n++)
+	{
+		SDHP_CHARACTER_LIST* lpInfo = (SDHP_CHARACTER_LIST*)(((BYTE*)lpMsg) + sizeof(SDHP_CHARACTER_LIST_RECV) + (sizeof(SDHP_CHARACTER_LIST) * n));
+
+		PMSG_GLOW_CHARACTER_LIST_SEND glowInfo;
+
+		glowInfo.header.set(0xF3, 0xDB, sizeof(glowInfo));
+
+		glowInfo.slot = lpInfo->slot;
+
+		bool any = false;
+
+		for (int i = 0; i < GLOW_VIEWPORT_SLOTS; i++)
+		{
+			const BYTE* piece = &lpInfo->Inventory[i * 5];
+
+			const bool empty = piece[0] == 0xFF && (piece[2] & 0x80) == 0x80 && (piece[4] & 0xF0) == 0xF0;
+
+			glowInfo.glow[i] = (!empty && piece[3] <= ITEM_GLOW_MAX) ? piece[3] : (BYTE)ITEM_GLOW_NONE;
+
+			any = any || glowInfo.glow[i] != ITEM_GLOW_NONE;
+		}
+
+		if (any)
+		{
+			DataSend(lpMsg->index, (BYTE*)&glowInfo, glowInfo.header.size);
+		}
+	}
+
 	GCCharacterDeleteLevelSend(lpMsg->index, gServerInfo.m_CharacterDeleteMaxLevel[gObj[lpMsg->index].AccountLevel]);
 
 	GCCharacterCreationEnableSend(lpMsg->index, gObj[lpMsg->index].ClassCode);
@@ -753,6 +802,9 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 	GDConnectCharacterSend(lpObj->Index);
 
 	GDOptionDataSend(lpObj->Index);
+
+	// Skins (0.97.51): los desbloqueos de la cuenta y la skin del personaje.
+	gSkinSystem.GDSkinGetSend(lpObj->Index);
 
 	gGuild.GDGuildMemberGetInfoSend(lpObj->Index, lpObj->Name);
 

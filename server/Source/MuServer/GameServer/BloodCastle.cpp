@@ -1248,7 +1248,7 @@ void CBloodCastle::SearchUserDropEventItem(int aIndex)
 
 	CItem* lpItem = &gObj[aIndex].Inventory[slot];
 
-	if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpObj->X, lpObj->Y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex) != 0)
+	if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpObj->X, lpObj->Y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex, lpItem->m_Glow) != 0)
 	{
 		pMsg.result = 1;
 

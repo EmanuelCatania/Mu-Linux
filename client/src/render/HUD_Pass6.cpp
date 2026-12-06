@@ -30,6 +30,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/ChaosGuide.h"
+#include "game/item/ItemGlow.h"
 #include "ui/ChatListBox.h"
 #include "ui/MoveList.h"
 #include "net/NetText.h"
@@ -39,20 +41,25 @@
 void HUD_BeginGridPass(int pass);
 #include <algorithm>
 #include "platform/Text.h"
+#include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/HeroVitals.h"
 #include "game/item/ChaosMixRates.h"
 #include "assets/text/ClientText.h"
 #include "ui/BuffBar.h"
+#include "game/item/Skins.h"
 
 // Color de las líneas de buffs del panel C (lo que suman mientras duran).
 static constexpr DWORD kBuffBonusColor = 0xFF64E664u;
+// Color de la línea del set completo (F3:D5) del panel C.
+static constexpr DWORD kSetBonusColor = 0xFF64C8FFu;
 #include "game/core/MapManager.h"
 #include "globals.h"
 #include "structs.h"
 #include "functions.h"
 #include "net/Net.h"      // gNetwork.Send (C3 + serial + chain-XOR)
 #include "net/ServerCharacterStats.h"
+#include "ui/ChaosStation.h"
 extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int option);
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
 
@@ -151,6 +158,7 @@ void __cdecl sub_4F6420(int, int, int, int)
     float Height = (float)((double)v0->Height * 20.0);
     float sx = (float)((double)MouseX - Width  * 0.5);
     float sy = (float)((double)MouseY - Height * 0.5);
+    ItemGlow::Scope glowScope(picked->Glow);
     RenderItem3D(sx, sy, Width, Height,
                  picked->Type, picked->Level, picked->Option1, 0, 1);
 }
@@ -1063,11 +1071,33 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
             if (Buffer[0]) Platform::TextConcatSecure(Buffer, sizeof(Buffer), ", ");
             Platform::TextConcatSecure(Buffer, sizeof(Buffer), part);
         }
+        // DESVIACION 0.97.51: lo que suma el set completo puesto (F3:D5), en
+        // dorado y antes de los buffs, en la misma línea.
+        int x = iPosX + 24;
+        int setRate = 0, setDefense = 0;
+        if (Skins::GetSetBonus(setRate, setDefense)) {
+            char set[96];
+            Platform::TextFormatSecure(set, gClientText.Get(ClientTextId::ArmorSetBonusRate), setRate);
+            if (setDefense) {
+                char part[48];
+                Platform::TextFormatSecure(part, gClientText.Get(ClientTextId::ArmorSetBonusDefense), setDefense);
+                Platform::TextConcatSecure(set, sizeof(set), ", ");
+                Platform::TextConcatSecure(set, sizeof(set), part);
+            }
+            if (Buffer[0]) Platform::TextConcatSecure(set, sizeof(set), ";");
+            SIZE size{};
+            gFont.MeasureText(gFont.GetTextDC(), set, (int)strlen(set), &size);
+            const float rate = gWindow.GetScreenRateX();
+            const int width = (rate > 0.0f) ? (int)((float)size.cx / rate) : size.cx;
+            m_dwTextColor = kSetBonusColor;
+            RenderText(x, iPosY + 228, set, width * (int)gWindow.GetWidth() / 0x280, 0, 0);
+            x += width + 4;
+        }
         if (Buffer[0]) {
             m_dwTextColor = kBuffBonusColor;
-            RenderText(iPosX + 24, iPosY + 228, Buffer, 130 * (int)gWindow.GetWidth() / 0x280, 0, 0);
-            m_dwTextColor = 0xFFFFFFFFu;
+            RenderText(x, iPosY + 228, Buffer, (iPosX + 154 - x) * (int)gWindow.GetWidth() / 0x280, 0, 0);
         }
+        m_dwTextColor = 0xFFFFFFFFu;
     }
 
     // ── Vitality row + HP ───────────────────────────────────────────────────
@@ -1574,6 +1604,93 @@ void WarehouseTax_Reset()
     s_WarehouseTax = -1;
 }
 
+// DESVIACION 0.97.51: los baúles del comando /ware (C1:F3:DD).  El server
+// dice cuál está abierto y cuántos tiene la cuenta; con más de uno el título
+// lleva el número y dos flechas a los lados para pasar de uno a otro.
+static int s_WarehouseNumber = 0;
+static int s_WarehouseCount = 1;
+static DWORD s_WarehouseSwitchTime = 0;
+
+void WarehouseNumber_Receive(const BYTE* msg, int size)
+{
+    if (size < 6) return;   // C1:F3:DD + número + cantidad
+    s_WarehouseCount = msg[5] < 1 ? 1 : msg[5];
+    s_WarehouseNumber = msg[4] < s_WarehouseCount ? msg[4] : 0;
+}
+
+void WarehouseNumber_Reset()
+{
+    s_WarehouseNumber = 0;
+    s_WarehouseCount = 1;
+}
+
+// Las flechas: a los lados del título, en la barra de arriba del panel.
+static constexpr int kWareArrowY = 9, kWareArrowW = 20, kWareArrowH = 18;
+static constexpr int kWareArrowLeft = 15, kWareArrowRight = 155;
+
+static bool WarehouseArrowsShown()
+{
+    return WarehouseOpened && s_WarehouseCount > 1;
+}
+
+static bool InWarehouseArrow(int left)
+{
+    const int x = (int)dword_7EAA0C8 + left, y = (int)dword_7EAA0CC + kWareArrowY;
+    const int mx = (int)MouseX, my = (int)MouseY;
+    return mx >= x && mx < x + kWareArrowW && my >= y && my < y + kWareArrowH;
+}
+
+// Click en una flecha: pide el baúl anterior o el siguiente.  No con un item
+// en el cursor ni con un cartel abierto (el monto de zen, el candado).  true
+// si el click era de una flecha.
+bool WarehouseNumber_Click()
+{
+    if (!WarehouseArrowsShown()) return false;
+    const bool left = InWarehouseArrow(kWareArrowLeft);
+    if (!left && !InWarehouseArrow(kWareArrowRight)) return false;
+    if (pPickedItemKey || ErrorMessage) return true;
+    const DWORD now = Platform::GetTimer().Ticks();
+    if (now - s_WarehouseSwitchTime < 1000) return true;   // el server tampoco deja más seguido
+    s_WarehouseSwitchTime = now;
+    const int number = (s_WarehouseNumber + (left ? s_WarehouseCount - 1 : 1)) % s_WarehouseCount;
+    BYTE pkt[5] = { 0xC1, 5, 0xF3, 0xDD, (BYTE)number };
+    gNetwork.SendC1(pkt, sizeof(pkt));
+    PlayBuffer(25, 0, 0);
+    return true;
+}
+
+// Triángulo relleno en coordenadas de pantalla 640x480 (mismo cambio de
+// espacio que GL_DrawRect).  dir = -1 apunta a la izquierda, 1 a la derecha.
+static void DrawWarehouseArrow(float cx, float cy, float halfW, float halfH, int dir)
+{
+    const float H = (float)gWindow.GetHeight();
+    auto gx = [](float v) { return (float)Screen_ToGLX(v); };
+    auto gy = [H](float v) { return H - (float)Screen_ToGLY(v); };
+    BufferedDraw::Begin(BufferedDraw::Primitive::Triangles);
+    BufferedDraw::Vertex2f(gx(cx + dir * halfW), gy(cy));
+    BufferedDraw::Vertex2f(gx(cx - dir * halfW), gy(cy - halfH));
+    BufferedDraw::Vertex2f(gx(cx - dir * halfW), gy(cy + halfH));
+    BufferedDraw::End();
+}
+
+static void RenderWarehouseArrows()
+{
+    if (!WarehouseArrowsShown()) return;
+    GL_SetAlphaTest('\0');   // sin textura: triángulos de color plano
+    for (int left : { kWareArrowLeft, kWareArrowRight }) {
+        const int dir = left == kWareArrowLeft ? -1 : 1;
+        const float cx = (float)(dword_7EAA0C8 + left) + kWareArrowW * 0.5f;
+        const float cy = (float)(dword_7EAA0CC + kWareArrowY) + kWareArrowH * 0.5f;
+        BufferedDraw::Color4f(0.0f, 0.0f, 0.0f, 1.0f);   // borde
+        DrawWarehouseArrow(cx, cy, 6.0f, 7.0f, dir);
+        if (InWarehouseArrow(left)) BufferedDraw::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        else                        BufferedDraw::Color4f(1.0f, 0.8f, 0.25f, 1.0f);
+        DrawWarehouseArrow(cx, cy, 4.5f, 5.5f, dir);
+    }
+    BufferedDraw::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+    EnableAlphaTest(true);
+}
+
 extern "C" void __cdecl RenderChaosMix(void)
 {
     if (!ChaosMixOpened) return;
@@ -1597,12 +1714,15 @@ extern "C" void __cdecl RenderChaosMix(void)
     // el texto de ayuda, sin cambiar todavía la receta que valida el servidor.
     const int chaosCategory = (int)DAT_083a7c2c;
     const int chaosTitle = chaosCategory == 1 ? 736 : (chaosCategory ? 583 : 735);
-    RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12, GlobalText[chaosTitle],
+    // DESVIACION 0.97.51: un NPC de mezclas (F3:E5) titula con la opción elegida.
+    const ChaosStation::MenuItem* stationItem = ChaosStation::Menu(ChaosStation::Selected());
+    RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12, stationItem ? const_cast<char*>(stationItem->Name.c_str()) : GlobalText[chaosTitle],
                120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
 
     if (MixState >= 2) return; // el resultado/animación ocupa sólo la grilla
 
-    const int mixType = (int)MixType;
+    // Con un NPC de mezclas sólo cuentan sus recetas, que reconoce el server.
+    const int mixType = ChaosStation::EffectiveMixType((int)MixType, gChaosMixRates.GetRecipe() != nullptr);
     int rate = ChaosMixLegacyValue() / 20000;
     if (rate > 100) rate = 100;
     int money = rate * 10000;
@@ -1657,6 +1777,11 @@ extern "C" void __cdecl RenderChaosMix(void)
         // piden la Jewel of Chaos, y una receta nueva puede no llevarla).
         for (int i = 0; i < serverRecipe->Lines; ++i)
             RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210 + 15 * i, const_cast<char*>(serverRecipe->Help[i].c_str()), 0, 0, 0);
+    } else if (stationItem) {
+        // Los avisos del 0.97k piden la Jewel of Chaos del Goblin: un NPC de
+        // mezclas muestra la ayuda de su opción.
+        for (int i = 0; i < stationItem->Lines; ++i)
+            RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210 + 15 * i, const_cast<char*>(stationItem->Help[i].c_str()), 0, 0, 0);
     } else {
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 210, GlobalText[586], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 225, GlobalText[587], 0, 0, 0);
@@ -1677,6 +1802,10 @@ extern "C" void __cdecl RenderChaosMix(void)
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 255, GlobalText[589], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 270, GlobalText[590], 0, 0, 0);
     }
+
+    // DESVIACION 0.97.51: guía de recetas de un NPC de mezclas.
+    ChaosGuide::RenderButton(dword_7EAA0C8, dword_7EAA0CC);
+    ChaosGuide::Render();
 
     const float x = (float)dword_7EAA0C8 + 75.0f;
     const float y = (float)dword_7EAA0CC + 300.0f;
@@ -1725,10 +1854,14 @@ extern "C" void __cdecl RenderWarehouse(void)
     const int lock = (DAT_00559f5f != 0) ? 1 : 0;
     if (lock) BufferedDraw::Color3f(1.0f, 1.0f, 0.0f);
     CHAR Title[128];
-    Platform::TextFormat(Title, "%s (%s)", GlobalText[234], GlobalText[240 + lock]);
+    if (s_WarehouseCount > 1)   // DESVIACION 0.97.51: cuál de los baúles de /ware
+        Platform::TextFormat(Title, "%s %d (%s)", GlobalText[234], s_WarehouseNumber + 1, GlobalText[240 + lock]);
+    else
+        Platform::TextFormat(Title, "%s (%s)", GlobalText[234], GlobalText[240 + lock]);
     RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12,
                Title, 120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
     BufferedDraw::Color3f(1.0f, 1.0f, 1.0f);
+    RenderWarehouseArrows();
 
     // ── Barra del zen guardado (bitmap 271 = 0x10F) ──────────────────────────
     float x = (float)((double)dword_7EAA0C8 + 50.0);

@@ -19,6 +19,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/SkinWindow.h"
+#include "game/item/ItemGlow.h"
 #include "render/text/TextCore.h"
 #include "render/Gfx.h"
 #include "app/config/UserSettings.h"
@@ -395,6 +397,8 @@ void Render_QuickButtons_(void)
     RenderWarehouse();
     RenderEventWindow();
     RenderGoldenArcherWindow();
+    // DESVIACION 0.97.51: la ventana de skins (a la izquierda).
+    SkinWindow::Render();
 
     // Render del panel de quest.  IDA sub_4F5820 L38:
     // `sub_403F30((_BYTE *)g_csQuest);` entre RenderGoldenArcherWindow y
@@ -512,6 +516,7 @@ int __cdecl sub_4E38B0(float a1, float a2, const void* items, int a4,
                                 ITEM_ATTRIBUTE* v8 = &ItemAttribute[v7];
                                 float Height = (float)((double)v8->Height * 20.0);
                                 float Width  = (float)((double)v8->Width  * 20.0);
+                                ItemGlow::Scope glowScope(AsItem(v6_addr)->Glow);
                                 RenderItem3D(sxa, sy, Width, Height, v7,
                                              AsItem(v6_addr)->Level,
                                              AsItem(v6_addr)->Option1, 0, 0);

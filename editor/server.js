@@ -698,6 +698,7 @@ app.post('/api/reload', async (req, res) => {
       'event',
       'eventitembag',
       'chaosmix',
+      'skins',
       'command',
       'custom',
       'character',

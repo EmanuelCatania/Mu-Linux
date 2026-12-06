@@ -1,0 +1,44 @@
+# Arma de skin: Blue Eye Stick (de GM-SIGN, Weapons Blue Eye S15; los efectos de
+# su CustomEffectStatic.txt, con las texturas de la 0.97).  Reemplaza las armas puestas de la categoría.
+kind = "weapon"
+weapon = "staff"
+name = "Blue Eye Stick"
+name_spn = "Vara Ojo Azul"
+name_por = "Vara Olho Azul"
+model = "blueeye_summoner"
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [12, 6, 4, 9]
+color = [0.1, 0.2, 0.7]
+scale = 1.0
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [7, 8]
+color = [0.1, 0.2, 0.7]
+scale = 1.2
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [1, 10, 8, 2]
+color = [0.1, 0.2, 0.7]
+scale = 1.8
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [4]
+color = [0.1, 0.2, 0.7]
+scale = 2.4
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [3]
+color = [0.0627, 0.3098, 1.0]
+scale = 0.25
+
+[[effect]]   # BITMAP_LIGHT
+bitmap = 1150
+bones = [3]
+color = [0.0, 0.1765, 0.6824]
+scale = 1.0

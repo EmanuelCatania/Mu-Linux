@@ -3,6 +3,8 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/item/Skins.h"
+#include "game/item/ItemGlow.h"
 #include "assets/model/Model_CustomAnim.h"
 #include "ui/ChatListBox.h"
 extern "C" const char* Guild_GetMarkName(int row);
@@ -510,6 +512,8 @@ void Hero_ApplyCatalogEquipment(CHARACTER* character)
 {
     BYTE* c = reinterpret_cast<BYTE*>(character);
     if (!CharacterMachine || *(short*)(c + 2) != 390) return;
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(character);
     const BYTE* v7 = static_cast<const BYTE*>(CharacterMachine) + 536;
     static const int kWearOff[9] = { 136, 204, 272, 340, 408, 0, 68, 476, 544 };
     for (int part = 0; part < 9; ++part)
@@ -541,6 +545,8 @@ void Hero_ApplyCatalogEquipment(CHARACTER* character)
 void __cdecl SetCharacterClass(CHARACTER* character) {
     BYTE* c = reinterpret_cast<BYTE*>(character);
     if (AsCharacter(c)->Object.Type != 390) return;   // 390 = 0x186 = local player
+    // 0.97.51: con skin, se escribe sobre las piezas reales (game/item/Skins.h).
+    Skins::WriteScope skinScope(character);
 
     char* cd = (char*)CharacterMachine;
     BYTE* v7 = reinterpret_cast<BYTE*>(cd) + 536;   // matches IDA: CharacterMachine + 536
@@ -612,6 +618,9 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     AsCharacter(c)->Weapon[1].Level = (unsigned char)((*(int*)(v7 + 72)  >> 3) & 0xF);
     AsCharacter(c)->Weapon[0].Option1 = *(unsigned char*)(v7 + 27);
     AsCharacter(c)->Weapon[1].Option1 = *(unsigned char*)(v7 + 95);
+    // El color de los Glow Crystals viene del item puesto (ITEM::Glow, +65).
+    AsCharacter(c)->Weapon[0].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 65));
+    AsCharacter(c)->Weapon[1].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 68 + 65));
     unsigned char v11 = AsCharacter(c)->Object.CurrentAction;   // anim_state @ 0x105
     AsCharacter(c)->Wing.Level = (unsigned char)((*(int*)(v7 + 480) >> 3) & 0xF);
     AsCharacter(c)->Helper.Level = (unsigned char)((*(int*)(v7 + 548) >> 3) & 0xF);
@@ -660,6 +669,10 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     AsCharacter(c)->BodyPart[3].Level = (unsigned char)((*(int*)(v7 + 276) >> 3) & 0xF);
     AsCharacter(c)->BodyPart[4].Level = (unsigned char)((*(int*)(v7 + 344) >> 3) & 0xF);
     AsCharacter(c)->BodyPart[5].Level = (unsigned char)((*(int*)(v7 + 412) >> 3) & 0xF);
+    for (int n = 1; n <= 5; n++) {
+        // BodyPart[1..5] = slots 2..6 (casco, armadura, pantalón, guantes, botas).
+        AsCharacter(c)->BodyPart[n].Glow = ItemGlow::Sanitize(*(unsigned char*)(v7 + 68 * (n + 1) + 65));
+    }
     AsCharacter(c)->BodyPart[1].Option1 = *(unsigned char*)(v7 + 163);
     AsCharacter(c)->BodyPart[2].Option1 = *(unsigned char*)(v7 + 231);
     AsCharacter(c)->BodyPart[3].Option1 = *(unsigned char*)(v7 + 299);

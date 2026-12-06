@@ -37,6 +37,22 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.51
+
+- **Skins:** K window with sets, wings, pets and weapons, a rotating preview and
+  unlocking by code.
+- **Celestial Warden** (Noria): weapon skill and glow tinted with Glow Crystals,
+  with a recipe guide in the chaos box.
+- **`/ware` warehouses** with arrows in the panel title.
+- **`MU_VERSION`** and the 0.97 scenes in `src/scenes/v097/` (see
+  [Compiled version](#compiled-version-mu_version)).
+- Fixes: NPCs frozen after coming back into the viewport; in the web version,
+  emoji as boxes and the screenshot.
+
+**Compatibility: client 0.97.51 ↔ [server 0.97.51](../README.en.md).** The
+protocol stays at version 15: it also joins a 0.97.50 server, without the new
+features.
+
 ### What's new in 0.97.50 — end of Phase 5
 
 - **64 bits only:** SDL3 with WebGPU (DirectX 12, DirectX 11 or Vulkan) and
@@ -884,6 +900,29 @@ the same numbering, but the server only gets a new tag when it changes. Each
 client Release states which server tag it works with (for example, client
 `0.97.32` works with server `0.97.30`).
 
+### Compiled version (`MU_VERSION`)
+
+The tag says where the project is; `MU_VERSION` says which Webzen version the
+code reproduces. It is defined in `src/app/config/MuVersion.h`, the same file in
+the client and the server (`server/Source/MuServer/Common/`).
+
+```cpp
+#if MU_VERSION >= MU_VERSION_099
+    // what 0.99 adds (Dark Lord)
+#endif
+```
+
+- Always compare with `>=`, so each version inherits everything before it.
+- The scale leaves room for intermediate versions (`9700` is 0.97, `9800`,
+  `9900` is 0.99, `10100` is Season 1...).
+- The whole `0.97.xx` line builds with `MU_VERSION_097`, the only one
+  implemented for now.
+
+Interface code that changes between versions lives in its own folders:
+`src/scenes/v097/` holds the 0.97 intro, loading screen, login, server select and
+character select. What an admin can pick without rebuilding (interface, content)
+is not gated by `MU_VERSION`: it goes as a profile in the data.
+
 ### Branches
 
 ```mermaid
@@ -914,6 +953,8 @@ gitGraph
   `chore/…`) branch off `fase/N` and come back through a PR.
 - A fix on a published version branches off the affected tag, is merged into
   `main` with its new tag and also into the phase in progress.
+- `line/0.97` keeps the 0.97 line once `main` moves on to 0.99: 0.97 fixes
+  branch off it and go back to it, with their own tag.
 
 ---
 

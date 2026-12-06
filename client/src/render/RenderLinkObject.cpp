@@ -44,8 +44,10 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 #include "stdafx.h"
+#include "game/item/ItemGlow.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
+#include "game/item/Skins.h"
 #include "globals.h"
 #include "functions.h"
 #include <math.h>   // fsin
@@ -60,6 +62,8 @@ void __cdecl RenderLinkObject(float param_1, float param_2, float param_3,
                           char param_7, unsigned int param_8, char param_9,
                           char param_10, unsigned int param_11)
 {
+    // El arma (o el ala, el helper) trae el color de su Glow Crystal en el PART.
+    ItemGlow::Scope glowScope(param_5 ? ((const PART_t*)param_5)->Glow : ItemGlow::Current());
     // ── local storage ─────────────────────────────────────────────────────────
     // afStack_264 layout used for various vec3/matrix temps throughout:
     //   [0..2]  = Light color vec3
@@ -123,6 +127,21 @@ void __cdecl RenderLinkObject(float param_1, float param_2, float param_3,
     // ItemObjectAttribute: initialise local_1ec as a minimal OBJECT for the item.
     // It sets LightEnable, reads item attributes.
     ItemObjectAttribute(AsObject(local_1ec));
+
+    // Las alas de skin se dibujan como las alas que reemplazan: el atributo por
+    // tipo de item es el que pone la malla en aditivo (las alas del juego van con
+    // luz 0.3 y sin él quedan oscuras).  Sólo el blending; el resto es del
+    // modelo dibujado.
+    if (param_6 == AsCharacter(param_4)->Wing.Type && drawModel != param_6 &&
+        Skins::WingSkinned((const void*)(uintptr_t)param_4)) {
+        unsigned char logic[OBJECT_STRIDE] = {};
+        *(unsigned short*)(logic + 2) = (unsigned short)param_6;
+        ItemObjectAttribute(AsObject(logic));
+        AsObject(local_1ec)->BlendMesh = AsObject(logic)->BlendMesh;
+        AsObject(local_1ec)->BlendMeshLight = AsObject(logic)->BlendMeshLight;
+        AsObject(local_1ec)->BlendMeshTexCoordU = AsObject(logic)->BlendMeshTexCoordU;
+        AsObject(local_1ec)->BlendMeshTexCoordV = AsObject(logic)->BlendMeshTexCoordV;
+    }
 
     AsModel(iVar7)->LightEnable = 0;  // LightEnable = false
 

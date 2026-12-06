@@ -104,7 +104,30 @@ const char* const English[] = {
     "Auto",
     "Classic",
     "Gamepad",
-    "Touch"
+    "Touch",
+    "Recipes",
+    "No recipes",
+    "Put the dyed item alone in the chaos box",
+    "Set: def. rate +%d%%",
+    "def. +%d%%",
+    "Skins",
+    "You unlocked the %s set +%d in skins",
+    "You unlocked the %s color of the %s set in skins",
+    "You unlocked the %s skin",
+    "Code redeemed",
+    "That code does not exist",
+    "You already redeemed that code",
+    "Try again in a moment",
+    "None",
+    "Sets",
+    "Wings",
+    "Redeem",
+    "Skin code:",
+    "No color",
+    "Pets",
+    "Weapons",
+    "Excellent",
+    "Normal"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

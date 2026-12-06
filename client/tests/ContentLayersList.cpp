@@ -142,6 +142,11 @@ int main()
         CHECK(candidates.size() >= 2);
         CHECK(candidates.size() >= 2 && candidates[candidates.size() - 2].path == "System/Enc1.dat");
         CHECK(candidates.size() >= 2 && candidates.back().path == "Data/Enc1.dat");
+        // Con el resolver del sistema de archivos (rutas absolutas) la ruta
+        // listada se abre tal cual: en Linux y en la web empieza con '/'.
+        const auto absolute = List("Data/Font", [](const std::string& path) { return fs::absolute(path).string(); });
+        const Entry* real = Find(absolute, "LiberationSans-Regular.ttf");
+        CHECK(real && fs::path(real->path).is_absolute() && Read(real->path) == "system");
         // La música sigue saliendo de las capas de arriba y del Data/ viejo.
         CHECK(Find(List("Data/Music"), "Noria.mp3") == nullptr && Find(List("Data/Music"), "noria.mp3") != nullptr);
     }

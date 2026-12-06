@@ -10,6 +10,7 @@
 #include "platform/ITimer.h"
 #include <array>
 #include "assets/data/ContentCatalog.h"
+#include "game/item/Skins.h"
 #include "app/config/UserSettings.h"
 #include "globals.h"
 #include "functions.h"
@@ -515,14 +516,39 @@ void __stdcall MoveBugs(void) {
         // ── LABEL_72 — avance BMD común + follow (solo 816/817) ─────────────
         {
         float* v28 = (float*)(e + 0x10);
-        *(BYTE*)(v40 + 160 + BMD_FIELD_SHIFT) = AsObject(e)->CurrentAction;          // model.CurrentAction
-        BMD__PlayAnimation((void*)v40, (float*)&AsObject(e)->AnimationFrame, (float*)&AsObject(e)->PriorAnimationFrame,
+        // Pet de skin que camina en lugar del Rudolf (pet del catálogo): anima
+        // con las acciones de su propio modelo (parado / caminando).
+        const int walkAction = owner ? Skins::GroundPetWalk((const void*)owner) : -1;
+        const bool groundPet = walkAction >= 0 && gContentCatalog.GetPetByModel((short)v4) != nullptr;
+        char* animModel = v40;
+        if (groundPet) {
+            const int own = gContentCatalog.EntityHelperModel((const void*)owner);
+            if (own >= 0) animModel = (char*)(Models + BMD_STRIDE * own);
+        }
+        *(BYTE*)(animModel + 160 + BMD_FIELD_SHIFT) = AsObject(e)->CurrentAction;          // model.CurrentAction
+        BMD__PlayAnimation((void*)animModel, (float*)&AsObject(e)->AnimationFrame, (float*)&AsObject(e)->PriorAnimationFrame,
                      (void*)&AsObject(e)->PriorAction, AsObject(e)->Velocity);   // sub_440AA0 (a6/a7 unused)
 
         short v29 = AsObject(e)->Type;
         // 0.97.20: pet custom (Data/Custom/Pets del server).
         if (const Proto::CATALOG_PET* pet = gContentCatalog.GetPetByModel(v29)) {
+            // CustomPet_Move pone la acción del pet del catálogo, y cambiar de
+            // acción reinicia el cuadro: el pet de skin la recupera con su cuadro.
+            const float frame = AsObject(e)->AnimationFrame;
+            const float priorFrame = AsObject(e)->PriorAnimationFrame;
+            const BYTE priorAction = AsObject(e)->PriorAction;
             CustomPet_Move(e, (BYTE*)owner, *pet);
+            if (groundPet) {
+                // Por el piso, sin la malla aditiva del pet y caminando: el pet
+                // del catálogo nunca se queda quieto (da vueltas alrededor del
+                // dueño), y medir el avance por frame depende de los fps.
+                v28[2] = RequestTerrainHeight(v28[0], v28[1]);
+                *(int*)(e + 100) = -1;                       // BlendMesh
+                AsObject(e)->CurrentAction = (BYTE)walkAction;
+                AsObject(e)->AnimationFrame = frame;
+                AsObject(e)->PriorAnimationFrame = priorFrame;
+                AsObject(e)->PriorAction = priorAction;
+            }
         }
         if (v29 == 816 || v29 == 817) {
             float v30 = AsObject(e)->Position[1];                // posY

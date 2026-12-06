@@ -23,6 +23,8 @@ inline constexpr Panel Warehouse { Anchor::Derecha, 190, 1 };
 inline constexpr Panel Shop { Anchor::Derecha, 190, 1 };
 inline constexpr Panel Trade { Anchor::Derecha, 190, 1 };
 inline constexpr Panel Chaos { Anchor::Derecha, 190, 1 };
+// La guía de recetas de un NPC de mezclas, a la izquierda del chaos box.
+inline constexpr Panel ChaosGuide { Anchor::Derecha, 190, 2 };
 inline constexpr Panel Event { Anchor::Derecha, 190, 1 };
 inline constexpr Panel Move { Anchor::Izquierda, 180 };
 struct Rect {

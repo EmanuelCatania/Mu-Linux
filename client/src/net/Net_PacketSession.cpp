@@ -5,6 +5,8 @@
 // IDA: UpdateWindowsMouse (0x004ECB00)
 
 #include "stdafx.h"
+#include "ui/ChaosGuide.h"
+#include "ui/SkinWindow.h"
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
@@ -66,6 +68,10 @@ void UpdateWindowsMouse(void)
   gMiniMap.UpdateMouse();
   // DESVIACION (DLL Interface.cpp): captura el mouse del menú M.
   gMoveList.UpdateMouse();
+  // DESVIACION 0.97.51: el botón y el panel de la guía de recetas del chaos box.
+  ChaosGuide::UpdateMouse();
+  // DESVIACION 0.97.51: la ventana de skins y su botón del panel C.
+  SkinWindow::UpdateMouse();
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;
   }

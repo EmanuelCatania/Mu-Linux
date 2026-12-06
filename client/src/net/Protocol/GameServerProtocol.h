@@ -116,6 +116,152 @@ static_assert(sizeof(PMSG_CHAOS_MIX_RECIPE_SEND) == 212, "C1:88 receta");
 static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, type) == CHAOS_MIX_RATE_TYPE_OFFSET, "C1:88 receta type");
 static_assert(offsetof(PMSG_CHAOS_MIX_RECIPE_SEND, name) == 20, "C1:88 receta name");
 
+// ── C2:F3:E5 ─ selector de un NPC de mezclas ── ChaosBox.h:PMSG_CHAOS_STATION_SEND ──
+// Data/ChaosMix/Npcs.toml.  Llega justo antes del 0x30 que abre el chaos box y
+// reemplaza el selector del Chaos Goblin (ui/ChaosStation.cpp).
+const std::int32_t CHAOS_STATION_MENU_ITEMS = 2;
+const std::int32_t CHAOS_STATION_MENU_HELP = 2;
+struct PMSG_CHAOS_STATION_ITEM
+{
+    std::uint8_t enabled;
+    std::uint8_t lines;
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    char help[CHAOS_STATION_MENU_HELP][CHAOS_RECIPE_TEXT_SIZE];
+};
+struct PMSG_CHAOS_STATION_SEND
+{
+    PSWMSG_HEAD header;     // C2:F3:E5
+    std::uint8_t count;
+    std::uint16_t npc;
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    PMSG_CHAOS_STATION_ITEM item[CHAOS_STATION_MENU_ITEMS];
+};
+static_assert(sizeof(PMSG_CHAOS_STATION_ITEM) == 146, "F3:E5 opción");
+static_assert(offsetof(PMSG_CHAOS_STATION_SEND, npc) == 6, "F3:E5 npc");
+static_assert(sizeof(PMSG_CHAOS_STATION_SEND) == 348, "F3:E5");
+
+// ── C2:F3:DC ─ recetas de un NPC de mezclas ── ChaosBox.h:PMSG_CHAOS_GUIDE_SEND ──
+// Llega después del F3:E5; la muestra el botón "Recetas" del chaos box
+// (ui/ChaosGuide.cpp).
+const std::int32_t CHAOS_RECIPE_MAX_INGREDIENTS = 8;
+struct PMSG_CHAOS_GUIDE_INGREDIENT
+{
+    std::uint8_t section;
+    std::uint8_t index[2];  // little endian
+    std::uint8_t count;
+    std::uint8_t minLevel;
+    std::uint8_t maxLevel;
+};
+struct PMSG_CHAOS_GUIDE_RECIPE
+{
+    std::uint8_t kind;      // eChaosRecipeKind
+    std::uint8_t glow;
+    std::uint8_t ingredients;
+    std::uint8_t resultSection;
+    std::uint8_t resultIndex[2];
+    std::uint8_t resultLevel;
+    std::uint8_t rate;
+    std::uint8_t menu;      // botón del selector (1 o 2); 0 = en todos
+    char name[CHAOS_RECIPE_TEXT_SIZE];
+    PMSG_CHAOS_GUIDE_INGREDIENT ingredient[CHAOS_RECIPE_MAX_INGREDIENTS];
+};
+struct PMSG_CHAOS_GUIDE_SEND
+{
+    PSWMSG_HEAD header;     // C2:F3:DC
+    std::uint8_t count;
+    // PMSG_CHAOS_GUIDE_RECIPE recipe[count];
+};
+static_assert(sizeof(PMSG_CHAOS_GUIDE_INGREDIENT) == 6, "F3:DC ingrediente");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_RECIPE) == 105, "F3:DC receta");
+static_assert(sizeof(PMSG_CHAOS_GUIDE_SEND) == 6, "F3:DC");
+
+// ── Skins (0.97.51) ── GameServer/SkinSystem.h y ObjectManager.h del server ──
+// Estos sí van con #pragma pack(1), como en el server.
+const std::int32_t SKIN_KEY_SIZE = 16;   // clave de Content/skin, con el 0 final
+const std::int32_t SKIN_WEAPON_MAX_LEVEL = 11;   // +N visual más alto de un arma de skin
+#pragma pack(push, 1)
+// Cómo se ve un personaje.  setKind: 0 nada, 1 set del juego, 2 set de
+// Content/skin; 3 alas, 4 pet y 5 arma de Content/skin y 6 arma del juego (sólo
+// en la lista).
+struct PMSG_SKIN_LOOK
+{
+    std::uint8_t setKind;
+    std::uint8_t setLevel;
+    std::uint8_t setGlow;
+    std::uint16_t setIndex;
+    char setKey[SKIN_KEY_SIZE];
+    char wingKey[SKIN_KEY_SIZE];
+    char petKey[SKIN_KEY_SIZE];
+    char weaponKey[SKIN_KEY_SIZE];
+    std::uint8_t weaponLevel;   // arma de skin: el +N con el que se ve (0..SKIN_WEAPON_MAX_LEVEL)
+    std::uint8_t setExcellent;  // set del juego: 1 = con el brillo de excelente
+    // Hasta dos armas del juego desbloqueadas; cada una se ve sobre el arma
+    // puesta de su misma categoría (como weaponKey).
+    std::uint16_t gameWeapon[2];          // el índice del item + 1; 0 = ninguna
+    std::uint8_t gameWeaponLevel[2];
+    std::uint8_t gameWeaponExcellent[2];
+};
+struct PMSG_SKIN_LIST_ENTRY
+{
+    std::uint8_t kind;
+    std::uint8_t level;
+    std::uint16_t setIndex;
+    std::uint32_t glowMask;
+    std::uint8_t classMask;
+    char key[SKIN_KEY_SIZE];
+};
+struct PMSG_SKIN_LIST_SEND        // C2:F3:D8, después entry[count]
+{
+    PSWMSG_HEAD header;
+    std::uint8_t count;
+};
+struct PMSG_SKIN_VIEWPORT_SEND    // C1:F3:D9
+{
+    PSBMSG_HEAD header;
+    std::uint8_t index[2];
+    PMSG_SKIN_LOOK look;
+};
+struct PMSG_SKIN_UNLOCK_SEND      // C1:F3:D6
+{
+    PSBMSG_HEAD header;
+    std::uint8_t kind;
+    std::uint8_t level;
+    std::uint8_t glow;
+    std::uint16_t setIndex;
+    char key[SKIN_KEY_SIZE];
+};
+struct PMSG_SKIN_CODE_RESULT_SEND // C1:F3:D7
+{
+    PSBMSG_HEAD header;
+    std::uint8_t result;          // 0 ok, 1 no existe, 2 ya canjeado, 3 todavía no
+    std::uint8_t unlocked;
+};
+struct PMSG_SKIN_SELECT_RECV      // C1:F3:D8 al server
+{
+    PSBMSG_HEAD header;
+    PMSG_SKIN_LOOK look;
+};
+struct PMSG_SKIN_CODE_RECV        // C1:F3:D7 al server
+{
+    PSBMSG_HEAD header;
+    char code[SKIN_KEY_SIZE];
+};
+// C1:F3:D5: lo que suma el set completo (panel de personaje).
+struct PMSG_ARMOR_SET_BONUS_SEND
+{
+    PSBMSG_HEAD header;
+    std::uint8_t defenseRate;
+    std::uint8_t defense;
+    std::uint8_t level;
+    std::uint8_t excellent;
+};
+#pragma pack(pop)
+static_assert(sizeof(PMSG_SKIN_LOOK) == 79, "skin look");
+static_assert(sizeof(PMSG_SKIN_LIST_ENTRY) == 25, "F3:D8 entrada");
+static_assert(sizeof(PMSG_SKIN_VIEWPORT_SEND) == 85, "F3:D9");
+static_assert(sizeof(PMSG_SKIN_UNLOCK_SEND) == 25, "F3:D6");
+static_assert(sizeof(PMSG_ARMOR_SET_BONUS_SEND) == 8, "F3:D5");
+
 // ── C1:8E ─ niveles de Devil Square ── DevilSquare.h:37 ───────────────────────
 // Net/Net_Events.cpp Recv_DevilSquareRequiredLevels.
 const std::int32_t MAX_DS_LEVEL = 4;     // DevilSquare.h:6

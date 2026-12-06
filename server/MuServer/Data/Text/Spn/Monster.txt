@@ -5,4 +5,5 @@
 //que entra en su tabla (items 29 bytes, skills 31; monstruos sin corte).
 //Índice	Nombre
 //0	"Bull Fighter"
+220	"Guardián Celestial"
 end

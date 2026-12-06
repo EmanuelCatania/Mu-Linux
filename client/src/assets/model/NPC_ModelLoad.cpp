@@ -62,9 +62,14 @@ void __cdecl OpenNpc(int Type) {
     // loader OZJ/TGA antepone "Data\\". OpenTexture ya guardea NumMeshes<=0 pero
     // replicamos el guard del binario original.
     //
-    // NOTA (patch separado): el loop PlaySpeed del original (IDA offsets +0x26/+0x30)
-    // NO se aplica acá. En nuestro layout real +0x26=NumBones y +0x30=Bones
-    // (BMD_Load.cpp:225/233), no NumActions/Actions — se audita/aplica aparte.
+    // Velocidad de animación (IDA L145-151): todas las acciones a 0.25.
+    // BMD::Open no la inicializa y OpenNpc vuelve a correr cada vez que el NPC
+    // entra al viewport: sin esto la acción quedaba con lo que hubiera en la
+    // memoria y el NPC se congelaba (sin animación ni el sonido atado a ella).
+    BMD* const loaded = AsModel((uintptr_t)Models + Type * BMD_STRIDE);
+    if (loaded->NumActions > 0 && loaded->Actions)
+        for (int i = 0; i < loaded->NumActions; ++i)
+            *(float*)(loaded->Actions + sizeof(ModelAnimationAction) * i + 4) = 0.25f;
     if (*(short*)(Models + Type * BMD_STRIDE + 0x24) > 0)   // NumMeshes > 0
         OpenTexture(Type, (void*)"Npc\\", 0x2600 /*GL_NEAREST*/, true);
 }
