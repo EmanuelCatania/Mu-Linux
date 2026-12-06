@@ -166,5 +166,6 @@
   "Ya tenes una cuenta?": "¿Ya tenés una cuenta?",
   "Si, ingresar": "Sí, ingresar",
   "No, crear cuenta": "No, crear cuenta",
-  "Entrar al juego sin iniciar sesion": "Entrar al juego sin iniciar sesión"
+  "Entrar al juego sin iniciar sesion": "Entrar al juego sin iniciar sesión",
+  "El server es de la versión {server} y este panel de la {panel}: actualizá las imágenes para que sean de la misma línea.": "El server es de la versión {server} y este panel de la {panel}: actualizá las imágenes para que sean de la misma línea."
 }

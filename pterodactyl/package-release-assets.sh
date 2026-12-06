@@ -4,7 +4,7 @@ set -euo pipefail
 # Run from the repository root after publishing the server image for both architectures.
 RELEASE_DIR=${RELEASE_DIR:-dist/pterodactyl-release}
 VERSION=${VERSION:-0.97.51}
-SERVER_IMAGE=${SERVER_IMAGE:-emapupi/mu-linux-97k:$VERSION}
+SERVER_IMAGE=${SERVER_IMAGE:-emapupi/mu-linux-server:$VERSION}
 
 if [ "$RELEASE_DIR" != "dist/pterodactyl-release" ]; then
   echo "For safety, RELEASE_DIR must be dist/pterodactyl-release" >&2

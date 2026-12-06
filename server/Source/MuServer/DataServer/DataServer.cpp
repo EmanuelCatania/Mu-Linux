@@ -5,6 +5,7 @@
 #include "BadSyntax.h"
 #include "GuildManager.h"
 #include "Skin.h"
+#include "MuServerInfo.h"
 #include "MiniDump.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
@@ -97,6 +98,9 @@ int main()
 
 			// Skins (0.97.51): sus tablas, si la base todavía no las tiene.
 			gSkin.CreateTables();
+
+			// Versión de MU de este server, para la web y el editor (0.98).
+			MuServerInfo::Write();
 
 			if (gSocketManager.Start(DS_TCP_Port) == false)
 			{

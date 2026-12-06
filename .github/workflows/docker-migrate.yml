@@ -1,0 +1,69 @@
+name: "Docker Hub: migración"
+# Una sola vez (Actions > Docker Hub: migración > Run workflow): copia los tags
+# de la línea 0.97 de los repos viejos (mu-linux-97k*) a los nuevos
+# (mu-linux-server, -db, -web, -editor, -pterodactyl) sin recompilar, agrega el
+# tag de línea 0.97 en los nuevos y cambia la descripción de los viejos por el
+# aviso de migración (.github/dockerhub/legacy/<viejo>.md).
+#
+# imagetools create copia los manifiestos multi-arquitectura; los blobs se montan
+# entre repos del mismo namespace, no se vuelven a subir.  Las estrellas y el
+# contador de descargas no se copian.
+#
+# Secrets: DOCKERHUB_USERNAME y DOCKERHUB_TOKEN (Read, Write, Delete para las
+# descripciones).  Si el token no puede crear repos, crearlos antes a mano.
+on:
+  workflow_dispatch:
+    inputs:
+      descriptions:
+        description: "Cambiar también la descripción de los repos viejos"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+env:
+  NAMESPACE: emapupi
+jobs:
+  copy:
+    name: ${{ matrix.pair.old }} -> ${{ matrix.pair.new }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pair:
+          - { old: mu-linux-97k, new: mu-linux-server }
+          - { old: mu-linux-97k-mysql, new: mu-linux-db }
+          - { old: mu-linux-97k-web, new: mu-linux-web }
+          - { old: mu-linux-97k-mu-editor, new: mu-linux-editor }
+          - { old: mu-linux-97k-pterodactyl, new: mu-linux-pterodactyl }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Copiar los tags 0.97
+        env:
+          OLD: ${{ matrix.pair.old }}
+          NEW: ${{ matrix.pair.new }}
+        run: |
+          tags=$(curl -fsSL "https://hub.docker.com/v2/repositories/$NAMESPACE/$OLD/tags?page_size=100" \
+            | jq -r '.results[].name' | grep -E '^0\.97\.[0-9]+$' | sort -V)
+          if [ -z "$tags" ]; then echo "sin tags 0.97 en $OLD"; exit 0; fi
+          for tag in $tags; do
+            echo "== $OLD:$tag -> $NEW:$tag"
+            docker buildx imagetools create -t "docker.io/$NAMESPACE/$NEW:$tag" "docker.io/$NAMESPACE/$OLD:$tag"
+          done
+          last=$(echo "$tags" | tail -1)
+          docker buildx imagetools create -t "docker.io/$NAMESPACE/$NEW:0.97" "docker.io/$NAMESPACE/$OLD:$last"
+          echo "0.97 -> $last"
+      - name: Aviso de migración en el repo viejo
+        if: inputs.descriptions
+        continue-on-error: true
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.NAMESPACE }}/${{ matrix.pair.old }}
+          short-description: "Moved to ${{ env.NAMESPACE }}/${{ matrix.pair.new }}. This repo keeps the 0.97 line only."
+          readme-filepath: .github/dockerhub/legacy/${{ matrix.pair.old }}.md

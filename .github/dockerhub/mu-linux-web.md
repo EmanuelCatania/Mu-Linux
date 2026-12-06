@@ -1,6 +1,6 @@
-# MU Linux 0.97k — web panel
+# MU Linux — web panel
 
-Web panel for MU Linux 0.97k: registration, login, rankings, news and an admin
+Web panel for MU Linux: registration, login, rankings, news and an admin
 panel with editors for the server data (maps and spawns, custom items,
 translations). Node.js 24. `amd64` and `arm64`.
 
@@ -12,12 +12,13 @@ Part of [Mu-Linux](https://github.com/EmanuelCatania/Mu-Linux). Documentation at
 | Tag | What it is |
 |---|---|
 | `{{VERSION}}` | Panel of the {{VERSION}} release |
-| `latest` | The latest release (currently `{{VERSION}}`) |
+| `{{LINE}}` | The latest release of the {{LINE}} line |
+| `latest` | The latest stable release of the newest line |
 
 ## Use
 
 It runs next to MySQL and, for the data editors, the editor API
-(`mu-linux-97k-mu-editor`), through the repository's compose file
+(`mu-linux-editor`), through the repository's compose file
 (`docker-compose.images.yml`). It listens on port `8080` inside the container.
 
 | Variable | Use |

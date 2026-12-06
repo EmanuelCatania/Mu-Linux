@@ -729,6 +729,18 @@ void CServerInfo::ReadStartupInfo(const char* section, const char* path)
 
 	GetPrivateProfileString(section, "ServerVersion", "", GameServerInfo, sizeof(GameServerInfo), path);
 
+	// Data/ es un volumen: un server que pasa de la 0.97 a la 0.98 conserva el
+	// StartUp.dat viejo, con la versión de login de la línea anterior.  El
+	// cliente de la línea compilada manda la suya, así que una versión de otra
+	// línea se reemplaza (los números de versión de cada línea empiezan con su
+	// MU_VERSION_NAME).
+	if (strncmp(GameServerInfo, MU_VERSION_NAME ".", sizeof(MU_VERSION_NAME)) != 0)
+	{
+		LogAdd(LOG_RED, "[ServerInfo] ServerVersion=%s no es de la línea %s: se usa %s.00", GameServerInfo, MU_VERSION_NAME, MU_VERSION_NAME);
+
+		strcpy_s(GameServerInfo, MU_VERSION_NAME ".00");
+	}
+
 	gServerInfo.m_ServerVersion[0] = GameServerInfo[0];
 
 	gServerInfo.m_ServerVersion[1] = GameServerInfo[2];

@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: emapupi/mu-linux-97k-mysql:latest
+    image: emapupi/mu-linux-db:0.98
     restart: unless-stopped
     networks:
       - default
@@ -19,7 +19,7 @@ services:
       retries: 20
 
   mu-server:
-    image: emapupi/mu-linux-97k:latest
+    image: emapupi/mu-linux-server:0.98
     restart: unless-stopped
     cap_add:
       - SYS_PTRACE
@@ -76,7 +76,7 @@ services:
       - default
 
   mu-web:
-    image: emapupi/mu-linux-97k-web:latest
+    image: emapupi/mu-linux-web:0.98
     restart: unless-stopped
     environment:
       DB_HOST: ${DB_HOST}
@@ -127,7 +127,7 @@ services:
       - proxy_net
 
   mu-editor:
-    image: emapupi/mu-linux-97k-mu-editor:latest
+    image: emapupi/mu-linux-editor:0.98
     restart: unless-stopped
     environment:
       EDITOR_ENABLED: ${EDITOR_ENABLED}

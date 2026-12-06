@@ -1,6 +1,6 @@
-# MU Linux 0.97k — Pterodactyl runtime
+# MU Linux — Pterodactyl runtime
 
-Minimal runtime image for the MU Linux 0.97k Pterodactyl egg: only the operating
+Minimal runtime image for the MU Linux Pterodactyl egg: only the operating
 system dependencies (`libmysqlclient21`) and a Pterodactyl-compatible
 entrypoint. `amd64` and `arm64`.
 

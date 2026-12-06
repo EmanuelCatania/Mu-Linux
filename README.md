@@ -629,8 +629,12 @@ Basado en las sources de Kayito.
 
 ## Imágenes oficiales
 
-- `emapupi/mu-linux-97k` (server), `emapupi/mu-linux-97k-web` (web).
-- `emapupi/mu-linux-97k-mu-editor` (editor API), `emapupi/mu-linux-97k-mysql` (MySQL e init).
+- `emapupi/mu-linux-server` (server), `emapupi/mu-linux-web` (web).
+- `emapupi/mu-linux-editor` (editor API), `emapupi/mu-linux-db` (MySQL e init),
+  `emapupi/mu-linux-pterodactyl` (runtime del egg).
+- Desde la 0.98 las imágenes se llaman así; las `mu-linux-97k*` quedan con la
+  línea 0.97 y sus tags 0.97 también están copiados en las nuevas. Usá el tag de
+  la línea (`0.97` o `0.98`) en vez de `latest`.
 
 Se publican solas al publicar una Release en GitHub (`.github/workflows/release.yml`):
 amd64 y arm64, con el tag de la Release y `latest`. El mismo workflow adjunta a la

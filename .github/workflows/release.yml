@@ -1,7 +1,8 @@
 name: Release
 # Al publicar una Release de GitHub: construye las imágenes de Docker Hub para
 # amd64 y arm64 (cada arquitectura en su runner nativo, sin emulación), las
-# publica con el tag de la Release y `latest`, y adjunta a la Release los
+# publica con el tag de la Release, el de la línea (0.98 para 0.98.xx) y
+# `latest`, y adjunta a la Release los
 # archivos de Pterodactyl (servers por arquitectura, web, eggs y SHA256SUMS).
 # Despues actualiza el overview de cada imagen en Docker Hub desde
 # .github/dockerhub/<imagen>.md ({{VERSION}} se reemplaza por el tag).
@@ -10,6 +11,11 @@ name: Release
 # token Read & Write; para los overview hace falta Read, Write, Delete (si no lo
 # tiene, ese paso falla sin afectar el resto).
 # A mano (Actions > Release > Run workflow) se puede repetir un tag ya publicado.
+#
+# Imágenes (desde la 0.98): mu-linux-server, mu-linux-db, mu-linux-web,
+# mu-linux-editor y mu-linux-pterodactyl.  Los repos viejos mu-linux-97k* quedan
+# con la línea 0.97 (la publica la rama line/0.97); el workflow Docker Hub:
+# migración copia sus tags a los nuevos.
 on:
   release:
     types: [ published ]
@@ -19,7 +25,7 @@ on:
         description: "Tag de la Release (por ejemplo 0.97.45)"
         required: true
       latest:
-        description: "Mover también el tag latest de las imágenes"
+        description: "Mover también los tags de la línea (0.98) y latest"
         type: boolean
         default: true
       assets:
@@ -47,10 +53,12 @@ jobs:
       matrix:
         image:
           # mu-patch se compila desde el cliente: contexto con nombre "client".
-          - { name: mu-linux-97k, context: server, file: server/Dockerfile, contexts: "client=client" }
-          - { name: mu-linux-97k-mysql, context: server, file: server/docker/mysql/Dockerfile }
-          - { name: mu-linux-97k-web, context: web, file: web/Dockerfile }
-          - { name: mu-linux-97k-mu-editor, context: editor, file: editor/Dockerfile }
+          - { name: mu-linux-server, context: server, file: server/Dockerfile, contexts: "client=client" }
+          - { name: mu-linux-db, context: server, file: server/docker/mysql/Dockerfile }
+          - { name: mu-linux-web, context: web, file: web/Dockerfile }
+          - { name: mu-linux-editor, context: editor, file: editor/Dockerfile }
+          # Sólo dependencias del SO + el entrypoint de Pterodactyl.
+          - { name: mu-linux-pterodactyl, context: ".", file: pterodactyl/server/Dockerfile }
         platform:
           - { arch: amd64, runner: ubuntu-24.04 }
           - { arch: arm64, runner: ubuntu-24.04-arm }
@@ -81,8 +89,8 @@ jobs:
           touch "digests/${digest#sha256:}"
       - uses: actions/upload-artifact@v6
         with:
-          # Doble guion: con uno solo, el patron de mu-linux-97k agarraba tambien
-          # los digests de mu-linux-97k-mysql, -web y -mu-editor.
+          # Doble guion: con uno solo, el patron de un nombre agarraría también
+          # los digests de otro que lo tenga de prefijo.
           name: digests--${{ matrix.image.name }}--${{ matrix.platform.arch }}
           path: digests/*
           if-no-files-found: error
@@ -94,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [ mu-linux-97k, mu-linux-97k-mysql, mu-linux-97k-web, mu-linux-97k-mu-editor ]
+        name: [ mu-linux-server, mu-linux-db, mu-linux-web, mu-linux-editor, mu-linux-pterodactyl ]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v7
@@ -107,14 +115,16 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Publicar ${{ env.TAG }} y latest
+      - name: Publicar ${{ env.TAG }}, la línea y latest
         env:
           LATEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || github.event_name == 'workflow_dispatch' && inputs.latest }}
         working-directory: digests
         run: |
           image="docker.io/$NAMESPACE/${{ matrix.name }}"
           tags=(-t "$image:$TAG")
-          if [ "$LATEST" = "true" ]; then tags+=(-t "$image:latest"); fi
+          # 0.98.07 -> 0.98: el tag de la línea, para no saltar de línea con un pull.
+          line="${TAG%.*}"
+          if [ "$LATEST" = "true" ]; then tags+=(-t "$image:$line" -t "$image:latest"); fi
           docker buildx imagetools create "${tags[@]}" $(printf "$image@sha256:%s " *)
           docker buildx imagetools inspect "$image:$TAG"
 
@@ -134,7 +144,7 @@ jobs:
       - name: Empaquetar
         env:
           VERSION: ${{ env.TAG }}
-          SERVER_IMAGE: ${{ env.NAMESPACE }}/mu-linux-97k:${{ env.TAG }}
+          SERVER_IMAGE: ${{ env.NAMESPACE }}/mu-linux-server:${{ env.TAG }}
         run: bash pterodactyl/package-release-assets.sh
       - name: Adjuntar a la Release
         env:
@@ -153,11 +163,11 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - { name: mu-linux-97k, short: "MU Online 0.97k server for Linux: Connect, Join, Data and GameServer. amd64 and arm64." }
-          - { name: mu-linux-97k-mysql, short: "MySQL 8.4 LTS with the MU Linux 0.97k schema and init scripts. amd64 and arm64." }
-          - { name: mu-linux-97k-web, short: "MU Linux 0.97k web panel: registration, rankings, news and admin editors." }
-          - { name: mu-linux-97k-mu-editor, short: "Internal editor API for the MU Linux 0.97k web panel, with backups and snapshots." }
-          - { name: mu-linux-97k-pterodactyl, short: "Minimal Pterodactyl runtime for the MU Linux 0.97k egg. amd64 and arm64." }
+          - { name: mu-linux-server, short: "MU Online server for Linux (0.97k and 0.97+99): Connect, Join, Data and GameServer. amd64, arm64." }
+          - { name: mu-linux-db, short: "MySQL 8.4 LTS with the MU Linux schema and init scripts. amd64 and arm64." }
+          - { name: mu-linux-web, short: "MU Linux web panel: registration, rankings, news and admin editors." }
+          - { name: mu-linux-editor, short: "Internal editor API for the MU Linux web panel, with backups and snapshots." }
+          - { name: mu-linux-pterodactyl, short: "Minimal Pterodactyl runtime for the MU Linux egg. amd64 and arm64." }
     runs-on: ubuntu-24.04
     steps:
       # Sin ref: en una Release es el tag; a mano, la rama del workflow (los
@@ -166,7 +176,7 @@ jobs:
       - name: Poner la version
         run: |
           mkdir -p overview
-          sed "s/{{VERSION}}/$TAG/g" ".github/dockerhub/${{ matrix.image.name }}.md" > overview/README.md
+          sed -e "s/{{VERSION}}/$TAG/g" -e "s/{{LINE}}/${TAG%.*}/g" ".github/dockerhub/${{ matrix.image.name }}.md" > overview/README.md
       - uses: peter-evans/dockerhub-description@v5
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}

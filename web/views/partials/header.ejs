@@ -33,3 +33,4 @@
     </header>
     <% if (!isAdminPage) { %><%- include('theme_hero') %><% } %>
     <main class="container">
+    <% if (isAdminPage && typeof muVersionWarning !== "undefined" && muVersionWarning) { %><div class="alert warning"><%= muVersionWarning %></div><% } %>

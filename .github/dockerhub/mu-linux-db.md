@@ -1,6 +1,6 @@
-# MU Linux 0.97k — MySQL
+# MU Linux — MySQL
 
-MySQL 8.4 LTS with the MU Linux 0.97k schema and its initialization scripts
+MySQL 8.4 LTS with the MU Linux schema and its initialization scripts
 (`CreateDatabase.sql`, `Procedures.sql` and, optionally, test data).
 `amd64` and `arm64`.
 
@@ -12,7 +12,8 @@ Part of [Mu-Linux](https://github.com/EmanuelCatania/Mu-Linux). Documentation at
 | Tag | What it is |
 |---|---|
 | `{{VERSION}}` | Schema of the {{VERSION}} release |
-| `latest` | The latest release (currently `{{VERSION}}`) |
+| `{{LINE}}` | The latest release of the {{LINE}} line |
+| `latest` | The latest stable release of the newest line |
 
 ## Use
 

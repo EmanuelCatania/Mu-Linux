@@ -1047,5 +1047,6 @@
   "¿Eliminar esta skin? También se quita de los códigos.": "Видалити цей скін? Його також буде прибрано з кодів.",
   "¿Eliminar este código?": "Видалити цей код?",
   "Arma": "Зброя",
-  "Set": "Сет"
+  "Set": "Сет",
+  "El server es de la versión {server} y este panel de la {panel}: actualizá las imágenes para que sean de la misma línea.": "Сервер має версію {server}, а ця панель — {panel}: оновіть образи, щоб вони були однієї лінії."
 }

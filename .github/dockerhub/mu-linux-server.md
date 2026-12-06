@@ -1,6 +1,6 @@
-# MU Linux 0.97k — server
+# MU Linux — server
 
-MU Online 0.97k server for Linux: ConnectServer, JoinServer, DataServer and
+MU Online server (0.97k and 0.97+99 lines) for Linux: ConnectServer, JoinServer, DataServer and
 GameServer in one image, with MySQL through the C API. `amd64` and `arm64`.
 
 Part of [Mu-Linux](https://github.com/EmanuelCatania/Mu-Linux), the open
@@ -12,9 +12,10 @@ and Portuguese at [mu-linux.com](https://mu-linux.com).
 | Tag | What it is |
 |---|---|
 | `{{VERSION}}` | This release |
-| `latest` | The latest release (currently `{{VERSION}}`) |
+| `{{LINE}}` | The latest release of the {{LINE}} line |
+| `latest` | The latest stable release of the newest line |
 
-Pin the version tag in production so a `pull` does not move you to a new
+Pin the version tag (or at least the line tag, such as `0.98`) in production so a `pull` does not move you to a new
 protocol by surprise.
 
 ## Compatibility

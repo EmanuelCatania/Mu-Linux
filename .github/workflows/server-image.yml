@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    name: mu-linux-97k (amd64)
+    name: mu-linux-server (amd64)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -32,16 +32,16 @@ jobs:
           file: server/Dockerfile
           build-contexts: client=client
           load: true
-          tags: mu-linux-97k:pr
+          tags: mu-linux-server:pr
       - name: mu-patch dentro de la imagen
         run: |
-          docker run --rm --entrypoint mu-patch mu-linux-97k:pr | head -20
-          docker run --rm --entrypoint bash mu-linux-97k:pr -n /opt/mu/entrypoint.sh
+          docker run --rm --entrypoint mu-patch mu-linux-server:pr | head -20
+          docker run --rm --entrypoint bash mu-linux-server:pr -n /opt/mu/entrypoint.sh
       - name: publish dentro de la imagen
         run: |
           # Un overlay sin ejecutable se rechaza: alcanza para ver que publish
           # lee las carpetas, arma el estado y llega a validar.
-          docker run --rm --entrypoint bash mu-linux-97k:pr -c '
+          docker run --rm --entrypoint bash mu-linux-server:pr -c '
             set -e
             mkdir -p /tmp/p/19112026-1/Content /tmp/k
             echo hola > /tmp/p/19112026-1/Content/a.txt

@@ -6,7 +6,7 @@
   "author": "support@mu-linux.com",
   "description": "MU Online 0.97k services. The installer downloads the selected release into the server volume; the runtime image contains only dependencies and the Pterodactyl entrypoint.",
   "features": null,
-  "docker_images": { "MU Linux runtime 0.97.40 (AMD64 + ARM64)": "emapupi/mu-linux-97k-pterodactyl:0.97.40" },
+  "docker_images": { "MU Linux runtime 0.98 (AMD64 + ARM64)": "emapupi/mu-linux-pterodactyl:0.98" },
   "file_denylist": [],
   "startup": "./start.sh",
   "config": { "files": "{}", "startup": "{\"done\":\"GameServer started\"}", "logs": "{}", "stop": "^C" },

@@ -11,7 +11,7 @@ RUN apk add --no-cache libarchive-tools
 COPY package.json package-lock.json* ./
 RUN npm install --omit=dev
 
-COPY server.js ./
+COPY server.js mu-version.js ./
 
 ENV PORT=8090
 EXPOSE 8090

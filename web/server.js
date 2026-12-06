@@ -27,6 +27,7 @@ const launcherPanel = require('./lib/launcher-panel');
 const chaosRecipes = require('./lib/chaos-recipes');
 const skinsLib = require('./lib/skins');
 const zonesLib = require('./lib/zones');
+const muVersion = require('./lib/mu-version');
 const mapFoldersLib = require('./lib/map-folders');
 const muGuard = require('./lib/mu-guard');
 const playGateway = require('./lib/play-gateway');
@@ -1051,6 +1052,25 @@ app.use(async (req, res, next) => {
     next();
   } catch (err) { next(err); }
 });
+// Versión de MU: si la base dice que el server es de otra línea (0.97 / 0.98),
+// el panel lo avisa en las páginas de administración.  Se consulta cada minuto.
+let serverVersionCache = { at: 0, value: null };
+app.use(async (req, res, next) => {
+  if (!res.locals.isAdminPage || !req.session.admin) return next();
+  try {
+    if (Date.now() - serverVersionCache.at > 60000) {
+      serverVersionCache = { at: Date.now(), value: await muVersion.readServerVersion(pool) };
+    }
+    const server = serverVersionCache.value;
+    if (server && server.version !== muVersion.MU_VERSION) {
+      res.locals.muVersionWarning = res.locals.t('El server es de la versión {server} y este panel de la {panel}: actualizá las imágenes para que sean de la misma línea.')
+        .replace('{server}', server.name)
+        .replace('{panel}', muVersion.versionName(muVersion.MU_VERSION));
+    }
+  } catch { /* el aviso es opcional */ }
+  next();
+});
+
 registerCatalogs(app);
 registerSettings(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, editorEnabled, editorRequest });
 

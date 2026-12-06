@@ -10,8 +10,12 @@ IDI_MAIN_ICON ICON "icon.ico"
 // = "0.97k".  Sin este recurso GetFileVersionInfoSize falla y el cliente cae
 // al fallback de config.ini [LOGIN]/Version, que en nuestro bin/Client no
 // existe (el Config.ini de ahi es el del DLL de inyeccion) -> quedaba vacio.
+//
+// DESVIACION (0.98): la letra ya no es el número de parche de Webzen sino la
+// de la línea: "0.98e" (5) mientras se desarrolla y "0.98p" (16) al cerrarla.
+// No depende del tag de la Release (MU_RELEASE en Release.h).
 1 VERSIONINFO
- FILEVERSION 0,97,11,0
+ FILEVERSION 0,98,5,0
  PRODUCTVERSION 1,0,0,1
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
@@ -24,7 +28,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription", "Mu"
-            VALUE "FileVersion", "0, 97, 11, 0"
+            VALUE "FileVersion", "0, 98, 5, 0"
             VALUE "InternalName", "Mu"
             VALUE "OriginalFilename", "main.exe"
             VALUE "ProductName", "Mu"

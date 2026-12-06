@@ -1041,5 +1041,6 @@
   "¿Eliminar esta skin? También se quita de los códigos.": "Excluir esta skin? Ela também sai dos códigos.",
   "¿Eliminar este código?": "Excluir este código?",
   "Arma": "Arma",
-  "Set": "Set"
+  "Set": "Set",
+  "El server es de la versión {server} y este panel de la {panel}: actualizá las imágenes para que sean de la misma línea.": "O servidor é da versão {server} e este painel da {panel}: atualize as imagens para que sejam da mesma linha."
 }

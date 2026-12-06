@@ -20,7 +20,7 @@ ServerLock=0
 ServerPort=55901
 
 ; Version of the Server -> Sync with Encoder/MainInfo
-ServerVersion=0.97.40
+ServerVersion=0.98.00
 
 ; Serial of the Server -> Sync with Encoder/MainInfo
 ServerSerial=TbYehR2hFUPBKgZj
