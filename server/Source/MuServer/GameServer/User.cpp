@@ -553,6 +553,8 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->WarehouseNumber = 0;
 
+	lpObj->WarehouseSwitchTime = 0;
+
 	lpObj->AutoAddPointCount = 0;
 
 	lpObj->AutoResetEnable = 0;

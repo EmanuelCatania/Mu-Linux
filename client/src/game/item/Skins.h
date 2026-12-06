@@ -90,6 +90,12 @@ void Clear(void* character);
 // caminar de su modelo; si no, -1.
 int GroundPetWalk(const void* character);
 
+// El modelo con que se dibuja el pet `helper` (816 el Angel, 817 el Imp) de
+// `character` según su skin, o -1.  Es el respaldo cuando la entidad no tiene
+// la pieza del pet: al entrar al mundo (la skin llega antes que el equipo) y
+// con un anillo de transformación (la entidad pasa a ser un monstruo).
+int PetDrawModel(const void* character, short helper);
+
 // El arma `type` de `character` se dibuja con un arma de skin: sus efectos
 // son los del skin.toml, no los del arma real.
 bool WeaponSkinned(const void* character, short type);

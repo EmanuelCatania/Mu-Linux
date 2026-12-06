@@ -597,6 +597,17 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 					break;
 				}
 
+				// 0.97.51: con el baúl abierto, pasar a otro de los de /ware.
+				case 0xDD:
+				{
+					if (size >= (int)sizeof(PMSG_WAREHOUSE_NUMBER_RECV))
+					{
+						gWarehouse.CGWarehouseNumberRecv((PMSG_WAREHOUSE_NUMBER_RECV*)lpMsg, aIndex);
+					}
+
+					break;
+				}
+
 				// Skins (0.97.51): elegir una y canjear un código.
 				case 0xD8:
 				{

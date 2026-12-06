@@ -859,6 +859,12 @@ void __cdecl ChaosMix_HitTest(void) {
 void __cdecl Warehouse_HitTest(void) {
     if (WarehouseOpened == '\0') return;
 
+    // DESVIACION 0.97.51: las flechas para pasar a otro de los baúles de /ware.
+    if (IsClickPushed() && WarehouseNumber_Click()) {
+        MouseLButtonPush = '\0';
+        return;
+    }
+
     static const int xOff[4] = { 0x1a, 0x4c, 0x7e, 0xd7 };
     static const int yOff[4] = { 0x186, 0x186, 0x186, 0x18b };
 

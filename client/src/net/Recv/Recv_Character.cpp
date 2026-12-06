@@ -1335,6 +1335,8 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0xFC: gContentCatalog.ReceiveSignature((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.50: impuesto del baúl calculado por el server.
         case 0xE3: WarehouseTax_Receive((const BYTE*)Msg, Size); break;
+        // DESVIACION 0.97.51: cuál de los baúles de /ware está abierto.
+        case 0xDD: WarehouseNumber_Receive((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.51: selector de un NPC de mezclas (Data/ChaosMix/Npcs.toml).
         case 0xE5: ChaosStation::Receive((const BYTE*)Msg, Size); break;
         case 0xDC: ChaosGuide::Receive((const BYTE*)Msg, Size); break;

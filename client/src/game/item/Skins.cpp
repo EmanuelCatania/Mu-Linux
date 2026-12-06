@@ -649,6 +649,19 @@ int GroundPetWalk(const void* character)
     return on ? skin.walk : -1;
 }
 
+int PetDrawModel(const void* character, short helper)
+{
+    if (!character) return -1;
+    const CHARACTER* c = static_cast<const CHARACTER*>(character);
+    auto it = s_Looks.find(c->Key);
+    if (it == s_Looks.end()) return -1;
+    const std::string pet = KeyOf(it->second.petKey);
+    if (pet.empty()) return -1;
+    const ContentSkin& skin = Content(pet, true);
+    if (skin.kind != KindPet || skin.model < 0 || skin.mounts || skin.ground) return -1;
+    return PetAccepts(helper, skin) ? skin.model : -1;
+}
+
 void Clear(void* character)
 {
     const int index = EntityIndex(character);

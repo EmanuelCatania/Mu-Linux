@@ -558,6 +558,7 @@ struct OBJECTSTRUCT
 	DWORD ClockServerStart; // CheckClockHack: comienzo de la medición en el server (0 = sin empezar)
 	DWORD ClockClientStart; // y el reloj del cliente en ese momento
 	int WarehouseNumber;
+	DWORD WarehouseSwitchTime; // el último cambio de baúl con el baúl abierto (C1:F3:DD)
 	int AccountLevel;
 	char AccountExpireDate[20];
 	char AutoPartyPassword[11];
