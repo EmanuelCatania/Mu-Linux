@@ -777,7 +777,15 @@ void CSkillManager::UseAttackSkill(int aIndex, int bIndex, CSkill* lpSkill)
 
 	if (lpObj->Type != OBJECT_USER || (this->CheckSkillMana(lpObj, lpSkill->m_index) && this->CheckSkillBP(lpObj, lpSkill->m_index)))
 	{
+#if MU_VERSION >= MU_VERSION_098
+		lpObj->ComboActive = this->CheckCombo(lpObj, lpSkill->m_skill);
+		if (lpObj->ComboActive) this->GCSkillAttackSend(lpObj, SKILL_COMBO, aIndex, 1);
+		const bool ran = this->RunningSkill(aIndex, bIndex, lpSkill, (BYTE)lpObj->X, (BYTE)lpObj->Y, 0);
+		lpObj->ComboActive = false;
+		if (ran && lpObj->Type == OBJECT_USER)
+#else
 		if (this->RunningSkill(aIndex, bIndex, lpSkill, (BYTE)lpObj->X, (BYTE)lpObj->Y, 0) && lpObj->Type == OBJECT_USER)
+#endif
 		{
 			lpObj->Mana -= ((this->GetSkillMana(lpSkill->m_index) * lpObj->MPConsumptionRate) / 100);
 
@@ -815,7 +823,15 @@ void CSkillManager::UseDurationSkillAttack(int aIndex, int bIndex, CSkill* lpSki
 
 	if (lpObj->Type != OBJECT_USER || (this->CheckSkillMana(lpObj, lpSkill->m_index) && this->CheckSkillBP(lpObj, lpSkill->m_index)))
 	{
+#if MU_VERSION >= MU_VERSION_098
+		lpObj->ComboActive = this->CheckCombo(lpObj, lpSkill->m_skill);
+		if (lpObj->ComboActive) this->GCSkillAttackSend(lpObj, SKILL_COMBO, aIndex, 1);
+		const bool ran = this->RunningSkill(aIndex, bIndex, lpSkill, x, y, angle);
+		lpObj->ComboActive = false;
+		if (ran && lpObj->Type == OBJECT_USER)
+#else
 		if (this->RunningSkill(aIndex, bIndex, lpSkill, x, y, angle) && lpObj->Type == OBJECT_USER)
+#endif
 		{
 			lpObj->Mana -= ((this->GetSkillMana(lpSkill->m_index) * lpObj->MPConsumptionRate) / 100);
 
@@ -1616,7 +1632,11 @@ bool CSkillManager::SkillRagefulBlow(int aIndex, int bIndex, CSkill* lpSkill)
 			continue;
 		}
 
+#if MU_VERSION >= MU_VERSION_098
+		gObjAddAttackProcMsgSendDelay(lpObj, 50, index, 500, lpSkill->m_index, lpObj->ComboActive ? 1 : 0);
+#else
 		gObjAddAttackProcMsgSendDelay(lpObj, 50, index, 500, lpSkill->m_index, 0);
+#endif
 	}
 
 	return true;
@@ -2183,6 +2203,59 @@ bool CSkillManager::SkillNovaStart(int aIndex, CSkill* lpSkill)
 	this->GCSkillAttackSend(lpObj, SKILL_NOVA_START, aIndex, 1);
 
 	return true;
+}
+
+// 0.98: combo del Dark Knight con la quest de la Dark Stone hecha (5.2 y
+// SSeMU CComboSkill::CheckCombo).  Un skill básico (19..23) abre la cadena;
+// dos de los de quest (41..43) distintos dentro de 3 segundos la cierran.
+bool CSkillManager::CheckCombo(LPOBJ lpObj, int skill)
+{
+	if (lpObj->Type != OBJECT_USER || lpObj->Class != CLASS_DK || gQuest.CheckQuestListState(lpObj, 3, QUEST_FINISH) == 0)
+	{
+		return false;
+	}
+
+	const int type = (skill >= SKILL_FALLING_SLASH && skill <= SKILL_SLASH) ? 0 : ((skill >= SKILL_TWISTING_SLASH && skill <= SKILL_DEATH_STAB) ? 1 : -1);
+
+	const auto reset = [lpObj]()
+	{
+		lpObj->ComboTime = 0;
+		lpObj->ComboSkill[0] = 0xFFFF;
+		lpObj->ComboSkill[1] = 0xFFFF;
+		lpObj->ComboIndex = -1;
+	};
+
+	if (type == -1)
+	{
+		reset();
+		return false;
+	}
+
+	if (type == 0)
+	{
+		lpObj->ComboTime = GetTickCount() + 3000;
+		lpObj->ComboSkill[0] = (WORD)skill;
+		lpObj->ComboIndex = 0;
+		return false;
+	}
+
+	if ((int)(GetTickCount() - lpObj->ComboTime) > 0 || lpObj->ComboSkill[0] == 0xFFFF)
+	{
+		reset();
+		return false;
+	}
+
+	if (lpObj->ComboIndex == 0)
+	{
+		lpObj->ComboTime = GetTickCount() + 3000;
+		lpObj->ComboSkill[1] = (WORD)skill;
+		lpObj->ComboIndex = 1;
+		return false;
+	}
+
+	const bool combo = (lpObj->ComboIndex == 1 && lpObj->ComboSkill[1] != skill);
+	reset();
+	return combo;
 }
 
 bool CSkillManager::SkillNova(int aIndex, int bIndex, CSkill* lpSkill)

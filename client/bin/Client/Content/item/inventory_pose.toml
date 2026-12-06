@@ -54,6 +54,8 @@
 "956" = [0.0, 0.0019]   # 956
 "957" = [0.0, 0.001]   # 957
 "958" = [0.0, 0.0015]   # 958
+"959" = [0.0, 0.0012]   # 959 — Ring of Glory (0.98, 5.2 RenderObjectScreen)
+"960" = [0.0, 0.0025]   # 960 — Dark Stone (0.98)
 
 # Escala cuando el item viene con nivel negativo (las reglas de [size] la igualan
 # a la escala normal; estas la cambian después).

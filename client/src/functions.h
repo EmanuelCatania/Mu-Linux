@@ -589,6 +589,15 @@ void  __cdecl Gate_SaveBMD(const char *path);                      // IDA: FUN_0
 void  __cdecl Gate_LoadBMD(const char *path);                      // IDA: FUN_0047A4D0
 void  __cdecl Dialog_LoadBMD(const char *path);                    // IDA: FUN_0047B020
 uint  __cdecl CSQuest_OpenQuestScript(BYTE* quest, const char *path); // IDA: 0x00401040
+// Nivel (+N) del item de cada entrada de quest (0xFF = cualquiera); lo llena
+// CSQuest_OpenQuestScript con el quest.bmd de la 0.97.12 y el catálogo del server.
+extern unsigned char g_QuestItemLevel[200][16];
+inline uint QuestItemLevelFilter(int quest, int entry)
+{
+    if (quest < 0 || quest >= 200 || entry < 0 || entry >= 16) return 0xFFFFFFFFu;
+    const unsigned char level = g_QuestItemLevel[quest][entry];
+    return level == 0xFF ? 0xFFFFFFFFu : (uint)level;
+}
 void  __cdecl NPCName_LoadTextData(const char *path);              // IDA: FUN_0047D120
 // LoadWaveFile — declared above as Sound_LoadAndPlay(int type, int flags)
 void  __cdecl OpenWorld(void); // IDA: OpenWorld (0x0050E5A0)

@@ -501,6 +501,12 @@ struct OBJECTSTRUCT
 	BYTE SkillNovaState;
 	BYTE SkillNovaCount;
 	DWORD SkillNovaTime;
+	// 0.98: combo del Dark Knight (5.2 / SSeMU CComboSkill).  ComboActive marca
+	// que el ataque en curso es el que cerró el combo.
+	DWORD ComboTime;
+	WORD ComboSkill[2];
+	char ComboIndex;
+	bool ComboActive;
 	WORD MultiSkillIndex;
 	WORD MultiSkillCount;
 	DWORD MultiSkillTime;

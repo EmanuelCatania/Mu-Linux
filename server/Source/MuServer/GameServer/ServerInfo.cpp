@@ -22,6 +22,7 @@
 #include "GoldenArcherBingo.h"
 #include "HackPacketCheck.h"
 #include "InvasionManager.h"
+#include "MonsterMove.h"
 #include "ItemBagManager.h"
 #include "ItemDrop.h"
 #include "ItemMove.h"
@@ -456,6 +457,11 @@ void CServerInfo::ReadMonsterInfo()
 	{
 		gMonsterSetBase.Load(gPath.GetFullPath("Monster\\MonsterSetBase.txt"));
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	// 0.98: Marlon cambia de mapa cada tanto (Monster/MonsterMove.txt).
+	gMonsterMove.Load(gPath.GetFullPath("Monster\\MonsterMove.txt"));
+#endif
 
 	LogAdd(LOG_BLUE, "[ServerInfo] Monster loaded successfully");
 }

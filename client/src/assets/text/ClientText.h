@@ -99,6 +99,9 @@ enum class ClientTextId {
     SkinWeapons,
     SkinExcellent,
     SkinNormal,
+    // 0.98: variantes +1 de los items de quest de Marlon.
+    QuestRingOfGlory,
+    QuestDarkStone,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

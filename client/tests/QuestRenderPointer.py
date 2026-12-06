@@ -61,6 +61,10 @@ void RenderText(int x,int y,const char* text,int width,int mode,const void* alig
     const bool title=text==reinterpret_cast<const char*>(activeQuest+584*activeQuest[0x1c87a]+13);
     Record(6,{x,y,width,mode,static_cast<std::int64_t>(address),m_dwTextColor,m_dwBackColor,selectedFont,title},text);
 }
+// 0.98: nivel del item de cada entrada (g_QuestItemLevel); el banco usa el
+// quest.bmd del 0.97k, sin niveles.
+unsigned int QuestItemLevelFilter(int,int) { return 0xffffffffu; }
+const char* QuestItemVariantName(int,int) { return nullptr; }
 void RenderTipText(int x,int y,const char* text) { Record(7,{x,y,m_dwTextColor,m_dwBackColor,selectedFont},text); }
 int Missing(int type,int count) { return (static_cast<unsigned>(type+count)+trialNumber)%4==0?0:1+count%3; }
 int CSQuest_FindQuestItemsInInven(int type,int count,unsigned mask) {

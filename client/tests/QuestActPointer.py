@@ -27,6 +27,9 @@ int CSQuest_FindQuestItemsInInven(int type,int count,uint level) {
     return InventoryResult(type,count);
 }
 void CSQuest_CheckQuestState(void*,char) { Require(false); }
+// 0.98: nivel del item de cada entrada (g_QuestItemLevel); el banco usa el
+// quest.bmd del 0.97k, sin niveles.
+unsigned int QuestItemLevelFilter(int,int) { return 0xffffffffu; }
 '''
 
 MAIN = r'''

@@ -153,6 +153,7 @@ def harness(revision=None, high_fonts=False):
     prefix+="\nstatic_assert(sizeof(MONSTER_SCRIPT)==54);\nconstexpr int MAX_MONSTER=256;\nchar GlobalText[4000][300];\n"
     header,definitions=read_source("src/globals.h",revision),read_source("src/globals.cpp",revision)
     prefix+="#define MU_VERSION_098 9800\n#define MU_VERSION MU_VERSION_098\n"
+    prefix+="inline const char* QuestItemVariantNameByModel(int) { return \"\"; }\n"
     prefix+=re.search(r"struct _SkillAttrEntry[^\n]+",header).group()+"\n_SkillAttrEntry SkillAttribute;\nalignas(MONSTER_SCRIPT) BYTE MonsterScript[512*54];\n"
     name="DAT_055c9e44"
     prefix+=optional_definition(re.search(rf"extern [^;\n]*\b{name}\s*;",header))

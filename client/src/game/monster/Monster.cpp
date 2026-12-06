@@ -694,6 +694,20 @@ void InitializeMonster247(CHARACTER* character)
     SetCharacterScale(AsCharacter(c));
 }
 
+// 0.98: Marlon (5.2 CreateMonster case 229).  Un jugador con el set Dragon +7;
+// la lanza 3,7 +8 la pone spawn.toml.
+void InitializeMonster229(CHARACTER* character)
+{
+    BYTE* c = reinterpret_cast<BYTE*>(character);
+    for (int part = 1; part <= 5; ++part) AsCharacter(c)->BodyPart[part].Level = 7;
+    *(unsigned short *)&AsCharacter(c)->BodyPart[1].Type = MODEL_HELM + 9;
+    *(unsigned short *)&AsCharacter(c)->BodyPart[2].Type = MODEL_ARMOR + 9;
+    *(unsigned short *)&AsCharacter(c)->BodyPart[3].Type = MODEL_PANTS + 9;
+    *(unsigned short *)&AsCharacter(c)->BodyPart[4].Type = MODEL_GLOVES + 9;
+    *(unsigned short *)&AsCharacter(c)->BodyPart[5].Type = MODEL_BOOTS + 9;
+    SetCharacterScale(AsCharacter(c));
+}
+
 // IDA: CreateMonster (0x0045CCF0), configuración especial del tipo 248.
 void InitializeMonster248(CHARACTER* character)
 {
@@ -753,6 +767,7 @@ constexpr NamedInitializer kInitializers[] = {
     { "Monster88", InitializeMonster88 },
     { "Monster131", InitializeMonster131 },
     { "Monster230", InitializeMonster230 },
+    { "Monster229", InitializeMonster229 },
     { "Monster232", InitializeMonster232 },
     { "Monster234", InitializeMonster234 },
     { "Monster242", InitializeMonster242 },

@@ -22,6 +22,7 @@
 #include "Guild.h"
 #include "HackPacketCheck.h"
 #include "InvasionManager.h"
+#include "MonsterMove.h"
 #include "IpManager.h"
 #include "JSProtocol.h"
 #include "Log.h"
@@ -120,6 +121,10 @@ void gObjEventRunProc()
 	gDevilSquare.MainProc();
 
 	gInvasionManager.MainProc();
+
+#if MU_VERSION >= MU_VERSION_098
+	gMonsterMove.MainProc();
+#endif
 
 	gFlyingDragons.FlyingDragonsDelete();
 
@@ -482,6 +487,16 @@ void gObjCharZeroSet(int aIndex)
 	lpObj->SkillNovaCount = 0;
 
 	lpObj->SkillNovaTime = 0;
+
+	lpObj->ComboTime = 0;
+
+	lpObj->ComboSkill[0] = 0xFFFF;
+
+	lpObj->ComboSkill[1] = 0xFFFF;
+
+	lpObj->ComboIndex = -1;
+
+	lpObj->ComboActive = false;
 
 	for (int n = 0; n < MAX_SKILL_LIST; n++)
 	{

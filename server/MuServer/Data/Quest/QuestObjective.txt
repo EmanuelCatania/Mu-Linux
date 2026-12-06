@@ -34,4 +34,20 @@
 0	1	473	1		0	0	0	0	0	62		76		100		1		1		0	0	1	0
 0	1	474	1		0	0	0	0	0	62		76		100		1		1		1	0	0	0
 
+//*****************************************************************************************//
+// 0.98: Gain 'Hero Status' - Ring of Glory (14,23 +1) que tiran los monstruos 72..108       //
+//*****************************************************************************************//
+//Num	Type	Index	Value		Level	Skill	Luck	Option	Exce	DropMinLevel	DropMaxLevel	ItemDropRate	RequireIndex	RequireState	DW	DK	FE	MG
+0	2	*	3000000		0	0	0	0	0	*		*		*		2		0		2	2	2	0
+0	2	*	3000000		0	0	0	0	0	*		*		*		2		3		2	2	2	0
+0	1	471	1		1	0	0	0	0	72		108		100		2		1		2	2	2	0
+
+//*****************************************************************************************//
+// 0.98: Secret of the 'Dark Stone' - Dark Stone (14,24 +1) que tiran los monstruos 72..108  //
+//*****************************************************************************************//
+//Num	Type	Index	Value		Level	Skill	Luck	Option	Exce	DropMinLevel	DropMaxLevel	ItemDropRate	RequireIndex	RequireState	DW	DK	FE	MG
+0	2	*	2000000		0	0	0	0	0	*		*		*		3		0		0	2	0	0
+0	2	*	2000000		0	0	0	0	0	*		*		*		3		3		0	2	0	0
+0	1	472	1		1	0	0	0	0	72		108		100		3		1		0	2	0	0
+
 end

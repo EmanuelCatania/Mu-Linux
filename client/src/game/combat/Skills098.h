@@ -17,6 +17,8 @@ constexpr int SKILL098_DECAY = 38;
 constexpr int SKILL098_ICE_STORM = 39;
 constexpr int SKILL098_NOVA = 40;
 constexpr int SKILL098_NOVA_START = 58;
+// Combo del Dark Knight: el server lo manda como 0x19 con este skill (5.2 AT_SKILL_COMBO).
+constexpr int SKILL098_COMBO = 59;
 
 // Acciones de la carga de Nova en player.bmd (Webzen 0.97.16): 68 en bucle
 // mientras se carga, 69 al soltarla.
@@ -34,6 +36,7 @@ constexpr int SOUND098_RAGEBLOW1 = 117;
 constexpr int SOUND098_RAGEBLOW2 = 61;
 constexpr int SOUND098_RAGEBLOW3 = 62;
 constexpr int SOUND098_PIERCING = 63;
+constexpr int SOUND098_COMBO = 57;
 
 // Eco del 0x1E del server para Decay e Ice Storm (le llega también al que castea).
 void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY);
@@ -41,6 +44,9 @@ void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY);
 // 0x19 con 58 (empieza la carga) o 40 (la suelta), y 0xBA con el nivel.
 void SkillFx098_OnNovaPacket(BYTE* caster, int skill);
 void SkillFx098_OnNovaCount(int key, int count);
+
+// 0x19 con el skill 59: el combo del Dark Knight.
+void SkillFx098_OnCombo(BYTE* caster);
 int SkillFx098_NovaCount(const BYTE* entity);
 
 // Carga del propio jugador: la arranca y la suelta Combat.cpp.

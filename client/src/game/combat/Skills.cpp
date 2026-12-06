@@ -141,6 +141,13 @@ void PacketHandler_0x19(BYTE* pkt)
     BYTE* caster = ENTITY(caster_idx);
 
 #if MU_VERSION >= MU_VERSION_098
+    // 0.98: combo del Dark Knight (5.2 ReceiveMagic AT_SKILL_COMBO): sólo el
+    // efecto; no gira al personaje ni toca su skill en curso.
+    if (skill_type == SKILL098_COMBO) {
+        AttackPlayer = caster_idx;
+        SkillFx098_OnCombo(caster);
+        return;
+    }
     // 0.98: Nova, 58 = empieza la carga y 40 = la suelta (5.2 ReceiveMagic).
     if (skill_type == SKILL098_NOVA_START || skill_type == SKILL098_NOVA) {
         SkillFx098_OnNovaPacket(caster, skill_type);

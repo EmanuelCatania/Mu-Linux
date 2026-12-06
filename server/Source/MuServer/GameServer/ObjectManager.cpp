@@ -454,7 +454,14 @@ void CObjectManager::ObjectStateAttackProc(LPOBJ lpObj, int MessageCode, int aIn
 		{
 			if (lpObj->Live != 0 && (SubCode1 == 0 || gSkillManager.GetSkill(lpObj, SubCode1) != 0))
 			{
+#if MU_VERSION >= MU_VERSION_098
+				// 0.98: Rageful Blow que cerró un combo (SkillRagefulBlow).
+				lpObj->ComboActive = (SubCode2 != 0);
+#endif
 				gAttack.Attack(lpObj, &gObj[aIndex], gSkillManager.GetSkill(lpObj, SubCode1), 0, 0, 0);
+#if MU_VERSION >= MU_VERSION_098
+				lpObj->ComboActive = false;
+#endif
 			}
 
 			break;

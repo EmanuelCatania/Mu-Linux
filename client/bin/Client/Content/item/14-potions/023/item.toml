@@ -5,3 +5,4 @@ section = 14
 index = 23
 name = "Scroll of Emperor"
 model = "Quest00.bmd"
+# 0.98: el +1 es el Ring of Glory (QuestItem3rd00.bmd, modelo 959).

@@ -90,6 +90,7 @@ constexpr int QUEST_MAX_ENTRIES = 16;      // +0x26 + 18 * i, antes de las condi
 constexpr int QUEST_MAX_CONDITIONS = 15;   // +0x14C + 16 * k, dentro del registro
 PendingSection s_PendingQuests;
 std::vector<BYTE> s_VanillaQuests;          // quest.bmd, para volver a él en Clear()
+unsigned char s_VanillaQuestLevels[200][16];   // g_QuestItemLevel de quest.bmd
 bool s_HasQuests = false;
 
 BYTE* QuestTable()
@@ -133,6 +134,9 @@ void ApplyQuestItem(BYTE* quest, const Proto::CATALOG_QUEST& row)
             e[2] = (BYTE)(row.Item / 32);
             e[3] = (BYTE)(row.Item % 32);
             e[4] = (BYTE)(std::min)((int)row.Count, 255);
+            // El nivel que pide el server (QuestObjective.txt); 0.98: distingue
+            // el Ring of Glory (14,23 +1) del Scroll of Emperor.
+            if (row.Quest < MAX_CATALOG_QUEST) g_QuestItemLevel[row.Quest][i] = row.ItemLevel;
             break;
         }
     }
@@ -734,8 +738,13 @@ void CContentCatalog::ApplyQuests()
     }
     const size_t bytes = (size_t)MAX_CATALOG_QUEST * QUEST_RECORD;
     // El server manda todas las quests juntas: se parte siempre de quest.bmd.
-    if (s_VanillaQuests.empty()) s_VanillaQuests.assign(table, table + bytes);
-    else memcpy(table, s_VanillaQuests.data(), bytes);
+    if (s_VanillaQuests.empty()) {
+        s_VanillaQuests.assign(table, table + bytes);
+        memcpy(s_VanillaQuestLevels, g_QuestItemLevel, sizeof(s_VanillaQuestLevels));
+    } else {
+        memcpy(table, s_VanillaQuests.data(), bytes);
+        memcpy(g_QuestItemLevel, s_VanillaQuestLevels, sizeof(s_VanillaQuestLevels));
+    }
     const int rowSize = s_PendingQuests.recordSize;
     int count = 0;
     for (size_t off = 0; rowSize > 0 && off + rowSize <= s_PendingQuests.records.size(); off += rowSize) {
@@ -1173,6 +1182,7 @@ void CContentCatalog::Clear()
     s_PendingQuests = PendingSection();
     if (s_HasQuests && !s_VanillaQuests.empty()) {
         if (BYTE* const table = QuestTable()) memcpy(table, s_VanillaQuests.data(), s_VanillaQuests.size());
+        memcpy(g_QuestItemLevel, s_VanillaQuestLevels, sizeof(s_VanillaQuestLevels));
     }
     s_HasQuests = false;
     s_PendingMapMusic = PendingSection();

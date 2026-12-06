@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/QuestItemVariant.h"
 #include "game/item/ItemGlow.h"
 #include "platform/GuardedOperation.h"
 #include "platform/IFileSystem.h"
@@ -288,7 +289,9 @@ static void RII_FormatName(const ITEM* ip, const ITEM_ATTRIBUTE* p, short type, 
         return;
     }
     if (type >= 471 && type <= 474) {
-        snprintf(name, 100, "%s", itemName);
+        // 0.98: el +1 de 14,23 y 14,24 es el Ring of Glory y la Dark Stone.
+        const char* variant = QuestItemVariantName(type, Level);
+        snprintf(name, 100, "%s", variant ? variant : itemName);
         color = 3;
     } else switch (type) {
     case 460:

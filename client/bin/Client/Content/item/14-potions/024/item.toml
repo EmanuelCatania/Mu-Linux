@@ -5,3 +5,4 @@ section = 14
 index = 24
 name = "Broken Sword"
 model = "Quest01.bmd"
+# 0.98: el +1 es la Dark Stone (QuestItem3rd01.bmd, modelo 960).

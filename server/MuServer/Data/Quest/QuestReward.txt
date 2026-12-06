@@ -28,4 +28,12 @@
 //Num	Type	Index	Value	Level	Skill	Luck	Option	Exce	RequireIndex	RequireState	DW	DK	FE	MG
 0	1	200	10	0	0	0	0	0	1		1		1	1	1	1
 1	2	201	0	0	0	0	0	0	1		1		1	1	1	1
+
+//****************************************************************//
+// 0.98: Gain 'Hero Status' (+1 punto por nivel desde el 220)     //
+// y Secret of the 'Dark Stone' (combo del Blade Knight)          //
+//****************************************************************//
+//Num	Type	Index	Value	Level	Skill	Luck	Option	Exce	RequireIndex	RequireState	DW	DK	FE	MG
+0	4	202	0	0	0	0	0	0	2		1		2	2	2	0
+0	8	203	0	0	0	0	0	0	3		1		0	2	0	0
 end

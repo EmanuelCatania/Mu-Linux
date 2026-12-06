@@ -113,6 +113,31 @@ void NetRecv_A3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         return;
     }
 
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98 (5.2 ReceiveQuestPrize 202/203): 0xCA es el estado de héroe de Marlon
+    // (+1 punto por nivel desde el 220, Msg[6] = los puntos de los niveles ya
+    // hechos) y 0xCB el combo del Dark Knight.  Ninguno cambia la clase: en el
+    // 0.97k el server no los mandaba y el binario los trataba como cambio de clase.
+    if (Msg[5] == 0xCA || Msg[5] == 0xCB) {
+        if (Msg[5] == 0xCA && c == hero && attr) {
+            if (Size >= 12) *(WORD*)(attr + 84) = (WORD)*(const DWORD*)(Msg + 8);
+            else            *(WORD*)(attr + 84) += Msg[6];
+        }
+        float up[3] = { *(float*)(c + 16), *(float*)(c + 20),
+                        *(float*)(c + 24) + 200.0f };
+        for (int n = 0; n < 15; ++n) {
+            Joint_Create(1249, (float*)(c + 16), (float*)(c + 16),
+                         (float*)(c + 28), 0, (intptr_t)c, 40.0f, 2, 0);
+            Joint_Create(1249, up, up, (float*)(c + 28), 10, (intptr_t)c, 40.0f, 2, 0);
+        }
+        CreateEffect(BITMAP_MAGIC + 1, (float*)(c + 16), (float*)(c + 28),
+                     (float*)(c + 232), nullptr, (float*)c, (float*)-1, nullptr, 0);
+        Character_UpdateEquipSlotAnimations(AsCharacter(c));
+        SetAction(AsObject(c), 124);
+        PlayBuffer(72, 0, 0);
+        return;
+    }
+#endif
     if (Msg[5] == 0xC9 || Msg[5] == 0xCA || Msg[5] == 0xCB) {
         AsCharacter(c)->Class = klass;
         if (c == hero && attr) {

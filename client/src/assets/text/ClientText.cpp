@@ -127,7 +127,9 @@ const char* const English[] = {
     "Pets",
     "Weapons",
     "Excellent",
-    "Normal"
+    "Normal",
+    "Ring of Glory",
+    "Dark Stone"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -142,6 +144,8 @@ const char* MenuFallback(ClientTextId id, int language)
     struct Entry { ClientTextId id; const char* spanish; const char* portuguese; };
     static const Entry entries[] = {
         { ClientTextId::LanguageDefault, "Predeterminado", "Padr\xC3\xA3" "o" },
+        { ClientTextId::QuestRingOfGlory, "Anillo de Gloria", "Anel da Gl\xC3\xB3ria" },
+        { ClientTextId::QuestDarkStone, "Piedra Oscura", "Pedra Sombria" },
         { ClientTextId::ScreenWindowed, "Ventana", "Janela" },
         { ClientTextId::ScreenFullscreen, "Pantalla completa", "Tela cheia" },
         { ClientTextId::ScreenBorderless, "Sin bordes", "Sem bordas" },

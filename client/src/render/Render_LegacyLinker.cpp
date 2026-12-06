@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/QuestItemVariant.h"
 #include "assets/model/ModelTypes.h"
 #include "render/ResourceTables.h"
 #include "render/MaterialVisuals.h"
@@ -138,6 +139,12 @@ int ItemMaterials_ResolvePreviewModel(int itemType, int Level, int *adjustedLeve
         }
         case 469: { // ITEM_POTION+21
             if ((Level >> 3) == 1) modelId = 958;
+            break;
+        }
+        case 471:   // ITEM_POTION+23 / +24: 0.98, 5.2 RenderItem3D
+        case 472: {
+            const int variant = QuestItemVariantModel(Type, (Level >> 3) & 0x0F);
+            if (variant > 0) { modelId = variant; levelArg = -1; }
             break;
         }
         case 435: {

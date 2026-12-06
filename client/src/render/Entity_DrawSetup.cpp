@@ -76,6 +76,8 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         case 954:
         case 955:
         case 958:
+        case 959:   // 0.98: Ring of Glory (5.2 RenderObjectScreen: Level = 0)
+        case 960:   // 0.98: Dark Stone
             ItemLevelFx = 0;   // IDA LABEL_17
             break;
         case 957:

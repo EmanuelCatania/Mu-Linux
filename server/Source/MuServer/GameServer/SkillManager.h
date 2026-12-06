@@ -67,6 +67,9 @@ enum eSkillNumber
 	SKILL_ICE_STORM = 39,
 	SKILL_NOVA = 40,
 	SKILL_NOVA_START = 58,
+	// Combo del Dark Knight: no es un skill aprendible; el server lo manda en
+	// el 0x19 para que el cliente dibuje el efecto (5.2 AT_SKILL_COMBO).
+	SKILL_COMBO = 59,
 	// Mu-Linux: orbe de invocación +7..+10.  En la 0.97 vivían en 37..40;
 	// LegacySkillIndex migra los que vienen guardados así.
 	SKILL_SUMMON8 = 160,
@@ -344,6 +347,8 @@ public:
 	bool SkillNova(int aIndex, int bIndex, CSkill* lpSkill);
 
 	void SkillNovaCheckTime(LPOBJ lpObj);
+
+	bool CheckCombo(LPOBJ lpObj, int skill);
 #endif
 
 	bool SkillTwistingSlash(int aIndex, int bIndex, CSkill* lpSkill);

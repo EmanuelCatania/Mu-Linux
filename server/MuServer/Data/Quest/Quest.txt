@@ -28,4 +28,24 @@
 1		235			2			0			2			150			*				1	1	1	0
 1		235			3			0			2			150			*				1	1	1	0
 
+//****************************************************************************//
+// 0.98 (Webzen 0.97.12): Marlon - Gain 'Hero Status' (DW, DK, FE con 2da clase) //
+//****************************************************************************//
+//Index	MonsterClass	CurrentState	RequireIndex	RequireState	RequireMinLevel	RequireMaxLevel	DW	DK	FE	MG
+
+2		229			0			1			2			220			*				2	2	2	0
+2		229			1			1			2			220			*				2	2	2	0
+2		229			2			1			2			220			*				2	2	2	0
+2		229			3			1			2			220			*				2	2	2	0
+
+//*******************************************************************//
+// 0.98 (Webzen 0.97.12): Marlon - Secret of the 'Dark Stone' (Blade Knight) //
+//*******************************************************************//
+//Index	MonsterClass	CurrentState	RequireIndex	RequireState	RequireMinLevel	RequireMaxLevel	DW	DK	FE	MG
+
+3		229			0			2			2			220			*				0	2	0	0
+3		229			1			2			2			220			*				0	2	0	0
+3		229			2			2			2			220			*				0	2	0	0
+3		229			3			2			2			220			*				0	2	0	0
+
 end

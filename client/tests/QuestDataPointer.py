@@ -32,6 +32,11 @@ void* operator_new(int size) { Require(size==584 && allocations++==0); return sc
 void operator_delete(void* buffer) { Require(buffer==scratch+16 && frees++==0 && reads==200); }
 int crt_fclose(FILE* file) { Require(frees==1 && !closed); closed=true; return std::fclose(file); }
 void crt_sprintf(char*,const char* format) { Require(failOpen && std::strcmp(format,s__s___File_not_exist__00558094)==0); ++errors; }
+// 0.98: el quest.bmd de la 0.97.12 lo lee CSQuest_OpenQuestScript098; este
+// banco cubre el lector del 0.97k con una muestra convertida a 0x248.
+unsigned char g_QuestItemLevel[200][16];
+bool QuestScript_IsFormat098(FILE*) { return false; }
+uint CSQuest_OpenQuestScript098(BYTE*,FILE*) { Require(false); return 0; }
 namespace TextEngine {
 void NormalizeTextFileInPlace(char* address,int size) {
     Require(closed && names<200 && size==32 && reinterpret_cast<BYTE*>(address)==quest+8+names*584+5); ++names;
@@ -83,6 +88,42 @@ int main() {
 '''
 
 
+BUX = (0xFC, 0xCF, 0xAB)
+
+
+def vanilla_sample(path):
+    """El quest.bmd del contenido es el de la 0.97.12 (registros de 0x2A8); el
+    banco necesita el formato del 0.97k: se lo convierte igual que
+    ConvertQuestRecord098 (Quest_Data.cpp) y se lo vuelve a cifrar."""
+    data = path.read_bytes()
+    if len(data) == 200 * 0x248:
+        return path
+    assert len(data) == 200 * 0x2A8, len(data)
+    out = bytearray()
+    for q in range(200):
+        r = bytes(b ^ BUX[k % 3] for k, b in enumerate(data[q * 0x2A8:(q + 1) * 0x2A8]))
+        o = bytearray(0x248)
+        o[0:0x26] = r[0:0x26]
+        for i in range(16):
+            e = r[0x26 + 20 * i:0x46 + 20 * i]
+            t = 0x26 + 18 * i
+            o[t:t + 4] = e[0:4]
+            o[t + 4] = e[5]
+            o[t + 5] = e[6]
+            o[t + 6:t + 10] = bytes(1 if c else 0 for c in e[7:11])
+            o[t + 10:t + 18] = e[12:20]
+        for k in range(16):
+            c = r[0x168 + 20 * k:0x17C + 20 * k]
+            t = 0x148 + 16 * k
+            o[t:t + 8] = c[0:8]
+            o[t + 8:t + 12] = c[12:16]
+            o[t + 12:t + 14] = c[16:18]
+        out += bytes(b ^ BUX[k % 3] for k, b in enumerate(o))
+    target = Path(tempfile.gettempdir()) / "mu-quest-data-sample.bmd"
+    target.write_bytes(bytes(out))
+    return target
+
+
 def harness(revision=None):
     prefix = PREAMBLE.split("char DAT_00559bb4", 1)[0].replace("0x10000", "0x100000")
     definitions = read_source("src/globals.cpp", revision)
@@ -93,6 +134,7 @@ def harness(revision=None):
     sample = __import__("data_paths").asset(ROOT, "Local/quest.bmd")
     if not sample.is_file():
         raise FileNotFoundError(sample)
+    sample = vanilla_sample(sample)
     arg = "destination" if "BYTE* handle" in body else "static_cast<int>(reinterpret_cast<std::uintptr_t>(destination))"
     return prefix + body + MAIN.replace("ARG", arg).replace("SAMPLE_PATH", json.dumps(str(sample)))
 

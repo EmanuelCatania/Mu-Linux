@@ -1,6 +1,7 @@
 // Item_Display.cpp
 
 #include "stdafx.h"
+#include "game/item/QuestItemVariant.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
 #include "assets/data/ContentCatalog.h"
@@ -165,6 +166,12 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
         snprintf(String, sizeof(String), "%s", GlobalText[810]);
         goto renderLabel;
+#if MU_VERSION >= MU_VERSION_098
+    case 959:                                   // Ring of Glory
+    case 960:                                   // Dark Stone
+        snprintf(String, sizeof(String), "%s", QuestItemVariantNameByModel(v7));
+        goto renderLabel;
+#endif
 
     case 795: {                                 // pergamino de skill
         // IDA: v45 = 8 * (5 * v6 + 150); sprintf("%s %s", &SkillAttribute[v45],

@@ -985,6 +985,13 @@ scale = 1.8
 blend_mesh = 2
 level = 1
 
+[spawn.229]   # Marlon (0.98): un jugador con el set Dragon +7 y la lanza 3,7 +8 (5.2 CreateMonster)
+model = 390
+load = "none"
+right = [3, 7]
+right_level = 8
+init = "Monster229"
+
 [spawn.230]   # Wandering Merchant Alex
 model = 336
 load = "npc"

@@ -96,9 +96,13 @@ uint __fastcall CSQuest_CheckActCondition(void *pThis, short *param_1)
             legacyResult = static_cast<uint>(pbVar4 - record - 0x28) + *(quest + 4);
             if ((*(pbVar4 + 4 + *(quest + 4)) == 1) &&
                 ((legacyResult = static_cast<uint>(pbVar4[-1] - 1)), legacyResult == 0)) {
+                // 0.98: con el quest.bmd de la 0.97.12 se cuenta sólo el nivel
+                // pedido (5.2 CheckActCondition pasa byItemLevel).
+                const int questIdx = (int)((record - (quest + 8)) / 0x248);
+                const int entryIdx = (int)((pbVar4 - record - 0x28) / 18);
                 int iVar2 = CSQuest_FindQuestItemsInInven(
                     (uint)pbVar4[1] + (uint)*pbVar4 * 0x20,
-                    (uint)pbVar4[2], 0xffffffff);
+                    (uint)pbVar4[2], QuestItemLevelFilter(questIdx, entryIdx));
                 if (iVar2 != 0) {
                     short sVar1 = CSQuest_FindQuestContext(pThis, param_1, 1);
                     *(short *)(quest + 0x1c880) = sVar1;

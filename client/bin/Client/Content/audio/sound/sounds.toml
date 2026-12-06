@@ -112,6 +112,8 @@
 61 = ["eRageBlow_2.wav", 1]
 62 = ["eRageBlow_3.wav", 1]
 63 = ["ePiercing2.wav", 1]
+# 0.98: combo del Dark Knight (0.97.12, 5.2 SOUND_COMBO).
+57 = ["eCombo.wav", 1]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

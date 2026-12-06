@@ -250,6 +250,16 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 				damage = (damage * lpObj->DamageMultiplierRate) / 100;
 			}
 		}
+
+#if MU_VERSION >= MU_VERSION_098
+		// 0.98: el golpe que cierra el combo del Dark Knight hace el doble más
+		// la mitad de Fuerza + Agilidad + Energía (SSeMU, constantes por defecto).
+		if (lpObj->Type == OBJECT_USER && lpObj->ComboActive)
+		{
+			damage += damage;
+			damage += (lpObj->Strength + lpObj->Dexterity + lpObj->Energy) / 2;
+		}
+#endif
 	}
 	else
 	{

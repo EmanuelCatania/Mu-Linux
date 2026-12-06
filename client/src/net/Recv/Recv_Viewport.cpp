@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/item/QuestItemVariant.h"
 #include "game/item/Skins.h"
 #include "render/GmSign.h"
 #include "game/entity/EntityView.h"
@@ -868,6 +869,8 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 else if (lvl == 2) { *(WORD*)(ip + 74) = 546; *(int*)(ip + 8) = 0; }
             } else if (itemType == 457 && lvl == 1) {
                 *(WORD*)(ip + 74) = 954;
+            } else if (QuestItemVariantModel(itemType, lvl) > 0) {   // 0.98
+                *(WORD*)(ip + 74) = (WORD)QuestItemVariantModel(itemType, lvl);
             }
         }
 
@@ -875,6 +878,15 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         // de render del objeto. Sin esto el modelo puede
         // quedar sin scale/flags → invisible.
         ItemObjectAttribute(AsObject(o));
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: pose en el suelo del Ring of Glory y la Dark Stone (5.2 ItemObjectAttribute).
+        if (o->Type == 959 || o->Type == 960) {
+            o->Angle[0] = 160.0f;
+            o->Angle[1] = -183.0f;
+            o->Angle[2] = 198.0f;
+            o->Scale = (o->Type == 959) ? 0.38f : 0.54f;
+        }
+#endif
 
         // BoundingBox del objeto (IDA CreateItem L129-134):
         // min = (-30,-30,-30), max = (30,30,30).

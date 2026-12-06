@@ -4,8 +4,9 @@
 // MODEL_FIRE, 0/1 de MODEL_BLIZZARD, 1 de MODEL_CIRCLE y los joints 6/7 de
 // BITMAP_JOINT_SPIRIT) se arma acá con sprites de un frame y partículas que ya
 // existen, sin agregar casos a los ports de CreateEffect, MoveEffect ni
-// MoveJoint.  El único modelo nuevo es Blizzard.bmd (MODEL_BLIZZARD = 258), que
-// se dibuja desde un slot del pool de efectos cuya posición mueve este módulo.
+// MoveJoint.  Los modelos nuevos son Blizzard.bmd (MODEL_BLIZZARD = 258) y el
+// combo del Dark Knight (combo.bmd, MODEL_COMBO = 256): se dibujan desde un slot
+// del pool de efectos que mueve y apaga este módulo.
 #include "stdafx.h"
 #include "structs.h"
 #include "globals.h"
@@ -71,6 +72,14 @@ struct Spark {
     float light;
 };
 
+// Combo del Dark Knight (5.2 MODEL_COMBO subtipo 0): 20 frames que crece y se apaga.
+struct ComboFx {
+    bool active;
+    int life;
+    float gravity;
+    OBJECT* model;
+};
+
 // Anillo pendiente: emite durante tantos frames como nivel de carga (5.2 MODEL_CIRCLE 1).
 struct NovaRing {
     bool active;
@@ -83,6 +92,7 @@ Meteor s_Meteors[kMaxMeteors];
 IcePiece s_Ice[kMaxIce];
 Spark s_Sparks[kMaxSparks];
 NovaRing s_Rings[8];
+ComboFx s_Combos[16];
 BYTE s_NovaCount[kMaxEntities];
 bool s_HeroCharging = false;
 
@@ -117,8 +127,8 @@ void AddLight098(const float* pos, float r, float g, float b, int range)
     AddTerrainLight(pos[0], pos[1], light, range, (float*)PrimaryTerrainLight[0]);
 }
 
-// Primer slot libre del pool de efectos con el modelo de Blizzard.
-OBJECT* SpawnBlizzardModel(const float* pos, float angle)
+// Primer slot libre del pool de efectos con un modelo que maneja este módulo.
+OBJECT* SpawnEffectModel(int type, const float* pos, float angle)
 {
     int free = -1;
     for (int i = 0; i < kEffectPoolSize; ++i) {
@@ -128,9 +138,9 @@ OBJECT* SpawnBlizzardModel(const float* pos, float angle)
     float p[3] = { pos[0], pos[1], pos[2] };
     float a[3] = { 0.0f, 0.0f, angle };
     float light[3] = { 1.0f, 1.0f, 1.0f };
-    CreateEffect(MODEL_BLIZZARD, p, a, light, nullptr, nullptr, nullptr, nullptr, 0);
+    CreateEffect(type, p, a, light, nullptr, nullptr, nullptr, nullptr, 0);
     OBJECT* o = &Effects[free];
-    if (*(char*)o == 0 || o->Type != MODEL_BLIZZARD) return nullptr;
+    if (*(char*)o == 0 || o->Type != type) return nullptr;
     *(int*)((char*)o + kEffectLifetimeOffset) = 1000;   // lo apaga este módulo
     *(int*)((char*)o + kEffectBlendMeshOffset) = -2;    // 5.2: BlendMesh = -2 (todo aditivo)
     o->Scale = 0.5f;
@@ -139,10 +149,37 @@ OBJECT* SpawnBlizzardModel(const float* pos, float angle)
     return o;
 }
 
-void KillModel(OBJECT*& o)
+OBJECT* SpawnBlizzardModel(const float* pos, float angle)
 {
-    if (o && o->Type == MODEL_BLIZZARD) *(char*)o = 0;
+    return SpawnEffectModel(MODEL_BLIZZARD, pos, angle);
+}
+
+void KillModel(OBJECT*& o, int type = MODEL_BLIZZARD)
+{
+    if (o && o->Type == type) *(char*)o = 0;
     o = nullptr;
+}
+
+// ── Combo ────────────────────────────────────────────────────────────────────
+void TickCombos()
+{
+    for (ComboFx& f : s_Combos) {
+        if (!f.active) continue;
+        if (f.model && (*(char*)f.model == 0 || f.model->Type != MODEL_COMBO)) f.model = nullptr;
+        // 5.2 MoveEffect MODEL_COMBO 0: después de los primeros frames crece
+        // cada vez más rápido, y el brillo cae siempre.
+        if (f.model) {
+            if (f.life > 4) {
+                f.model->Scale += f.gravity;
+                f.gravity += 0.1f;
+            }
+            f.model->BlendMeshLight /= 1.4f;
+        }
+        if (--f.life <= 0) {
+            KillModel(f.model, MODEL_COMBO);
+            f.active = false;
+        }
+    }
 }
 
 // ── Decay ────────────────────────────────────────────────────────────────────
@@ -393,6 +430,26 @@ void SkillFx098_OnNovaPacket(BYTE* caster, int skill)
     }
 }
 
+void SkillFx098_OnCombo(BYTE* caster)
+{
+    // 5.2 ReceiveMagic AT_SKILL_COMBO + CreateEffect MODEL_COMBO: 50 sobre el
+    // personaje, sin rotación, todo aditivo y 20 frames de vida.
+    if (!caster) return;
+    PlayBuffer(SOUND098_COMBO, nullptr, 0);
+    OBJECT& object = *AsObject(caster);
+    for (ComboFx& f : s_Combos) {
+        if (f.active) continue;
+        float pos[3] = { object.Position[0], object.Position[1], object.Position[2] + 50.0f };
+        f.model = SpawnEffectModel(MODEL_COMBO, pos, 0.0f);
+        if (!f.model) return;
+        f.model->Scale = 1.0f;
+        f.active = true;
+        f.life = 20;
+        f.gravity = 0.1f;
+        return;
+    }
+}
+
 void SkillFx098_OnNovaCount(int key, int count)
 {
     const int index = Entity_FindById(key & 0x7FFF);
@@ -420,6 +477,7 @@ void SkillFx098_Tick()
     TickMeteors();
     TickIce();
     TickNova();
+    TickCombos();
 }
 
 void SkillFx098_RenderCharacter(BYTE* entity)
@@ -457,6 +515,10 @@ void SkillFx098_Clear()
     for (Meteor& m : s_Meteors) m.active = false;
     for (Spark& s : s_Sparks) s.active = false;
     for (NovaRing& r : s_Rings) r.active = false;
+    for (ComboFx& f : s_Combos) {
+        if (f.active) KillModel(f.model, MODEL_COMBO);
+        f.active = false;
+    }
     for (BYTE& c : s_NovaCount) c = 0;
     s_HeroCharging = false;
 }

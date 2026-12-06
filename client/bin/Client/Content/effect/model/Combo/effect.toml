@@ -1,0 +1,5 @@
+# Efecto (registro de la Fase 5): los archivos de esta carpeta responden por
+# los de Data/Skill con el mismo nombre.
+# 0.98 (Webzen 0.97.12): el combo del Dark Knight (5.2 MODEL_COMBO).
+source = "Skill"
+model = "combo.bmd"

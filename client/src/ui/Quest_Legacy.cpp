@@ -1,6 +1,7 @@
 // Quest_Legacy.cpp
 
 #include "stdafx.h"
+#include "game/item/QuestItemVariant.h"
 #include "render/Gfx.h"
 #include "render/MaterialVisuals.h"
 #include "game/item/ItemDefines.h"
@@ -103,11 +104,12 @@ char __fastcall Quest_RenderRequiredItems(void *pThis, int /*edx*/, char a2, cha
 
         const int nType  = (int)e[1] + 32 * (int)e[0];
         const int nCount = (int)e[2];
+        const unsigned int nLevel = QuestItemLevelFilter(questIdx, i);
 
         if (a3 != 0) {
             // FindQuestItemsInInven devuelve 0 si ya los tiene, o cuantos
             // faltan.  De ahi que "0" pinte en celeste y "!= 0" en rojo.
-            int missing = CSQuest_FindQuestItemsInInven(nType, nCount, 0xFFFFFFFFu);
+            int missing = CSQuest_FindQuestItemsInInven(nType, nCount, nLevel);
             if (missing == 0) {
                 m_dwTextColor = 0xFF67BFDFu;
             } else {
@@ -119,6 +121,8 @@ char __fastcall Quest_RenderRequiredItems(void *pThis, int /*edx*/, char a2, cha
             if (abase && nType >= 0 && nType < ITEM_MAX_EX)
                 name = (const char *)(uintptr_t)(abase + (unsigned int)nType * 64u);
             if (const char* longName = gContentCatalog.GetLongItemName(nType)) name = longName;
+            if (nLevel != 0xFFFFFFFFu)
+                if (const char* variant = QuestItemVariantName(nType, (int)nLevel)) name = variant;
             crt_sprintf(buf, "%s x %d", name, nCount);
             RenderText(QuestX(60), (int)sy, buf, 0, 0, nullptr);
         } else {
@@ -135,8 +139,11 @@ char __fastcall Quest_RenderRequiredItems(void *pThis, int /*edx*/, char a2, cha
             // con el mismo valor.  Poner QUEST_ITEM_PREVIEW_DLL_FIX en 0
             // devuelve el comportamiento de IDA.
             #define QUEST_ITEM_PREVIEW_DLL_FIX 1
+            // 0.98: el nivel pedido elige el modelo (Ring of Glory / Dark Stone).
+            const int previewLevel = (nLevel != 0xFFFFFFFFu) ? (int)(nLevel << 3)
+                                     : (QUEST_ITEM_PREVIEW_DLL_FIX ? 0 : -1);
             RenderItem3D((float)QuestX(30), sy, 20.0f, 20.0f, nType,
-                         QUEST_ITEM_PREVIEW_DLL_FIX ? 0 : -1, 0, 0, false);
+                         previewLevel, 0, 0, false);
         }
         sy += 25.0f;
     }

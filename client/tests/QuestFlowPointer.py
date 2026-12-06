@@ -29,6 +29,9 @@ BYTE* activeQuest;
 int stage, inventoryCalls, missing;
 short expectedDialog;
 template<class... Args> void NetLog(Args...) {}
+// 0.98: nivel del item de cada entrada (g_QuestItemLevel); el banco usa el
+// quest.bmd del 0.97k, sin niveles.
+unsigned int QuestItemLevelFilter(int,int) { return 0xffffffffu; }
 void CloseInventoryRelatedWindows() { Require(stage==0); stage=1; }
 int CSQuest_FindQuestItemsInInven(int type,int count,uint level) {
     Require(stage==1 && inventoryCalls++==0 && type==activeQuest[48]*32+activeQuest[49] && count==activeQuest[50] && level==0xffffffffu);
