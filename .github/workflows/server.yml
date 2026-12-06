@@ -67,6 +67,25 @@ jobs:
           "$bin/mu-guard" build "$bin/ConnectServer" "$RUNNER_TEMP/cs.guardbuild"
           test "$(head -c 5 "$RUNNER_TEMP/cs.guardbuild")" = MUGB1
 
+  # La línea 0.97 (MU_VERSION_097) se sigue manteniendo: compilarla con lo que
+  # agrega cada versión nueva gateado por MU_VERSION.
+  build-097:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    name: Linux x64 (0.97)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar la API en C de MySQL
+        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
+      - name: Configurar
+        run: cmake --preset linux-x64-release -DCMAKE_CXX_FLAGS=-DMU_VERSION=9700 -DCMAKE_C_FLAGS=-DMU_VERSION=9700
+      - name: Compilar
+        run: cmake --build --preset linux-x64-release --parallel 2
+
   # Windows con MinGW-w64 (issue #23), en compilación cruzada desde Linux.
   # Los .exe salen estáticos: no tienen que pedir las DLL del toolchain.
   mingw:
@@ -110,7 +129,7 @@ jobs:
     # MinGW queda fuera: depende de bajar paquetes de apt y si los mirrors de
     # Ubuntu no responden (2026-11-11) tumbaba el check obligatorio. Sigue
     # corriendo y se ve en el PR, pero no bloquea el merge.
-    needs: [changes, build]
+    needs: [changes, build, build-097]
     runs-on: ubuntu-24.04
     defaults:
       run:

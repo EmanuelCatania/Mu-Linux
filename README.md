@@ -18,6 +18,62 @@ Servidor y cliente de Mu Online 0.97k en un solo repositorio. El servidor (Mu-Li
 
 Cliente y servidor comparten la numeración y salen juntos en cada Release. Hasta 0.97.40 el cliente estaba en [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), donde siguen sus Releases anteriores.
 
+## Novedades de 0.98 (en desarrollo)
+
+La línea 0.98 reproduce lo que Webzen agregó entre la 0.97.12 y la 0.99.00,
+antes del Dark Lord ("0.97+99"). Se compila con `MU_VERSION_098`; la línea 0.97
+sigue disponible con `MU_VERSION_097`.
+
+- **Skills del Dark Wizard:** Decay, Ice Storm y Nova (se carga manteniendo el
+  botón), con sus pergaminos.
+- **Quests de Marlon:** *Gain Hero Status* (DW, DK y FE con segunda clase,
+  nivel 220) y *Secret of the Dark Stone* (Blade Knight), que habilita el
+  **combo** del Dark Knight. Marlon cambia de mapa cada 20 minutos.
+- **Sets de la 0.99:** Dark Soul, Hurricane y Red Spirit, con la Dark Reign
+  Blade, el Arrow Viper Bow y el Staff of Kundun. También la Great Reign
+  Crossbow y el Triple Shot de cuatro flechas con las ballestas grandes.
+- **Evento del White Wizard:** invasión cada 4 horas en Lorencia, Devias o
+  Noria con ogros destructivos; el mago suelta el Wizard's Ring.
+- **Amigos y correo (tecla F):** lista de amigos con su estado, pedidos de
+  amistad y cartas entre personajes (1000 zen cada una; se borran a los 30
+  días, `[Friend] MailDays` en `DataServer.ini`).
+- Tooltip de skill con el daño para DK, elfa y MG, y sonido al subir de nivel.
+- Tabla de skills de 256 y atlas de íconos más grande.
+- Imágenes de Docker Hub con nombre nuevo: `mu-linux-server`, `-db`, `-web`,
+  `-editor` y `-pterodactyl`, con el tag de línea `0.98`. El panel web avisa si
+  la versión del server no es la suya.
+
+**Compatibilidad:** cliente y server tienen que ser los dos 0.98; un cliente
+0.97 no entra a un server 0.98 ni al revés.
+
+### Cómo actualizar desde 0.97
+
+Se puede actualizar un server 0.97, conservando cuentas y personajes, o empezar
+de cero con volúmenes nuevos. Para actualizar:
+
+1. **Backup** de la base.
+2. **Imágenes:** los nombres nuevos con el tag `0.98`
+   (`docker-compose.images.yml` ya los trae).
+3. **Base de datos:** no hay pasos a mano. Al arrancar, el DataServer crea
+   `MuServerInfo`, `Friend`, `FriendRequest` y `FriendMail`. Los elfos con
+   invocaciones del orbe +7 a +10 se migran solos al cargarse (esos skills
+   pasan de 37–40 a 160–163).
+4. **Volúmenes:** `Data/` es un volumen, así que los archivos nuevos no llegan
+   solos. Copiá de esta versión:
+   - `Data/Skill/Skill.txt`;
+   - `Data/Item/Item.txt`, `ItemOption.txt` e `ItemMove.txt`, y en
+     `Data/Items/` los archivos `00-swords`, `04-bows`, `05-staffs`, `07` a `11`
+     y `13-helpers`;
+   - `Data/Monster/Monster.txt` y `Data/Monster/MonsterMove.txt`;
+   - `Data/Quest/` (`Quest.txt`, `QuestObjective.txt` y `QuestReward.txt`);
+   - `Data/Events/Invasions/Invasions.toml` y `Spawns.toml`;
+   - `Data/EventItemBagManager.txt` y `Data/EventItemBag/037 - White Wizard.txt`;
+   - `Data/Text/*/Client.txt`.
+
+   `GameServerInfo - StartUp.dat` se corrige solo al arrancar (0.98.00) y
+   `DataServer.ini` funciona sin la sección `[Friend]` (30 días).
+5. **Cliente:** repartí el cliente 0.98 por el launcher o a mano.
+
 ## Novedades de 0.97.51
 
 - **Skins.** Cambian cómo se ve el personaje, no sus estadísticas. Se eligen en
