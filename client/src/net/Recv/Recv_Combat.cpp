@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include "ui/BuffBar.h"
 #include "game/entity/EntityView.h"
@@ -467,12 +468,12 @@ void NetRecv_18(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     case 129: SetAnim(slot, 125); break;
     case 130: SetAnim(slot, 126); break;
     case 131: SetAnim(slot, 127); break;
-    // Gestos 5.2 en los huecos 68..73 de player.bmd (el 72, Rush largo, no tiene codigo).
-    case 132: SetAnim(slot, 68); break;   // Hustle
-    case 133: SetAnim(slot, 69); break;   // Provocation
-    case 134: SetAnim(slot, 70); break;   // Look around
-    case 135: SetAnim(slot, 71); break;   // Cheers
-    case 136: SetAnim(slot, 73); break;   // Dance (COME_UP en 5.2)
+    // Gestos 5.2 en los huecos 70..75 de player.bmd (el 74, Rush largo, no tiene codigo).
+    case 132: SetAnim(slot, GESTURE52_FIRST + 0); break;   // Hustle
+    case 133: SetAnim(slot, GESTURE52_FIRST + 1); break;   // Provocation
+    case 134: SetAnim(slot, GESTURE52_FIRST + 2); break;   // Look around
+    case 135: SetAnim(slot, GESTURE52_FIRST + 3); break;   // Cheers
+    case 136: SetAnim(slot, GESTURE52_FIRST + 5); break;   // Dance (COME_UP en 5.2)
     default:
         // Emotes propios (CustomAnim.bmd): 137 + n, enlazados a un canal del modelo.
         if (action >= 137 && action - 137 < CustomAnim_Count()) {
@@ -553,6 +554,17 @@ void NetRecv_19(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     PacketHandler_0x19((BYTE*)Msg);
 }
 
+#if MU_VERSION >= MU_VERSION_098
+// 0xBA — nivel de carga de Nova: [C1][07][BA][index_hi][index_lo][type][count].
+// El server lo manda cada 500 ms mientras dura la carga (5.2 ReceiveSkillCount).
+void NetRecv_BA(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    (void)hdr; (void)sub; (void)bEncrypted;
+    if (Size < 7 || Msg[5] != SKILL098_NOVA) return;
+    SkillFx098_OnNovaCount((Msg[3] << 8) | Msg[4], Msg[6]);
+}
+#endif
+
 // 0x1E
 void NetRecv_1E(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
@@ -581,6 +593,14 @@ void NetRecv_1E(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     AsCharacter(caster)->Skill = skill;
     AsCharacter(caster)->SkillX = Msg[6];
     AsCharacter(caster)->SkillY = Msg[7];
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Decay e Ice Storm (5.2 ReceiveMagicContinue + MoveCharacter).
+    if (skill == SKILL098_DECAY || skill == SKILL098_ICE_STORM) {
+        if (caster != (BYTE*)Hero) AsObject(caster)->Angle[2] = (float)Msg[8] * (360.0f / 256.0f);
+        SkillFx098_OnAreaCast(caster, skill, Msg[6], Msg[7]);
+        return;
+    }
+#endif
     if (caster == (BYTE*)Hero) {
         AsCharacter(caster)->SkillStage = 1;
         *(WORD *)&AsCharacter(caster)->TargetCharacter = 0xFFFF;
@@ -766,7 +786,7 @@ void NetRecv_17(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // muerte lo pisa ya, sin esperar los 15 ticks del contador de MoveCharacter.
     {
         const BYTE act = AsObject(entity)->CurrentAction;
-        if ((act >= 68 && act <= 73) || CustomAnim_EmoteOfAction(act) >= 0) {
+        if (IsGesture52(act) || CustomAnim_EmoteOfAction(act) >= 0) {
             extern void __cdecl SetPlayerDie(CHARACTER* c_in);
             SetPlayerDie(AsCharacter(entity));
         }

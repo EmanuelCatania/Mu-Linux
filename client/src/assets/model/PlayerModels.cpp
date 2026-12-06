@@ -70,10 +70,10 @@ void __cdecl Model_LoadPlayerAndItemMeshes(void)
             for (int action = 92; action <= 130; ++action) {
                 *(DWORD*)(A + ModelActionByte(16 * action + 4)) = 0x3EA3D70A;
             }
-            // action[68..73]: gestos originales de 5.2 (HUSTLE, PROVOCATION, LOOK_AROUND,
+            // action[70..75]: gestos originales de 5.2 (HUSTLE, PROVOCATION, LOOK_AROUND,
             // CHEERS, RUSH1 largo, COME_UP) en los huecos de player.bmd. 5.2 les da 0.32f
             // (rango DEFENSE1..SHOCK de ZzzOpenData.cpp). Sin bandera de no-loop: terminan solos.
-            for (int action = 68; action <= 73; ++action) {
+            for (int action = GESTURE52_FIRST; action <= GESTURE52_LAST; ++action) {
                 *(DWORD*)(A + ModelActionByte(16 * action + 4)) = 0x3EA3D70A;  // 0.32f
             }
             // action[131..132].speed = 0.45f

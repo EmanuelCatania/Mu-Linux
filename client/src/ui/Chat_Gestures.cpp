@@ -44,9 +44,9 @@ void __cdecl SetActionClass(CHARACTER* character, OBJECT* object, int action, in
     BYTE cur = *(BYTE*)&((OBJECT*)(uintptr_t)(o))->CurrentAction;
     if (cur == 0 || cur > 12) return;
     int act = action;
-    // Los gestos 68..73 (5.2) no tienen version femenina: no se corren.
+    // Los gestos del 5.2 (70..75) no tienen version femenina: no se corren.
     if ((*(BYTE*)&((CHARACTER*)(uintptr_t)(c))->Class & 7) == 2 &&
-        (action < 123 || action > 128) && (action < 68 || action > 73))
+        (action < 123 || action > 128) && !IsGesture52(action))
         act = action + 1;
     SetAction(object, act);
     SendRequestAction((BYTE)actionType);
@@ -128,7 +128,7 @@ bool Emote_Play(int n, bool faceFront)
 }
 
 // Gestos clasicos para el menu del chat: los mismos (accion, codigo de red) que dispara el
-// texto en CheckChatText, mas los de 5.2 de los huecos 68..73 (Hustle, Dance...).
+// texto en CheckChatText, mas los de 5.2 de los huecos 70..75 (Hustle, Dance...).
 struct ClassicGestureEntry { const char* name; int action; BYTE code; };
 static const ClassicGestureEntry kClassicGestures[] = {
     { "Saludo", 93, 111 },        { "Despedida", 95, 112 },    { "Aplauso", 97, 113 },
@@ -137,8 +137,9 @@ static const ClassicGestureEntry kClassicGestures[] = {
     { "Mirar", 111, 120 },        { "Victoria", 113, 121 },    { "Risa", 115, 122 },
     { "Dormir", 117, 123 },       { "Fr\xC3\xADo", 119, 124 },    { "Otra vez", 121, 125 },
     { "Respeto", 123, 126 },      { "Saludo militar", 124, 127 }, { "Carga", 128, 128 },
-    { "Hustle", 68, 132 },        { "Provocar", 69, 133 },     { "Mirar alrededor", 70, 134 },
-    { "Brindar", 71, 135 },       { "Bailar (Dance)", 73, 136 },
+    { "Hustle", GESTURE52_FIRST + 0, 132 },   { "Provocar", GESTURE52_FIRST + 1, 133 },
+    { "Mirar alrededor", GESTURE52_FIRST + 2, 134 },
+    { "Brindar", GESTURE52_FIRST + 3, 135 },  { "Bailar (Dance)", GESTURE52_FIRST + 5, 136 },
 };
 int ClassicGesture_Count() { return (int)(sizeof(kClassicGestures) / sizeof(kClassicGestures[0])); }
 const char* ClassicGesture_Name(int index)
@@ -219,7 +220,7 @@ void __cdecl CheckChatText(char* text)
     }
     if (AnyGlobal(text, 344, 347)) { Gesture(128, 128); return; }
 
-    // Gestos de 5.2 (huecos 68..73 de player.bmd). En 5.2 se disparan con
+    // Gestos de 5.2 (huecos 70..75 de player.bmd). En 5.2 se disparan con
     // GlobalText[783] / [291] / [317] / [348]; en este Text_*.bmd esas entradas
     // estan vacias o son otro texto, asi que van tambien las palabras en ingles
     // (5.2 hace lo mismo con "hustle"). Coinciden dentro de la frase, distinguiendo mayusculas (la primera en mayuscula,
@@ -227,9 +228,9 @@ void __cdecl CheckChatText(char* text)
     // barra, igual que el resto de los gestos. Codigos de red 132..136.
     static char w_hustle[] = "Hustle", w_dance[] = "Dance", w_comeon[] = "Come on",
                 w_great[] = "Great", w_look[] = "Look around";
-    if (AnyOf(text, { w_hustle }))                        { Gesture(68, 132); return; }
-    if (AnyGlobal(text, 291, 291) || AnyOf(text, { w_comeon })) { Gesture(69, 133); return; }
-    if (AnyGlobal(text, 348, 348) || AnyOf(text, { w_look })) { Gesture(70, 134); return; }
-    if (AnyGlobal(text, 317, 317) || AnyOf(text, { w_great })) { Gesture(71, 135); return; }
-    if (AnyOf(text, { w_dance }))                         { Gesture(73, 136); return; }
+    if (AnyOf(text, { w_hustle }))                        { Gesture(GESTURE52_FIRST + 0, 132); return; }
+    if (AnyGlobal(text, 291, 291) || AnyOf(text, { w_comeon })) { Gesture(GESTURE52_FIRST + 1, 133); return; }
+    if (AnyGlobal(text, 348, 348) || AnyOf(text, { w_look })) { Gesture(GESTURE52_FIRST + 2, 134); return; }
+    if (AnyGlobal(text, 317, 317) || AnyOf(text, { w_great })) { Gesture(GESTURE52_FIRST + 3, 135); return; }
+    if (AnyOf(text, { w_dance }))                         { Gesture(GESTURE52_FIRST + 5, 136); return; }
 }

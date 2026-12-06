@@ -33,10 +33,9 @@
 34	"Summon Dark Knight"		0	200	0	0	0	0	*	0	0	0	0	0	1	0
 35	"Summon Bali"			0	250	0	0	0	0	*	0	0	0	0	0	1	0
 36	"Summon Soldier"		0	350	0	0	0	0	*	0	0	0	0	0	1	0
-37	"Summon Valkyrie"		0	400	0	0	0	0	*	0	0	0	0	0	1	0
-38	"Summon Lizard King"		0	450	0	0	0	0	*	0	0	0	0	0	1	0
-39	"Summon Tantalos"		0	500	0	0	0	0	*	0	0	0	0	0	1	0
-40	"Summon Beam Knight"		0	550	0	0	0	0	*	0	0	0	0	0	1	0
+38	"Decay"			95	110	7	6	4	0	1	55	0	0	2	0	0	0
+39	"Ice Storm"		80	100	5	6	4	0	0	56	0	0	2	0	0	0
+40	"Nova"			0	180	45	0	6	0	3	0	0	0	2	0	0	0
 41	"Twisting Slash"		0	10	10	2	3	0	5	0	0	0	0	1	0	1
 42	"Rageful Blow"			60	25	20	3	3	0	4	0	0	0	0	2	0	0
 43	"Death Stab"			70	15	12	2	2	0	5	0	0	0	0	2	0	0
@@ -48,4 +47,9 @@
 52	"Penetration"			70	7	9	6	6	0	5	0	0	0	0	0	1	0
 55	"Fire Slash"			80	15	20	2	6	0	1	58	0	0	0	0	0	1
 56	"Power Slash"			0	15	0	5	5	0	*	0	0	0	0	0	0	1
+// Mu-Linux: orbe de invocación +7..+10 (en la 0.97 eran 37..40).
+160	"Summon Valkyrie"		0	400	0	0	0	0	*	0	0	0	0	0	1	0
+161	"Summon Lizard King"		0	450	0	0	0	0	*	0	0	0	0	0	1	0
+162	"Summon Tantalos"		0	500	0	0	0	0	*	0	0	0	0	0	1	0
+163	"Summon Beam Knight"		0	550	0	0	0	0	*	0	0	0	0	0	1	0
 end

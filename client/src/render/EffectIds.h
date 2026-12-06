@@ -45,6 +45,7 @@ constexpr int MODEL_EARTHQUAKE8     = 252;
 constexpr int MODEL_WAVE            = 253;
 constexpr int MODEL_TAIL            = 254;
 constexpr int MODEL_PIERCING        = 255;
+constexpr int MODEL_BLIZZARD        = 258;   // 0.98: Ice Storm (Blizzard.bmd, MODEL_PIERCING + 3 en 5.2)
 constexpr int MODEL_MAGIC_CAPSULE2  = 259;
 constexpr int MODEL_STONECOFFIN     = 260;
 constexpr int MODEL_STONECOFFIN2    = 261;

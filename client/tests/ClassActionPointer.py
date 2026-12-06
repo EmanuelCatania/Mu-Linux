@@ -67,6 +67,9 @@ def harness(revision=None):
     source=read_source('src/ui/Chat_Gestures.cpp',revision);header=read_source('src/game/entity/EntityTypes.h',revision)
     prefix=PREAMBLE.split('char DAT_00559bb4',1)[0]+SERVICES
     prefix+='\n'.join(re.findall(r'^inline (?:const )?(?:OBJECT|CHARACTER)\* As(?:Object|Character)[^\n]+',header,re.M))
+    # Desde la 0.98 los gestos del 5.2 se consultan con IsGesture52 (structs.h).
+    structs=read_source('src/structs.h',revision)
+    prefix+='\n'+'\n'.join(re.findall(r'^(?:constexpr int GESTURE52_\w+ = \d+;|inline bool IsGesture52[^\n]+)',structs,re.M))+'\n'
     code=function(source,'SendRequestAction')+function(source,'SetActionClass')+function(source,'Gesture')
     current='CHARACTER* character' in code
     c='reinterpret_cast<CHARACTER*>(character)' if current else 'static_cast<int>(reinterpret_cast<uintptr_t>(character))'

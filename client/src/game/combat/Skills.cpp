@@ -51,6 +51,7 @@
 //   entity_caster[+0x2F5] = 1   // mark skill as active/landed
 
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "Skills.h"
 
 
@@ -138,6 +139,14 @@ void PacketHandler_0x19(BYTE* pkt)
         return; // 0042BCA0 only enters its state/animation path with a resolved target.
 
     BYTE* caster = ENTITY(caster_idx);
+
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Nova, 58 = empieza la carga y 40 = la suelta (5.2 ReceiveMagic).
+    if (skill_type == SKILL098_NOVA_START || skill_type == SKILL098_NOVA) {
+        SkillFx098_OnNovaPacket(caster, skill_type);
+        return;
+    }
+#endif
 
     // IDA 0x42BCA0 L115: `AttackPlayer = Index` (el slot del CASTER), justo
     // tras resolver el target.  Lo lee ReceiveAttackDamage para orientar el

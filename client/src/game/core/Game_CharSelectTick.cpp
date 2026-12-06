@@ -22,6 +22,7 @@
 //   DAT_007eaa118..11c — anti-tamper bytes
 
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "render/Gfx.h"
 #include "ui/EmoteMenu.h"
 #include "ui/ChatListBox.h"
@@ -244,6 +245,9 @@ void Game_CharSelectTick(void)
     DamageNumbers_Tick();
     Effect_TickFade();
     Effect_TickAll();
+#if MU_VERSION >= MU_VERSION_098
+    SkillFx098_Tick();
+#endif
     Joint_TickAll();
     // IDA Game_CharSelectTick (00524E30 L539) llama MoveParticles() acá: decrementa
     // el lifetime de las partículas y las despawnea.

@@ -415,6 +415,7 @@
 //   CharData_RecalcStats @ 0x0047e3c0
 
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
 #include "platform/ITimer.h"
@@ -1287,6 +1288,18 @@ static void Attack_Label1158_97k(char* entity, int iType, bool hasTarget)
                                       (int)(AsCharacter(entity)->TargetPosition[1] * 0.01f));
             SetPlayerMagic(AsCharacter(entity));             // IDA LABEL_1430
             return;
+#if MU_VERSION >= MU_VERSION_098
+        case SKILL098_DECAY:                                  // 0.98 (5.2 ZzzInterface.cpp:5968)
+        case SKILL098_ICE_STORM:
+            // Como Flame: C3:1E con la casilla apuntada y la animación de magia.
+            CurrentSkill = (DWORD)iType;
+            Combat_SendDuration1E_97k(entity, iType, dir, 0, 0,
+                                      (int)(AsCharacter(entity)->TargetPosition[0] * 0.01f),
+                                      (int)(AsCharacter(entity)->TargetPosition[1] * 0.01f));
+            SetPlayerMagic(AsCharacter(entity));
+            *(char *)&AsCharacter(entity)->Movement = 0;
+            return;
+#endif
         case 8:                                               // IDA L8369
         case 9:
             CurrentSkill = (DWORD)iType;
@@ -1424,6 +1437,50 @@ static void Attack_Label1585_97k(char* entity, int iType, bool hasTarget)
 }
 
 // ── IDA L5921-6246 + switch L6247: rama DW/MG ────────────────────────────────
+#if MU_VERSION >= MU_VERSION_098
+// Nova (0.98): mantener el botón derecho carga (C1:19 con 58) y soltarlo la
+// dispara (C1:19 con 40 y la key del objetivo o la propia).  5.2:
+// ZzzInterface.cpp:5658-5731 y 6602-6681.  Sin la espera de 300 ms de
+// Attack_SendSkill19_97k: el 5.2 la exceptúa para el 40.
+static void Attack_SendNova098(int skill, WORD key)
+{
+    g_dwLatestMagicTick = Platform::GetTimer().Ticks();
+    BYTE packet[6] = { 0xC1, 6, 0x19, (BYTE)skill, (BYTE)(key >> 8), (BYTE)key };
+    gNetwork.Send(packet, sizeof(packet));
+}
+
+static void Attack_NovaBegin098(char* entity)
+{
+    if (SkillFx098_HeroCharging())
+        return;
+    const BYTE fade = (BYTE)*(char *)&AsObject(entity)->Teleport;
+    if (fade == 1 || fade == 2)                               // 5.2: Teleport != END/NONE
+        return;
+    Attack_SendNova098(SKILL098_NOVA_START, (WORD)HeroKey);
+    SetAttackSpeed();
+    SetAction(AsObject(entity), PLAYER_SKILL_HELL_BEGIN);
+    *(char *)&AsCharacter(entity)->Movement = 0;
+    Attacking = -1;                                           // 5.2: sin auto-ataque
+    SkillFx098_SetHeroCharging(true);
+}
+
+static void Attack_NovaRelease098(char* entity)
+{
+    SkillFx098_SetHeroCharging(false);
+    WORD key = (WORD)HeroKey;
+    if (SelectedCharacter != -1) {
+        const BYTE* target = (const BYTE*)(uintptr_t)CharactersClient + CHARACTER_STRIDE * (int)SelectedCharacter;
+        key = AsCharacter(target)->Key;
+    }
+    Attack_SendNova098(SKILL098_NOVA, key);
+    SetAttackSpeed();
+    SetAction(AsObject(entity), PLAYER_SKILL_HELL_START);
+    *(char *)&AsCharacter(entity)->Movement = 0;
+    MouseRButtonPush = 0;
+    MouseRButton = 0;
+}
+#endif
+
 static void Attack_WizardBranch97k(char* entity)
 {
     const BYTE heroClass = (BYTE)(*(char *)&AsCharacter(entity)->Class & 7);
@@ -1461,6 +1518,11 @@ static void Attack_WizardBranch97k(char* entity)
     case 16:                                                  // IDA L7105
         Attack_SoulBarrier97k(entity, iType, hasTarget);
         return;
+#if MU_VERSION >= MU_VERSION_098
+    case SKILL098_NOVA:
+        Attack_NovaBegin098(entity);
+        return;
+#endif
     case 18: case 19: case 20: case 21:                       // IDA L10100-10108
     case 22: case 23: case 55: case 56:
         return;
@@ -1487,6 +1549,22 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
         fAnim -= 0.1f;                       // IDA: -= 0.1
         if (fAnim < 0.1f) *(char *)&AsCharacter(entity)->Object.Teleport = 2;
     }
+
+#if MU_VERSION >= MU_VERSION_098
+    // Nova cargando: se suelta al soltar el botón derecho, con un click
+    // izquierdo (5.2 SkillKeyPush) o si otra cosa cambió la acción (caminar,
+    // morir).  Mientras carga no se castea otra cosa.
+    if (SkillFx098_HeroCharging()) {
+        if (*(char *)&AsCharacter(entity)->Dead != 0) {
+            SkillFx098_SetHeroCharging(false);
+            return;
+        }
+        if (MouseRButton == 0 || MouseLButtonPush != 0 ||
+            (BYTE)AsObject(entity)->CurrentAction != PLAYER_SKILL_HELL_BEGIN)
+            Attack_NovaRelease098(entity);
+        return;
+    }
+#endif
 
     // 3) Mouse button gate ──────────────────────────────────────────────────────────────────────────
     bool bSuccess = false;                   // IDA: Success

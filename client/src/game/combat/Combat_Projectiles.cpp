@@ -198,6 +198,25 @@ void __cdecl CreateArrows(intptr_t c, intptr_t o, intptr_t to, WORD SkillIndex, 
         cm[1408] = cm[1408] + 1;
         // anti-tamper hash table — skipped (decrypt CharacterMachine)
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98 (Webzen 0.97.12, texto 920): con la Divine Crossbow (4,18) o la
+    // Great Reign Crossbow (4,19) el Triple Shot tira cuatro flechas en
+    // abanico, sin la del centro (5.2 ZzzEffectMagicSkill.cpp:255-284).
+    else if ((char)Skill == 1 &&
+             (AsCharacter(c)->Weapon[0].Type == 546 || AsCharacter(c)->Weapon[0].Type == 547)) {
+        *pAngleZ += 5.0f;
+        CreateArrow(c, o, to, SkillIndex, 1, SKKey);
+        *pAngleZ += 10.0f;
+        CreateArrow(c, o, to, SkillIndex, 1, SKKey);
+        *pAngleZ -= 20.0f;
+        CreateArrow(c, o, to, SkillIndex, 1, SKKey);
+        *pAngleZ -= 10.0f;
+        CreateArrow(c, o, to, SkillIndex, 1, SKKey);
+        *pAngleZ += 15.0f;   // vuelve al ángulo original
+        char* cm = static_cast<char*>(CharacterMachine);
+        cm[1408] = cm[1408] + 1;
+    }
+#endif
     else {
         // Multi-arrow based on Skill level
         CreateArrow(c, o, to, SkillIndex, Skill, SKKey);

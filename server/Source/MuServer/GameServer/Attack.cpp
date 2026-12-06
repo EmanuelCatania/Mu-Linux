@@ -974,6 +974,23 @@ bool CAttack::ApplySkillEffect(LPOBJ lpObj, LPOBJ lpTarget, int skill, int damag
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_098
+		case SKILL_DECAY:
+		{
+			// 5.2: el mismo veneno que Poison (3 % de la vida cada 2 s), 10 s.
+			gEffectManager.AddEffect(lpTarget, 0, gSkillManager.GetSkillEffect(skill), 10, lpObj->Index, 2, 3, 0);
+
+			break;
+		}
+
+		case SKILL_ICE_STORM:
+		{
+			gEffectManager.AddEffect(lpTarget, 0, gSkillManager.GetSkillEffect(skill), 10, 0, 0, 0, 0);
+
+			break;
+		}
+#endif
+
 		case SKILL_FIRE_SLASH:
 		{
 			gSkillManager.ApplyFireSlashEffect(lpObj, lpTarget, skill, damage);
@@ -1161,6 +1178,18 @@ int CAttack::GetAttackDamageWizard(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill,
 
 	if (lpSkill != 0)
 	{
+#if MU_VERSION >= MU_VERSION_098
+		if (lpSkill->m_skill == SKILL_NOVA)
+		{
+			// 5.2 (NovaDamageConstA/B/C = 8/5/2): 40 por nivel de carga + Fuerza / 2.
+			const int nova = 8 * (lpObj->SkillNovaCount * 5) + (lpObj->Strength / 2);
+
+			DamageMin += nova;
+
+			DamageMax += nova;
+		}
+#endif
+
 		DamageMin += lpSkill->m_DamageMin;
 
 		DamageMax += lpSkill->m_DamageMax;

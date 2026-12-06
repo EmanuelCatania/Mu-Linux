@@ -76,11 +76,11 @@ std::uint64_t RunName(BYTE* memory,BYTE* tableMemory) {
     for(int i=0;i<8192;++i) std::snprintf(table[i].Name,sizeof(table[i].Name),"N%04d",i);
     for(int i=0;i<4000;++i) std::snprintf(GlobalText[i],300,"G%04d",i);
     std::memset(GlobalText[176],'L',240); GlobalText[176][240]=0;
-    for(int i=0;i<64;++i) std::snprintf(SkillAttribute.Raw+i*40,40,"S%02d",i);
+    for(int i=0;i<int(sizeof(SkillAttribute)/40);++i) std::snprintf(SkillAttribute.Raw+i*40,40,"S%02d",i);
     auto* monsters=reinterpret_cast<MONSTER_SCRIPT*>(MonsterScript); std::memset(MonsterScript,0,sizeof(MonsterScript));
     for(int i=0;i<256;++i) { monsters[i].Type=static_cast<BYTE>(i); std::snprintf(monsters[i].Name,32,"M%03d",i); }
     std::vector<BYTE> beforeTable(tableMemory,tableMemory+8192*64+80);
-    BYTE beforeSkill[2560],beforeMonster[sizeof(MonsterScript)]; std::memcpy(beforeSkill,&SkillAttribute,2560); std::memcpy(beforeMonster,MonsterScript,sizeof(MonsterScript));
+    BYTE beforeSkill[sizeof(SkillAttribute)],beforeMonster[sizeof(MonsterScript)]; std::memcpy(beforeSkill,&SkillAttribute,sizeof(SkillAttribute)); std::memcpy(beforeMonster,MonsterScript,sizeof(MonsterScript));
     const short models[]={-32768,-1,0,399,400,419,546,570,700,784,787,788,789,790,795,799,819,826,830,831,859,860,861,862,863,864,865,866,867,870,951,952,953,954,955,956,957,958,1400,8191,8591,32767};
     std::uint64_t digest=14695981039346656037ull;
     for(unsigned trial=0;trial<65536;++trial) {
@@ -103,7 +103,10 @@ std::uint64_t RunName(BYTE* memory,BYTE* tableMemory) {
         const char* name=DAT_07d78068 && index>=0 && index<8192?table[index].Name:"";
         if(model==863) { char expected[80]; std::snprintf(expected,80,"%s %d",name,level); Require(label==expected); }
         if(bold && model!=865 && model!=866 && model!=867) Require(label==name);
-        if(model==795) { char expected[80]; std::snprintf(expected,80,"S%02d G0102",30+((level>>3)&15)); Require(label==expected); }
+        if(model==795) {
+            // 0.98: el orbe +7..+10 enseña 160..163 (38..40 son Decay, Ice Storm y Nova).
+            const int l=(level>>3)&15; char expected[80]; std::snprintf(expected,80,"S%02d G0102",l<7?30+l:160+l-7); Require(label==expected);
+        }
         if(model==826) {
             const int summons[]={2,7,14,8,9,41},l=(level>>3)&15;
             if(l<6) { char expected[80]; std::snprintf(expected,80,"M%03d G0103",summons[l]); Require(label==expected); } else Require(label.empty());
@@ -113,7 +116,7 @@ std::uint64_t RunName(BYTE* memory,BYTE* tableMemory) {
         for(int value:{labelX,labelY,static_cast<int>(fontEvents.size())}) { digest^=static_cast<unsigned>(value); digest*=1099511628211ull; }
         for(float value:colors) { std::uint32_t bits; std::memcpy(&bits,&value,4); digest^=bits; digest*=1099511628211ull; }
     }
-    Require(std::memcmp(beforeTable.data(),tableMemory,8192*64+80)==0 && std::memcmp(beforeSkill,&SkillAttribute,2560)==0 && std::memcmp(beforeMonster,MonsterScript,sizeof(MonsterScript))==0);
+    Require(std::memcmp(beforeTable.data(),tableMemory,8192*64+80)==0 && std::memcmp(beforeSkill,&SkillAttribute,sizeof(SkillAttribute))==0 && std::memcmp(beforeMonster,MonsterScript,sizeof(MonsterScript))==0);
     return digest;
 }
 int main() {
@@ -149,6 +152,7 @@ def harness(revision=None, high_fonts=False):
         prefix+=re.search(rf"struct {name}\b.*?\n\}};",structs,re.S).group()
     prefix+="\nstatic_assert(sizeof(MONSTER_SCRIPT)==54);\nconstexpr int MAX_MONSTER=256;\nchar GlobalText[4000][300];\n"
     header,definitions=read_source("src/globals.h",revision),read_source("src/globals.cpp",revision)
+    prefix+="#define MU_VERSION_098 9800\n#define MU_VERSION MU_VERSION_098\n"
     prefix+=re.search(r"struct _SkillAttrEntry[^\n]+",header).group()+"\n_SkillAttrEntry SkillAttribute;\nalignas(MONSTER_SCRIPT) BYTE MonsterScript[512*54];\n"
     name="DAT_055c9e44"
     prefix+=optional_definition(re.search(rf"extern [^;\n]*\b{name}\s*;",header))

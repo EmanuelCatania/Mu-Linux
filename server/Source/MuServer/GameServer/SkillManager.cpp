@@ -267,6 +267,14 @@ int CSkillManager::GetSkillNumber(int index, int level)
 		return (GET_ITEM_SUB(index) + 1);
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// 0.97.12: pergaminos de Decay, Ice Storm y Nova.
+	if (index >= GET_ITEM(15, 16) && index <= GET_ITEM(15, 18))
+	{
+		return (SKILL_DECAY + GET_ITEM_SUB(index) - 16);
+	}
+#endif
+
 	switch (index)
 	{
 		case GET_ITEM(12, 7):
@@ -291,7 +299,7 @@ int CSkillManager::GetSkillNumber(int index, int level)
 
 		case GET_ITEM(12, 11):
 		{
-			return (SKILL_SUMMON1 + level);
+			return CSkillManager::SummonSkillFromOrbLevel(level);
 		}
 
 		case GET_ITEM(12, 12):
@@ -692,6 +700,10 @@ int CSkillManager::DelSkill(LPOBJ lpObj, int index)
 
 CSkill* CSkillManager::GetSkill(LPOBJ lpObj, int index)
 {
+#if MU_VERSION >= MU_VERSION_098
+	index = ((index == SKILL_NOVA_START) ? SKILL_NOVA : index);
+#endif
+
 	for (int n = 0; n < MAX_SKILL_LIST; n++)
 	{
 		if (lpObj->Skill[n].IsSkill() != 0)
@@ -747,6 +759,22 @@ void CSkillManager::UseAttackSkill(int aIndex, int bIndex, CSkill* lpSkill)
 		return;
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// Cualquier skill durante la carga suelta Nova (5.2: UseAttackSkill).
+	// Soltarla no cuesta nada: el maná y el AG se cobraron al empezar.
+	if (lpObj->SkillNovaState != 0 && (lpSkill->m_skill == SKILL_NOVA || this->GetSkill(lpObj, SKILL_NOVA) != 0))
+	{
+		this->RunningSkill(aIndex, bIndex, this->GetSkill(lpObj, SKILL_NOVA), (BYTE)lpObj->X, (BYTE)lpObj->Y, 0);
+
+		return;
+	}
+
+	if (lpSkill->m_skill == SKILL_NOVA)
+	{
+		return;
+	}
+#endif
+
 	if (lpObj->Type != OBJECT_USER || (this->CheckSkillMana(lpObj, lpSkill->m_index) && this->CheckSkillBP(lpObj, lpSkill->m_index)))
 	{
 		if (this->RunningSkill(aIndex, bIndex, lpSkill, (BYTE)lpObj->X, (BYTE)lpObj->Y, 0) && lpObj->Type == OBJECT_USER)
@@ -773,6 +801,15 @@ void CSkillManager::UseDurationSkillAttack(int aIndex, int bIndex, CSkill* lpSki
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	if (lpObj->SkillNovaState != 0 && this->GetSkill(lpObj, SKILL_NOVA) != 0)
+	{
+		this->RunningSkill(aIndex, 0, this->GetSkill(lpObj, SKILL_NOVA), x, y, 0);
+
+		return;
+	}
+#endif
 
 	this->GCDurationSkillAttackSend(lpObj, lpSkill->m_index, x, y, dir);
 
@@ -866,6 +903,23 @@ bool CSkillManager::RunningSkill(int aIndex, int bIndex, CSkill* lpSkill, BYTE x
 		{
 			return this->SkillSummon(aIndex, bIndex, lpSkill);
 		}
+
+#if MU_VERSION >= MU_VERSION_098
+		case SKILL_DECAY:
+		{
+			return this->SkillDecay(aIndex, bIndex, lpSkill, x, y);
+		}
+
+		case SKILL_ICE_STORM:
+		{
+			return this->SkillIceStorm(aIndex, bIndex, lpSkill, x, y);
+		}
+
+		case SKILL_NOVA:
+		{
+			return this->SkillNova(aIndex, bIndex, lpSkill);
+		}
+#endif
 
 		case SKILL_SUMMON2:
 		{
@@ -1400,7 +1454,7 @@ bool CSkillManager::SkillSummon(int aIndex, int bIndex, CSkill* lpSkill)
 		gServerInfo.m_SummonMonster10, gServerInfo.m_SummonMonster11,
 	};
 
-	const int slot = lpSkill->m_index - SKILL_SUMMON1;
+	const int slot = CSkillManager::SummonSlotFromSkill(lpSkill->m_index);
 
 	if (slot < 0 || slot >= (int)(sizeof(monsters) / sizeof(monsters[0])) || monsters[slot] <= 0)
 	{
@@ -2005,6 +2059,227 @@ void CSkillManager::CGMultiSkillAttackRecv(PMSG_MULTI_SKILL_ATTACK_RECV* lpMsg, 
 	}
 }
 
+int CSkillManager::SummonSkillFromOrbLevel(int level)
+{
+	// +0..+6 = 30..36 (vanilla); +7..+10 = SKILL_SUMMON8..11 (Mu-Linux).
+	return (level < 7) ? (SKILL_SUMMON1 + level) : (SKILL_SUMMON8 + level - 7);
+}
+
+int CSkillManager::SummonSlotFromSkill(int skill)
+{
+	if (skill >= SKILL_SUMMON1 && skill <= SKILL_SUMMON7)
+	{
+		return skill - SKILL_SUMMON1;
+	}
+
+	if (skill >= SKILL_SUMMON8 && skill <= SKILL_SUMMON11)
+	{
+		return 7 + skill - SKILL_SUMMON8;
+	}
+
+	return -1;
+}
+
+int CSkillManager::LegacySkillIndex(int Class, int skill)
+{
+#if MU_VERSION >= MU_VERSION_098
+	// La 0.97 guardaba el orbe +7..+10 como 37..40, que ahora son Decay, Ice
+	// Storm y Nova.  Sólo la elfa invoca y ella no puede aprender esos skills,
+	// así que un 37..40 en una elfa es siempre una invocación vieja.
+	if (Class == CLASS_FE && skill >= 37 && skill <= 40)
+	{
+		return SKILL_SUMMON8 + skill - 37;
+	}
+#else
+	(void)Class;
+#endif
+
+	return skill;
+}
+
+#if MU_VERSION >= MU_VERSION_098
+// Decay e Ice Storm (5.2 SkillDecay/SkillIceStorm): pegan a todo lo que esté
+// a radio del punto apuntado, hasta 10 objetivos.  El efecto (veneno o
+// lentitud) lo aplica CAttack::ApplySkillEffect.
+static bool SkillAreaAtPoint(CSkillManager* self, int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (!self->CheckSkillRange(lpSkill->m_index, lpObj->X, lpObj->Y, x, y))
+	{
+		return false;
+	}
+
+	int count = 0;
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		{
+			continue;
+		}
+
+		int index = lpObj->VpPlayer2[n].index;
+
+		if (!self->CheckSkillTarget(lpObj, index, bIndex, lpObj->VpPlayer2[n].type))
+		{
+			continue;
+		}
+
+		if (!self->CheckSkillRadio(lpSkill->m_index, x, y, gObj[index].X, gObj[index].Y))
+		{
+			continue;
+		}
+
+		gAttack.Attack(lpObj, &gObj[index], lpSkill, false, 0, 0);
+
+		if (++count >= 10)
+		{
+			break;
+		}
+	}
+
+	return true;
+}
+
+bool CSkillManager::SkillDecay(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y)
+{
+	return SkillAreaAtPoint(this, aIndex, bIndex, lpSkill, x, y);
+}
+
+bool CSkillManager::SkillIceStorm(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y)
+{
+	return SkillAreaAtPoint(this, aIndex, bIndex, lpSkill, x, y);
+}
+
+// Nova: C3:19 con 58 empieza la carga (cobra maná y AG), cada 500 ms se avisa
+// el nivel con C1:BA y C3:19 con 40 la suelta.  Al nivel 12 se suelta sola.
+bool CSkillManager::SkillNovaStart(int aIndex, CSkill* lpSkill)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->SkillNovaState != 0)
+	{
+		return false;
+	}
+
+	if (!this->CheckSkillMana(lpObj, lpSkill->m_index) || !this->CheckSkillBP(lpObj, lpSkill->m_index))
+	{
+		return false;
+	}
+
+	lpObj->Mana -= ((this->GetSkillMana(lpSkill->m_index) * lpObj->MPConsumptionRate) / 100);
+
+	lpObj->BP -= ((this->GetSkillBP(lpSkill->m_index) * lpObj->BPConsumptionRate) / 100);
+
+	GCManaSend(aIndex, 0xFF, (int)lpObj->Mana, lpObj->BP);
+
+	lpObj->SkillNovaState = 1;
+
+	lpObj->SkillNovaCount = 0;
+
+	lpObj->SkillNovaTime = GetTickCount();
+
+	this->GCSkillAttackSend(lpObj, SKILL_NOVA_START, aIndex, 1);
+
+	return true;
+}
+
+bool CSkillManager::SkillNova(int aIndex, int bIndex, CSkill* lpSkill)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->SkillNovaState == 0)
+	{
+		return false;
+	}
+
+	lpObj->SkillNovaState = 0;
+
+	lpObj->SkillNovaTime = 0;
+
+	int count = 0;
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		{
+			continue;
+		}
+
+		int index = lpObj->VpPlayer2[n].index;
+
+		if (!this->CheckSkillTarget(lpObj, index, bIndex, lpObj->VpPlayer2[n].type))
+		{
+			continue;
+		}
+
+		if (!this->CheckSkillRadio(lpSkill->m_index, lpObj->X, lpObj->Y, gObj[index].X, gObj[index].Y))
+		{
+			continue;
+		}
+
+		gObjAddAttackProcMsgSendDelay(lpObj, 50, index, 600, lpSkill->m_index, 0);
+
+		if (++count >= 20)
+		{
+			break;
+		}
+	}
+
+	this->GCSkillAttackSend(lpObj, SKILL_NOVA, aIndex, 1);
+
+	return true;
+}
+
+void CSkillManager::SkillNovaCheckTime(LPOBJ lpObj)
+{
+	if (lpObj->Type != OBJECT_USER || lpObj->SkillNovaState == 0)
+	{
+		return;
+	}
+
+	if ((GetTickCount() - lpObj->SkillNovaTime) < 500)
+	{
+		return;
+	}
+
+	lpObj->SkillNovaTime = GetTickCount();
+
+	if ((++lpObj->SkillNovaCount) >= 12)
+	{
+		CSkill* lpSkill = this->GetSkill(lpObj, SKILL_NOVA);
+
+		if (lpSkill != 0)
+		{
+			this->RunningSkill(lpObj->Index, 0, lpSkill, (BYTE)lpObj->X, (BYTE)lpObj->Y, 0);
+		}
+		else
+		{
+			lpObj->SkillNovaState = 0;
+		}
+
+		return;
+	}
+
+	PMSG_SKILL_NOVA_SEND pMsg;
+
+	pMsg.header.set(0xBA, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(lpObj->Index);
+
+	pMsg.index[1] = SET_NUMBERLB(lpObj->Index);
+
+	pMsg.type = SKILL_NOVA;
+
+	pMsg.count = lpObj->SkillNovaCount;
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+}
+#endif
+
 void CSkillManager::CGSkillAttackRecv(PMSG_SKILL_ATTACK_RECV* lpMsg, int aIndex)
 {
 	if (gObjIsConnectedGS(aIndex) == 0)
@@ -2079,6 +2354,15 @@ void CSkillManager::CGSkillAttackRecv(PMSG_SKILL_ATTACK_RECV* lpMsg, int aIndex)
 			return;
 		}
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	if (skill == SKILL_NOVA_START && lpObj->Type == OBJECT_USER)
+	{
+		this->SkillNovaStart(aIndex, lpSkill);
+
+		return;
+	}
+#endif
 
 	// No se toca el cupo de impactos del skill de área anterior: sus proyectiles
 	// siguen en el aire y lo acota la ventana MULTI_SKILL_HIT_WINDOW.

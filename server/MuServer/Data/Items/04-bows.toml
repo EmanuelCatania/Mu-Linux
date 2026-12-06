@@ -103,6 +103,12 @@ glow = [127, 127, 204]
 [018]
 glow = [191, 165, 127]
 
+# Great Reign Crossbow
+[019]
+model = { name = "CrossBow20" }
+bow = "crossbow"
+glow = [191, 165, 127]
+
 # Arrow Viper Bow
 [020]
 model = { name = "Bow20" }

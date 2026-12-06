@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
 #include "assets/model/Model_CustomAnim.h"
@@ -1232,6 +1233,13 @@ void __cdecl MoveCharacter(intptr_t p1)
                 }
                 // L632-639: walking/running/dying actions stay; otherwise stop
                 BYTE act = AsObject(o)->CurrentAction;
+#if MU_VERSION >= MU_VERSION_098
+                // 0.98: la carga de Nova (68) se repite hasta soltarla
+                // (5.2 ZzzCharacter.cpp:3276-3287).
+                if (act == 68) {
+                    AsObject(o)->AnimationFrame = 0.0f;
+                } else
+#endif
                 if (act < 0x0Du
                     || (act >= 0x22u && act <= 0x82u && act != 79 && act != 80)
                     || CustomAnim_EndsOnFinish(act)) {   // acciones propias (CustomAnim.bmd) sin loop
@@ -1485,7 +1493,11 @@ void __cdecl MoveCharacter(intptr_t p1)
             int hk = FindHotKey(42);
             CreateEffect(244, (float*)(o + 16), (float*)(o + 28), (float*)(o + 232), (float*)(uintptr_t)0, (float*)o,
                          (float*)(uintptr_t)(unsigned)*(unsigned short *)&AsObject(o)->PKKey, (float*)(uintptr_t)(unsigned)hk, 0);
+#if MU_VERSION >= MU_VERSION_098
+            PlayBuffer(SOUND098_RAGEBLOW1, 0, 0);   // 0.97.12: eRageBlow_1 (5.2 SOUND_FURY_STRIKE1)
+#else
             PlayBuffer(85, 0, 0);
+#endif
             break;
         }
         case 48: {  // Mass-stun ring (36 vertical bolts)

@@ -73,6 +73,10 @@ std::uint64_t Run(BYTE* memory,BYTE* object,BYTE* identity,unsigned heroMode=0){
   const bool single=keyLow==51 || keyLow==52;
   if(!single && skillLow==1)directions={original,original+15,original-15};
   if(!single && skillLow==2)directions={original,original+7.5f,original+15,original-7.5f,original-15};
+  // 0.98: con la Divine Crossbow (546) o la Great Reign Crossbow (547) el
+  // Triple Shot tira cuatro flechas en abanico, sin la del centro.
+  if(!single && skillLow==1 && (character.Weapon[0].Type==546 || character.Weapon[0].Type==547))
+   directions={original+5,original+15,original-5,original-15};
   if(single || skillLow==1 || skillLow==2)expectedMemory[16+1408]=BYTE(serialBefore+1);
   const bool sameHero=heroMode==0 && hero;
   const int first=sameHero?a:character.Weapon[0].Type,second=sameHero?b:character.Weapon[1].Type;
@@ -125,7 +129,7 @@ def harness(revision=None):
     globals_source=read_source('src/globals.cpp',revision)
     constants='\n'.join(optional_definition(re.search(r'^float\s+'+name+r'\s*=\s*[^;]+;',globals_source,re.M)) for name in ('_DAT_00552834','_DAT_0055284c','_DAT_00552ab0','_DAT_00552584'))
     constants+='\n'+re.search(r'^constexpr int ITEM_MODEL_BASE[^;]+;',read_source('src/game/item/ItemDefines.h',revision),re.M).group(0)
-    return PREAMBLE.split('char DAT_00559bb4',1)[0]+SERVICES.replace('CONSTANTS',constants)+function(source,'CreateArrow')+function(source,'CreateArrows')+MAIN
+    return PREAMBLE.split('char DAT_00559bb4',1)[0]+'#define MU_VERSION_098 9800\n#define MU_VERSION MU_VERSION_098\n'+SERVICES.replace('CONSTANTS',constants)+function(source,'CreateArrow')+function(source,'CreateArrows')+MAIN
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

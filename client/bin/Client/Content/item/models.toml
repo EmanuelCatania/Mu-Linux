@@ -194,6 +194,9 @@
 893 = ["Data/Item/", "Book", 14]
 894 = ["Data/Item/", "Book", 15]
 895 = ["Data/Item/", "Book", 16]
+896 = ["Data/Item/", "Book", 17]
+897 = ["Data/Item/", "Book", 18]
+898 = ["Data/Item/", "Book", 19]
 
 [textures]
 832 = "Item/"
@@ -357,6 +360,9 @@
 799 = "Item/"
 863 = "Item/"
 895 = "Item/"
+896 = "Item/"
+897 = "Item/"
+898 = "Item/"
 416 = "Item/"
 544 = "Item/"
 800 = "Item/"

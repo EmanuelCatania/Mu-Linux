@@ -1,0 +1,464 @@
+// Skills098.cpp — efectos de Decay, Ice Storm y Nova (0.98).
+//
+// Referencia: cliente de MU 5.2.  Lo que el 0.97 no tiene (los subtipos 6 de
+// MODEL_FIRE, 0/1 de MODEL_BLIZZARD, 1 de MODEL_CIRCLE y los joints 6/7 de
+// BITMAP_JOINT_SPIRIT) se arma acá con sprites de un frame y partículas que ya
+// existen, sin agregar casos a los ports de CreateEffect, MoveEffect ni
+// MoveJoint.  El único modelo nuevo es Blizzard.bmd (MODEL_BLIZZARD = 258), que
+// se dibuja desde un slot del pool de efectos cuya posición mueve este módulo.
+#include "stdafx.h"
+#include "structs.h"
+#include "globals.h"
+#include "functions.h"
+#include "render/EffectIds.h"
+#include "game/combat/Skills098.h"
+
+#if MU_VERSION >= MU_VERSION_098
+
+#include <cmath>
+#include <cstdlib>
+
+extern int Entity_FindById(int id);   // 0x0045AC80
+
+namespace {
+
+constexpr int kMaxMeteors = 16;
+constexpr int kMaxIce = 40;
+constexpr int kMaxPending = 16;
+constexpr int kMaxSparks = 512;
+constexpr int kMaxEntities = 400;
+constexpr int kEffectLifetimeOffset = 0x60;   // DWORD
+constexpr int kEffectBlendMeshOffset = 0x64;  // int con signo
+
+struct PendingCast {
+    bool active;
+    int skill;
+    int delay;          // frames hasta que nace el efecto (5.2: AttackTime 1 -> 15)
+    float target[3];
+    float angle;
+};
+
+// Decay: meteoro verde (5.2 MODEL_FIRE subtipo 6, malla oculta).
+struct Meteor {
+    bool active;
+    int life;
+    float pos[3];
+    float dir[3];
+    float scale;
+};
+
+// Ice Storm: trozo de hielo (5.2 MODEL_BLIZZARD subtipo 0 y su marca subtipo 1).
+struct IcePiece {
+    bool active;
+    int delay;
+    int life;
+    bool landed;
+    bool first;         // el primero de los 10 suena al apoyarse (5.2: PKKey == 1)
+    float start[3];
+    float pos[3];
+    float gravity;
+    float light;
+    OBJECT* model;      // slot del pool de efectos con Blizzard.bmd, o null
+};
+
+// Nova: chispa del anillo (5.2 BITMAP_JOINT_SPIRIT subtipo 6).
+struct Spark {
+    bool active;
+    int life;
+    float pos[3];
+    float dir[3];
+    float velocity;
+    float light;
+};
+
+// Anillo pendiente: emite durante tantos frames como nivel de carga (5.2 MODEL_CIRCLE 1).
+struct NovaRing {
+    bool active;
+    int emitLeft;
+    float center[3];
+};
+
+PendingCast s_Pending[kMaxPending];
+Meteor s_Meteors[kMaxMeteors];
+IcePiece s_Ice[kMaxIce];
+Spark s_Sparks[kMaxSparks];
+NovaRing s_Rings[8];
+BYTE s_NovaCount[kMaxEntities];
+bool s_HeroCharging = false;
+
+int EntitySlot(const BYTE* entity)
+{
+    const BYTE* base = (const BYTE*)(uintptr_t)CharactersClient;
+    if (!entity || !base || entity < base) return -1;
+    const intptr_t slot = (entity - base) / CHARACTER_STRIDE;
+    return (slot >= 0 && slot < kMaxEntities) ? (int)slot : -1;
+}
+
+float Rand01() { return (float)(rand() % 1000) * 0.001f; }
+
+void Sprite(int type, const float* pos, float scale, float r, float g, float b, float angle = 0.0f, int flag = 0)
+{
+    float p[3] = { pos[0], pos[1], pos[2] };
+    float light[3] = { r, g, b };
+    CreateSprite((unsigned short)type, p, scale, light, 0, angle, flag);
+}
+
+void Particle(int type, const float* pos, float r, float g, float b, int subtype, float scale)
+{
+    float p[3] = { pos[0], pos[1], pos[2] };
+    float angle[3] = { 0.0f, 0.0f, (float)(rand() % 360) };
+    float light[3] = { r, g, b };
+    Particle_Spawn(type, p, angle, light, subtype, scale, 0);
+}
+
+void AddLight098(const float* pos, float r, float g, float b, int range)
+{
+    float light[3] = { r, g, b };
+    AddTerrainLight(pos[0], pos[1], light, range, (float*)PrimaryTerrainLight[0]);
+}
+
+// Primer slot libre del pool de efectos con el modelo de Blizzard.
+OBJECT* SpawnBlizzardModel(const float* pos, float angle)
+{
+    int free = -1;
+    for (int i = 0; i < kEffectPoolSize; ++i) {
+        if (*(char*)&Effects[i] == 0) { free = i; break; }
+    }
+    if (free < 0) return nullptr;
+    float p[3] = { pos[0], pos[1], pos[2] };
+    float a[3] = { 0.0f, 0.0f, angle };
+    float light[3] = { 1.0f, 1.0f, 1.0f };
+    CreateEffect(MODEL_BLIZZARD, p, a, light, nullptr, nullptr, nullptr, nullptr, 0);
+    OBJECT* o = &Effects[free];
+    if (*(char*)o == 0 || o->Type != MODEL_BLIZZARD) return nullptr;
+    *(int*)((char*)o + kEffectLifetimeOffset) = 1000;   // lo apaga este módulo
+    *(int*)((char*)o + kEffectBlendMeshOffset) = -2;    // 5.2: BlendMesh = -2 (todo aditivo)
+    o->Scale = 0.5f;
+    o->BlendMeshLight = 1.0f;
+    o->Direction[0] = o->Direction[1] = o->Direction[2] = 0.0f;
+    return o;
+}
+
+void KillModel(OBJECT*& o)
+{
+    if (o && o->Type == MODEL_BLIZZARD) *(char*)o = 0;
+    o = nullptr;
+}
+
+// ── Decay ────────────────────────────────────────────────────────────────────
+void StartDecay(const float* target)
+{
+    // 5.2 (ZzzCharacter.cpp:4250): dos meteoros de MODEL_FIRE subtipo 6.
+    for (int n = 0; n < 2; ++n) {
+        for (Meteor& m : s_Meteors) {
+            if (m.active) continue;
+            m.active = true;
+            m.life = 40;
+            m.scale = (float)(rand() % 8 + 15) * 0.1f;
+            m.pos[0] = target[0] + (float)(rand() % 100 + 200);
+            m.pos[1] = target[1] + (float)(rand() % 100 - 50);
+            m.pos[2] = target[2] + (float)(rand() % 300 + 500);
+            // Direction (0,0,-50-rand%50) girada por HeadAngle (0,20,0): cae en diagonal.
+            const float speed = 50.0f + (float)(rand() % 50);
+            const float tilt = 20.0f * 3.14159265f / 180.0f;
+            m.dir[0] = -std::sin(tilt) * speed;
+            m.dir[1] = 0.0f;
+            m.dir[2] = -std::cos(tilt) * speed;
+            break;
+        }
+    }
+    PlayBuffer(SOUND098_DECAY1, nullptr, 0);
+}
+
+void DecayImpact(const float* pos)
+{
+    // 5.2: onda verde (MODEL_SKILL_INFERNO 2), 15 humos verdes, piedras y explosión.
+    for (int i = 0; i < 15; ++i) {
+        float p[3] = { pos[0] + (float)(rand() % 160 - 80), pos[1] + (float)(rand() % 160 - 80), pos[2] };
+        Particle(BITMAP_SMOKE, p, 0.1f, 0.5f, 0.1f, 11, (float)(rand() % 32 + 80) * 0.025f);
+    }
+    Particle(BITMAP_EXPLOTION, pos, 0.0f, 0.5f, 0.0f, 0, 1.0f);
+    AddLight098(pos, 0.1f, 0.6f, 0.1f, 4);
+    PlayBuffer(SOUND098_DECAY2, nullptr, 0);
+}
+
+void TickMeteors()
+{
+    for (Meteor& m : s_Meteors) {
+        if (!m.active) continue;
+        m.pos[0] += m.dir[0];
+        m.pos[1] += m.dir[1];
+        m.pos[2] += m.dir[2];
+        // 5.2 MoveEffect MODEL_FIRE 6/7/8: tres sprites por frame.
+        Sprite(BITMAP_LIGHT, m.pos, 3.0f, 0.5f, 0.5f, 1.0f);
+        Sprite(BITMAP_SHINY + 1, m.pos, 3.0f, 1.0f, 1.0f, 1.0f, (float)(rand() % 360), 1);
+        Sprite(BITMAP_SHINY + 1, m.pos, 4.0f * m.scale * 0.6f, 0.8f, 0.5f, 0.1f, (float)(rand() % 360));
+        // La estela (5.2: joint de humo con textura Flare).
+        Particle(BITMAP_SMOKE, m.pos, 0.3f, 0.5f, 0.3f, 0, 1.0f);
+        const float ground = RequestTerrainHeight(m.pos[0], m.pos[1]);
+        if (m.pos[2] < ground || --m.life <= 0) {
+            float hit[3] = { m.pos[0], m.pos[1], ground };
+            DecayImpact(hit);
+            m.active = false;
+        }
+    }
+}
+
+// ── Ice Storm ────────────────────────────────────────────────────────────────
+void StartIceStorm(const float* target, float angle)
+{
+    // 5.2 (ZzzCharacter.cpp:4270): diez MODEL_BLIZZARD apilados en altura.
+    int placed = 0;
+    for (int i = 0; i < 10; ++i) {
+        for (IcePiece& p : s_Ice) {
+            if (p.active) continue;
+            p = IcePiece();
+            p.active = true;
+            p.first = (i == 0);
+            p.life = rand() % 15 + 15;
+            p.gravity = -20.0f - (float)(rand() % 30 + 10);
+            p.start[0] = target[0] + (float)(rand() % 300 - 150) + 100.0f;
+            p.start[1] = target[1] + (float)(rand() % 300 - 150);
+            p.start[2] = target[2] + (float)((rand() % 50) * i) + 600.0f;
+            p.pos[0] = p.start[0];
+            p.pos[1] = p.start[1];
+            p.pos[2] = p.start[2];
+            p.model = SpawnBlizzardModel(p.pos, angle);
+            ++placed;
+            break;
+        }
+    }
+    if (placed) PlayBuffer(SOUND098_ICE1, nullptr, 0);
+}
+
+void TickIce()
+{
+    for (IcePiece& p : s_Ice) {
+        if (!p.active) continue;
+        // El pool de efectos se limpia al cambiar de mapa: el slot pudo pasar a otro efecto.
+        if (p.model && (*(char*)p.model == 0 || p.model->Type != MODEL_BLIZZARD)) p.model = nullptr;
+        if (!p.landed) {
+            // 5.2 MoveEffect MODEL_BLIZZARD 0: cae con temblor y se corre en X.
+            p.pos[0] = p.start[0] + std::sin((float)(rand() % 1000) * 0.01f) * 10.0f;
+            p.pos[1] = p.start[1] + std::sin((float)(rand() % 1000) * 0.01f) * 10.0f;
+            p.pos[2] += p.gravity;
+            p.gravity -= (float)(rand() % 5);
+            p.start[0] -= 10.0f;
+            Particle(BITMAP_SMOKE, p.pos, 0.6f, 0.7f, 1.0f, 0, 1.5f);
+            if (rand() % 2 == 0) Particle(BITMAP_ENERGY, p.pos, 0.5f, 0.6f, 1.0f, 1, 0.5f);
+            else Particle(BITMAP_FIRE + 2, p.pos, 0.4f, 0.5f, 1.0f, 7, 0.5f);
+            if (p.light < 1.0f) p.light += 0.1f;
+            Sprite(BITMAP_SHINY + 1, p.pos, (float)(rand() % 4 + 4) * 0.2f, p.light, p.light, p.light, (float)(rand() % 360));
+            Sprite(BITMAP_LIGHT, p.pos, 1.0f, p.light, p.light, p.light, (float)(rand() % 360));
+            if (p.model) {
+                p.model->Position[0] = p.pos[0];
+                p.model->Position[1] = p.pos[1];
+                p.model->Position[2] = p.pos[2];
+            }
+            const float ground = RequestTerrainHeight(p.pos[0], p.pos[1]);
+            if (p.pos[2] < ground) {
+                float hit[3] = { p.pos[0], p.pos[1], ground + 50.0f };
+                Particle(BITMAP_SMOKE, hit, 0.24f, 0.28f, 0.8f, 11, (float)(rand() % 32 + 80) * 0.025f);
+                if (rand() % 5 == 0) {
+                    float angle[3] = { 0.0f, 0.0f, (float)(rand() % 360) };
+                    float light[3] = { 0.6f, 0.8f, 1.0f };
+                    CreateEffect(MODEL_ICE_SMALL, hit, angle, light, nullptr, nullptr, nullptr, nullptr, 0);
+                }
+                AddLight098(hit, 0.2f, 0.3f, 0.8f, 3);
+                // La marca en el suelo (5.2 subtipo 1): 20 frames apagándose.
+                p.landed = true;
+                p.life = 20;
+                if (p.model) {
+                    p.model->Position[2] = ground;
+                    p.model->BlendMeshLight = 1.0f;
+                }
+            } else if (--p.life <= -40) {   // por si nunca toca el suelo (fuera del mapa)
+                KillModel(p.model);
+                p.active = false;
+            }
+            continue;
+        }
+        if (p.model) p.model->BlendMeshLight /= 1.1f;
+        if (p.first && p.life == 18) PlayBuffer(SOUND098_ICE2, nullptr, 0);
+        if (--p.life <= 0) {
+            KillModel(p.model);
+            p.active = false;
+        }
+    }
+}
+
+// ── Nova ─────────────────────────────────────────────────────────────────────
+void EmitRing(const float* center)
+{
+    // 5.2 MoveEffect MODEL_CIRCLE 1: 36 joints de espíritu hacia afuera por frame.
+    // Acá van 18 chispas por frame (cada 20 grados) para no llenar los sprites.
+    for (int i = 0; i < 18; ++i) {
+        for (Spark& s : s_Sparks) {
+            if (s.active) continue;
+            const float yaw = (float)(i * 20 + rand() % 10) * 3.14159265f / 180.0f;
+            const float pitch = 10.0f * 3.14159265f / 180.0f;
+            s.active = true;
+            s.life = 20;
+            s.velocity = 50.0f;
+            s.light = 1.0f;
+            s.pos[0] = center[0];
+            s.pos[1] = center[1];
+            s.pos[2] = center[2];
+            s.dir[0] = std::cos(yaw) * std::cos(pitch);
+            s.dir[1] = std::sin(yaw) * std::cos(pitch);
+            s.dir[2] = std::sin(pitch);
+            break;
+        }
+    }
+}
+
+void TickNova()
+{
+    for (NovaRing& r : s_Rings) {
+        if (!r.active) continue;
+        EmitRing(r.center);
+        if (--r.emitLeft <= 0) r.active = false;
+    }
+    for (Spark& s : s_Sparks) {
+        if (!s.active) continue;
+        // 5.2 MoveJoint BITMAP_JOINT_SPIRIT 6: Velocity += 5 y un sprite que crece.
+        s.pos[0] += s.dir[0] * s.velocity;
+        s.pos[1] += s.dir[1] * s.velocity;
+        s.pos[2] += s.dir[2] * s.velocity;
+        s.velocity += 5.0f;
+        if (s.life < 10) s.light /= 1.2f;
+        Sprite(BITMAP_LIGHT, s.pos, 4.0f + (float)(20 - s.life) / 5.0f,
+               0.3f * s.light, 0.3f * s.light, 1.0f * s.light, (float)(rand() % 360));
+        if (--s.life <= 0) s.active = false;
+    }
+}
+
+void ReleaseNova(BYTE* caster)
+{
+    const int slot = EntitySlot(caster);
+    const int count = (slot >= 0) ? s_NovaCount[slot] : 0;
+    for (NovaRing& r : s_Rings) {
+        if (r.active) continue;
+        r.active = true;
+        r.emitLeft = count > 0 ? count : 1;
+        r.center[0] = AsObject(caster)->Position[0];
+        r.center[1] = AsObject(caster)->Position[1];
+        r.center[2] = AsObject(caster)->Position[2] + 100.0f;
+        break;
+    }
+    Sound_StopBuffer(SOUND098_NOVA1);
+    PlayBuffer(SOUND098_NOVA2, nullptr, 0);
+}
+
+} // namespace
+
+void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY)
+{
+    if (!caster || (skill != SKILL098_DECAY && skill != SKILL098_ICE_STORM)) return;
+    for (PendingCast& p : s_Pending) {
+        if (p.active) continue;
+        p.active = true;
+        p.skill = skill;
+        p.delay = 14;
+        p.target[0] = ((float)tileX + 0.5f) * 100.0f;
+        p.target[1] = ((float)tileY + 0.5f) * 100.0f;
+        p.target[2] = RequestTerrainHeight(p.target[0], p.target[1]);
+        p.angle = AsObject(caster)->Angle[2];
+        break;
+    }
+    // Los demás jugadores animan el casteo (5.2 ReceiveMagicContinue: SetPlayerMagic).
+    if (caster != (BYTE*)Hero) SetPlayerMagic(AsCharacter(caster));
+}
+
+void SkillFx098_OnNovaPacket(BYTE* caster, int skill)
+{
+    if (!caster) return;
+    const int slot = EntitySlot(caster);
+    if (skill == SKILL098_NOVA_START) {
+        // 5.2 ReceiveMagic: SetAction(HELL_BEGIN), sonido y contador a cero.
+        SetAction(AsObject(caster), PLAYER_SKILL_HELL_BEGIN);
+        if (slot >= 0) s_NovaCount[slot] = 0;
+        PlayBuffer(SOUND098_NOVA1, nullptr, 0);
+        return;
+    }
+    if (skill == SKILL098_NOVA) {
+        SetAction(AsObject(caster), PLAYER_SKILL_HELL_START);
+        if (caster == (BYTE*)Hero) {
+            s_HeroCharging = false;
+            MouseRButtonPush = 0;
+            MouseRButton = 0;
+        }
+        ReleaseNova(caster);
+        if (slot >= 0) s_NovaCount[slot] = 0;
+    }
+}
+
+void SkillFx098_OnNovaCount(int key, int count)
+{
+    const int index = Entity_FindById(key & 0x7FFF);
+    if (index < 0 || index >= kMaxEntities) return;
+    s_NovaCount[index] = (BYTE)(count < 0 ? 0 : (count > 12 ? 12 : count));
+}
+
+int SkillFx098_NovaCount(const BYTE* entity)
+{
+    const int slot = EntitySlot(entity);
+    return slot >= 0 ? s_NovaCount[slot] : 0;
+}
+
+bool SkillFx098_HeroCharging() { return s_HeroCharging; }
+void SkillFx098_SetHeroCharging(bool charging) { s_HeroCharging = charging; }
+
+void SkillFx098_Tick()
+{
+    for (PendingCast& p : s_Pending) {
+        if (!p.active || --p.delay > 0) continue;
+        p.active = false;
+        if (p.skill == SKILL098_DECAY) StartDecay(p.target);
+        else StartIceStorm(p.target, p.angle);
+    }
+    TickMeteors();
+    TickIce();
+    TickNova();
+}
+
+void SkillFx098_RenderCharacter(BYTE* entity)
+{
+    // 5.2 ZzzCharacter.cpp:5584: luces azules en los huesos pares mientras carga
+    // o suelta, una más por nivel de carga.  Acá son sprites de un frame.
+    if (!entity) return;
+    OBJECT& object = *AsObject(entity);
+    if (object.Type != 390) return;
+    const int action = (BYTE)object.CurrentAction;
+    if (action != PLAYER_SKILL_HELL_BEGIN && action != PLAYER_SKILL_HELL_START) return;
+    if ((*(DWORD*)(entity + 120) & 4) == 0 || !object.BoneMatrices) return;
+    void* model = (void*)(uintptr_t)(Models + object.Type * BMD_STRIDE);
+    const int boneCount = AsModel(model)->NumBones;
+    const float* bones = (const float*)object.BoneMatrices;
+    const int count = SkillFx098_NovaCount(entity);
+    const int copies = count + 1 > 4 ? 4 : count + 1;
+    float offset[3] = { 0.0f, 0.0f, 0.0f };
+    for (int bone = 0; bone < 40 && bone < boneCount; bone += 2) {
+        float position[3];
+        BMD_TransformPosition(model, (float*)(bones + 12 * bone), offset, position, 1);
+        for (int j = 0; j < copies; ++j)
+            Sprite(BITMAP_LIGHT, position, 1.3f + (float)count * 0.08f, 0.3f, 0.3f, 1.0f, (float)(rand() % 360));
+    }
+    AddLight098(object.Position, 0.2f, 0.2f, 0.6f, 2);
+}
+
+void SkillFx098_Clear()
+{
+    for (IcePiece& p : s_Ice) {
+        if (p.active) KillModel(p.model);
+        p.active = false;
+    }
+    for (PendingCast& p : s_Pending) p.active = false;
+    for (Meteor& m : s_Meteors) m.active = false;
+    for (Spark& s : s_Sparks) s.active = false;
+    for (NovaRing& r : s_Rings) r.active = false;
+    for (BYTE& c : s_NovaCount) c = 0;
+    s_HeroCharging = false;
+}
+
+#endif

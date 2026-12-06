@@ -593,6 +593,9 @@ void CObjectManager::ObjectMonsterAndMsgProc()
 			}
 			else
 			{
+#if MU_VERSION >= MU_VERSION_098
+				gSkillManager.SkillNovaCheckTime(&gObj[n]);
+#endif
 				gObjectManager.ObjectMsgProc(&gObj[n]);
 			}
 		}
@@ -2813,7 +2816,7 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 			continue;
 		}
 
-		gSkillManager.AddSkill(lpObj, skill.m_index, skill.m_level);
+		gSkillManager.AddSkill(lpObj, CSkillManager::LegacySkillIndex(lpObj->Class, skill.m_index), skill.m_level);
 	}
 
 	if (lpObj->Class == CLASS_DW)

@@ -62,8 +62,10 @@
 250 = ["Data/Skill/", "EarthQuake", 6]
 255 = ["Data/Skill/", "Piercing", -1]
 193 = ["Data/Skill/", "Tama", 1]
+258 = ["Data/Skill/", "Blizzard", -1]   # 0.98: Ice Storm (MODEL_BLIZZARD)
 
 [textures]
+258 = "Skill/"
 267 = "Skill/"
 268 = "Skill/"
 245 = "Skill/"

@@ -1,0 +1,54 @@
+#pragma once
+// Skills de la 0.98 (Webzen 0.97.12): Decay (38), Ice Storm (39) y Nova (40,
+// que se carga con 58).  El 0.97.11 no los tiene, así que no hay port de IDA:
+// la lógica sale del cliente de MU 5.2 (ZzzCharacter.cpp, ZzzEffect.cpp,
+// ZzzInterface.cpp) y los efectos se arman con los sprites y partículas que el
+// 0.97 ya tiene, sin tocar los ports de CreateEffect, MoveEffect ni MoveJoint.
+
+#include "app/config/MuVersion.h"
+
+#if MU_VERSION >= MU_VERSION_098
+
+#include <cstdint>
+
+using BYTE = unsigned char;
+
+constexpr int SKILL098_DECAY = 38;
+constexpr int SKILL098_ICE_STORM = 39;
+constexpr int SKILL098_NOVA = 40;
+constexpr int SKILL098_NOVA_START = 58;
+
+// Acciones de la carga de Nova en player.bmd (Webzen 0.97.16): 68 en bucle
+// mientras se carga, 69 al soltarla.
+constexpr int PLAYER_SKILL_HELL_BEGIN = 68;
+constexpr int PLAYER_SKILL_HELL_START = 69;
+
+// Sonidos (Content/audio/sound/sounds.toml).
+constexpr int SOUND098_DECAY1 = 111;
+constexpr int SOUND098_DECAY2 = 112;
+constexpr int SOUND098_ICE1 = 113;
+constexpr int SOUND098_ICE2 = 114;
+constexpr int SOUND098_NOVA1 = 115;
+constexpr int SOUND098_NOVA2 = 116;
+constexpr int SOUND098_RAGEBLOW1 = 117;
+constexpr int SOUND098_RAGEBLOW2 = 61;
+constexpr int SOUND098_RAGEBLOW3 = 62;
+constexpr int SOUND098_PIERCING = 63;
+
+// Eco del 0x1E del server para Decay e Ice Storm (le llega también al que castea).
+void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY);
+
+// 0x19 con 58 (empieza la carga) o 40 (la suelta), y 0xBA con el nivel.
+void SkillFx098_OnNovaPacket(BYTE* caster, int skill);
+void SkillFx098_OnNovaCount(int key, int count);
+int SkillFx098_NovaCount(const BYTE* entity);
+
+// Carga del propio jugador: la arranca y la suelta Combat.cpp.
+bool SkillFx098_HeroCharging();
+void SkillFx098_SetHeroCharging(bool charging);
+
+void SkillFx098_Tick();                          // una vez por frame de juego
+void SkillFx098_RenderCharacter(BYTE* entity);   // brillo de la carga en los huesos
+void SkillFx098_Clear();                         // cambio de mapa / salida
+
+#endif

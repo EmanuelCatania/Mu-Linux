@@ -694,7 +694,11 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0x93, NetRecv_93}, {0x94, NetRecv_94}, {0x95, NetRecv_95}, {0x96, NetRecv_96},
     {0x97, NetRecv_97}, {0x99, NetRecv_99}, {0x9A, NetRecv_9A}, {0x9B, NetRecv_9B},
     {0x9C, NetRecv_9C}, {0x9D, NetRecv_9D}, {0xA0, NetRecv_A0}, {0xA1, NetRecv_A1},
-    {0xA2, NetRecv_A2}, {0xA3, NetRecv_A3}, {0xDD, NetRecv_DD}, {0xDE, NetRecv_DE},
+    {0xA2, NetRecv_A2}, {0xA3, NetRecv_A3},
+#if MU_VERSION >= MU_VERSION_098
+    {0xBA, NetRecv_BA},
+#endif
+    {0xDD, NetRecv_DD}, {0xDE, NetRecv_DE},
     {0xDF, NetRecv_DF}, {0xF1, NetRecv_F1}, {0xF3, NetRecv_F3}, {0xF4, NetRecv_F4},
 };
 

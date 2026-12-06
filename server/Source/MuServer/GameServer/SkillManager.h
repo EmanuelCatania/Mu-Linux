@@ -60,11 +60,26 @@ enum eSkillNumber
 	SKILL_SUMMON5 = 34,
 	SKILL_SUMMON6 = 35,
 	SKILL_SUMMON7 = 36,
+#if MU_VERSION >= MU_VERSION_098
+	// 0.97.12: Decay, Ice Storm y Nova ocupan 38..40.  Nova se carga con 58
+	// (no tiene fila propia: GetSkill lo resuelve a 40).
+	SKILL_DECAY = 38,
+	SKILL_ICE_STORM = 39,
+	SKILL_NOVA = 40,
+	SKILL_NOVA_START = 58,
+	// Mu-Linux: orbe de invocación +7..+10.  En la 0.97 vivían en 37..40;
+	// LegacySkillIndex migra los que vienen guardados así.
+	SKILL_SUMMON8 = 160,
+	SKILL_SUMMON9 = 161,
+	SKILL_SUMMON10 = 162,
+	SKILL_SUMMON11 = 163,
+#else
 	// Mu-Linux: orbe de invocación +7..+10 (las skills 37..40 estaban libres).
 	SKILL_SUMMON8 = 37,
 	SKILL_SUMMON9 = 38,
 	SKILL_SUMMON10 = 39,
 	SKILL_SUMMON11 = 40,
+#endif
 	SKILL_TWISTING_SLASH = 41,
 	SKILL_RAGEFUL_BLOW = 42,
 	SKILL_DEATH_STAB = 43,
@@ -258,6 +273,9 @@ public:
 	bool CheckSkillRange(int index, int x, int y, int tx, int ty);
 
 	bool CheckSkillRadio(int index, int x, int y, int tx, int ty);
+	static int SummonSkillFromOrbLevel(int level);
+	static int SummonSlotFromSkill(int skill);
+	static int LegacySkillIndex(int Class, int skill);
 	int GetSkillRadio(int index);
 
 	bool CheckSkillFrustrum(int* SkillFrustrumX, int* SkillFrustrumY, int x, int y);
@@ -315,6 +333,18 @@ public:
 	bool SkillGreaterDamage(int aIndex, int bIndex, CSkill* lpSkill);
 
 	bool SkillSummon(int aIndex, int bIndex, CSkill* lpSkill);
+
+#if MU_VERSION >= MU_VERSION_098
+	bool SkillDecay(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y);
+
+	bool SkillIceStorm(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y);
+
+	bool SkillNovaStart(int aIndex, CSkill* lpSkill);
+
+	bool SkillNova(int aIndex, int bIndex, CSkill* lpSkill);
+
+	void SkillNovaCheckTime(LPOBJ lpObj);
+#endif
 
 	bool SkillTwistingSlash(int aIndex, int bIndex, CSkill* lpSkill);
 

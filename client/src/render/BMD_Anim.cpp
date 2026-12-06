@@ -125,6 +125,10 @@ extern "C" bool __cdecl CharacterAnimation(intptr_t c, intptr_t o)
         }
         // Action 63 with frame > 6.0 → half speed (anim slow-down at end)
         if (AsObject(o)->CurrentAction == 63 && AsObject(o)->AnimationFrame > 6.0f) speed *= 0.5f;
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: la carga de Nova va a media velocidad (5.2 ZzzCharacter.cpp:2318).
+        if (type == 390 && AsObject(o)->CurrentAction == 68) speed *= 0.5f;
+#endif
     }
 
     // IDA: AttackStage (0x00448930) default: el ataque sale cuando el frame de una

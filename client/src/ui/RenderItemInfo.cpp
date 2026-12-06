@@ -337,7 +337,12 @@ static void RII_FormatName(const ITEM* ip, const ITEM_ATTRIBUTE* p, short type, 
         break;
     case 395:
         // Entrada 30 + Level de SkillAttribute (40 bytes, nombre en +0).
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: el orbe +7..+10 enseña 160..163 (38..40 son Decay, Ice Storm y Nova).
+        snprintf(name, 100, "%s %s", gContentCatalog.GetSkillName((Level < 7) ? 30 + Level : 160 + Level - 7), GlobalText[102]);
+#else
         snprintf(name, 100, "%s %s", gContentCatalog.GetSkillName(30 + Level), GlobalText[102]);
+#endif
         break;
     case 426:
         if (Level < 6) {       // el original lee SommonTable sin tope

@@ -98,6 +98,20 @@
 119 = ["aTamajjang2.wav", 1, true]
 108 = ["eDownGate.wav", 1]
 109 = ["eCrow.wav", 1]
+# 0.98 (0.97.12 de Webzen): Decay, Ice Storm y Nova.  Ids por debajo de 120:
+# los de 120 en adelante se liberan al cambiar de mapa.
+111 = ["eBlastPoison_1.wav", 1]
+112 = ["eBlastPoison_2.wav", 1]
+113 = ["eSuddenIce_1.wav", 1]
+114 = ["eSuddenIce_2.wav", 1]
+115 = ["eHellFire2_1.wav", 1]
+116 = ["eHellFire2_2.wav", 1]
+# 0.98: sonidos nuevos de Rageful Blow y Penetration (0.97.12).  El ePiercing
+# del 0.97.12 es otro archivo: va como ePiercing2 para no pisar el del 0.97.
+117 = ["eRageBlow_1.wav", 1]
+61 = ["eRageBlow_2.wav", 1]
+62 = ["eRageBlow_3.wav", 1]
+63 = ["ePiercing2.wav", 1]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

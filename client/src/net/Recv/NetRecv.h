@@ -193,6 +193,9 @@ void NetRecv_15(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_18(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_07(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_19(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+#if MU_VERSION >= MU_VERSION_098
+void NetRecv_BA(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+#endif
 void NetRecv_1E(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_1B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_16(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);

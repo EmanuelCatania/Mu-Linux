@@ -17,6 +17,7 @@
 #include "app/config/UserSettings.h"
 #include "assets/text/ClientText.h"
 #include <array>
+#include <set>
 #include "app/util/Sha256.h"
 #include "game/item/ItemDefines.h"
 #include "net/Protocol/GameServerProtocol.h"
@@ -157,6 +158,11 @@ std::map<int, std::string> s_VanillaGlobalText;
 std::map<int, std::string> s_LongItemNames;
 std::map<int, std::string> s_LongSkillNames;
 bool s_HasVanillaSkillNames = false;
+// Nombres que manda el server en el catálogo de skills (F3:F4).  Van debajo de
+// las traducciones: reemplazan al skill.bmd, no a Text/<idioma>/Skill.txt.
+std::map<int, std::string> s_CatalogSkillNames;
+std::set<int> s_TranslatedSkills;
+void WriteSkillName(int index, const std::string& name);
 char s_MonsterTexts[512][64];                 // índice de monstruo -> nombre
 std::map<int, std::vector<Proto::CATALOG_TOOLTIP>> s_Tooltips;   // item -> líneas
 // Traducciones de las líneas del tooltip: clave = item * 8 + número de línea.
@@ -682,6 +688,8 @@ void CContentCatalog::ApplySkills()
     const int skillSize = s_PendingSkills.recordSize;
     ClearSkillDamage();
     const bool hasDamage = skillSize >= (int)(offsetof(Proto::CATALOG_SKILL, Damage) + sizeof(std::uint16_t));
+    const bool hasName = skillSize >= (int)(offsetof(Proto::CATALOG_SKILL, Name) + sizeof(Proto::CATALOG_SKILL::Name));
+    s_CatalogSkillNames.clear();
     int count = 0;
     for (size_t off = 0; skillSize > 0 && off + skillSize <= s_PendingSkills.records.size(); off += skillSize) {
         Proto::CATALOG_SKILL row = {};
@@ -697,6 +705,11 @@ void CContentCatalog::ApplySkills()
         if (hasDamage) {
             s_SkillDamage[row.Index] = row.Damage;
             entry[0x21] = (BYTE)(std::min)((int)row.Damage, 255);
+        }
+        if (hasName && row.Name[0] != 0) {
+            const std::string name(row.Name, strnlen(row.Name, sizeof(row.Name)));
+            s_CatalogSkillNames[row.Index] = name;
+            if (!s_TranslatedSkills.count(row.Index)) WriteSkillName(row.Index, name);
         }
         ++count;
     }
@@ -942,6 +955,21 @@ std::string LongName(const std::string& text)
     return std::string(clean.data());
 }
 
+// Escribe un nombre en las dos tablas de skills.  Antes guarda los de skill.bmd
+// para poder volver a ellos (ApplyTexts y Clear).
+void WriteSkillName(int index, const std::string& name)
+{
+    if (index < 0 || index >= MAX_SKILL_NAME) return;
+    if (!s_HasVanillaSkillNames) {
+        for (int i = 0; i < MAX_SKILL_NAME; ++i)
+            memcpy(s_VanillaSkillNames[i], SkillName(SkillAttribute.Raw, i), SKILL_NAME_SIZE);
+        s_HasVanillaSkillNames = true;
+    }
+    NetText::FromServer(SkillName(SkillAttribute.Raw, index), SKILL_NAME_SIZE, name.data(), name.size());
+    NetText::FromServer(SkillName((char*)DAT_07cf1ff8, index), SKILL_NAME_SIZE, name.data(), name.size());
+    if (name.size() >= SKILL_NAME_SIZE) s_LongSkillNames[index] = LongName(name);
+}
+
 // Los %d, %s, ... de un formato de printf, en orden (%% no cuenta).
 std::vector<std::string> FormatSpecifiers(const char* text)
 {
@@ -1003,6 +1031,8 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
         memcpy(SkillName(SkillAttribute.Raw, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
         memcpy(SkillName((char*)DAT_07cf1ff8, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
     }
+    for (const auto& name : s_CatalogSkillNames) WriteSkillName(name.first, name.second);
+    s_TranslatedSkills.clear();
     const ITEM_ATTRIBUTE* vanilla = (const ITEM_ATTRIBUTE*)s_VanillaAttributes.data();
     for (int i = 0; i < ITEM_MAX_VANILLA && !s_VanillaAttributes.empty(); ++i)
         memcpy(attr[i].Name, vanilla[i].Name, sizeof(attr[i].Name));
@@ -1052,6 +1082,7 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
             NetText::FromServer(SkillName(SkillAttribute.Raw, row.Index), SKILL_NAME_SIZE, text.data(), text.size());
             NetText::FromServer(SkillName((char*)DAT_07cf1ff8, row.Index), SKILL_NAME_SIZE, text.data(), text.size());
             if (text.size() >= SKILL_NAME_SIZE) s_LongSkillNames[row.Index] = LongName(text);
+            s_TranslatedSkills.insert(row.Index);
             break;
         case Proto::CATALOG_TEXT_CLIENT: {
             // Sin máximo: se guarda en un std::string.
@@ -1159,6 +1190,8 @@ void CContentCatalog::Clear()
             memcpy(SkillName((char*)DAT_07cf1ff8, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
         }
     }
+    s_CatalogSkillNames.clear();
+    s_TranslatedSkills.clear();
     // Los modelos y texturas ya cargados se conservan: si el server vuelve a
     // mandar las mismas rutas se reusan sin volver a leer el disco.
     m_Loaded = false;

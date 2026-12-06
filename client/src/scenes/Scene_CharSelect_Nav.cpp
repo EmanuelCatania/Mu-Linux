@@ -1754,6 +1754,10 @@ void __cdecl SetPlayerShock(CHARACTER* c, int Hit)
     if (v2 == 818 || v2 == 819) return;      // mount-skip
     BYTE v3 = AsCharacter(c)->Object.CurrentAction;
     if (v3 == 62 || v3 == 63 || Hit <= 0) return; // dying anim or no damage
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: un golpe no corta la carga de Nova (5.2 SetPlayerShock).
+    if (AsCharacter(c)->Object.Type == 390 && v3 == 68) return;
+#endif
 
     short etype = AsCharacter(c)->Object.Type;
     if (etype == 390) {

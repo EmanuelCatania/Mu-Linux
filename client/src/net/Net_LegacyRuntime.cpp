@@ -5,6 +5,7 @@
 // conserva su símbolo/dirección de IDA en el comentario que la precede.
 
 #include "stdafx.h"
+#include "game/combat/Skills098.h"
 #include "net/NetText.h"
 #include "globals.h"
 #include "functions.h"
@@ -52,6 +53,9 @@ extern "C" int dword_7EAA0CC;             // HUD_Pass3.cpp
 // ─────────────────────────────────────────────────────────────────────────────
 void __stdcall InitGame(void)
 {
+#if MU_VERSION >= MU_VERSION_098
+    SkillFx098_Clear();
+#endif
     // --- Phase 1: Reset game state globals ---
     EnableUse = 0;
     SendGetItem = -1;    // SendGetItem

@@ -50,6 +50,10 @@ std::uint64_t Run(BYTE* stats, BYTE* models, BYTE* actions) {
         for(int index=82;index<=85;++index) set(index,a+0.29f);
         set(86,m+0.25f); set(87,a+0.3f); set(88,a+0.4f);
         set(89,a+0.6f); set(90,a+0.5f); set(91,a+0.3f);
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: carga de Nova (HELL_BEGIN / HELL_START).
+        set(68,0.50f+static_cast<float>(magic)*0.002f); set(69,0.30f);
+#endif
         SetAttackSpeed();
         if(std::memcmp(actions,expected,1600)!=0) {
             for(int offset=0;offset<1600;++offset) if(actions[offset]!=expected[offset]) {

@@ -227,6 +227,14 @@ inline const ITEM_t* AsGroundItem(const void* p) { return static_cast<const ITEM
 // tabla tiene 256, el tamaño de Webzen 0.99.17, para Infinity Arrow (77) y los
 // skills de la 0.99.  skill.bmd sigue llenando sólo los 64 primeros: el resto lo
 // manda el server (F3:F4 y los nombres en F3:F0).
+// Gestos originales del 5.2 (Hustle, Provocation, Look around, Cheers, Rush
+// largo, Dance) que Mu-Linux agrega en huecos de player.bmd.  Van en 70..75:
+// 68/69 son la carga de Nova (player.bmd de Webzen 0.97.16) y 76/77 otras dos
+// acciones de ese mismo player.bmd.
+constexpr int GESTURE52_FIRST = 70;
+constexpr int GESTURE52_LAST = 75;
+inline bool IsGesture52(int action) { return action >= GESTURE52_FIRST && action <= GESTURE52_LAST; }
+
 constexpr int MAX_SKILL_TYPES = (MU_VERSION >= MU_VERSION_098) ? 256 : 64;
 constexpr int SKILL_ATTRIBUTE_SIZE = 0x28;
 
@@ -236,11 +244,19 @@ constexpr int SKILL_ATTRIBUTE_SIZE = 0x28;
 // los skills de la 0.99.  Las coordenadas UV se normalizan con estas medidas
 // (el pack HD tiene el doble de píxeles y las mismas UV).
 constexpr float SKILL_ICON_ATLAS_WIDTH = 256.0f;
-constexpr float SKILL_ICON_ATLAS_HEIGHT = (MU_VERSION >= MU_VERSION_098) ? 512.0f : 256.0f;
+// El atlas (Content/ui/interface/Skill.ozj) lo comparten los dos builds.
+constexpr float SKILL_ICON_ATLAS_HEIGHT = 512.0f;
 
-// Celda del atlas para un skill (0 = sin ícono).
+// Celda del atlas para un skill: la N-1, como en el binario.  Las invocaciones
+// custom del orbe +7..+10 tienen su ícono en 100..103, porque en las celdas
+// 37..39 van Decay, Ice Storm y Nova (atlas de Webzen 0.97.16).
 inline int SkillIconCell(int skill)
 {
+#if MU_VERSION >= MU_VERSION_098
+    if (skill >= 160 && skill <= 163) return 100 + skill - 160;
+#else
+    if (skill >= 37 && skill <= 40) return 100 + skill - 37;
+#endif
     return skill - 1;
 }
 

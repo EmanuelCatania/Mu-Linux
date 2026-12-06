@@ -477,6 +477,12 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->MultiSkillTime = 0;
 
+	lpObj->SkillNovaState = 0;
+
+	lpObj->SkillNovaCount = 0;
+
+	lpObj->SkillNovaTime = 0;
+
 	for (int n = 0; n < MAX_SKILL_LIST; n++)
 	{
 		lpObj->Skill[n].Clear();

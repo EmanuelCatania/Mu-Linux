@@ -165,6 +165,12 @@ static void WritePlayerAttackSpeeds(char* P, int attackSpeed, int magicSpeed) {
     *(float*)(P + ModelActionByte(1428)) = v34 + 0.6f;          // INFERNO
     *(float*)(P + ModelActionByte(1444)) = v34 + 0.5f;          // HELL
     *(float*)(P + ModelActionByte(1460)) = teleportSpeed;       // RIDE_SKILL
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: carga de Nova (5.2 SetAttackSpeed): HELL_BEGIN 0.50 + MagicSpeed*0.002
+    // (CharacterAnimation la divide por 2) y HELL_START 0.30.
+    *(float*)(P + ModelActionByte(16 * 68 + 4)) = 0.50f + (float)magicSpeed * 0.002f;
+    *(float*)(P + ModelActionByte(16 * 69 + 4)) = 0.30f;
+#endif
 }
 
 // ── Velocidad de ataque de los demás jugadores (Fase 5, A5) ─────────────────

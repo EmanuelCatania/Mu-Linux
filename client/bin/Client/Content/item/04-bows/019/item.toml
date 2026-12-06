@@ -1,0 +1,6 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item/04-bows/019 con el mismo nombre.
+source = "Item/04-bows/019"
+section = 4
+index = 19
+# Item custom del server (catálogo).

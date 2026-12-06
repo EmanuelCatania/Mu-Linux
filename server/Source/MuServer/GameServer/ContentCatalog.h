@@ -238,6 +238,9 @@ struct CATALOG_SKILL
 	BYTE Reserved;
 	WORD Damage;
 	WORD Reserved2;
+	// 0.98: nombre de Skill.txt.  Hay skills que el skill.bmd del cliente no
+	// tiene (Decay, Ice Storm y Nova, las invocaciones 160..163).
+	char Name[32];
 };
 
 // Caché del catálogo en el cliente (Fase 5).  Antes del login el cliente dice

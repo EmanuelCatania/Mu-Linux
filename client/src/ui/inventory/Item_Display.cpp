@@ -171,9 +171,15 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         // GlobalText[102]).  Las entradas de SkillAttribute son de 40 bytes
         // (WinMain reserva 0xA00 = 64 entradas y el anti-tamper copia de a
         // 0x28), así que el índice es 40 * (v6 + 30) y el nombre va en offset 0.
-        int v45 = 8 * (5 * v6 + 150);
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: el orbe +7..+10 enseña 160..163 (38..40 son Decay, Ice Storm y Nova).
+        const int orbSkill = (v6 < 7) ? 30 + v6 : 160 + v6 - 7;
+#else
+        const int orbSkill = 30 + v6;
+#endif
+        int v45 = 40 * orbSkill;
         const char* skillName = (const char*)((const char*)&SkillAttribute + v45);
-        if (const char* longName = gContentCatalog.GetLongSkillName(30 + v6)) skillName = longName;
+        if (const char* longName = gContentCatalog.GetLongSkillName(orbSkill)) skillName = longName;
         snprintf(String, sizeof(String), "%s %s", skillName, GlobalText[102]);
         goto renderLabel;
     }

@@ -497,6 +497,10 @@ struct OBJECTSTRUCT
 	short MoneyRate;
 	CSkill* SkillBackup;
 	CSkill* Skill;
+	// 0.98: carga de Nova (SkillNovaState 1 = cargando, Count 0..12, Time del último tick).
+	BYTE SkillNovaState;
+	BYTE SkillNovaCount;
+	DWORD SkillNovaTime;
 	WORD MultiSkillIndex;
 	WORD MultiSkillCount;
 	DWORD MultiSkillTime;
