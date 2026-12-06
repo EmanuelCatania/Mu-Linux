@@ -242,4 +242,84 @@
 127	"Piedra Oscura"
 //SkillDamage
 128	"Daño del skill: %d~%d"
+//FriendTitle
+129	"Amigos"
+//FriendTabMail
+130	"Correo"
+//FriendTabMailUnread
+131	"Correo (%d)"
+//FriendOffline
+132	"Desconectado"
+//FriendServer
+133	"Server %d"
+//FriendEmpty
+134	"Sin amigos todavía"
+//FriendMailEmpty
+135	"Sin cartas"
+//FriendRequests
+136	"Pedidos de amistad"
+//FriendAccept
+137	"Aceptar"
+//FriendReject
+138	"Rechazar"
+//FriendNameHint
+139	"Nombre del personaje:"
+//FriendAdd
+140	"Agregar"
+//FriendDelete
+141	"Borrar"
+//FriendWrite
+142	"Escribir"
+//FriendTo
+143	"Para:"
+//FriendSubject
+144	"Asunto:"
+//FriendSend
+145	"Enviar (%d zen)"
+//FriendCancel
+146	"Cancelar"
+//FriendReply
+147	"Responder"
+//FriendBack
+148	"Volver"
+//FriendFrom
+149	"De: %s"
+//FriendResultNotFound
+150	"No existe ese personaje"
+//FriendResultAdded
+151	"%s ahora es tu amigo"
+//FriendResultSent
+152	"Pedido de amistad enviado a %s"
+//FriendResultFull
+153	"Tu lista de amigos está llena"
+//FriendResultAlready
+154	"%s ya es tu amigo"
+//FriendResultSelf
+155	"No podés agregarte a vos mismo"
+//FriendResultPending
+156	"Ya hay un pedido pendiente con %s"
+//FriendResultRejected
+157	"%s rechazó tu pedido de amistad"
+//FriendIncoming
+158	"%s quiere ser tu amigo (F)"
+//FriendRemoved
+159	"%s ya no está en tus amigos"
+//FriendOnline
+160	"%s se conectó"
+//FriendWentOffline
+161	"%s se desconectó"
+//MailSent
+162	"Carta enviada"
+//MailFailed
+163	"No se pudo enviar la carta"
+//MailNotFound
+164	"No existe el destinatario"
+//MailNoMoney
+165	"No tenés zen suficiente para la carta"
+//MailSelf
+166	"No podés mandarte una carta"
+//MailNew
+167	"Carta nueva de %s (F)"
+//MailDeleted
+168	"Carta borrada"
 end

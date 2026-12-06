@@ -7,6 +7,7 @@
 #include "stdafx.h"
 #include "ui/ChaosGuide.h"
 #include "ui/SkinWindow.h"
+#include "ui/FriendWindow.h"
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
@@ -72,6 +73,10 @@ void UpdateWindowsMouse(void)
   ChaosGuide::UpdateMouse();
   // DESVIACION 0.97.51: la ventana de skins y su botón del panel C.
   SkinWindow::UpdateMouse();
+#if MU_VERSION >= MU_VERSION_098
+  // 0.98: la ventana de amigos y correo (tecla F).
+  FriendWindow::UpdateMouse();
+#endif
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;
   }

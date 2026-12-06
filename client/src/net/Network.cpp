@@ -2,6 +2,7 @@
 
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
+#include "ui/FriendWindow.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemServerInfo.h"
 #include "ui/BuffBar.h"
@@ -40,6 +41,9 @@ void CNetwork::ResetCharacterData()
     gServerCharacterStats.Reset();
     Skins::Reset();
     SkinWindow::Reset();
+#if MU_VERSION >= MU_VERSION_098
+    FriendWindow::Reset();
+#endif
     gHeroVitals.Reset();
     gHealthBar.Clear();
     gChaosMixRates.Reset();

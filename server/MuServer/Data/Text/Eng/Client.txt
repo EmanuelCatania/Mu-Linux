@@ -242,4 +242,84 @@
 127	"Dark Stone"
 //SkillDamage
 128	"Skill Damage: %d~%d"
+//FriendTitle
+129	"Friends"
+//FriendTabMail
+130	"Mail"
+//FriendTabMailUnread
+131	"Mail (%d)"
+//FriendOffline
+132	"Offline"
+//FriendServer
+133	"Server %d"
+//FriendEmpty
+134	"No friends yet"
+//FriendMailEmpty
+135	"No letters"
+//FriendRequests
+136	"Friend requests"
+//FriendAccept
+137	"Accept"
+//FriendReject
+138	"Reject"
+//FriendNameHint
+139	"Character name:"
+//FriendAdd
+140	"Add"
+//FriendDelete
+141	"Delete"
+//FriendWrite
+142	"Write"
+//FriendTo
+143	"To:"
+//FriendSubject
+144	"Subject:"
+//FriendSend
+145	"Send (%d zen)"
+//FriendCancel
+146	"Cancel"
+//FriendReply
+147	"Reply"
+//FriendBack
+148	"Back"
+//FriendFrom
+149	"From: %s"
+//FriendResultNotFound
+150	"Character not found"
+//FriendResultAdded
+151	"%s is now your friend"
+//FriendResultSent
+152	"Friend request sent to %s"
+//FriendResultFull
+153	"Your friend list is full"
+//FriendResultAlready
+154	"%s is already your friend"
+//FriendResultSelf
+155	"You can't add yourself"
+//FriendResultPending
+156	"There is already a request with %s"
+//FriendResultRejected
+157	"%s rejected your friend request"
+//FriendIncoming
+158	"%s wants to be your friend (F)"
+//FriendRemoved
+159	"%s was removed from your friends"
+//FriendOnline
+160	"%s is online"
+//FriendWentOffline
+161	"%s went offline"
+//MailSent
+162	"Letter sent"
+//MailFailed
+163	"The letter could not be sent"
+//MailNotFound
+164	"Recipient not found"
+//MailNoMoney
+165	"Not enough zen to send the letter"
+//MailSelf
+166	"You can't send a letter to yourself"
+//MailNew
+167	"New letter from %s (F)"
+//MailDeleted
+168	"Letter deleted"
 end

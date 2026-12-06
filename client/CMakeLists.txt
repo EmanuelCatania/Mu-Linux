@@ -125,6 +125,7 @@ set(MU_SOURCES
     src/net/Recv/Recv_Character.cpp
     src/net/Recv/Recv_Chat.cpp
     src/net/Recv/Recv_Combat.cpp
+    src/net/Recv/Recv_Friend.cpp
     src/net/Recv/Recv_Event.cpp
     src/net/Recv/Recv_Guild.cpp
     src/net/Recv/Recv_Item.cpp
@@ -195,6 +196,7 @@ set(MU_SOURCES
     src/ui/ChaosStation.cpp
     src/ui/ChaosGuide.cpp
     src/ui/SkinWindow.cpp
+    src/ui/FriendWindow.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp
@@ -565,6 +567,7 @@ set(MU_HEADERS
     src/ui/ChaosStation.h
     src/ui/ChaosGuide.h
     src/ui/SkinWindow.h
+    src/ui/FriendWindow.h
     src/game/item/ItemServerInfo.h
     src/game/item/ItemGlow.h
     src/game/item/Skins.h

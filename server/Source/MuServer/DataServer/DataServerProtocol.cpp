@@ -12,6 +12,8 @@
 #include "Util.h"
 #include "Warehouse.h"
 #include "Skin.h"
+#include "Friend.h"
+#include "../Common/MuVersion.h"
 
 void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 {
@@ -268,6 +270,47 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 					break;
 				}
 			}
+
+			break;
+		}
+
+		case 0x09:
+		{
+#if MU_VERSION >= MU_VERSION_098
+			// Amigos y correo (0.98): Friend.cpp.
+			const BYTE sub = (lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4];
+
+			switch (sub)
+			{
+				case 0x00:
+					if (size >= (int)sizeof(SDHP_FRIEND_LIST_SEND)) gFriend.GDListRecv((SDHP_FRIEND_LIST_SEND*)lpMsg, index);
+					break;
+
+				case 0x01:
+					if (size >= (int)sizeof(SDHP_FRIEND_REQUEST_SEND)) gFriend.GDRequestRecv((SDHP_FRIEND_REQUEST_SEND*)lpMsg, index);
+					break;
+
+				case 0x02:
+					if (size >= (int)sizeof(SDHP_FRIEND_ANSWER_SEND)) gFriend.GDAnswerRecv((SDHP_FRIEND_ANSWER_SEND*)lpMsg, index);
+					break;
+
+				case 0x03:
+					if (size >= (int)sizeof(SDHP_FRIEND_DELETE_SEND)) gFriend.GDDeleteRecv((SDHP_FRIEND_DELETE_SEND*)lpMsg, index);
+					break;
+
+				case 0x05:
+					gFriend.GDMailSendRecv((SDHP_FRIEND_MAIL_SEND*)lpMsg, index, size);
+					break;
+
+				case 0x06:
+					if (size >= (int)sizeof(SDHP_FRIEND_MAIL_ID_SEND)) gFriend.GDMailReadRecv((SDHP_FRIEND_MAIL_ID_SEND*)lpMsg, index);
+					break;
+
+				case 0x07:
+					if (size >= (int)sizeof(SDHP_FRIEND_MAIL_ID_SEND)) gFriend.GDMailDeleteRecv((SDHP_FRIEND_MAIL_ID_SEND*)lpMsg, index);
+					break;
+			}
+#endif
 
 			break;
 		}
@@ -973,6 +1016,10 @@ void GDConnectCharacterRecv(SDHP_CONNECT_CHARACTER_RECV* lpMsg, int index)
 	CharacterInfo.GameServerCode = gServerManager[index].m_ServerCode;
 
 	gCharacterManager.InsertCharacterInfo(CharacterInfo);
+
+#if MU_VERSION >= MU_VERSION_098
+	gFriend.CharacterConnected(CharacterInfo.Name, CharacterInfo.GameServerCode);
+#endif
 }
 
 void GDDisconnectCharacterRecv(SDHP_CONNECT_CHARACTER_RECV* lpMsg, int index)
@@ -995,6 +1042,10 @@ void GDDisconnectCharacterRecv(SDHP_CONNECT_CHARACTER_RECV* lpMsg, int index)
 	}
 
 	gCharacterManager.RemoveCharacterInfo(CharacterInfo);
+
+#if MU_VERSION >= MU_VERSION_098
+	gFriend.CharacterDisconnected(CharacterInfo.Name);
+#endif
 }
 
 void GDCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg, int index)

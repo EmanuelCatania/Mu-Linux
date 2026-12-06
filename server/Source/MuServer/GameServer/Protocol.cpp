@@ -27,6 +27,7 @@
 #include "ObjectManager.h"
 #include "PacketTrace.h"
 #include "Party.h"
+#include "Friend.h"
 #include "Quest.h"
 #include "SecureLink.h"
 #include "ServerInfo.h"
@@ -261,6 +262,37 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_098
+		// Amigos y correo (0.98): Friend.cpp.
+		case 0xC0:
+			gFriend.CGListRecv(aIndex);
+			break;
+
+		case 0xC1:
+			if (size >= (int)sizeof(PMSG_FRIEND_NAME_RECV)) gFriend.CGRequestRecv((PMSG_FRIEND_NAME_RECV*)lpMsg, aIndex);
+			break;
+
+		case 0xC2:
+			if (size >= (int)sizeof(PMSG_FRIEND_ANSWER_RECV)) gFriend.CGAnswerRecv((PMSG_FRIEND_ANSWER_RECV*)lpMsg, aIndex);
+			break;
+
+		case 0xC3:
+			if (size >= (int)sizeof(PMSG_FRIEND_NAME_RECV)) gFriend.CGDeleteRecv((PMSG_FRIEND_NAME_RECV*)lpMsg, aIndex);
+			break;
+
+		case 0xC5:
+			if (lpMsg[0] == 0xC2 || lpMsg[0] == 0xC4) gFriend.CGMailRecv((PMSG_FRIEND_MAIL_RECV*)lpMsg, aIndex, size);
+			break;
+
+		case 0xC7:
+			if (size >= (int)sizeof(PMSG_FRIEND_MAIL_ID_RECV)) gFriend.CGMailReadRecv((PMSG_FRIEND_MAIL_ID_RECV*)lpMsg, aIndex);
+			break;
+
+		case 0xC8:
+			if (size >= (int)sizeof(PMSG_FRIEND_MAIL_ID_RECV)) gFriend.CGMailDeleteRecv((PMSG_FRIEND_MAIL_ID_RECV*)lpMsg, aIndex);
+			break;
+#endif
 
 		case 0x40:
 		{

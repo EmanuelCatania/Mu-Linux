@@ -17,6 +17,7 @@
 #include "ItemStack.h"
 #include "ItemValue.h"
 #include "JSProtocol.h"
+#include "Friend.h"
 #include "Log.h"
 #include "Map.h"
 #include "Message.h"
@@ -199,6 +200,16 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 					break;
 				}
 			}
+
+			break;
+		}
+
+		case 0x09:
+		{
+#if MU_VERSION >= MU_VERSION_098
+			// Amigos y correo (0.98).
+			gFriend.DGRecv(lpMsg, size);
+#endif
 
 			break;
 		}

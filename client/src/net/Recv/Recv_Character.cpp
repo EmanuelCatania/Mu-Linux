@@ -27,6 +27,7 @@
 #include "ui/ChaosStation.h"
 #include "game/item/ItemGlow.h"
 #include "net/Recv/NetRecv.h"
+#include "ui/FriendWindow.h"
 #include "net/ServerCharacterStats.h"
 
 void Recv_NewCharacterInfo(const BYTE* Msg, int Size)
@@ -622,6 +623,10 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
     NetLog("NET:    F3/03 JoinMapServer world=%d pos=(%d,%d) dir=%d rot=%.1f heroIdx=%d",
            world, PosX, PosY, direction, Rotation, (int)heroIndex);
     gReconnect.OnCharacterInfo();   // fin de la reconexión, si la había
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la lista de amigos, los pedidos y las cartas (opcodes 0xC0..0xC8).
+    FriendWindow::RequestList();
+#endif
 }
 
 // ---------------------------------------------------------------------------

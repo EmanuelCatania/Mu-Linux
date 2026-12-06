@@ -242,4 +242,84 @@
 127	"Pedra Sombria"
 //SkillDamage
 128	"Dano da habilidade: %d~%d"
+//FriendTitle
+129	"Amigos"
+//FriendTabMail
+130	"Correio"
+//FriendTabMailUnread
+131	"Correio (%d)"
+//FriendOffline
+132	"Desconectado"
+//FriendServer
+133	"Servidor %d"
+//FriendEmpty
+134	"Nenhum amigo ainda"
+//FriendMailEmpty
+135	"Nenhuma carta"
+//FriendRequests
+136	"Pedidos de amizade"
+//FriendAccept
+137	"Aceitar"
+//FriendReject
+138	"Recusar"
+//FriendNameHint
+139	"Nome do personagem:"
+//FriendAdd
+140	"Adicionar"
+//FriendDelete
+141	"Apagar"
+//FriendWrite
+142	"Escrever"
+//FriendTo
+143	"Para:"
+//FriendSubject
+144	"Assunto:"
+//FriendSend
+145	"Enviar (%d zen)"
+//FriendCancel
+146	"Cancelar"
+//FriendReply
+147	"Responder"
+//FriendBack
+148	"Voltar"
+//FriendFrom
+149	"De: %s"
+//FriendResultNotFound
+150	"Personagem não encontrado"
+//FriendResultAdded
+151	"%s agora é seu amigo"
+//FriendResultSent
+152	"Pedido de amizade enviado a %s"
+//FriendResultFull
+153	"Sua lista de amigos está cheia"
+//FriendResultAlready
+154	"%s já é seu amigo"
+//FriendResultSelf
+155	"Você não pode se adicionar"
+//FriendResultPending
+156	"Já existe um pedido com %s"
+//FriendResultRejected
+157	"%s recusou seu pedido de amizade"
+//FriendIncoming
+158	"%s quer ser seu amigo (F)"
+//FriendRemoved
+159	"%s foi removido dos amigos"
+//FriendOnline
+160	"%s está online"
+//FriendWentOffline
+161	"%s ficou offline"
+//MailSent
+162	"Carta enviada"
+//MailFailed
+163	"Não foi possível enviar a carta"
+//MailNotFound
+164	"Destinatário não encontrado"
+//MailNoMoney
+165	"Zen insuficiente para a carta"
+//MailSelf
+166	"Você não pode enviar carta a si mesmo"
+//MailNew
+167	"Nova carta de %s (F)"
+//MailDeleted
+168	"Carta apagada"
 end

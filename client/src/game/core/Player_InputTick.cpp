@@ -1,6 +1,7 @@
 #include <cstdint>
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
+#include "ui/FriendWindow.h"
 #include "ui/EmojiPicker.h"
 #include "ui/EmoteMenu.h"
 #include "game/entity/EntityName.h"
@@ -105,6 +106,9 @@ static void MouseOnWindow_Update(void)
     if (EmoteMenu::Contains(mx, my)) { MouseOnWindow = 1; return; }
     // DESVIACION 0.97.51: la ventana de skins flota sobre el mundo.
     if (SkinWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+#if MU_VERSION >= MU_VERSION_098
+    if (FriendWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+#endif
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
     // Con la interfaz táctil la barra no se dibuja: ahí abajo hay mundo.
@@ -464,12 +468,16 @@ static void HUD_HotkeyTick(void)
     int kH = PressKey('H');
     int kM = PressKey('M');
     int kK = PressKey('K');
+    int kF = PressKey('F');
     int kTab = PressKey(VK_TAB);
     int kSpace = PressKey(VK_SPACE);
     int kF10 = PressKey(VK_F10);
     int kF11 = PressKey(VK_F11);
     // Escribiendo un código en la ventana de skins, las letras no son atajos.
     if (SkinWindow::HasTextFocus()) return;
+#if MU_VERSION >= MU_VERSION_098
+    if (FriendWindow::HasTextFocus()) return;
+#endif
 
     if (GuildInputEnable != '\0') return;  // g_ChatMode
     if (InputEnable != '\0') return;  // g_TextMode (login / dialog text)
@@ -503,6 +511,10 @@ static void HUD_HotkeyTick(void)
     if (kM) gMoveList.Toggle();
     // DESVIACION 0.97.51: K abre la ventana de skins.
     if (kK) SkinWindow::Toggle();
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: F abre amigos y correo (la misma tecla que en la 5.2).
+    if (kF) FriendWindow::Toggle();
+#endif
     // DESVIACION (DLL Controller.cpp): Tab abre el mapa.
     if (kTab) gMiniMap.Toggle();
     // DESVIACION (MU 5.2): Espacio levanta el primer ítem cercano.

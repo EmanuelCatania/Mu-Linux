@@ -25,6 +25,7 @@
 
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
+#include "ui/FriendWindow.h"
 #include "ui/ChatListBox.h"
 #include "ui/ChatHistory.h"
 #include "render/text/TextCore.h"
@@ -591,7 +592,11 @@ void __cdecl Chat_InputTick(void)
             //       if (GetAsyncKeyState(48) >> 8)         sub_4B0E80(0);
             //   }
             // DESVIACION 0.97.51: tampoco escribiendo un código en la ventana de skins.
-            if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus())
+            if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus()
+#if MU_VERSION >= MU_VERSION_098
+                && !FriendWindow::HasTextFocus()
+#endif
+                )
             {
                 if (((unsigned short)Platform::GetInput().KeyState(VK_MENU) >> 8) != 0x80)
                 {
@@ -795,6 +800,9 @@ void __cdecl Chat_InputTick(void)
     if (GuildInputEnable != 0) return;   // g_ChatMode
     // DESVIACION 0.97.51: escribiendo un código en la ventana de skins.
     if (SkinWindow::HasTextFocus()) return;
+#if MU_VERSION >= MU_VERSION_098
+    if (FriendWindow::HasTextFocus()) return;
+#endif
 
     // ── 9. 'B' key — toggle body rendering / battle mode ────────────────────
     // HashTable ops are obfuscation noise around the real toggle.
