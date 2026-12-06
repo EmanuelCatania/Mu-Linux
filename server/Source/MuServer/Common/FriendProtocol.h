@@ -20,6 +20,7 @@
 #define FRIEND_MAIL_BODY_SIZE 1000
 #define FRIEND_MAIL_DATE_SIZE 20           // "AAAA-MM-DD HH:MM:SS" + 0
 #define FRIEND_SERVER_OFFLINE 0xFF         // estado de un amigo desconectado
+#define FRIEND_PHOTO_CHARSET_SIZE 11       // CharSet del jugador (Viewport.h)
 
 // Resultado de un pedido de amistad (C1 al cliente).
 enum FRIEND_REQUEST_RESULT
@@ -45,6 +46,16 @@ enum FRIEND_MAIL_RESULT
 };
 
 #pragma pack(push, 1)
+
+// La "foto" de una carta (5.2 FS_LETTER_TEXT: Class, Equipment, PhotoAction,
+// PhotoDir): el remitente como estaba vestido al mandarla, en la pose y el
+// ángulo que eligió.  La clase va en charSet[0], como en el viewport.
+struct FRIEND_MAIL_PHOTO
+{
+	BYTE charSet[FRIEND_PHOTO_CHARSET_SIZE];
+	BYTE dir;                              // zoom (bits 6-7) y ángulo / 6 (bits 0-5)
+	BYTE action;                           // pose (FriendWindow del cliente)
+};
 
 // Cabecera común de lo que va a un personaje (DataServer -> GameServer).
 struct FRIEND_DB_TARGET
@@ -151,6 +162,7 @@ struct SDHP_FRIEND_MAIL_SEND
 	DWORD cost;
 	char target[CHARACTER_NAME_BUFFER];
 	char subject[FRIEND_MAIL_SUBJECT_SIZE];
+	FRIEND_MAIL_PHOTO photo;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
 };
@@ -192,6 +204,7 @@ struct SDHP_FRIEND_MAIL_READ_RECV
 	PSWMSG_HEAD header;
 	FRIEND_DB_TARGET user;
 	DWORD id;
+	FRIEND_MAIL_PHOTO photo;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
 };

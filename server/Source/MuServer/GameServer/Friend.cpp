@@ -181,6 +181,13 @@ void CFriend::CGMailRecv(PMSG_FRIEND_MAIL_RECV* lpMsg, int aIndex, int size)
 
 	TextField::CopyBounded(pMsg.subject, sizeof(pMsg.subject), lpMsg->subject, sizeof(lpMsg->subject));
 
+	// La foto: el remitente como está vestido ahora, con la pose que eligió.
+	memcpy(pMsg.photo.charSet, lpObj->CharSet, sizeof(pMsg.photo.charSet));
+
+	pMsg.photo.dir = lpMsg->photoDir;
+
+	pMsg.photo.action = lpMsg->photoAction;
+
 	pMsg.size = lpMsg->size;
 
 	memcpy(pMsg.body, lpMsg->body, lpMsg->size);
@@ -415,6 +422,8 @@ void CFriend::DGRecv(BYTE* lpMsg, int size)
 			PMSG_FRIEND_MAIL_READ_SEND pMsg;
 
 			pMsg.id = lpData->id;
+
+			pMsg.photo = lpData->photo;
 
 			pMsg.size = lpData->size;
 

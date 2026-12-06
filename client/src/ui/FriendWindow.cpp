@@ -1,12 +1,17 @@
 #include "stdafx.h"
 #include "ui/FriendWindow.h"
-#include "ui/PanelAnchor.h"
+#include "ui/SkinWindow.h"
 #include "ui/UIState.h"
+#include "ui/ChatHistory.h"
+#include "game/item/Skins.h"
+#include "game/item/ItemDefines.h"
+#include "assets/model/ModelTypes.h"
 #include "assets/data/ContentCatalog.h"
 #include "assets/text/ClientText.h"
 #include "render/Gfx.h"
 #include "render/text/TextCore.h"
 #include "net/Network.h"
+#include "net/NetText.h"
 #include "platform/Text.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
@@ -14,9 +19,13 @@
 #include "functions.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <deque>
 #include <string>
 #include <vector>
+
+int __cdecl LevelConvert(BYTE Level);
 
 namespace FriendWindow {
 namespace {
@@ -26,105 +35,99 @@ constexpr int NameSize = 40;                 // CHARACTER_NAME_SIZE
 constexpr int SubjectSize = 64;              // FRIEND_MAIL_SUBJECT_SIZE
 constexpr int BodySize = 1000;               // FRIEND_MAIL_BODY_SIZE
 constexpr int MailCost = 1000;               // FRIEND_MAIL_COST
+constexpr int PhotoSize = 13;                // FRIEND_MAIL_PHOTO: CharSet[11] + dir + action
 constexpr BYTE ServerOffline = 0xFF;         // FRIEND_SERVER_OFFLINE
 
 enum RequestResult : BYTE { NotFound, Added, Sent, Full, Already, Self, Pending, Rejected };
 enum MailResult : BYTE { MailFailedR, MailSentR, MailNotFoundR, MailNoMoneyR, MailSelfR };
 
-// Coordenadas lógicas (640x480) relativas a la ventana.
-constexpr int Width = 260, Height = 280;
-constexpr int TitleHeight = 18, CloseSize = 14;
-constexpr int Margin = 8, InnerWidth = Width - 2 * Margin;
-constexpr int TabsY = 24, TabHeight = 16;
-constexpr int RowsY = 44, RowStep = 15, RowsPerPage = 10;
-constexpr int PagerY = RowsY + RowsPerPage * RowStep + 2;
-constexpr int HintY = 214, FieldY = 228, FieldHeight = 18;
-constexpr int AddX = 186, AddWidth = Width - Margin - AddX;
-constexpr int ButtonsY = 254, ButtonHeight = 18;
-constexpr int HalfButton = (InnerWidth - 4) / 2;
-constexpr int ThirdButton = (InnerWidth - 8) / 3;
-// Redactar.
-constexpr int ToY = 26, SubjectY = 62, BodyY = 98, BodyHeight = 148;
-constexpr int LineStep = 13;
-// Leer.
-constexpr int ReadFromY = 26, ReadDateY = 40, ReadSubjectY = 56, ReadBodyY = 76;
-constexpr int ReadBodyHeight = 172;
+// Sonidos de la 0.98 (Content/audio/sound/sounds.toml).
+constexpr int SoundFriendOnline = 39;        // iFLogInAlert.wav
+constexpr int SoundNewMail = 43;             // iFMailAlert.wav
+constexpr int SoundRequest = 45;             // iFMSGAlert.wav
 
-enum class View { Friends, Mail, Compose, Read };
-enum class Field { None, Name, To, Subject, Body };
+// ── Dibujo: la ventana base de la 5.2 (CUIBaseWindow / UIControls.cpp) ─────
 
-struct Friend { std::string name; BYTE server = ServerOffline; };
-struct Letter {
-    DWORD id = 0;
-    std::string from, date, subject, body;
-    BYTE state = 0;                           // 0 sin leer, 1 leída, 2 recién llegada
-    bool hasBody = false;
+// SetLineColor de UIControls.cpp.
+struct Color { BYTE r, g, b, a; };
+constexpr Color kLine[] = {
+    {146, 134, 121, 255}, {37, 37, 37, 255}, {106, 97, 88, 255}, {0, 0, 0, 179},
+    {173, 167, 150, 255}, {53, 49, 48, 255}, {26, 22, 21, 255}, {0, 0, 0, 255},
 };
 
-bool s_Open = false, s_Placed = false, s_Moving = false;
-int s_X = 0, s_Y = 0, s_MoveDX = 0, s_MoveDY = 0;
-View s_View = View::Friends;
-Field s_Focus = Field::None;
-int s_Page = 0;
-int s_Selected = -1;                          // índice en s_Friends / s_Mail
-DWORD s_ReadId = 0;
-std::vector<Friend> s_Friends;
-std::vector<std::string> s_Requests;
-std::vector<Letter> s_Mail;
-std::string s_NameInput, s_To, s_Subject, s_Body;
-DWORD s_Window = 0;                           // id de la carta en vuelo
-bool s_Sending = false;
-int s_TexTitle = -1, s_TexHFrame = -1, s_TexButton = -1;
+constexpr int Frame = 5, TitleBar = 21;      // borde y alto de la barra de título
+constexpr int RowHeight = 13, HeaderHeight = 16, ScrollWidth = 13;
+constexpr int ButtonHeight = 14;
 
-std::string Name(const char* field, int size)
-{
-    return TextEngine::Sanitize(std::string_view(field, strnlen(field, (size_t)size)));
-}
-
-void Notice(ClientTextId id, const std::string& name = std::string())
-{
-    char text[256];
-    Platform::TextFormatSecure(text, gClientText.Get(id), name.c_str());
-    UIChatLogWindow_AddText("", text, 1);
-}
+enum Tex { TexTitle, TexButton, TexCheck, TexLetter, TexMail, TexPush, TexQuestion, TexResize, TexScroll, TexSize, TexBar, TexCount };
+int s_Tex[TexCount];
+bool s_TexLoaded = false;
 
 void LoadTextures()
 {
-    if (s_TexTitle >= 0) return;
-    s_TexTitle = gContentCatalog.LoadClientTexture("Interface/win_titlebar.jpg");
-    s_TexHFrame = gContentCatalog.LoadClientTexture("Interface/nis_hframe.jpg");
-    s_TexButton = gContentCatalog.LoadClientTexture("Interface/text_button.jpg");
+    if (s_TexLoaded) return;
+    s_TexLoaded = true;
+    s_Tex[TexTitle] = gContentCatalog.LoadClientTexture("Interface/win_titlebar.jpg");
+    s_Tex[TexButton] = gContentCatalog.LoadClientTexture("Interface/win_button.tga");
+    s_Tex[TexCheck] = gContentCatalog.LoadClientTexture("Interface/win_check.tga");
+    s_Tex[TexLetter] = gContentCatalog.LoadClientTexture("Interface/win_letter.jpg");
+    s_Tex[TexMail] = gContentCatalog.LoadClientTexture("Interface/win_mail.tga");
+    s_Tex[TexPush] = gContentCatalog.LoadClientTexture("Interface/win_push.jpg");
+    s_Tex[TexQuestion] = gContentCatalog.LoadClientTexture("Interface/win_question.tga");
+    s_Tex[TexResize] = gContentCatalog.LoadClientTexture("Interface/win_resize.tga");
+    s_Tex[TexScroll] = gContentCatalog.LoadClientTexture("Interface/win_scrollbar.jpg");
+    s_Tex[TexSize] = gContentCatalog.LoadClientTexture("Interface/win_size.jpg");
+    s_Tex[TexBar] = gContentCatalog.LoadClientTexture("Interface/Menu03_new_friend.jpg");
 }
 
-void Clamp()
-{
-    const int left = -gWindow.GetRightShift(), right = 640 + gWindow.GetRightShift();
-    s_X = (std::max)(left, (std::min)(s_X, right - Width));
-    s_Y = (std::max)(0, (std::min)(s_Y, 480 - 48 - Height));
-}
+DWORD Rgb(int r, int g, int b) { return 0xFF000000u | (DWORD)r | ((DWORD)g << 8) | ((DWORD)b << 16); }
+const DWORD kCaption = Rgb(230, 220, 200), kCaptionOff = Rgb(115, 110, 100);
+const DWORD kText = Rgb(230, 230, 230), kTextDim = Rgb(150, 150, 150), kDisabled = Rgb(100, 100, 100);
 
 bool Inside(int x, int y, int w, int h)
 {
     return Ui::Rect{x, y, w, h}.Contains((int)MouseX, (int)MouseY);
 }
 
-void Centered(int x, int y, const char* text, int width)
+void Fill(int x, int y, int w, int h, const Color& c, float alpha = -1.0f)
 {
-    RenderText(x, y, const_cast<char*>(text), (int)(width * gWindow.GetWidth() / 640), 1, nullptr);
-}
-
-void LeftText(int x, int y, const char* text)
-{
-    RenderText(x, y, const_cast<char*>(text), 0, 0, nullptr);
-}
-
-void Rect(int x, int y, int w, int h, float r, float g, float b, float a)
-{
+    if (w <= 0 || h <= 0) return;
     EnableAlphaTest(true);
-    Gfx::Color4f(r, g, b, a);
+    Gfx::Color4f(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, alpha >= 0.0f ? alpha : c.a / 255.0f);
     GL_DrawRect((float)x, (float)y, (float)w, (float)h);
     Gfx::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
     GL_ResetState();
+}
+
+void Line(int index, int x, int y, int w, int h) { Fill(x, y, w, h, kLine[index]); }
+
+void Box(int index, int x, int y, int w, int h)
+{
+    Line(index, x, y, w, 1);
+    Line(index, x, y + h - 1, w, 1);
+    Line(index, x, y, 1, h);
+    Line(index, x + w - 1, y, 1, h);
+}
+
+void Bitmap(int tex, float x, float y, float w, float h, float u, float v, float uw, float vh, float tint = 1.0f)
+{
+    if (tex < 0) return;
+    EnableAlphaTest(true);
+    Gfx::Color4f(tint, tint, tint, 1.0f);
+    GL_DrawTexture(tex, x, y, w, h, u, v, uw, vh, 1, 1);
+    Gfx::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+void DrawLabel(int x, int y, const char* text, DWORD color)
+{
+    m_dwTextColor = color;
+    RenderText(x, y, const_cast<char*>(text), 0, 0, nullptr);
+}
+
+void TextCentered(int x, int y, int width, const char* text, DWORD color)
+{
+    m_dwTextColor = color;
+    RenderText(x, y, const_cast<char*>(text), (int)(width * gWindow.GetWidth() / 640), 1, nullptr);
 }
 
 // Ancho lógico (640) de un texto con la fuente seleccionada.
@@ -187,7 +190,186 @@ const std::vector<std::string>& Wrap(WrapCache& cache, const std::string& text, 
     return cache.lines;
 }
 
-WrapCache s_ComposeWrap, s_ReadWrap;
+// CUIButton: win_button, más claro con el mouse encima y corrido un pixel
+// mientras se aprieta.  Devuelve true con el click.
+bool Button(int x, int y, int w, int h, const char* text, bool enabled = true)
+{
+    const bool hover = enabled && Inside(x, y, w, h);
+    const bool pressed = hover && MouseLButton;
+    if (pressed) Bitmap(s_Tex[TexButton], (float)(x + 1), (float)(y + 1), (float)(w - 1), (float)(h - 1),
+                        0.0f, 0.0f, 48.0f / 64.0f, 15.0f / 16.0f, 0.6f);
+    else Bitmap(s_Tex[TexButton], (float)x, (float)y, (float)w, (float)h, 0.0f, 0.0f, 49.0f / 64.0f, 1.0f,
+                hover ? 1.0f : 0.8f);
+    TextCentered(x + (pressed ? 1 : 0), y + (h - 12) / 2 + 1 + (pressed ? 1 : 0), w, text, enabled ? kCaption : kDisabled);
+    return hover && MouseLButtonPush;
+}
+
+void CheckBox(int x, int y, bool checked)
+{
+    Box(0, x, y, 9, 9);
+    if (checked) Bitmap(s_Tex[TexCheck], (float)(x + 2), (float)(y + 2), 5.0f, 5.0f, 0.0f, 0.0f, 5.0f / 8.0f, 5.0f / 8.0f);
+}
+
+// ── Ventanas ────────────────────────────────────────────────────────────────
+
+enum WindowId { WinMain, WinWrite, WinRead, WinCount };
+struct Window {
+    bool open = false, placed = false;
+    int x = 0, y = 0, w = 0, h = 0;
+    int minW = 0, minH = 0;                   // 0 = no se redimensiona
+};
+Window s_Win[WinCount];
+int s_Order[WinCount] = { WinMain, WinWrite, WinRead };   // de atrás para adelante
+int s_Drag = -1;                              // ventana que se mueve o redimensiona
+bool s_Resizing = false;
+int s_DragDX = 0, s_DragDY = 0;
+
+void Clamp(Window& win)
+{
+    const int left = -gWindow.GetRightShift(), right = 640 + gWindow.GetRightShift();
+    win.x = (std::max)(left, (std::min)(win.x, right - win.w));
+    win.y = (std::max)(0, (std::min)(win.y, 480 - 48 - win.h));
+}
+
+bool WindowContains(const Window& win) { return win.open && Inside(win.x, win.y, win.w, win.h); }
+
+void Raise(int id)
+{
+    int at = 0;
+    for (int i = 0; i < WinCount; ++i) if (s_Order[i] != id) s_Order[at++] = s_Order[i];
+    s_Order[WinCount - 1] = id;
+}
+
+int TopWindow()
+{
+    for (int i = WinCount - 1; i >= 0; --i) if (s_Win[s_Order[i]].open) return s_Order[i];
+    return -1;
+}
+
+void OpenWindow(int id, int w, int h, int x, int y)
+{
+    Window& win = s_Win[id];
+    win.w = w;
+    win.h = h;
+    if (!win.placed) { win.x = x; win.y = y; win.placed = true; }
+    win.open = true;
+    Clamp(win);
+    Raise(id);
+}
+
+// El marco de la 5.2: fondo, barra de título, bordes 1+3+1 y el botón de cerrar.
+void DrawWindow(const Window& win, const char* title, bool top)
+{
+    const int x = win.x, y = win.y, w = win.w, h = win.h;
+    Line(3, x, y + Frame, w, h - 2 * Frame);
+    Bitmap(s_Tex[TexTitle], (float)(x + 6), (float)(y + Frame), (float)(w - 12), 15.0f, 0.0f, 0.0f, 1.0f, 15.0f / 16.0f);
+    Box(0, x, y, w, h);
+    for (int i = 1; i <= 3; ++i) Box(1, x + i, y + i, w - 2 * i, h - 2 * i);
+    Box(2, x + 4, y + 4, w - 8, h - 8);
+    Line(2, x + 4, y + TitleBar - 1, w - 8, 1);
+    Line(4, x, y, 2, 2);
+    Line(4, x + w - 2, y, 2, 2);
+    Line(4, x, y + h - 2, 2, 2);
+    Line(4, x + w - 2, y + h - 2, 2, 2);
+    HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));
+    DrawLabel(x + 9, y + 7, Fit(title, w - 40).c_str(), top ? kCaption : kCaptionOff);
+    gFont.SelectFont(gFont.GetTextDC(), font);
+    const bool hover = Inside(x + w - 16, y + 8, 9, 9);
+    Bitmap(s_Tex[TexSize], (float)(x + w - 16), (float)(y + 8), 9.0f, 9.0f, 0.0f, 9.0f / 32.0f, 9.0f / 32.0f, 9.0f / 32.0f,
+           hover ? (MouseLButton ? 0.6f : 1.0f) : 0.8f);
+    if (win.minW > 0)   // el tirador para cambiar el tamaño
+        Bitmap(s_Tex[TexResize], (float)(x + w - 10), (float)(y + h - 10), 9.0f, 9.0f, 0.0f, 0.0f, 9.0f / 16.0f, 9.0f / 16.0f);
+}
+
+bool CloseClicked(const Window& win) { return Inside(win.x + win.w - 16, win.y + 8, 9, 9); }
+
+// ── Lista con barra de desplazamiento (CUIBaseListBox) ─────────────────────
+
+struct ListState {
+    int first = 0;                            // primera fila visible
+    bool dragging = false;
+};
+
+void Scrollbar(ListState& list, int x, int top, int bottom, int rows, int visible)
+{
+    Line(2, x, top, 1, bottom - top);
+    Line(2, x + ScrollWidth - 1, top, 1, bottom - top);
+    const bool upHover = Inside(x, top, ScrollWidth, ScrollWidth);
+    const bool downHover = Inside(x, bottom - ScrollWidth, ScrollWidth, ScrollWidth);
+    Bitmap(s_Tex[TexScroll], (float)x, (float)top, 13.0f, 13.0f, 0.0f, 3.0f / 32.0f, 13.0f / 16.0f, 13.0f / 32.0f,
+           upHover && MouseLButton ? 0.6f : 1.0f);
+    Bitmap(s_Tex[TexScroll], (float)x, (float)(bottom - ScrollWidth), 13.0f, 13.0f, 0.0f, 16.0f / 32.0f, 13.0f / 16.0f,
+           13.0f / 32.0f, downHover && MouseLButton ? 0.6f : 1.0f);
+    const int track = bottom - top - 2 * ScrollWidth;
+    if (rows <= visible || track <= 4) return;
+    const int thumb = (std::max)(8, track * visible / rows);
+    const int maxFirst = rows - visible;
+    const int ty = top + ScrollWidth + (track - thumb) * list.first / maxFirst;
+    Bitmap(s_Tex[TexScroll], (float)(x + 1), (float)ty, 11.0f, 1.0f, 0.0f, 0.0f, 11.0f / 16.0f, 1.0f / 32.0f);
+    Bitmap(s_Tex[TexScroll], (float)(x + 1), (float)(ty + 1), 11.0f, (float)(thumb - 2), 0.0f, 1.0f / 32.0f,
+           11.0f / 16.0f, 1.0f / 32.0f);
+    Bitmap(s_Tex[TexScroll], (float)(x + 1), (float)(ty + thumb - 1), 11.0f, 1.0f, 0.0f, 2.0f / 32.0f, 11.0f / 16.0f,
+           1.0f / 32.0f);
+}
+
+void ClampList(ListState& list, int rows, int visible)
+{
+    list.first = (std::max)(0, (std::min)(list.first, rows - visible));
+}
+
+// El click en la barra.  true si era suyo.
+bool ScrollbarClick(ListState& list, int x, int top, int bottom, int rows, int visible)
+{
+    if (!Inside(x, top, ScrollWidth, bottom - top)) return false;
+    if (Inside(x, top, ScrollWidth, ScrollWidth)) --list.first;
+    else if (Inside(x, bottom - ScrollWidth, ScrollWidth, ScrollWidth)) ++list.first;
+    else list.dragging = true;
+    ClampList(list, rows, visible);
+    return true;
+}
+
+void ScrollbarDrag(ListState& list, int top, int bottom, int rows, int visible)
+{
+    if (!list.dragging) return;
+    if (!MouseLButton) { list.dragging = false; return; }
+    const int track = bottom - top - 2 * ScrollWidth;
+    if (track <= 0 || rows <= visible) return;
+    list.first = ((int)MouseY - top - ScrollWidth) * (rows - visible + 1) / track;
+    ClampList(list, rows, visible);
+}
+
+// ── Datos ───────────────────────────────────────────────────────────────────
+
+struct Friend { std::string name; BYTE server = ServerOffline; };
+struct Letter {
+    DWORD id = 0;
+    std::string from, date, subject, body;
+    BYTE state = 0;                           // 0 sin leer, 1 leída, 2 recién llegada
+    bool hasBody = false, checked = false;
+    BYTE photo[PhotoSize] = {};
+};
+
+std::vector<Friend> s_Friends;
+std::vector<Letter> s_Mail;
+int s_Tab = 0;                                // 0 amigos, 1 cartas
+int s_FriendSel = -1, s_MailSel = -1;
+ListState s_FriendList, s_MailList, s_ReadBody;
+DWORD s_ReadId = 0;
+DWORD s_Window = 0;                           // id de la carta en vuelo
+bool s_Sending = false;
+DWORD s_BlinkStart = 0;                       // aviso de carta nueva en la barra
+
+std::string Name(const char* field, int size)
+{
+    return TextEngine::Sanitize(std::string_view(field, strnlen(field, (size_t)size)));
+}
+
+void Notice(ClientTextId id, const std::string& name = std::string())
+{
+    char text[256];
+    Platform::TextFormatSecure(text, gClientText.Get(id), name.c_str());
+    UIChatLogWindow_AddText("", text, 1);
+}
 
 int UnreadCount()
 {
@@ -202,6 +384,12 @@ Letter* FindLetter(DWORD id)
     return nullptr;
 }
 
+int LetterIndex(DWORD id)
+{
+    for (size_t i = 0; i < s_Mail.size(); ++i) if (s_Mail[i].id == id) return (int)i;
+    return -1;
+}
+
 int FindFriend(const std::string& name)
 {
     for (size_t i = 0; i < s_Friends.size(); ++i)
@@ -209,19 +397,7 @@ int FindFriend(const std::string& name)
     return -1;
 }
 
-void RemoveRequest(const std::string& name)
-{
-    s_Requests.erase(std::remove_if(s_Requests.begin(), s_Requests.end(), [&](const std::string& r) {
-        return TextEngine::CompareIgnoreCase(r, name) == 0;
-    }), s_Requests.end());
-}
-
-// Filas de la pestaña de amigos: primero los pedidos, después los amigos.
-int FriendRows() { return (int)(s_Requests.size() + s_Friends.size()); }
-int MailRows() { return (int)s_Mail.size(); }
-int Pages(int rows) { return (std::max)(1, (rows + RowsPerPage - 1) / RowsPerPage); }
-
-// ── Envíos ────────────────────────────────────────────────────────────────
+// ── Envíos ──────────────────────────────────────────────────────────────────
 
 void CopyName(BYTE* field, const std::string& name)
 {
@@ -250,13 +426,618 @@ void SendId(BYTE opcode, DWORD id)
     gNetwork.SendC1(pkt, (int)sizeof(pkt));
 }
 
-// PMSG_FRIEND_MAIL_RECV: [C2][hi][lo][C5][window:4][name:40][subject:64][size:2][body].
+// ── La foto (CUIPhotoViewer) ────────────────────────────────────────────────
+
+// Las 24 poses de SetPhotoPose, en ese orden: lo que viaja en la carta es el
+// índice.  Acción del jugador para hombre y para la elfa (0.97: Chat_Gestures).
+struct Pose { BYTE male, female; bool loop; };
+constexpr Pose kPoses[] = {
+    {1, 2, true},        // STAND
+    {93, 94, false},     // GREETING
+    {97, 98, false},     // CLAP
+    {103, 104, false},   // GESTURE
+    {101, 102, false},   // DIRECTION
+    {109, 110, false},   // AWKWARD
+    {107, 108, false},   // CRY
+    {111, 112, false},   // SEE
+    {99, 100, false},    // CHEER
+    {105, 106, false},   // UNKNOWN
+    {113, 114, false},   // WIN
+    {115, 116, false},   // SMILE
+    {117, 118, false},   // SLEEP
+    {119, 120, false},   // COLD
+    {121, 122, false},   // AGAIN
+    {123, 123, false},   // RESPECT
+    {124, 124, false},   // SALUTE
+    {95, 96, false},     // GOODBYE
+    {13, 14, true},      // MOVE
+    {128, 128, false},   // RUSH
+    {133, 135, true},    // SIT
+    {139, 140, true},    // POSE
+    {137, 138, true},    // HEALING
+    {34, 34, true},      // ATTACK
+};
+constexpr int PoseCount = (int)(sizeof(kPoses) / sizeof(kPoses[0]));
+
+constexpr int PhotoWidth = 119, PhotoHeight = 141;
+constexpr float PhotoScale = 0.0026f;
+
+struct Photo {
+    Skins::PreviewPiece pieces[Skins::kPreviewPieces];
+    BYTE cls = 0;
+    bool valid = false;
+    float angle = 0.0f, zoom = 1.0f;          // las de ahora
+    float setAngle = 0.0f, setZoom = 1.0f;    // las elegidas (el click derecho vuelve)
+    int setPose = 0, pose = 0;
+    float frame = 0.0f;
+    DWORD last = 0;
+    bool repeat = false;
+    bool dragging = false, help = false;
+    int dragX = 0;
+    int x = 0, y = 0;                         // dónde se dibujó (para Render3D)
+    bool shown = false;
+};
+Photo s_WritePhoto, s_ReadPhoto;
+
+BYTE PoseAction(const Photo& photo, int pose)
+{
+    const Pose& p = kPoses[(pose % PoseCount + PoseCount) % PoseCount];
+    return (photo.cls & 7) == 2 ? p.female : p.male;
+}
+
+void SetPose(Photo& photo, int pose)
+{
+    photo.pose = (pose % PoseCount + PoseCount) % PoseCount;
+    photo.frame = 0.0f;
+}
+
+void ChangeAnimation(Photo& photo, int direction)
+{
+    photo.setPose = (photo.setPose + direction + PoseCount * 100) % PoseCount;
+    SetPose(photo, photo.setPose);
+    photo.repeat = true;
+}
+
+// Data1 de la 5.2: zoom (0.8..1.1 en pasos de 0.1) en los bits 6-7 y el ángulo
+// / 6 en los bits 0-5.
+BYTE EncodeDir(const Photo& photo)
+{
+    float angle = std::fmod(photo.angle, 360.0f);
+    if (angle < 0.0f) angle += 360.0f;
+    const int zoom = (std::max)(0, (std::min)(3, ((int)(photo.zoom * 100.0f) - 80 + 5) / 10));
+    return (BYTE)((zoom << 6) | (((int)angle / 6) & 0x3F));
+}
+
+// El CharSet de la carta a las piezas, como ChangeCharacterExt (0x45C8C0) pero
+// sin entidad: el casco .. las botas, las alas y las dos armas.
+void DecodeCharSet(Photo& photo, const BYTE* cs)
+{
+    for (Skins::PreviewPiece& piece : photo.pieces) piece = Skins::PreviewPiece();
+    const BYTE cls = (BYTE)(((cs[0] >> 4) | (cs[0] & 0x10)) >> 1);
+    photo.cls = cls;
+    const BYTE* e = cs + 1;                   // Equipment[] de ChangeCharacterExt
+    const int level = e[7] + ((e[6] + (e[5] << 8)) << 8);
+    const int defaults[5] = { 912, 919, 926, 933, 940 };
+    const int bases[5] = { 624, 656, 688, 720, 752 };
+    const int types[5] = { e[2] >> 4, e[2] & 0xF, e[3] >> 4, e[3] & 0xF, e[4] >> 4 };
+    const int high[5] = { e[8] >> 7, (e[8] & 0x40) != 0, (e[8] & 0x20) != 0, (e[8] & 0x10) != 0, (e[8] & 8) != 0 };
+    const int excellent[5] = { e[9] >> 7, (e[9] & 0x40) != 0, (e[9] & 0x20) != 0, (e[9] & 0x10) != 0, (e[9] & 8) != 0 };
+    for (int n = 0; n < 5; ++n) {
+        const int type = types[n] + 16 * high[n];
+        photo.pieces[n].model = type == 31 ? (cls & 7) + 4 * (cls >> 3) + defaults[n] : type + bases[n];
+        photo.pieces[n].level = LevelConvert((BYTE)((level >> (6 + 3 * n)) & 7));
+        photo.pieces[n].option = excellent[n];
+    }
+    // La cabeza: sólo con los cascos que la dejan ver (Skins::HeadForHelm).
+    const int helm = photo.pieces[0].model;
+    if (helm == 0x270 || helm == 0x272 || (helm > 0x279 && helm < 0x27e))
+        photo.pieces[Skins::kPreviewHead].model = (cls & 7) + 0x390 + (cls >> 3) * 4;
+    // Las alas.
+    int wing = -1;
+    if (((e[4] >> 2) & 3) == 3) {
+        if ((e[8] & 7) != 0) wing = (e[8] & 7) + 786;
+    } else if ((e[8] & 7) != 0) {
+        const int item = gContentCatalog.GetWingItem((e[8] & 7) - 1);
+        if (item >= 0) wing = ItemEntityModel(item);
+    } else {
+        wing = ((e[4] >> 2) & 3) + 784;
+    }
+    photo.pieces[Skins::kPreviewWing].model = wing;
+    // Las armas (sin flechas ni saetas, como la ventana de skins).
+    const int weaponLevel[2] = { LevelConvert((BYTE)(e[7] & 7)), LevelConvert((BYTE)((level >> 3) & 7)) };
+    const int weaponOption[2] = { (e[9] & 4) != 0, (e[9] & 2) != 0 };
+    for (int hand = 0; hand < 2; ++hand) {
+        if (e[hand] == 0xFF) continue;
+        const int model = e[hand] + 400;
+        if (model == MODEL_BOW + 7 || model == MODEL_BOW + 15) continue;
+        Skins::PreviewPiece& piece = photo.pieces[Skins::kPreviewWeapon + hand];
+        piece.model = model;
+        piece.logic = model;
+        piece.level = weaponLevel[hand];
+        piece.option = weaponOption[hand];
+    }
+    photo.valid = true;
+}
+
+void ResetPhoto(Photo& photo, float angle, float zoom, int pose)
+{
+    photo.setAngle = photo.angle = angle;
+    photo.setZoom = photo.zoom = zoom;
+    photo.setPose = (pose % PoseCount + PoseCount) % PoseCount;
+    SetPose(photo, photo.setPose);
+    photo.repeat = false;
+    photo.dragging = photo.help = false;
+    photo.last = 0;
+}
+
+// El avance de la animación y el cambio de pose al terminar (CUIPhotoViewer::Render).
+void TickPhoto(Photo& photo)
+{
+    const DWORD now = GetTickCount();
+    const DWORD elapsed = photo.last ? (std::min<DWORD>)(now - photo.last, 200) : 0;
+    photo.last = now;
+    BMD* player = (BMD*)(Models + 390 * BMD_STRIDE);
+    const BYTE action = PoseAction(photo, photo.pose);
+    if (!player->Actions || action >= player->NumActions) return;
+    const int frames = reinterpret_cast<const ModelAnimationAction*>(player->Actions)[action].FrameCount;
+    const float speed = ModelActionSpeed(player->Actions, action);
+    if (frames <= 1) { photo.frame = 0.0f; return; }
+    photo.frame += speed * (float)elapsed / 40.0f;
+    if (photo.frame < (float)frames) return;
+    photo.frame = std::fmod(photo.frame, (float)frames);
+    if (!photo.repeat && rand() % 4 == 0) {
+        photo.repeat = true;
+        SetPose(photo, photo.setPose);
+    } else if (!kPoses[photo.setPose].loop) {
+        photo.repeat = false;
+        SetPose(photo, 0);
+    }
+}
+
+void PhotoHelp(const Photo& photo, int x, int y)
+{
+    if (!photo.help) return;
+    const ClientTextId lines[3] = { ClientTextId::PhotoHelpZoom, ClientTextId::PhotoHelpRotate, ClientTextId::PhotoHelpReset };
+    int width = 0;
+    for (ClientTextId id : lines) width = (std::max)(width, TextWidth(gClientText.Get(id)));
+    const int hx = x + 1, hy = y + PhotoHeight - 18 - 3 * 13 - 4;
+    Fill(hx, hy, width + 8, 3 * 13 + 4, kLine[7], 0.8f);
+    for (int i = 0; i < 3; ++i) DrawLabel(hx + 4, hy + 2 + i * 13, gClientText.Get(lines[i]), kText);
+}
+
+void DrawPhoto(Photo& photo, int x, int y, bool control)
+{
+    photo.x = x;
+    photo.y = y;
+    photo.shown = true;
+    Fill(x, y, PhotoWidth, PhotoHeight, kLine[7], 0.6f);
+    Box(2, x - 1, y - 1, PhotoWidth + 2, PhotoHeight + 2);
+    if (!control) return;
+    const float tint = photo.help ? 0.6f : 1.0f;
+    Bitmap(s_Tex[TexQuestion], (float)(x + 1), (float)(y + PhotoHeight - 17), 16.0f, 16.0f, 0.0f, 0.0f, 1.0f, 1.0f, tint);
+    PhotoHelp(photo, x, y);
+}
+
+// Click en la foto de la carta que se escribe.  true si era suyo.
+bool PhotoClick(Photo& photo)
+{
+    if (!Inside(photo.x, photo.y, PhotoWidth, PhotoHeight)) return false;
+    if (Inside(photo.x + 1, photo.y + PhotoHeight - 17, 16, 16)) { photo.help = !photo.help; return true; }
+    photo.help = false;
+    photo.dragging = true;
+    photo.dragX = (int)MouseX;
+    return true;
+}
+
+void PhotoDrag(Photo& photo)
+{
+    if (!photo.dragging) return;
+    if (!MouseLButton) { photo.dragging = false; return; }
+    photo.angle += (float)((int)MouseX - photo.dragX);
+    photo.dragX = (int)MouseX;
+}
+
+void RenderPhoto3D(Photo& photo)
+{
+    if (!photo.shown || !photo.valid) return;
+    TickPhoto(photo);
+    // Con alas, los gestos van con el arma en la espalda (SafeZone de la 5.2).
+    const bool onBack = photo.pieces[Skins::kPreviewWing].model >= 0 && !kPoses[photo.pose].loop;
+    SkinWindow::RenderCharacter(photo.pieces, photo.x, photo.y, PhotoWidth, PhotoHeight, photo.angle,
+                                PhotoScale * photo.zoom, PoseAction(photo, photo.pose), photo.frame, onBack);
+}
+
+// ── Campos de texto ─────────────────────────────────────────────────────────
+
+enum class Field { None, Popup, To, Title, Body };
+Field s_Focus = Field::None;
+std::string s_PopupInput, s_To, s_Title, s_Body;
+WrapCache s_BodyWrap, s_ReadWrap, s_PopupWrap;
+
+std::string* FocusedText(int& limit)
+{
+    switch (s_Focus) {
+    case Field::Popup: limit = NameSize - 1; return &s_PopupInput;
+    case Field::To: limit = NameSize - 1; return &s_To;
+    case Field::Title: limit = SubjectSize - 1; return &s_Title;
+    case Field::Body: limit = BodySize; return &s_Body;
+    default: return nullptr;
+    }
+}
+
+// Una línea editable: lo último que entra, con el cursor.
+void InputLine(int x, int y, int w, const std::string& text, bool focus)
+{
+    Line(2, x, y + 12, w, 1);
+    std::string shown = text;
+    while (!shown.empty() && TextWidth(shown) > w - 8) shown.erase(0, TextEngine::NextCluster(shown, 0));
+    if (focus && (GetTickCount() / 500) % 2 == 0) shown += "_";
+    DrawLabel(x + 1, y, shown.c_str(), kText);
+}
+
+// ── Ventanitas (CUIMessageWindow / CUITextInputWindow) ──────────────────────
+
+enum class PopupKind { Message, AddFriend, DeleteFriend, Request, DeleteMail, DiscardLetter };
+struct Popup {
+    PopupKind kind = PopupKind::Message;
+    std::string text, name;
+    std::vector<DWORD> letters;
+};
+std::deque<Popup> s_Popups;
+constexpr int PopupWidth = 220;
+
+void PushPopup(PopupKind kind, const std::string& text, const std::string& name = std::string(),
+               std::vector<DWORD> letters = {})
+{
+    Popup popup;
+    popup.kind = kind;
+    popup.text = text;
+    popup.name = name;
+    popup.letters = std::move(letters);
+    if (s_Popups.empty() && kind == PopupKind::AddFriend) {
+        s_PopupInput.clear();
+        s_Focus = Field::Popup;
+    }
+    s_Popups.push_back(std::move(popup));
+}
+
+void PushMessage(ClientTextId id) { PushPopup(PopupKind::Message, gClientText.Get(id)); }
+
+struct PopupRect { int x, y, w, h, lines; };
+PopupRect PopupGeometry(const Popup& popup)
+{
+    const int lines = (int)Wrap(s_PopupWrap, popup.text, PopupWidth - 20).size();
+    const int field = popup.kind == PopupKind::AddFriend ? 20 : 0;
+    const int h = TitleBar + 8 + lines * 13 + field + 6 + ButtonHeight + 10;
+    return { 320 - PopupWidth / 2, 150, PopupWidth, h, lines };
+}
+
+bool PopupIsQuestion(const Popup& popup) { return popup.kind != PopupKind::Message; }
+
+void ClosePopup()
+{
+    if (!s_Popups.empty()) s_Popups.pop_front();
+    if (s_Focus == Field::Popup) s_Focus = Field::None;
+    if (!s_Popups.empty() && s_Popups.front().kind == PopupKind::AddFriend) {
+        s_PopupInput.clear();
+        s_Focus = Field::Popup;
+    }
+}
+
+void CloseWrite();
+
+void AnswerPopup(bool yes)
+{
+    if (s_Popups.empty()) return;
+    const Popup popup = s_Popups.front();
+    ClosePopup();
+    PlayBuffer(25, 0, 0);
+    switch (popup.kind) {
+    case PopupKind::AddFriend:
+        if (yes && !s_PopupInput.empty()) SendName(0xC1, s_PopupInput);
+        s_PopupInput.clear();
+        break;
+    case PopupKind::DeleteFriend:
+        if (yes) SendName(0xC3, popup.name);
+        break;
+    case PopupKind::Request:
+        SendAnswer(popup.name, yes);
+        break;
+    case PopupKind::DeleteMail:
+        if (yes) for (DWORD id : popup.letters) SendId(0xC8, id);
+        break;
+    case PopupKind::DiscardLetter:
+        if (yes) CloseWrite();
+        break;
+    default: break;
+    }
+}
+
+void RenderPopup()
+{
+    if (s_Popups.empty()) return;
+    const Popup& popup = s_Popups.front();
+    const PopupRect r = PopupGeometry(popup);
+    Window win;
+    win.x = r.x; win.y = r.y; win.w = r.w; win.h = r.h;
+    DrawWindow(win, gClientText.Get(PopupIsQuestion(popup) ? ClientTextId::FriendQuestion : ClientTextId::FriendMyFriend), true);
+    const std::vector<std::string>& lines = Wrap(s_PopupWrap, popup.text, PopupWidth - 20);
+    int y = r.y + TitleBar + 6;
+    for (const std::string& line : lines) { TextCentered(r.x, y, r.w, line.c_str(), kText); y += 13; }
+    if (popup.kind == PopupKind::AddFriend) {
+        InputLine(r.x + 20, y + 2, r.w - 40, s_PopupInput, s_Focus == Field::Popup);
+        y += 20;
+    }
+    const int by = r.y + r.h - Frame - ButtonHeight - 5;
+    if (popup.kind == PopupKind::Message) {
+        Button(r.x + (r.w - 50) / 2, by, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendOk));
+    } else if (popup.kind == PopupKind::Request) {
+        Button(r.x + r.w / 2 - 56, by, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendAccept));
+        Button(r.x + r.w / 2 + 6, by, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendReject));
+    } else {
+        Button(r.x + r.w / 2 - 56, by, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendYes));
+        Button(r.x + r.w / 2 + 6, by, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendNo));
+    }
+}
+
+void ClickPopup()
+{
+    const Popup& popup = s_Popups.front();
+    const PopupRect r = PopupGeometry(popup);
+    if (CloseClicked(Window{true, true, r.x, r.y, r.w, r.h})) {
+        if (popup.kind == PopupKind::Request) AnswerPopup(false);
+        else { ClosePopup(); PlayBuffer(25, 0, 0); }
+        return;
+    }
+    const int by = r.y + r.h - Frame - ButtonHeight - 5;
+    if (popup.kind == PopupKind::Message) {
+        if (Inside(r.x + (r.w - 50) / 2, by, 50, ButtonHeight)) { ClosePopup(); PlayBuffer(25, 0, 0); }
+        return;
+    }
+    if (Inside(r.x + r.w / 2 - 56, by, 50, ButtonHeight)) AnswerPopup(true);
+    else if (Inside(r.x + r.w / 2 + 6, by, 50, ButtonHeight)) AnswerPopup(false);
+    else if (popup.kind == PopupKind::AddFriend) s_Focus = Field::Popup;
+}
+
+bool PopupContains()
+{
+    if (s_Popups.empty()) return false;
+    const PopupRect r = PopupGeometry(s_Popups.front());
+    return Inside(r.x, r.y, r.w, r.h);
+}
+
+// ── El susurro (el botón Chat: no hay salas de chat) ────────────────────────
+
+void OpenWhisper(const std::string& name)
+{
+    if (!InputEnable) {
+        // Lo mismo que abre el chat con Enter (Input_WndProc).
+        Input_SetLimit(0, (int)NetText::ChatMessageSize - 1, 42);
+        Input_SetLimit(1, (int)NetText::CharacterNameSize, (int)NetText::CharacterNameClusters);
+        InputTextHide[0] = 0;
+        InputNumber = 2;
+        InputEnable = 1;
+        ChatHistory::ResetBrowse();
+    }
+    char* target = (char*)&DAT_07db8810;
+    memset(target, 0, 0x100);
+    TextEngine::CopyTruncated(target, (size_t)NetText::CharacterNameSize + 1, name);
+    DAT_07d780ac = (DWORD)strlen(target);
+    InputIndex = 0;
+    s_Focus = Field::None;
+}
+
+// ── Ventana principal: "My Friend" ──────────────────────────────────────────
+
+constexpr int MainWidth = 250, MainHeight = 170;
+
+struct MainLayout {
+    int cx, cy, cw;                           // el área de adentro
+    int listX, listY, listW, listBottom;      // la lista (con su encabezado)
+    int rowsY, visible, scrollX, buttonsY;
+};
+
+MainLayout Layout(const Window& win)
+{
+    MainLayout l{};
+    l.cx = win.x + Frame;
+    l.cy = win.y + TitleBar;
+    l.cw = win.w - 2 * Frame;
+    l.listX = l.cx;
+    l.listY = l.cy + 22;
+    l.listW = l.cw;
+    l.buttonsY = win.y + win.h - Frame - ButtonHeight - 3;
+    l.listBottom = l.buttonsY - 4;
+    l.rowsY = l.listY + HeaderHeight;
+    l.visible = (std::max)(1, (l.listBottom - l.rowsY) / RowHeight);
+    l.scrollX = l.listX + l.listW - ScrollWidth;
+    return l;
+}
+
+const char* TabLabel(int tab, char* buffer, size_t size)
+{
+    if (tab == 0) return gClientText.Get(ClientTextId::FriendTabList);
+    const int unread = UnreadCount();
+    if (unread > 0) Platform::TextFormatSecure(buffer, size, gClientText.Get(ClientTextId::FriendTabMailUnread), unread);
+    else Platform::TextCopySecure(buffer, size, gClientText.Get(ClientTextId::FriendTabMail));
+    return buffer;
+}
+
+constexpr int TabWidth = 70, TabHeight = 19;
+
+void DrawTabs(const MainLayout& l)
+{
+    for (int tab = 0; tab < 2; ++tab) {
+        const int tx = l.cx + tab * (TabWidth + 1);
+        Fill(tx, l.cy + 2, TabWidth, TabHeight, kLine[s_Tab == tab ? 5 : 6]);
+        Box(2, tx, l.cy + 2, TabWidth, TabHeight);
+        char buffer[64];
+        const bool hover = Inside(tx, l.cy + 2, TabWidth, TabHeight);
+        TextCentered(tx, l.cy + 6, TabWidth, TabLabel(tab, buffer, sizeof(buffer)),
+                     s_Tab == tab ? kCaption : (hover ? kText : kTextDim));
+    }
+}
+
+void DrawHeader(const MainLayout& l)
+{
+    Fill(l.listX, l.listY, l.listW, HeaderHeight, kLine[5]);
+    Box(2, l.listX, l.listY, l.listW, l.listBottom - l.listY);
+    Line(2, l.listX, l.listY + HeaderHeight - 1, l.listW, 1);
+}
+
+void RowHighlight(const MainLayout& l, int ry, bool selected)
+{
+    if (selected) Fill(l.listX + 1, ry, l.listW - ScrollWidth - 1, RowHeight, Color{255, 255, 255, 255}, 0.7f);
+    else if (Inside(l.listX + 1, ry, l.listW - ScrollWidth - 1, RowHeight))
+        Fill(l.listX + 1, ry, l.listW - ScrollWidth - 1, RowHeight, Color{255, 255, 255, 255}, 0.15f);
+}
+
+int ServerColumnWidth() { return TextWidth("  99 Server") + 8; }
+
+void ServerText(BYTE server, char* buffer, size_t size)
+{
+    if (server == ServerOffline || server >= 0xFC) Platform::TextCopySecure(buffer, size, gClientText.Get(ClientTextId::FriendOffline));
+    else Platform::TextFormatSecure(buffer, size, gClientText.Get(ClientTextId::FriendServer), (int)server + 1);
+}
+
+void RenderFriends(const MainLayout& l)
+{
+    const int rows = (int)s_Friends.size();
+    ClampList(s_FriendList, rows, l.visible);
+    DrawHeader(l);
+    const int serverW = ServerColumnWidth();
+    const int serverX = l.scrollX - serverW;
+    Line(2, serverX, l.listY, 1, HeaderHeight);
+    TextCentered(l.listX, l.listY + 2, serverX - l.listX, gClientText.Get(ClientTextId::FriendColName), kCaption);
+    TextCentered(serverX, l.listY + 2, serverW, gClientText.Get(ClientTextId::FriendColServer), kCaption);
+    for (int i = 0; i < l.visible; ++i) {
+        const int at = s_FriendList.first + i;
+        if (at >= rows) break;
+        const Friend& f = s_Friends[at];
+        const int ry = l.rowsY + i * RowHeight;
+        const bool selected = at == s_FriendSel;
+        RowHighlight(l, ry, selected);
+        const bool online = f.server != ServerOffline && f.server < 0xFC;
+        const DWORD color = selected ? Rgb(0, 0, 0) : (online ? kText : kTextDim);
+        DrawLabel(l.listX + 4, ry + 1, Fit(f.name, serverX - l.listX - 6).c_str(), color);
+        char server[48];
+        ServerText(f.server, server, sizeof(server));
+        TextCentered(serverX, ry + 1, serverW, server, color);
+    }
+    Scrollbar(s_FriendList, l.scrollX, l.rowsY, l.listBottom - 1, rows, l.visible);
+    const bool selected = s_FriendSel >= 0 && s_FriendSel < rows;
+    Button(l.cx + 2, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendAddFriend));
+    Button(l.cx + 53, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendDeleteFriend), selected);
+    Button(l.cx + 104, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendChat),
+           selected && s_Friends[s_FriendSel].server != ServerOffline);
+    Button(l.cx + 155, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendWrite));
+}
+
+struct MailColumns { int check, sender, date, title, end; };
+MailColumns MailCols(const MainLayout& l)
+{
+    MailColumns c{};
+    c.check = l.listX;
+    c.sender = c.check + 25;
+    c.date = c.sender + TextWidth("ZZZZZZZZZZ") + 8;
+    c.title = c.date + TextWidth("0000-00-00") + 8;
+    c.end = l.scrollX;
+    return c;
+}
+
+void RenderLetters(const MainLayout& l)
+{
+    const int rows = (int)s_Mail.size();
+    ClampList(s_MailList, rows, l.visible);
+    DrawHeader(l);
+    const MailColumns c = MailCols(l);
+    bool all = rows > 0;
+    for (const Letter& letter : s_Mail) all = all && letter.checked;
+    CheckBox(c.check + 3, l.listY + 4, all);
+    Line(2, c.sender, l.listY, 1, HeaderHeight);
+    Line(2, c.date, l.listY, 1, HeaderHeight);
+    Line(2, c.title, l.listY, 1, HeaderHeight);
+    TextCentered(c.sender, l.listY + 2, c.date - c.sender, gClientText.Get(ClientTextId::MailColSender), kCaption);
+    TextCentered(c.date, l.listY + 2, c.title - c.date, gClientText.Get(ClientTextId::MailColDate), kCaption);
+    TextCentered(c.title, l.listY + 2, c.end - c.title, gClientText.Get(ClientTextId::MailColTitle), kCaption);
+    for (int i = 0; i < l.visible; ++i) {
+        const int at = s_MailList.first + i;
+        if (at >= rows) break;
+        const Letter& letter = s_Mail[at];
+        const int ry = l.rowsY + i * RowHeight;
+        const bool selected = at == s_MailSel;
+        RowHighlight(l, ry, selected);
+        CheckBox(c.check + 3, ry + 2, letter.checked);
+        const bool unread = letter.state != 1;
+        Bitmap(s_Tex[TexMail], (float)(c.check + 13), (float)(ry + 2), 13.0f, unread ? 9.0f : 10.0f, 0.0f,
+               unread ? 0.0f : 9.0f / 32.0f, 13.0f / 16.0f, (unread ? 9.0f : 10.0f) / 32.0f);
+        const DWORD color = selected ? Rgb(0, 0, 0) : (unread ? kText : kTextDim);
+        DrawLabel(c.sender + 3, ry + 1, Fit(letter.from, c.date - c.sender - 4).c_str(), color);
+        TextCentered(c.date, ry + 1, c.title - c.date, letter.date.substr(0, 10).c_str(), color);
+        DrawLabel(c.title + 3, ry + 1, Fit(letter.subject, c.end - c.title - 4).c_str(), color);
+    }
+    Scrollbar(s_MailList, l.scrollX, l.rowsY, l.listBottom - 1, rows, l.visible);
+    const bool selected = s_MailSel >= 0 && s_MailSel < rows;
+    Button(l.cx + 2, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendWrite));
+    Button(l.cx + 53, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::MailRead), selected);
+    Button(l.cx + 104, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendReply), selected);
+    Button(l.cx + 155, l.buttonsY, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendDelete), rows > 0);
+}
+
+// ── Escribir y leer ─────────────────────────────────────────────────────────
+
+constexpr int LetterWidth = 250 + 120, WriteHeight = 216, ReadHeight = 182;
+constexpr int BodyWidth = 238;
+
+void OpenWrite(const std::string& to, const std::string& title)
+{
+    s_To = to;
+    s_Title = title;
+    s_Body.clear();
+    s_Sending = false;
+    OpenWindow(WinWrite, LetterWidth, WriteHeight, 50, 50);
+    // La foto: el héroe como se lo ve, parado de frente.
+    Photo& photo = s_WritePhoto;
+    Skins::HeroPreview(Skins::HeroLook(), photo.pieces);
+    photo.cls = Hero ? AsCharacter(Hero)->Class : 0;
+    photo.valid = Hero != 0;
+    ResetPhoto(photo, 0.0f, 1.0f, 0);
+    s_Focus = to.empty() ? Field::To : Field::Title;
+    PlayBuffer(28, 0, 0);
+}
+
+void CloseWrite()
+{
+    s_Win[WinWrite].open = false;
+    s_WritePhoto.shown = false;
+    if (s_Focus == Field::To || s_Focus == Field::Title || s_Focus == Field::Body) s_Focus = Field::None;
+}
+
+void AskCloseWrite()
+{
+    if (s_Body.empty() && s_Title.empty()) { CloseWrite(); PlayBuffer(25, 0, 0); return; }
+    PushPopup(PopupKind::DiscardLetter, gClientText.Get(ClientTextId::MailDiscardPrompt));
+}
+
+void ReplyTo(const Letter& letter)
+{
+    char title[160];
+    Platform::TextFormatSecure(title, gClientText.Get(ClientTextId::MailReplyTitle), letter.subject.c_str());
+    std::string subject = title;
+    OpenWrite(letter.from, subject.substr(0, TextEngine::FitBytes(subject, SubjectSize - 1)));
+    s_Focus = Field::Body;
+}
+
+// PMSG_FRIEND_MAIL_RECV: [C2][hi][lo][C5][window:4][name:40][subject:64][photoDir][photoAction][size:2][body].
 // HackPacketCheck pide frame encriptado para 0xC5, así que sale como C4.
 void SendMail()
 {
-    if (s_Sending || s_To.empty()) return;
+    if (s_Sending) return;
+    if (s_To.empty()) { PushMessage(ClientTextId::MailNeedReceiver); return; }
+    if (s_Title.empty()) { PushMessage(ClientTextId::MailNeedTitle); return; }
+    if (s_Body.empty()) { PushMessage(ClientTextId::MailNeedBody); return; }
     const std::string body = s_Body.substr(0, TextEngine::FitBytes(s_Body, BodySize));
-    constexpr int head = 4 + 4 + NameSize + SubjectSize + 2;
+    constexpr int head = 4 + 4 + NameSize + SubjectSize + 2 + 2;
     BYTE pkt[head + BodySize] = {};
     const int size = head + (int)body.size();
     pkt[0] = 0xC2;
@@ -266,410 +1047,330 @@ void SendMail()
     ++s_Window;
     memcpy(pkt + 4, &s_Window, 4);
     CopyName(pkt + 8, s_To);
-    TextEngine::CopyTruncated((char*)pkt + 8 + NameSize, SubjectSize, s_Subject);
+    TextEngine::CopyTruncated((char*)pkt + 8 + NameSize, SubjectSize, s_Title);
+    pkt[8 + NameSize + SubjectSize] = EncodeDir(s_WritePhoto);
+    pkt[8 + NameSize + SubjectSize + 1] = (BYTE)s_WritePhoto.setPose;
     const WORD bodySize = (WORD)body.size();
-    memcpy(pkt + 8 + NameSize + SubjectSize, &bodySize, 2);
+    memcpy(pkt + 8 + NameSize + SubjectSize + 2, &bodySize, 2);
     memcpy(pkt + head, body.data(), body.size());
     gNetwork.SendFrameC4(pkt, size);
     s_Sending = true;
     PlayBuffer(25, 0, 0);
 }
 
-// ── Vistas ────────────────────────────────────────────────────────────────
-
-void Show(View view)
+void LoadReadPhoto(const Letter& letter)
 {
-    s_View = view;
-    s_Page = 0;
-    s_Selected = -1;
-    s_Focus = Field::None;
+    Photo& photo = s_ReadPhoto;
+    bool any = false;
+    for (int i = 0; i < 11; ++i) any = any || letter.photo[i] != 0;
+    if (!any) { photo.valid = false; return; }
+    DecodeCharSet(photo, letter.photo);
+    const BYTE dir = letter.photo[11];
+    ResetPhoto(photo, (float)((dir & 0x3F) * 6), (float)((dir >> 6) * 10 + 80) / 100.0f, letter.photo[12]);
 }
 
-void Compose(const std::string& to, const std::string& subject)
-{
-    s_To = to;
-    s_Subject = subject;
-    s_Body.clear();
-    s_Sending = false;
-    Show(View::Compose);
-    s_Focus = to.empty() ? Field::To : Field::Body;
-}
-
-void OpenLetter(Letter& letter)
+void OpenRead(Letter& letter)
 {
     s_ReadId = letter.id;
+    s_ReadBody.first = 0;
     if (!letter.hasBody) SendId(0xC7, letter.id);
-    letter.state = 1;                         // el DataServer la marca leída al mandarla
-    Show(View::Read);
+    else LoadReadPhoto(letter);
+    if (letter.state != 1) letter.state = 1;     // el DataServer la marca leída al mandarla
+    s_ReadPhoto.valid = s_ReadPhoto.valid && letter.hasBody;
+    OpenWindow(WinRead, LetterWidth, ReadHeight, 90, 70);
+    PlayBuffer(28, 0, 0);
 }
 
-std::string* FocusedText(int& limit)
+void CloseRead()
 {
-    switch (s_Focus) {
-    case Field::Name: limit = NameSize - 1; return &s_NameInput;
-    case Field::To: limit = NameSize - 1; return &s_To;
-    case Field::Subject: limit = SubjectSize - 1; return &s_Subject;
-    case Field::Body: limit = BodySize; return &s_Body;
-    default: return nullptr;
-    }
+    s_Win[WinRead].open = false;
+    s_ReadPhoto.shown = false;
 }
 
-void AddFriend()
+void RenderWrite(const Window& win)
 {
-    if (s_NameInput.empty()) return;
-    SendName(0xC1, s_NameInput);
-    s_NameInput.clear();
-    PlayBuffer(25, 0, 0);
-}
-
-void Button(int x, int y, int w, int h, const char* text, bool enabled)
-{
-    Gfx::Color3f(1.0f, 1.0f, 1.0f);
-    EnableAlphaTest(true);
-    if (s_TexButton >= 0)
-        GL_DrawTexture(s_TexButton, (float)x, (float)y, (float)w, (float)h, 0.0f, 0.0f, 0.875f, 0.75f, 1, 1);
-    m_dwTextColor = !enabled ? 0xFF707070u : (Inside(x, y, w, h) ? 0xFF00FFFFu : 0xFFFFFFFFu);
-    Centered(x, y + (h - 12) / 2, text, w);
-}
-
-void TextField(int x, int y, int w, const std::string& text, bool focus)
-{
-    Rect(x, y, w, FieldHeight, focus ? 0.8f : 0.4f, focus ? 0.7f : 0.35f, focus ? 0.3f : 0.2f, 0.9f);
-    Rect(x + 1, y + 1, w - 2, FieldHeight - 2, 0.0f, 0.0f, 0.0f, 1.0f);
-    std::string shown = text;
-    // Lo último que entra, para ver lo que se está escribiendo.
-    while (!shown.empty() && TextWidth(shown) > w - 14)
-        shown.erase(0, TextEngine::NextCluster(shown, 0));
-    if (focus && (GetTickCount() / 500) % 2 == 0) shown += "_";
-    m_dwTextColor = 0xFFFFFFFFu;
-    LeftText(x + 4, y + 3, shown.c_str());
-}
-
-void Frame(int x, int y)
-{
-    Rect(x, y, Width, Height, 0.0f, 0.0f, 0.0f, 0.85f);
-    EnableAlphaTest(true);
-    Gfx::Color3f(1.0f, 1.0f, 1.0f);
-    if (s_TexTitle >= 0)
-        GL_DrawTexture(s_TexTitle, (float)x, (float)y, (float)Width, (float)TitleHeight, 0.0f, 0.0f, 1.0f, 0.9375f, 1, 1);
-    if (s_TexHFrame >= 0) {
-        GL_DrawTexture(s_TexHFrame, (float)x, (float)(y + TitleHeight), (float)Width, 5.0f, 0.0f, 0.0f, 1.0f, 0.625f, 1, 1);
-        GL_DrawTexture(s_TexHFrame, (float)x, (float)(y + Height - 5), (float)Width, 5.0f, 0.0f, 0.0f, 1.0f, 0.625f, 1, 1);
-    }
-    for (int fy = y + TitleHeight; fy < y + Height - 5; fy += 40) {
-        const float h = (float)(std::min)(40, y + Height - 5 - fy);
-        const float v = 0.625f * h / 40.0f;
-        GL_DrawTexture(1281, (float)x, (float)fy, 5.0f, h, 0.0f, 0.0f, 0.625f, v, 1, 1);
-        GL_DrawTexture(1281, (float)(x + Width - 5), (float)fy, 5.0f, h, 0.0f, 0.0f, 0.625f, v, 1, 1);
-    }
-}
-
-void Tabs(int x, int y)
-{
-    const int tw = InnerWidth / 2;
-    char mail[64];
-    const int unread = UnreadCount();
-    if (unread > 0) Platform::TextFormatSecure(mail, gClientText.Get(ClientTextId::FriendTabMailUnread), unread);
-    else Platform::TextCopySecure(mail, gClientText.Get(ClientTextId::FriendTabMail));
-    const char* names[2] = { gClientText.Get(ClientTextId::FriendTitle), mail };
-    for (int tab = 0; tab < 2; ++tab) {
-        const int tx = x + Margin + tab * tw;
-        const bool active = (tab == 0) == (s_View == View::Friends);
-        if (active) Rect(tx, y + TabsY, tw, TabHeight, 0.35f, 0.28f, 0.1f, 0.7f);
-        m_dwTextColor = active ? 0xFF00FFFFu : (Inside(tx, y + TabsY, tw, TabHeight) ? 0xFFFFFFFFu : 0xFF909090u);
-        if (tab == 1 && unread > 0 && !active) m_dwTextColor = 0xFF40C8FFu;
-        Centered(tx, y + TabsY + 2, names[tab], tw);
-    }
-}
-
-void Pager(int x, int y, int rows)
-{
-    const int pages = Pages(rows);
-    if (pages <= 1) return;
-    char text[32];
-    Platform::TextFormatSecure(text, "%d / %d", s_Page + 1, pages);
-    m_dwTextColor = s_Page > 0 ? 0xFF00FFFFu : 0xFF606060u;
-    Centered(x + Margin, y + PagerY, "<", 20);
-    m_dwTextColor = s_Page + 1 < pages ? 0xFF00FFFFu : 0xFF606060u;
-    Centered(x + Width - Margin - 20, y + PagerY, ">", 20);
-    m_dwTextColor = 0xFFFFFFFFu;
-    Centered(x + Margin + 20, y + PagerY, text, InnerWidth - 40);
-}
-
-bool PagerClick(int x, int y, int rows)
-{
-    const int pages = Pages(rows);
-    if (pages <= 1) return false;
-    if (Inside(x + Margin, y + PagerY, 20, 12) && s_Page > 0) { --s_Page; return true; }
-    if (Inside(x + Width - Margin - 20, y + PagerY, 20, 12) && s_Page + 1 < pages) { ++s_Page; return true; }
-    return false;
-}
-
-void RenderFriends(int x, int y)
-{
-    const int rows = FriendRows();
-    s_Page = (std::min)(s_Page, Pages(rows) - 1);
-    if (rows == 0) {
-        m_dwTextColor = 0xFF909090u;
-        Centered(x + Margin, y + RowsY, gClientText.Get(ClientTextId::FriendEmpty), InnerWidth);
-    }
-    for (int i = 0; i < RowsPerPage; ++i) {
-        const int at = s_Page * RowsPerPage + i;
-        if (at >= rows) break;
-        const int ry = y + RowsY + i * RowStep;
-        const int rx = x + Margin;
-        if (at < (int)s_Requests.size()) {
-            Rect(rx, ry, InnerWidth, RowStep - 2, 0.3f, 0.25f, 0.05f, 0.5f);
-            m_dwTextColor = 0xFFFFD040u;
-            LeftText(rx + 2, ry + 1, Fit(s_Requests[at], 120).c_str());
-            m_dwTextColor = Inside(rx + 126, ry, 56, RowStep - 2) ? 0xFF00FFFFu : 0xFF60FF60u;
-            Centered(rx + 126, ry + 1, gClientText.Get(ClientTextId::FriendAccept), 56);
-            m_dwTextColor = Inside(rx + 186, ry, 58, RowStep - 2) ? 0xFF00FFFFu : 0xFFFF6060u;
-            Centered(rx + 186, ry + 1, gClientText.Get(ClientTextId::FriendReject), 58);
-            continue;
-        }
-        const int index = at - (int)s_Requests.size();
-        const Friend& f = s_Friends[index];
-        if (index == s_Selected) Rect(rx, ry, InnerWidth, RowStep - 2, 0.35f, 0.28f, 0.1f, 0.7f);
-        else if (Inside(rx, ry, InnerWidth, RowStep - 2)) Rect(rx, ry, InnerWidth, RowStep - 2, 0.2f, 0.2f, 0.2f, 0.5f);
-        const bool online = f.server != ServerOffline;
-        m_dwTextColor = online ? 0xFFFFFFFFu : 0xFF909090u;
-        LeftText(rx + 2, ry + 1, Fit(f.name, 140).c_str());
-        char status[48];
-        if (online) Platform::TextFormatSecure(status, gClientText.Get(ClientTextId::FriendServer), (int)f.server + 1);
-        else Platform::TextCopySecure(status, gClientText.Get(ClientTextId::FriendOffline));
-        m_dwTextColor = online ? 0xFF60FF60u : 0xFF707070u;
-        Centered(rx + 150, ry + 1, status, InnerWidth - 150);
-    }
-    Pager(x, y, rows);
-    m_dwTextColor = 0xFFC0C0C0u;
-    LeftText(x + Margin, y + HintY, gClientText.Get(ClientTextId::FriendNameHint));
-    TextField(x + Margin, y + FieldY, AddX - Margin - 6, s_NameInput, s_Focus == Field::Name);
-    Button(x + AddX, y + FieldY, AddWidth, FieldHeight, gClientText.Get(ClientTextId::FriendAdd), !s_NameInput.empty());
-    const bool selected = s_Selected >= 0 && s_Selected < (int)s_Friends.size();
-    Button(x + Margin, y + ButtonsY, HalfButton, ButtonHeight, gClientText.Get(ClientTextId::FriendDelete), selected);
-    Button(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight, gClientText.Get(ClientTextId::FriendWrite), true);
-}
-
-void RenderMail(int x, int y)
-{
-    const int rows = MailRows();
-    s_Page = (std::min)(s_Page, Pages(rows) - 1);
-    if (rows == 0) {
-        m_dwTextColor = 0xFF909090u;
-        Centered(x + Margin, y + RowsY, gClientText.Get(ClientTextId::FriendMailEmpty), InnerWidth);
-    }
-    for (int i = 0; i < RowsPerPage; ++i) {
-        const int at = s_Page * RowsPerPage + i;
-        if (at >= rows) break;
-        const Letter& letter = s_Mail[at];
-        const int ry = y + RowsY + i * RowStep;
-        const int rx = x + Margin;
-        if (at == s_Selected) Rect(rx, ry, InnerWidth, RowStep - 2, 0.35f, 0.28f, 0.1f, 0.7f);
-        else if (Inside(rx, ry, InnerWidth, RowStep - 2)) Rect(rx, ry, InnerWidth, RowStep - 2, 0.2f, 0.2f, 0.2f, 0.5f);
-        const bool unread = letter.state != 1;
-        m_dwTextColor = unread ? 0xFF40C8FFu : 0xFFC0C0C0u;
-        LeftText(rx + 2, ry + 1, Fit(letter.from, 70).c_str());
-        m_dwTextColor = unread ? 0xFFFFFFFFu : 0xFFA0A0A0u;
-        LeftText(rx + 76, ry + 1, Fit(letter.subject, 118).c_str());
-        // "AAAA-MM-DD HH:MM": en la lista sólo el día y el mes.
-        const std::string day = letter.date.size() >= 10 ? letter.date.substr(8, 2) + "/" + letter.date.substr(5, 2) : letter.date;
-        m_dwTextColor = 0xFF909090u;
-        Centered(rx + 198, ry + 1, day.c_str(), InnerWidth - 198);
-    }
-    Pager(x, y, rows);
-    const bool selected = s_Selected >= 0 && s_Selected < rows;
-    Button(x + Margin, y + ButtonsY, HalfButton, ButtonHeight, gClientText.Get(ClientTextId::FriendDelete), selected);
-    Button(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight, gClientText.Get(ClientTextId::FriendWrite), true);
-}
-
-void RenderCompose(int x, int y)
-{
-    m_dwTextColor = 0xFFC0C0C0u;
-    LeftText(x + Margin, y + ToY, gClientText.Get(ClientTextId::FriendTo));
-    TextField(x + Margin, y + ToY + 12, InnerWidth, s_To, s_Focus == Field::To);
-    m_dwTextColor = 0xFFC0C0C0u;
-    LeftText(x + Margin, y + SubjectY, gClientText.Get(ClientTextId::FriendSubject));
-    TextField(x + Margin, y + SubjectY + 12, InnerWidth, s_Subject, s_Focus == Field::Subject);
-    const bool focus = s_Focus == Field::Body;
-    Rect(x + Margin, y + BodyY, InnerWidth, BodyHeight, focus ? 0.8f : 0.4f, focus ? 0.7f : 0.35f, focus ? 0.3f : 0.2f, 0.9f);
-    Rect(x + Margin + 1, y + BodyY + 1, InnerWidth - 2, BodyHeight - 2, 0.0f, 0.0f, 0.0f, 1.0f);
+    const int cx = win.x + Frame, cy = win.y + TitleBar;
+    const int labelW = (std::max)(TextWidth(gClientText.Get(ClientTextId::MailReceiver)),
+                                  TextWidth(gClientText.Get(ClientTextId::MailTitleField))) + 6;
+    DrawLabel(cx + 3, cy + 4, gClientText.Get(ClientTextId::MailReceiver), kCaption);
+    InputLine(cx + 3 + labelW, cy + 4, BodyWidth - labelW - 3, s_To, s_Focus == Field::To);
+    DrawLabel(cx + 3, cy + 19, gClientText.Get(ClientTextId::MailTitleField), kCaption);
+    InputLine(cx + 3 + labelW, cy + 19, BodyWidth - labelW - 3, s_Title, s_Focus == Field::Title);
+    const int by = cy + 36, bh = 135;
+    Fill(cx, by, BodyWidth, bh, kLine[7], 0.4f);
+    Box(2, cx, by, BodyWidth, bh);
     std::string body = s_Body;
+    const bool focus = s_Focus == Field::Body;
     if (focus && (GetTickCount() / 500) % 2 == 0) body += "_";
-    const std::vector<std::string>& lines = Wrap(s_ComposeWrap, body, InnerWidth - 10);
-    const int visible = (BodyHeight - 6) / LineStep;
+    const std::vector<std::string>& lines = Wrap(s_BodyWrap, body, BodyWidth - 10);
+    const int visible = (bh - 6) / RowHeight;
     const int first = (std::max)(0, (int)lines.size() - visible);   // se sigue el final
-    m_dwTextColor = 0xFFFFFFFFu;
-    for (int i = first; i < (int)lines.size(); ++i)
-        LeftText(x + Margin + 4, y + BodyY + 3 + (i - first) * LineStep, lines[i].c_str());
-    char count[32];
-    Platform::TextFormatSecure(count, "%d / %d", (int)s_Body.size(), BodySize);
-    m_dwTextColor = 0xFF707070u;
-    Centered(x + Width - Margin - 80, y + BodyY + BodyHeight + 1, count, 80);
-    char send[64];
-    Platform::TextFormatSecure(send, gClientText.Get(ClientTextId::FriendSend), MailCost);
-    Button(x + Margin, y + ButtonsY, HalfButton, ButtonHeight, send, !s_To.empty() && !s_Sending);
-    Button(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight, gClientText.Get(ClientTextId::FriendCancel), true);
+    for (int i = first; i < (int)lines.size(); ++i) DrawLabel(cx + 4, by + 3 + (i - first) * RowHeight, lines[i].c_str(), kText);
+    const int buttons = win.y + win.h - Frame - ButtonHeight - 3;
+    Button(win.x + 12, buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::MailSendButton), !s_Sending);
+    Button(win.x + 63, buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::MailClose));
+    const int px = win.x + win.w - Frame - PhotoWidth - 1;
+    Button(px, buttons, 58, ButtonHeight, gClientText.Get(ClientTextId::MailPrevAction));
+    Button(px + PhotoWidth - 58, buttons, 58, ButtonHeight, gClientText.Get(ClientTextId::MailNextAction));
+    DrawPhoto(s_WritePhoto, px, cy + 4, true);
 }
 
-void RenderRead(int x, int y)
+void ClickWrite(const Window& win)
 {
-    const Letter* letter = FindLetter(s_ReadId);
-    if (!letter) { Show(View::Mail); return; }
-    char from[128];
-    Platform::TextFormatSecure(from, gClientText.Get(ClientTextId::FriendFrom), letter->from.c_str());
-    m_dwTextColor = 0xFF40C8FFu;
-    LeftText(x + Margin, y + ReadFromY, from);
-    m_dwTextColor = 0xFF909090u;
-    LeftText(x + Margin, y + ReadDateY, letter->date.c_str());
-    m_dwTextColor = 0xFFFFD040u;
-    LeftText(x + Margin, y + ReadSubjectY, Fit(letter->subject, InnerWidth).c_str());
-    Rect(x + Margin, y + ReadSubjectY + 14, InnerWidth, 1, 0.6f, 0.5f, 0.2f, 0.7f);
-    m_dwTextColor = 0xFFFFFFFFu;
-    if (!letter->hasBody) {
-        LeftText(x + Margin, y + ReadBodyY, "...");
-    } else {
-        const std::vector<std::string>& lines = Wrap(s_ReadWrap, letter->body, InnerWidth - 4);
-        const int visible = ReadBodyHeight / LineStep;
-        const int pages = (std::max)(1, ((int)lines.size() + visible - 1) / visible);
-        s_Page = (std::min)(s_Page, pages - 1);
-        for (int i = 0; i < visible; ++i) {
-            const int at = s_Page * visible + i;
-            if (at >= (int)lines.size()) break;
-            LeftText(x + Margin + 2, y + ReadBodyY + i * LineStep, lines[at].c_str());
-        }
-        if (pages > 1) {
-            char text[32];
-            Platform::TextFormatSecure(text, "%d / %d", s_Page + 1, pages);
-            m_dwTextColor = s_Page > 0 ? 0xFF00FFFFu : 0xFF606060u;
-            Centered(x + Margin, y + ButtonsY - 14, "<", 20);
-            m_dwTextColor = s_Page + 1 < pages ? 0xFF00FFFFu : 0xFF606060u;
-            Centered(x + Width - Margin - 20, y + ButtonsY - 14, ">", 20);
-            m_dwTextColor = 0xFFFFFFFFu;
-            Centered(x + Margin + 20, y + ButtonsY - 14, text, InnerWidth - 40);
-        }
-    }
-    Button(x + Margin, y + ButtonsY, ThirdButton, ButtonHeight, gClientText.Get(ClientTextId::FriendReply), true);
-    Button(x + Margin + ThirdButton + 4, y + ButtonsY, ThirdButton, ButtonHeight, gClientText.Get(ClientTextId::FriendDelete), true);
-    Button(x + Margin + 2 * (ThirdButton + 4), y + ButtonsY, ThirdButton, ButtonHeight, gClientText.Get(ClientTextId::FriendBack), true);
-}
-
-// ── Clicks ────────────────────────────────────────────────────────────────
-
-void ClickFriends(int x, int y)
-{
-    if (PagerClick(x, y, FriendRows())) return;
-    if (Inside(x + Margin, y + FieldY, AddX - Margin - 6, FieldHeight)) { s_Focus = Field::Name; return; }
-    if (Inside(x + AddX, y + FieldY, AddWidth, FieldHeight)) { AddFriend(); return; }
-    const bool selected = s_Selected >= 0 && s_Selected < (int)s_Friends.size();
-    if (Inside(x + Margin, y + ButtonsY, HalfButton, ButtonHeight)) {
-        if (selected) { SendName(0xC3, s_Friends[s_Selected].name); PlayBuffer(25, 0, 0); }
-        return;
-    }
-    if (Inside(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight)) {
-        Compose(selected ? s_Friends[s_Selected].name : std::string(), std::string());
-        return;
-    }
-    for (int i = 0; i < RowsPerPage; ++i) {
-        const int at = s_Page * RowsPerPage + i;
-        if (at >= FriendRows()) break;
-        const int ry = y + RowsY + i * RowStep, rx = x + Margin;
-        if (!Inside(rx, ry, InnerWidth, RowStep - 2)) continue;
-        if (at < (int)s_Requests.size()) {
-            const std::string name = s_Requests[at];
-            if (Inside(rx + 126, ry, 56, RowStep - 2)) { SendAnswer(name, true); RemoveRequest(name); PlayBuffer(25, 0, 0); }
-            else if (Inside(rx + 186, ry, 58, RowStep - 2)) { SendAnswer(name, false); RemoveRequest(name); PlayBuffer(25, 0, 0); }
-            return;
-        }
-        s_Selected = at - (int)s_Requests.size();
-        return;
-    }
-}
-
-void ClickMail(int x, int y)
-{
-    if (PagerClick(x, y, MailRows())) return;
-    const bool selected = s_Selected >= 0 && s_Selected < MailRows();
-    if (Inside(x + Margin, y + ButtonsY, HalfButton, ButtonHeight)) {
-        if (selected) { SendId(0xC8, s_Mail[s_Selected].id); PlayBuffer(25, 0, 0); }
-        return;
-    }
-    if (Inside(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight)) { Compose(std::string(), std::string()); return; }
-    for (int i = 0; i < RowsPerPage; ++i) {
-        const int at = s_Page * RowsPerPage + i;
-        if (at >= MailRows()) break;
-        if (!Inside(x + Margin, y + RowsY + i * RowStep, InnerWidth, RowStep - 2)) continue;
-        // Primer click selecciona; el segundo sobre la misma la abre.
-        if (s_Selected == at) OpenLetter(s_Mail[at]);
-        else s_Selected = at;
-        return;
-    }
-}
-
-void ClickCompose(int x, int y)
-{
-    if (Inside(x + Margin, y + ToY + 12, InnerWidth, FieldHeight)) { s_Focus = Field::To; return; }
-    if (Inside(x + Margin, y + SubjectY + 12, InnerWidth, FieldHeight)) { s_Focus = Field::Subject; return; }
-    if (Inside(x + Margin, y + BodyY, InnerWidth, BodyHeight)) { s_Focus = Field::Body; return; }
-    if (Inside(x + Margin, y + ButtonsY, HalfButton, ButtonHeight)) { SendMail(); return; }
-    if (Inside(x + Margin + HalfButton + 4, y + ButtonsY, HalfButton, ButtonHeight)) { Show(View::Mail); return; }
+    const int cx = win.x + Frame, cy = win.y + TitleBar;
+    const int buttons = win.y + win.h - Frame - ButtonHeight - 3;
+    const int px = win.x + win.w - Frame - PhotoWidth - 1;
+    if (Inside(cx, cy + 2, BodyWidth, 14)) { s_Focus = Field::To; return; }
+    if (Inside(cx, cy + 17, BodyWidth, 14)) { s_Focus = Field::Title; return; }
+    if (Inside(cx, cy + 36, BodyWidth, 135)) { s_Focus = Field::Body; return; }
+    if (Inside(win.x + 12, buttons, 50, ButtonHeight)) { SendMail(); return; }
+    if (Inside(win.x + 63, buttons, 50, ButtonHeight)) { AskCloseWrite(); return; }
+    if (Inside(px, buttons, 58, ButtonHeight)) { ChangeAnimation(s_WritePhoto, -1); PlayBuffer(25, 0, 0); return; }
+    if (Inside(px + PhotoWidth - 58, buttons, 58, ButtonHeight)) { ChangeAnimation(s_WritePhoto, 1); PlayBuffer(25, 0, 0); return; }
+    if (PhotoClick(s_WritePhoto)) return;
     s_Focus = Field::None;
 }
 
-void ClickRead(int x, int y)
+struct ReadLayout { int bodyX, bodyY, bodyH, visible, buttons; };
+ReadLayout ReadGeometry(const Window& win)
+{
+    ReadLayout r{};
+    r.bodyX = win.x + Frame;
+    r.bodyY = win.y + TitleBar + 36;
+    r.buttons = win.y + win.h - Frame - ButtonHeight - 3;
+    r.bodyH = r.buttons - 4 - r.bodyY;
+    r.visible = (std::max)(1, (r.bodyH - 6) / RowHeight);
+    return r;
+}
+
+void RenderRead(const Window& win)
 {
     const Letter* letter = FindLetter(s_ReadId);
-    if (!letter) { Show(View::Mail); return; }
+    if (!letter) { CloseRead(); return; }
+    const int cx = win.x + Frame, cy = win.y + TitleBar;
+    char header[200];
+    Platform::TextFormatSecure(header, gClientText.Get(ClientTextId::MailHeader), letter->from.c_str(), letter->date.c_str());
+    DrawLabel(cx + 3, cy + 4, Fit(header, BodyWidth - 4).c_str(), kCaption);
+    char title[200];
+    Platform::TextFormatSecure(title, "%s %s", gClientText.Get(ClientTextId::MailTitleField), letter->subject.c_str());
+    DrawLabel(cx + 3, cy + 19, Fit(title, BodyWidth - 4).c_str(), kText);
+    const ReadLayout r = ReadGeometry(win);
+    Fill(r.bodyX, r.bodyY, BodyWidth, r.bodyH, kLine[7], 0.4f);
+    Box(2, r.bodyX, r.bodyY, BodyWidth, r.bodyH);
+    if (!letter->hasBody) {
+        DrawLabel(r.bodyX + 4, r.bodyY + 3, "...", kTextDim);
+    } else {
+        const std::vector<std::string>& lines = Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8);
+        ClampList(s_ReadBody, (int)lines.size(), r.visible);
+        for (int i = 0; i < r.visible; ++i) {
+            const int at = s_ReadBody.first + i;
+            if (at >= (int)lines.size()) break;
+            DrawLabel(r.bodyX + 4, r.bodyY + 3 + i * RowHeight, lines[at].c_str(), kText);
+        }
+        Scrollbar(s_ReadBody, r.bodyX + BodyWidth - ScrollWidth, r.bodyY, r.bodyY + r.bodyH, (int)lines.size(), r.visible);
+    }
+    const int index = LetterIndex(s_ReadId);
+    Button(cx + 2, r.buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendReply));
+    Button(cx + 53, r.buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendDelete));
+    Button(cx + 104, r.buttons, 40, ButtonHeight, gClientText.Get(ClientTextId::MailPrevious), index > 0);
+    Button(cx + 145, r.buttons, 40, ButtonHeight, gClientText.Get(ClientTextId::MailNext),
+           index >= 0 && index + 1 < (int)s_Mail.size());
+    Button(cx + 186, r.buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::MailClose));
+    DrawPhoto(s_ReadPhoto, win.x + win.w - Frame - PhotoWidth - 1, cy + 4, false);
+}
+
+void ClickRead(const Window& win)
+{
+    Letter* letter = FindLetter(s_ReadId);
+    if (!letter) { CloseRead(); return; }
+    const int cx = win.x + Frame;
+    const ReadLayout r = ReadGeometry(win);
     if (letter->hasBody) {
-        const int visible = ReadBodyHeight / LineStep;
-        const int pages = (std::max)(1, ((int)s_ReadWrap.lines.size() + visible - 1) / visible);
-        if (Inside(x + Margin, y + ButtonsY - 14, 20, 12) && s_Page > 0) { --s_Page; return; }
-        if (Inside(x + Width - Margin - 20, y + ButtonsY - 14, 20, 12) && s_Page + 1 < pages) { ++s_Page; return; }
+        const int rows = (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size();
+        if (ScrollbarClick(s_ReadBody, r.bodyX + BodyWidth - ScrollWidth, r.bodyY, r.bodyY + r.bodyH, rows, r.visible)) return;
     }
-    if (Inside(x + Margin, y + ButtonsY, ThirdButton, ButtonHeight)) {
-        std::string subject = letter->subject;
-        if (subject.compare(0, 4, "Re: ") != 0) subject = "Re: " + subject;
-        Compose(letter->from, subject.substr(0, TextEngine::FitBytes(subject, SubjectSize - 1)));
+    const int index = LetterIndex(s_ReadId);
+    if (Inside(cx + 2, r.buttons, 50, ButtonHeight)) { ReplyTo(*letter); return; }
+    if (Inside(cx + 53, r.buttons, 50, ButtonHeight)) {
+        PushPopup(PopupKind::DeleteMail, gClientText.Get(ClientTextId::MailDeletePrompt), std::string(), { letter->id });
         return;
     }
-    if (Inside(x + Margin + ThirdButton + 4, y + ButtonsY, ThirdButton, ButtonHeight)) {
-        SendId(0xC8, letter->id);
+    if (Inside(cx + 104, r.buttons, 40, ButtonHeight) && index > 0) { OpenRead(s_Mail[index - 1]); return; }
+    if (Inside(cx + 145, r.buttons, 40, ButtonHeight) && index >= 0 && index + 1 < (int)s_Mail.size()) {
+        OpenRead(s_Mail[index + 1]);
+        return;
+    }
+    if (Inside(cx + 186, r.buttons, 50, ButtonHeight)) { CloseRead(); PlayBuffer(25, 0, 0); }
+}
+
+// ── Clicks de la ventana principal ──────────────────────────────────────────
+
+void ClickFriends(const MainLayout& l)
+{
+    const int rows = (int)s_Friends.size();
+    if (ScrollbarClick(s_FriendList, l.scrollX, l.rowsY, l.listBottom - 1, rows, l.visible)) return;
+    const bool selected = s_FriendSel >= 0 && s_FriendSel < rows;
+    if (Inside(l.cx + 2, l.buttonsY, 50, ButtonHeight)) {
+        PushPopup(PopupKind::AddFriend, gClientText.Get(ClientTextId::FriendAddPrompt));
         PlayBuffer(25, 0, 0);
-        Show(View::Mail);
         return;
     }
-    if (Inside(x + Margin + 2 * (ThirdButton + 4), y + ButtonsY, ThirdButton, ButtonHeight)) Show(View::Mail);
+    if (Inside(l.cx + 53, l.buttonsY, 50, ButtonHeight)) {
+        if (selected) PushPopup(PopupKind::DeleteFriend, gClientText.Get(ClientTextId::FriendDeletePrompt), s_Friends[s_FriendSel].name);
+        return;
+    }
+    if (Inside(l.cx + 104, l.buttonsY, 50, ButtonHeight)) {
+        if (selected && s_Friends[s_FriendSel].server != ServerOffline) { OpenWhisper(s_Friends[s_FriendSel].name); PlayBuffer(25, 0, 0); }
+        return;
+    }
+    if (Inside(l.cx + 155, l.buttonsY, 50, ButtonHeight)) {
+        OpenWrite(selected ? s_Friends[s_FriendSel].name : std::string(), std::string());
+        return;
+    }
+    for (int i = 0; i < l.visible; ++i) {
+        const int at = s_FriendList.first + i;
+        if (at >= rows) break;
+        if (!Inside(l.listX + 1, l.rowsY + i * RowHeight, l.listW - ScrollWidth - 1, RowHeight)) continue;
+        s_FriendSel = at;
+        return;
+    }
+}
+
+std::vector<DWORD> CheckedLetters()
+{
+    std::vector<DWORD> ids;
+    for (const Letter& letter : s_Mail) if (letter.checked) ids.push_back(letter.id);
+    if (ids.empty() && s_MailSel >= 0 && s_MailSel < (int)s_Mail.size()) ids.push_back(s_Mail[s_MailSel].id);
+    return ids;
+}
+
+void ClickLetters(const MainLayout& l)
+{
+    const int rows = (int)s_Mail.size();
+    if (ScrollbarClick(s_MailList, l.scrollX, l.rowsY, l.listBottom - 1, rows, l.visible)) return;
+    const bool selected = s_MailSel >= 0 && s_MailSel < rows;
+    if (Inside(l.cx + 2, l.buttonsY, 50, ButtonHeight)) { OpenWrite(std::string(), std::string()); return; }
+    if (Inside(l.cx + 53, l.buttonsY, 50, ButtonHeight)) {
+        if (selected) OpenRead(s_Mail[s_MailSel]);
+        return;
+    }
+    if (Inside(l.cx + 104, l.buttonsY, 50, ButtonHeight)) {
+        if (selected) ReplyTo(s_Mail[s_MailSel]);
+        return;
+    }
+    if (Inside(l.cx + 155, l.buttonsY, 50, ButtonHeight)) {
+        std::vector<DWORD> ids = CheckedLetters();
+        if (ids.empty()) PushMessage(ClientTextId::MailSelectPrompt);
+        else PushPopup(PopupKind::DeleteMail, gClientText.Get(ClientTextId::MailDeletePrompt), std::string(), std::move(ids));
+        return;
+    }
+    const MailColumns c = MailCols(l);
+    if (Inside(c.check, l.listY, 25, HeaderHeight)) {
+        bool all = rows > 0;
+        for (const Letter& letter : s_Mail) all = all && letter.checked;
+        for (Letter& letter : s_Mail) letter.checked = !all;
+        return;
+    }
+    for (int i = 0; i < l.visible; ++i) {
+        const int at = s_MailList.first + i;
+        if (at >= rows) break;
+        const int ry = l.rowsY + i * RowHeight;
+        if (!Inside(l.listX + 1, ry, l.listW - ScrollWidth - 1, RowHeight)) continue;
+        if (Inside(c.check, ry, 13, RowHeight)) { s_Mail[at].checked = !s_Mail[at].checked; return; }
+        // Primer click selecciona; el segundo sobre la misma la abre.
+        if (s_MailSel == at) OpenRead(s_Mail[at]);
+        else s_MailSel = at;
+        return;
+    }
+}
+
+void ClickMain(const Window& win)
+{
+    const MainLayout l = Layout(win);
+    for (int tab = 0; tab < 2; ++tab) {
+        if (!Inside(l.cx + tab * (TabWidth + 1), l.cy + 2, TabWidth, TabHeight)) continue;
+        if (s_Tab != tab) { s_Tab = tab; PlayBuffer(25, 0, 0); }
+        return;
+    }
+    if (s_Tab == 0) ClickFriends(l);
+    else ClickLetters(l);
+}
+
+void RenderMain(const Window& win)
+{
+    const MainLayout l = Layout(win);
+    DrawTabs(l);
+    if (s_Tab == 0) RenderFriends(l);
+    else RenderLetters(l);
+}
+
+const char* WindowTitle(int id, char* buffer, size_t size)
+{
+    switch (id) {
+    case WinMain: return gClientText.Get(ClientTextId::FriendMyFriend);
+    case WinWrite:
+        Platform::TextFormatSecure(buffer, size, gClientText.Get(ClientTextId::MailWriteTitle), MailCost);
+        return buffer;
+    default: {
+        const Letter* letter = FindLetter(s_ReadId);
+        Platform::TextFormatSecure(buffer, size, gClientText.Get(ClientTextId::MailReadTitle),
+                                   letter ? letter->subject.c_str() : "");
+        return buffer;
+    }
+    }
+}
+
+void CloseWindow(int id)
+{
+    PlayBuffer(25, 0, 0);
+    if (id == WinMain) s_Win[WinMain].open = false;
+    else if (id == WinWrite) AskCloseWrite();
+    else CloseRead();
 }
 
 }  // namespace
 
-bool IsOpen() { return s_Open && Hero; }
-bool HasTextFocus() { return IsOpen() && s_Focus != Field::None; }
+bool IsOpen() { return Hero && s_Win[WinMain].open; }
+
+bool HasTextFocus()
+{
+    if (!Hero || s_Focus == Field::None) return false;
+    if (s_Focus == Field::Popup) return !s_Popups.empty();
+    return s_Win[WinWrite].open;
+}
 
 bool Contains(int x, int y)
 {
-    if (!IsOpen()) return false;
-    return s_Moving || Ui::Rect{s_X, s_Y, Width, Height}.Contains(x, y);
+    if (!Hero) return false;
+    if (s_Drag >= 0 || s_WritePhoto.dragging || s_FriendList.dragging || s_MailList.dragging || s_ReadBody.dragging)
+        return true;
+    if (!s_Popups.empty()) {
+        const PopupRect r = PopupGeometry(s_Popups.front());
+        if (Ui::Rect{r.x, r.y, r.w, r.h}.Contains(x, y)) return true;
+    }
+    for (const Window& win : s_Win)
+        if (win.open && Ui::Rect{win.x, win.y, win.w, win.h}.Contains(x, y)) return true;
+    return false;
 }
 
 void Close()
 {
-    s_Open = false;
-    s_Moving = false;
+    for (Window& win : s_Win) win.open = false;
+    s_WritePhoto.shown = s_ReadPhoto.shown = false;
+    s_Drag = -1;
     s_Focus = Field::None;
 }
 
 void Toggle()
 {
-    if (s_Open) { Close(); PlayBuffer(25, 0, 0); return; }
+    Window& main = s_Win[WinMain];
+    if (main.open) { main.open = false; PlayBuffer(25, 0, 0); return; }
     if (!Hero || !UIState::CanOpenInformationalPanel()) return;
-    if (!s_Placed) {
-        s_X = 640 - Width - 200;
-        s_Y = 60;
-        s_Placed = true;
-    }
-    s_Open = true;
-    if (s_View == View::Read || s_View == View::Compose) s_Focus = Field::None;
+    LoadTextures();
+    main.minW = MainWidth;
+    main.minH = 150;
+    OpenWindow(WinMain, main.placed ? main.w : MainWidth, main.placed ? main.h : MainHeight, 640 - MainWidth - 200, 60);
+    if (UnreadCount() > 0 && s_Friends.empty()) s_Tab = 1;
     PlayBuffer(25, 0, 0);
 }
 
@@ -682,17 +1383,18 @@ void RequestList()
 void Reset()
 {
     Close();
-    s_View = View::Friends;
-    s_Page = 0;
-    s_Selected = -1;
+    s_Tab = 0;
+    s_FriendSel = s_MailSel = -1;
+    s_FriendList = s_MailList = s_ReadBody = ListState();
     s_Friends.clear();
-    s_Requests.clear();
     s_Mail.clear();
-    s_NameInput.clear();
+    s_Popups.clear();
+    s_PopupInput.clear();
     s_To.clear();
-    s_Subject.clear();
+    s_Title.clear();
     s_Body.clear();
     s_Sending = false;
+    s_BlinkStart = 0;
 }
 
 bool OnChar(int character)
@@ -704,15 +1406,16 @@ bool OnChar(int character)
     if (character == 8) {                                   // Backspace
         if (!text->empty()) text->erase(TextEngine::PreviousCluster(*text, text->size()));
     } else if (character == 27) {                           // Esc
-        s_Focus = Field::None;
+        if (s_Focus == Field::Popup) AnswerPopup(false);
+        else s_Focus = Field::None;
     } else if (character == 9) {                            // Tab: siguiente campo
-        if (s_Focus == Field::To) s_Focus = Field::Subject;
-        else if (s_Focus == Field::Subject) s_Focus = Field::Body;
+        if (s_Focus == Field::To) s_Focus = Field::Title;
+        else if (s_Focus == Field::Title) s_Focus = Field::Body;
         else if (s_Focus == Field::Body) s_Focus = Field::To;
     } else if (character == 13) {                           // Enter
-        if (s_Focus == Field::Name) AddFriend();
-        else if (s_Focus == Field::To) s_Focus = Field::Subject;
-        else if (s_Focus == Field::Subject) s_Focus = Field::Body;
+        if (s_Focus == Field::Popup) AnswerPopup(true);
+        else if (s_Focus == Field::To) s_Focus = Field::Title;
+        else if (s_Focus == Field::Title) s_Focus = Field::Body;
         else if ((int)text->size() < limit) text->push_back('\n');
     } else if (character >= 32 && character != 127) {
         std::string add;
@@ -722,84 +1425,195 @@ bool OnChar(int character)
     return true;
 }
 
+bool Wheel(int notches)
+{
+    if (!Hero || notches == 0) return false;
+    if (!s_Popups.empty() && PopupContains()) return true;
+    for (int i = WinCount - 1; i >= 0; --i) {
+        const int id = s_Order[i];
+        const Window& win = s_Win[id];
+        if (!WindowContains(win)) continue;
+        if (id == WinWrite && Inside(s_WritePhoto.x, s_WritePhoto.y, PhotoWidth, PhotoHeight)) {
+            s_WritePhoto.help = false;
+            s_WritePhoto.zoom = (std::max)(0.8f, (std::min)(1.1f, s_WritePhoto.zoom + notches * 0.05f));
+        } else if (id == WinMain) {
+            ListState& list = s_Tab == 0 ? s_FriendList : s_MailList;
+            list.first -= notches;
+            const MainLayout l = Layout(win);
+            ClampList(list, s_Tab == 0 ? (int)s_Friends.size() : (int)s_Mail.size(), l.visible);
+        } else if (id == WinRead) {
+            const Letter* letter = FindLetter(s_ReadId);
+            if (letter && letter->hasBody) {
+                s_ReadBody.first -= notches;
+                const ReadLayout r = ReadGeometry(win);
+                ClampList(s_ReadBody, (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size(), r.visible);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 void UpdateMouse()
 {
     const bool push = MouseLButtonPush != 0;
-    if (!IsOpen()) { s_Moving = false; return; }
-    if (s_Moving) {
-        if (!MouseLButton) s_Moving = false;
-        else { s_X = (int)MouseX - s_MoveDX; s_Y = (int)MouseY - s_MoveDY; Clamp(); }
+    if (!Hero) { s_Drag = -1; return; }
+
+    // Arrastres en curso: mover o redimensionar, las barras y la foto.
+    if (s_Drag >= 0) {
+        Window& win = s_Win[s_Drag];
+        if (!MouseLButton || !win.open) s_Drag = -1;
+        else if (s_Resizing) {
+            win.w = (std::max)(win.minW, (int)MouseX - win.x + s_DragDX);
+            win.h = (std::max)(win.minH, (int)MouseY - win.y + s_DragDY);
+            win.w = (std::min)(win.w, 640 - win.x);
+            win.h = (std::min)(win.h, 480 - 48 - win.y);
+        } else {
+            win.x = (int)MouseX - s_DragDX;
+            win.y = (int)MouseY - s_DragDY;
+            Clamp(win);
+        }
     }
-    const int x = s_X, y = s_Y;
-    if (!Inside(x, y, Width, Height) && !s_Moving) {
-        if (push) s_Focus = Field::None;                    // un click afuera suelta el campo
+    PhotoDrag(s_WritePhoto);
+    if (s_Win[WinMain].open) {
+        const MainLayout l = Layout(s_Win[WinMain]);
+        ScrollbarDrag(s_FriendList, l.rowsY, l.listBottom - 1, (int)s_Friends.size(), l.visible);
+        ScrollbarDrag(s_MailList, l.rowsY, l.listBottom - 1, (int)s_Mail.size(), l.visible);
+    }
+    if (s_Win[WinRead].open) {
+        const Letter* letter = FindLetter(s_ReadId);
+        const ReadLayout r = ReadGeometry(s_Win[WinRead]);
+        if (letter && letter->hasBody)
+            ScrollbarDrag(s_ReadBody, r.bodyY, r.bodyY + r.bodyH, (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size(), r.visible);
+    }
+
+    const bool dragging = s_Drag >= 0 || s_WritePhoto.dragging || s_FriendList.dragging || s_MailList.dragging || s_ReadBody.dragging;
+    // Con una ventanita abierta, el resto de las ventanas no responde.
+    if (!s_Popups.empty()) {
+        if (!PopupContains() && !Contains((int)MouseX, (int)MouseY)) return;
+        UIState::CaptureMouseForUI();
+        MouseLButtonPush = 0;
+        MouseLButtonPop = 0;
+        if (push && PopupContains()) ClickPopup();
+        return;
+    }
+    int target = -1;
+    for (int i = WinCount - 1; i >= 0 && target < 0; --i) if (WindowContains(s_Win[s_Order[i]])) target = s_Order[i];
+    if (target < 0 && !dragging) {
+        // Un click afuera suelta el campo; el clic derecho sobre la foto se
+        // atiende abajo.
+        if (push && s_Focus != Field::None) s_Focus = Field::None;
         return;
     }
     UIState::CaptureMouseForUI();
     MouseLButtonPush = 0;
     MouseLButtonPop = 0;
-    if (!push) return;
+    // El clic derecho sobre la foto vuelve al ángulo y al zoom elegidos.
+    if (MouseRButtonPush && target == WinWrite && Inside(s_WritePhoto.x, s_WritePhoto.y, PhotoWidth, PhotoHeight)) {
+        s_WritePhoto.help = false;
+        s_WritePhoto.angle = s_WritePhoto.setAngle;
+        s_WritePhoto.zoom = s_WritePhoto.setZoom;
+        MouseRButtonPush = 0;
+    }
+    if (!push || target < 0) return;
 
-    if (Inside(x + Width - CloseSize - 4, y + 2, CloseSize, CloseSize)) { Close(); PlayBuffer(25, 0, 0); return; }
-    if (Inside(x, y, Width, TitleHeight)) {
-        s_Moving = true;
-        s_MoveDX = (int)MouseX - x;
-        s_MoveDY = (int)MouseY - y;
+    Raise(target);
+    Window& win = s_Win[target];
+    if (CloseClicked(win)) { CloseWindow(target); return; }
+    if (win.minW > 0 && Inside(win.x + win.w - 10, win.y + win.h - 10, 10, 10)) {
+        s_Drag = target;
+        s_Resizing = true;
+        s_DragDX = win.x + win.w - (int)MouseX;
+        s_DragDY = win.y + win.h - (int)MouseY;
         return;
     }
-    if (s_View == View::Friends || s_View == View::Mail) {
-        const int tw = InnerWidth / 2;
-        for (int tab = 0; tab < 2; ++tab) {
-            if (!Inside(x + Margin + tab * tw, y + TabsY, tw, TabHeight)) continue;
-            const View view = tab == 0 ? View::Friends : View::Mail;
-            if (view != s_View) { Show(view); PlayBuffer(25, 0, 0); }
-            return;
-        }
-        if (s_View == View::Friends) { s_Focus = Field::None; ClickFriends(x, y); }
-        else { s_Focus = Field::None; ClickMail(x, y); }
+    if (Inside(win.x, win.y, win.w, TitleBar)) {
+        s_Drag = target;
+        s_Resizing = false;
+        s_DragDX = (int)MouseX - win.x;
+        s_DragDY = (int)MouseY - win.y;
         return;
     }
-    if (s_View == View::Compose) ClickCompose(x, y);
-    else ClickRead(x, y);
+    switch (target) {
+    case WinMain: if (s_Focus != Field::Popup) s_Focus = Field::None; ClickMain(win); break;
+    case WinWrite: ClickWrite(win); break;
+    default: ClickRead(win); break;
+    }
 }
 
 void Render()
 {
-    if (!IsOpen()) return;
+    if (!Hero) return;
+    s_WritePhoto.shown = s_ReadPhoto.shown = false;
+    bool any = !s_Popups.empty();
+    for (const Window& win : s_Win) any = any || win.open;
+    if (!any) return;
     LoadTextures();
-    Clamp();
-    const int x = s_X, y = s_Y;
     const DWORD color = m_dwTextColor, back = m_dwBackColor;
-    HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));
-    Frame(x, y);
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFFFFFFFFu;
-    LeftText(x + 8, y + 3, gClientText.Get(s_View == View::Friends ? ClientTextId::FriendTitle : ClientTextId::FriendTabMail));
-    m_dwTextColor = Inside(x + Width - CloseSize - 4, y + 2, CloseSize, CloseSize) ? 0xFF00FFFFu : 0xFFC0C0C0u;
-    Centered(x + Width - CloseSize - 4, y + 3, "X", CloseSize);
-    gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
-    switch (s_View) {
-    case View::Friends: Tabs(x, y); RenderFriends(x, y); break;
-    case View::Mail: Tabs(x, y); RenderMail(x, y); break;
-    case View::Compose: RenderCompose(x, y); break;
-    case View::Read: RenderRead(x, y); break;
+    HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
+    const int top = s_Popups.empty() ? TopWindow() : -1;
+    for (int i = 0; i < WinCount; ++i) {
+        const int id = s_Order[i];
+        Window& win = s_Win[id];
+        if (!win.open) continue;
+        Clamp(win);
+        char title[160];
+        DrawWindow(win, WindowTitle(id, title, sizeof(title)), id == top);
+        switch (id) {
+        case WinMain: RenderMain(win); break;
+        case WinWrite: RenderWrite(win); break;
+        default: RenderRead(win); break;
+        }
     }
+    RenderPopup();
     gFont.SelectFont(gFont.GetTextDC(), font);
     m_dwTextColor = color;
     m_dwBackColor = back;
     Gfx::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
-// ── Paquetes ──────────────────────────────────────────────────────────────
+void Render3D()
+{
+    if (!Hero) return;
+    if (s_Win[WinWrite].open) RenderPhoto3D(s_WritePhoto);
+    if (s_Win[WinRead].open) RenderPhoto3D(s_ReadPhoto);
+}
+
+bool RenderBar()
+{
+    LoadTextures();
+    if (s_Tex[TexBar] < 0) return false;
+    Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    GL_DrawTexture(s_Tex[TexBar], 384.0f, 432.0f, 256.0f, 48.0f, 0.0f, 0.0f, 1.0f, 0.75f, 1, 1);
+    if (gWindow.IsTouchHud() || !Hero) return true;
+    // CUIFriendMenu (582, 435, 52x18): apretado mientras la ventana está abierta.
+    if (s_Win[WinMain].open)
+        Bitmap(s_Tex[TexPush], 582.0f, 435.0f, 52.0f, 18.0f, 0.0f, 0.0f, 52.0f / 64.0f, 18.0f / 32.0f);
+    // El sobre que parpadea con cartas sin leer y la ventana cerrada.
+    if (!s_Win[WinMain].open && UnreadCount() > 0 && ((GetTickCount() - s_BlinkStart) / 480) % 2 == 0)
+        Bitmap(s_Tex[TexLetter], 615.0f, 440.0f, 15.0f, 9.0f, 0.0f, 0.0f, 15.0f / 16.0f, 9.0f / 16.0f);
+    if (Inside(582, 435, 52, 18)) RenderTipText(608, 420, const_cast<char*>(gClientText.Get(ClientTextId::FriendButtonTip)));
+    return true;
+}
+
+bool BarButtonClick(int mouseX, int mouseY)
+{
+    if (mouseX < 582 || mouseX >= 634 || mouseY < 435 || mouseY >= 453) return false;
+    MouseLButtonPush = 0;
+    Toggle();
+    return true;
+}
+
+// ── Paquetes ────────────────────────────────────────────────────────────────
 
 void OnListBegin()
 {
     // Después del C0 el DataServer reenvía los pedidos (C2) y las cartas (C6).
     s_Friends.clear();
-    s_Requests.clear();
     s_Mail.clear();
-    s_Selected = -1;
-    if (s_View == View::Read) Show(View::Mail);
+    s_FriendSel = s_MailSel = -1;
+    CloseRead();
 }
 
 void OnListEntry(const char* name, BYTE server)
@@ -815,7 +1629,6 @@ void OnResult(BYTE result, const char* name, BYTE server)
     const std::string who = Name(name, NameSize);
     switch (result) {
     case Added:
-        RemoveRequest(who);
         if (FindFriend(who) < 0) s_Friends.push_back(Friend{ who, server });
         Notice(ClientTextId::FriendResultAdded, who);
         break;
@@ -833,9 +1646,13 @@ void OnIncoming(const char* name)
 {
     const std::string who = Name(name, NameSize);
     if (who.empty()) return;
-    RemoveRequest(who);
-    s_Requests.push_back(who);
+    for (const Popup& popup : s_Popups)
+        if (popup.kind == PopupKind::Request && TextEngine::CompareIgnoreCase(popup.name, who) == 0) return;
+    char text[160];
+    Platform::TextFormatSecure(text, gClientText.Get(ClientTextId::FriendRequestPrompt), who.c_str());
+    PushPopup(PopupKind::Request, text, who);
     Notice(ClientTextId::FriendIncoming, who);
+    PlayBuffer(SoundRequest, 0, 0);
 }
 
 void OnDelete(BYTE result, const char* name)
@@ -845,7 +1662,7 @@ void OnDelete(BYTE result, const char* name)
     const int index = FindFriend(who);
     if (index < 0) return;
     s_Friends.erase(s_Friends.begin() + index);
-    s_Selected = -1;
+    s_FriendSel = -1;
     Notice(ClientTextId::FriendRemoved, who);
 }
 
@@ -856,7 +1673,9 @@ void OnState(const char* name, BYTE server)
     if (index < 0) return;
     const bool was = s_Friends[index].server != ServerOffline, now = server != ServerOffline;
     s_Friends[index].server = server;
-    if (was != now) Notice(now ? ClientTextId::FriendOnline : ClientTextId::FriendWentOffline, who);
+    if (was == now) return;
+    Notice(now ? ClientTextId::FriendOnline : ClientTextId::FriendWentOffline, who);
+    if (now) PlayBuffer(SoundFriendOnline, 0, 0);
 }
 
 void OnMailResult(BYTE result, DWORD window)
@@ -866,13 +1685,14 @@ void OnMailResult(BYTE result, DWORD window)
     switch (result) {
     case MailSentR:
         Notice(ClientTextId::MailSent);
-        if (s_View == View::Compose) Show(View::Mail);
         s_Body.clear();
+        s_Title.clear();
+        CloseWrite();
         break;
-    case MailNotFoundR: Notice(ClientTextId::MailNotFound); break;
-    case MailNoMoneyR: Notice(ClientTextId::MailNoMoney); break;
-    case MailSelfR: Notice(ClientTextId::MailSelf); break;
-    default: Notice(ClientTextId::MailFailed); break;
+    case MailNotFoundR: PushMessage(ClientTextId::MailNotFound); break;
+    case MailNoMoneyR: PushMessage(ClientTextId::MailNoMoney); break;
+    case MailSelfR: PushMessage(ClientTextId::MailSelf); break;
+    default: PushMessage(ClientTextId::MailFailed); break;
     }
 }
 
@@ -892,17 +1712,20 @@ void OnMailEntry(DWORD id, const char* name, const char* date, const char* subje
     letter->state = state;
     if (state == 2) {
         Notice(ClientTextId::MailNew, letter->from);
-        PlayBuffer(25, 0, 0);
+        PlayBuffer(SoundNewMail, 0, 0);
+        s_BlinkStart = GetTickCount();
     }
 }
 
-void OnMailText(DWORD id, const char* body, int size)
+void OnMailText(DWORD id, const BYTE* photo, const char* body, int size)
 {
     Letter* letter = FindLetter(id);
     if (!letter) return;
     letter->body = TextEngine::Sanitize(std::string_view(body, (size_t)size));
     letter->hasBody = true;
     letter->state = 1;
+    if (photo) memcpy(letter->photo, photo, PhotoSize);
+    if (s_ReadId == id) LoadReadPhoto(*letter);
 }
 
 void OnMailDelete(BYTE result, DWORD id)
@@ -911,8 +1734,8 @@ void OnMailDelete(BYTE result, DWORD id)
     const auto it = std::find_if(s_Mail.begin(), s_Mail.end(), [&](const Letter& l) { return l.id == id; });
     if (it == s_Mail.end()) return;
     s_Mail.erase(it);
-    s_Selected = -1;
-    if (s_View == View::Read && s_ReadId == id) Show(View::Mail);
+    s_MailSel = -1;
+    if (s_ReadId == id) CloseRead();
     Notice(ClientTextId::MailDeleted);
 }
 

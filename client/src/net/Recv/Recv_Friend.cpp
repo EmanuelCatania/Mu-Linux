@@ -85,15 +85,18 @@ void NetRecv_C6(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                               Msg[at + 4 + NameSize + 20 + 64]);
 }
 
-// 0xC7 — texto de una carta: [id:4][size:2][body].
+// 0xC7 — texto de una carta: [id:4][photo:13][size:2][body].  La foto es el
+// CharSet del que la escribió, el ángulo y el zoom, y la pose (FRIEND_MAIL_PHOTO).
 void NetRecv_C7(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
     (void)hdr; (void)sub; (void)bEncrypted;
+    constexpr int PhotoSize = 13;
     const int at = Body(Msg);
-    if (Size < at + 6) return;
-    int size = ReadWord(Msg + at + 4);
-    if (size > Size - (at + 6)) size = Size - (at + 6);
-    FriendWindow::OnMailText(ReadDword(Msg + at), (const char*)Msg + at + 6, size);
+    const int text = at + 4 + PhotoSize + 2;
+    if (Size < text) return;
+    int size = ReadWord(Msg + at + 4 + PhotoSize);
+    if (size > Size - text) size = Size - text;
+    FriendWindow::OnMailText(ReadDword(Msg + at), Msg + at + 4, (const char*)Msg + text, size);
 }
 
 // 0xC8 — carta borrada: [result][id:4].

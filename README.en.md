@@ -34,9 +34,11 @@ still available with `MU_VERSION_097`.
   Crossbow and the four-arrow Triple Shot with the large crossbows.
 - **White Wizard event:** an invasion every 4 hours in Lorencia, Devias or
   Noria with destructive ogres; the wizard drops the Wizard's Ring.
-- **Friends and mail (F key):** friend list with online status, friend requests
-  and letters between characters (1000 zen each; deleted after 30 days,
-  `[Friend] MailDays` in `DataServer.ini`).
+- **Friends and mail (F key or the bar button):** Webzen's 0.99 windows, with
+  the friend list and online status, friend requests and letters between
+  characters showing the writer's animated photo (24 poses). Each letter costs
+  1000 zen and is deleted after 30 days (`[Friend] MailDays` in
+  `DataServer.ini`). There are no chat rooms: the Chat button opens a whisper.
 - Skill tooltip with damage for DK, elf and MG, and a level-up sound.
 - 256-entry skill table and a larger icon atlas.
 - Docker Hub images with new names: `mu-linux-server`, `-db`, `-web`,

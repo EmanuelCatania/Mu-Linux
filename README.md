@@ -34,9 +34,11 @@ sigue disponible con `MU_VERSION_097`.
   Crossbow y el Triple Shot de cuatro flechas con las ballestas grandes.
 - **Evento del White Wizard:** invasión cada 4 horas en Lorencia, Devias o
   Noria con ogros destructivos; el mago suelta el Wizard's Ring.
-- **Amigos y correo (tecla F):** lista de amigos con su estado, pedidos de
-  amistad y cartas entre personajes (1000 zen cada una; se borran a los 30
-  días, `[Friend] MailDays` en `DataServer.ini`).
+- **Amigos y correo (tecla F o el botón de la barra):** las ventanas de la
+  0.99 de Webzen, con la lista de amigos y su estado, pedidos de amistad y
+  cartas entre personajes con la foto animada del que la escribe (24 poses).
+  Cada carta cuesta 1000 zen y se borra a los 30 días (`[Friend] MailDays` en
+  `DataServer.ini`). No hay salas de chat: el botón Chat abre un susurro.
 - Tooltip de skill con el daño para DK, elfa y MG, y sonido al subir de nivel.
 - Tabla de skills de 256 y atlas de íconos más grande.
 - Imágenes de Docker Hub con nombre nuevo: `mu-linux-server`, `-db`, `-web`,

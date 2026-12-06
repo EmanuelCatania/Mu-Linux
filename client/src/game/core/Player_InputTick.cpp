@@ -264,6 +264,11 @@ void HUD_BottomBarButtons_HitTest(void)
     const int mx = (int)MouseX;       // 640-space mouse X
     const int my = (int)MouseY;       // 480-space mouse Y
 
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: el botón de amigos, arriba del de guild (CUIFriendMenu de la 5.2).
+    if (FriendWindow::BarButtonClick(mx, my)) return;
+#endif
+
     // -- Guild --
     if (mx >= 582 && mx < 634 && my >= 459 && my < 477) {
         MouseLButtonPush = 0;                    // MouseLButtonPush = 0

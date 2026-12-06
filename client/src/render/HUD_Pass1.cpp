@@ -20,6 +20,7 @@
 
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
+#include "ui/FriendWindow.h"
 #include "ui/ChaosGuide.h"
 #include "game/entity/EntityName.h"
 #include "ui/ChatTypes.h"
@@ -383,6 +384,10 @@ void RenderMainFrameWindow_(void)
     // Bottom tile #2 (mid) and #3 (right half).
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
     GL_DrawTexture(231, 256.0f, 432.0f, 128.0f, 48.0f, 0.0f, 0.0f, 1.0f, 0.75f, 1, 1);
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la barra con el botón de amigos (Menu03_new_friend de la 0.98.01).
+    if (!FriendWindow::RenderBar())
+#endif
     GL_DrawTexture(232, 384.0f, 432.0f, 256.0f, 48.0f, 0.0f, 0.0f, 1.0f, 0.75f, 1, 1);
     GL_ResetState();
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
@@ -484,6 +489,10 @@ void Render_HotbarItems3D_(void)
     ChaosGuide::Render3D();
     // DESVIACION 0.97.51: el personaje de la ventana de skins.
     SkinWindow::Render3D();
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: las fotos de las cartas.
+    FriendWindow::Render3D();
+#endif
 
     if (!HUD_IsGoldenArcherPanelRuntime()) {
         FUN_004f5ce0(0, 0, 0, 0);

@@ -5,6 +5,8 @@
 // 0.99: el personaje con la skin elegida, la lista de lo que la cuenta tiene
 // desbloqueado (game/item/Skins.h) y un campo para canjear códigos.  Cada
 // cambio se manda al server, que lo guarda y se lo muestra a los demás.
+namespace Skins { struct PreviewPiece; }
+
 namespace SkinWindow {
 
 void Toggle();
@@ -26,5 +28,12 @@ void UpdateMouse();
 // El panel (2D) y el personaje (3D, en el pase de ítems de HUD_Pass1).
 void Render();
 void Render3D();
+
+// Un personaje armado con `pieces` (Skins::kPreviewPieces piezas) dentro del
+// recuadro (x, y, w, h) en coordenadas 640x480, en el pase de ítems: la
+// vista previa de esta ventana y la foto de las cartas (FriendWindow).
+// `frame` es el cuadro de la acción; `onBack` cuelga las armas en la espalda.
+void RenderCharacter(const Skins::PreviewPiece* pieces, int x, int y, int w, int h, float rotation,
+                     float scale, unsigned char action, float frame, bool onBack);
 
 } // namespace SkinWindow

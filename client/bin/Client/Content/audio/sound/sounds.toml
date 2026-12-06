@@ -48,6 +48,10 @@
 33 = ["pEatApple.wav", 1]   # p사과먹기.wav
 34 = ["pHeartBeat.wav", 1]   # p심장소리.wav
 35 = ["pEnergy.wav", 1]   # p에너지.wav
+# 0.98: amigos y correo (ui/FriendWindow.cpp; en Interface de la 0.98.01).
+39 = ["iFLogInAlert.wav", 1]
+43 = ["iFMailAlert.wav", 1]
+45 = ["iFMSGAlert.wav", 1]
 75 = ["pMaleScream1.wav", 2]   # p남자비명1.wav
 76 = ["pMaleScream2.wav", 2]   # p남자비명2.wav
 77 = ["pMaleScream3.wav", 2]   # p남자비명3.wav

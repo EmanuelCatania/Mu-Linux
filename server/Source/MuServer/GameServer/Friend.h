@@ -36,6 +36,8 @@ struct PMSG_FRIEND_MAIL_RECV
 	DWORD window;
 	char name[CHARACTER_NAME_SIZE];
 	char subject[FRIEND_MAIL_SUBJECT_SIZE];
+	BYTE photoDir;                         // la foto que eligió (FRIEND_MAIL_PHOTO)
+	BYTE photoAction;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
 };
@@ -113,6 +115,7 @@ struct PMSG_FRIEND_MAIL_READ_SEND
 {
 	PWMSG_HEAD header; // C2:C7
 	DWORD id;
+	FRIEND_MAIL_PHOTO photo;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
 };

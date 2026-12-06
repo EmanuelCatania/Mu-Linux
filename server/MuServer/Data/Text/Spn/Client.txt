@@ -322,4 +322,84 @@
 167	"Carta nueva de %s (F)"
 //MailDeleted
 168	"Carta borrada"
+//FriendMyFriend
+169	"Mis amigos"
+//FriendTabList
+170	"Amigos"
+//FriendColName
+171	"Nombre"
+//FriendColServer
+172	"Server"
+//FriendChat
+173	"Chat"
+//FriendAddFriend
+174	"Agregar"
+//FriendDeleteFriend
+175	"Borrar"
+//FriendAddPrompt
+176	"Escribí el nombre del amigo que querés agregar"
+//FriendDeletePrompt
+177	"¿Seguro que querés borrar a este amigo?"
+//FriendRequestPrompt
+178	"%s quiere ser tu amigo. ¿Aceptás?"
+//FriendQuestion
+179	"Pregunta"
+//FriendYes
+180	"Sí"
+//FriendNo
+181	"No"
+//FriendOk
+182	"OK"
+//MailColSender
+183	"Remitente"
+//MailColDate
+184	"Fecha"
+//MailColTitle
+185	"Título"
+//MailRead
+186	"Leer"
+//MailWriteTitle
+187	"Escribir carta (cuesta %d zen)"
+//MailReadTitle
+188	"Carta: %s"
+//MailHeader
+189	"De: %s (%s)"
+//MailReceiver
+190	"Para:"
+//MailTitleField
+191	"Título:"
+//MailSendButton
+192	"Enviar"
+//MailClose
+193	"Cerrar"
+//MailPrevAction
+194	"< Pose"
+//MailNextAction
+195	"Pose >"
+//MailPrevious
+196	"Anterior"
+//MailNext
+197	"Siguiente"
+//MailNeedReceiver
+198	"Escribí a quién va la carta."
+//MailNeedTitle
+199	"Escribí el título."
+//MailNeedBody
+200	"Escribí el mensaje."
+//MailDiscardPrompt
+201	"¿Dejás de escribir esta carta?"
+//MailDeletePrompt
+202	"¿Seguro que querés borrar la carta?"
+//MailSelectPrompt
+203	"Elegí la carta que querés borrar"
+//MailReplyTitle
+204	"Re: %s"
+//PhotoHelpZoom
+205	"Rueda: acercar y alejar"
+//PhotoHelpRotate
+206	"Clic izquierdo: girar"
+//PhotoHelpReset
+207	"Clic derecho: como estaba"
+//FriendButtonTip
+208	"Amigos (F)"
 end

@@ -50,7 +50,14 @@ std::uint64_t Run(BYTE* e,BYTE* s,BYTE* h){
   if(length<=19)std::memcpy(expected+16+0x2c,text,length+1);
   else{
    unsigned cut=0;
-   for(unsigned i=0;i<length;++i){
+   // DESVIACION 0.98 de CutText: el punto de corte más cercano al medio.
+   int best=-1;const int half=int(length)/2;
+   for(unsigned i=1;i<length;++i){
+    const bool allowed=profile==1 || (profile>=2 && (i+profile)%7==0);
+    if((text[i]==' ' || allowed) && (best<0 || std::abs(int(i)-half)<std::abs(best-half)))best=int(i);
+   }
+   if(best>0)cut=unsigned(best);
+   else for(unsigned i=0;i<length;++i){
     const bool allowed=profile==1 || (profile>=2 && (i+profile)%7==0);
     if((int(i)>=int(length)/2-2 && (text[i]==' ' || allowed)) || int(i)>=int(length)/2+2){cut=i;break;}
    }

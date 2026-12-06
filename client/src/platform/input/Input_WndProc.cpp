@@ -132,6 +132,10 @@ void Input_OnEvent(const Platform::InputEvent& event)
     case Platform::InputEventType::Wheel:    // 0x20A
         // DESVIACION: el original la descartaba; ver ChatListBox_AddWheel.
         // Con la cámara 3D activa la rueda es su zoom (DLL Controller.cpp).
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: las listas y la foto de amigos y correo.
+        if (FriendWindow::Wheel(event.wheel / 120)) break;
+#endif
         if (!EmoteMenu::Wheel(event.wheel / 120) && !gCamera3D.Wheel(event.wheel))
             ChatListBox_AddWheel(event.wheel / 120);
         break;

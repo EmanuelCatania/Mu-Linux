@@ -37,7 +37,15 @@ std::uint64_t Run(BYTE* input,BYTE* output1,BYTE* output2) {
         BYTE before[320],first[320],second[320];
         std::memcpy(before,input,320); std::memcpy(first,output1,320); std::memcpy(second,output2,320);
         unsigned split=0;
+        // DESVIACION 0.98 de CutText: el punto de corte más cercano al medio.
+        int best=-1;
         for(unsigned offset=0;offset<size;offset+=step) {
+            const bool allowed=profile%4==1 || (profile%4>=2 && (offset+profile)%7==0);
+            const int position=static_cast<int>(offset),half=static_cast<int>(size)/2;
+            if(offset>0 && (source[offset]==' ' || allowed) && (best<0 || std::abs(position-half)<std::abs(best-half))) best=position;
+        }
+        if(best>0) split=static_cast<unsigned>(best);
+        else for(unsigned offset=0;offset<size;offset+=step) {
             const bool allowed=profile%4==1 || (profile%4>=2 && (offset+profile)%7==0);
             const int position=static_cast<int>(offset),half=static_cast<int>(size)/2;
             if((position>=half-2 && (source[offset]==' ' || allowed)) || position>=half+2) { split=offset; break; }

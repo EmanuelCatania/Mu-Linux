@@ -45,6 +45,7 @@ void CFriend::Init(const char* iniPath)
 		"`Sender` varchar(40) NOT NULL,"
 		"`Subject` varchar(64) NOT NULL,"
 		"`Body` varbinary(1000) NOT NULL,"
+		"`Photo` varbinary(13) NULL,"
 		"`SentAt` datetime NOT NULL,"
 		"`IsRead` tinyint unsigned NOT NULL DEFAULT 0,"
 		"PRIMARY KEY (`Id`),"
@@ -52,6 +53,23 @@ void CFriend::Init(const char* iniPath)
 		") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
 	gQueryManager.Close();
+
+	// Las tablas de antes de la foto de la carta (FRIEND_MAIL_PHOTO).
+	bool hasPhoto = false;
+
+	if (gQueryManager.ExecResultQuery("SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'FriendMail' AND COLUMN_NAME = 'Photo'"))
+	{
+		hasPhoto = gQueryManager.Fetch();
+	}
+
+	gQueryManager.Close();
+
+	if (hasPhoto == false)
+	{
+		gQueryManager.ExecUpdateQuery("ALTER TABLE FriendMail ADD COLUMN `Photo` varbinary(13) NULL AFTER `Body`");
+
+		gQueryManager.Close();
+	}
 
 	this->PurgeMail();
 }
@@ -574,11 +592,13 @@ void CFriend::GDMailSendRecv(SDHP_FRIEND_MAIL_SEND* lpMsg, int index, int size)
 	}
 	else
 	{
-		gQueryManager.PrepareQuery("INSERT INTO FriendMail (Recipient, Sender, Subject, Body, SentAt, IsRead) VALUES ('%s', '%s', ?, ?, NOW(), 0)", target, name);
+		gQueryManager.PrepareQuery("INSERT INTO FriendMail (Recipient, Sender, Subject, Body, Photo, SentAt, IsRead) VALUES ('%s', '%s', ?, ?, ?, NOW(), 0)", target, name);
 
 		gQueryManager.SetAsString(1, subject, (int)strlen(subject));
 
 		gQueryManager.SetAsBinary(2, (unsigned char*)lpMsg->body, lpMsg->size);
+
+		gQueryManager.SetAsBinary(3, (unsigned char*)&lpMsg->photo, sizeof(lpMsg->photo));
 
 		if (gQueryManager.ExecPreparedUpdateQuery())
 		{
@@ -637,13 +657,20 @@ void CFriend::GDMailReadRecv(SDHP_FRIEND_MAIL_ID_SEND* lpMsg, int index)
 
 	bool found = false;
 
-	if (gQueryManager.ExecResultQuery("SELECT Body, LENGTH(Body) AS Size FROM FriendMail WHERE Id = %u AND Recipient = '%s'", lpMsg->id, name) && gQueryManager.Fetch())
+	if (gQueryManager.ExecResultQuery("SELECT Body, LENGTH(Body) AS Size, Photo, COALESCE(LENGTH(Photo), 0) AS PhotoSize FROM FriendMail WHERE Id = %u AND Recipient = '%s'", lpMsg->id, name) && gQueryManager.Fetch())
 	{
 		int length = gQueryManager.GetAsInteger("Size");
 
 		pMsg.size = (WORD)((length > 0 && length <= FRIEND_MAIL_BODY_SIZE) ? length : 0);
 
 		gQueryManager.GetAsBinary("Body", (unsigned char*)pMsg.body, pMsg.size);
+
+		// Las cartas de antes de la foto quedan sin ella (charSet en cero: el
+		// cliente no la dibuja).
+		if (gQueryManager.GetAsInteger("PhotoSize") == (int)sizeof(pMsg.photo))
+		{
+			gQueryManager.GetAsBinary("Photo", (unsigned char*)&pMsg.photo, sizeof(pMsg.photo));
+		}
 
 		found = true;
 	}

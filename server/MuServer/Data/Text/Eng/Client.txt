@@ -322,4 +322,84 @@
 167	"New letter from %s (F)"
 //MailDeleted
 168	"Letter deleted"
+//FriendMyFriend
+169	"My Friend"
+//FriendTabList
+170	"Friends List"
+//FriendColName
+171	"Friend's Name"
+//FriendColServer
+172	"Server"
+//FriendChat
+173	"Chat"
+//FriendAddFriend
+174	"Add Friend"
+//FriendDeleteFriend
+175	"Delete Friend"
+//FriendAddPrompt
+176	"Enter the name of the friend you'd like to add"
+//FriendDeletePrompt
+177	"Do you really wish to delete this friend?"
+//FriendRequestPrompt
+178	"%s wants to be your friend. Accept?"
+//FriendQuestion
+179	"Question"
+//FriendYes
+180	"Yes"
+//FriendNo
+181	"No"
+//FriendOk
+182	"OK"
+//MailColSender
+183	"Sender"
+//MailColDate
+184	"Date"
+//MailColTitle
+185	"Title"
+//MailRead
+186	"Read"
+//MailWriteTitle
+187	"Write letter (Cost: %d zen)"
+//MailReadTitle
+188	"Read letter: %s"
+//MailHeader
+189	"Sender: %s (%s)"
+//MailReceiver
+190	"Receiver:"
+//MailTitleField
+191	"Title:"
+//MailSendButton
+192	"Send"
+//MailClose
+193	"Close"
+//MailPrevAction
+194	"Prev. Action"
+//MailNextAction
+195	"Next Action"
+//MailPrevious
+196	"Previous"
+//MailNext
+197	"Next"
+//MailNeedReceiver
+198	"Enter the name of the receiver."
+//MailNeedTitle
+199	"Enter the title."
+//MailNeedBody
+200	"Enter your message."
+//MailDiscardPrompt
+201	"Do you wish to quit writing this letter?"
+//MailDeletePrompt
+202	"Are you sure you want to delete the letter?"
+//MailSelectPrompt
+203	"Select the letter you'd like to delete"
+//MailReplyTitle
+204	"Re: %s"
+//PhotoHelpZoom
+205	"Wheel: Zoom In/Out"
+//PhotoHelpRotate
+206	"Left Click: Rotation"
+//PhotoHelpReset
+207	"Right Click: Default"
+//FriendButtonTip
+208	"Friend (F)"
 end

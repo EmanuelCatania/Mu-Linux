@@ -450,12 +450,12 @@ void Frame(int x, int y)
 
 // Arma un OBJECT de prueba y dibuja una pieza con los huesos que dejó
 // BMD_Animation en el scratch global (como RenderObjectScreen).
-void DrawPiece(int model, const float position[3], int level, int glow, int option = 0)
+void DrawPiece(int model, const float position[3], int level, int glow, int option, float scale)
 {
     char object[0x200] = {};
     *(short*)(object + 2) = (short)model;
     ItemObjectAttributeForRender(AsObject(object));
-    *(float*)(object + 0x0C) = PreviewScale;
+    *(float*)(object + 0x0C) = scale;
     *(float*)(object + 0x10) = position[0];
     *(float*)(object + 0x14) = position[1];
     *(float*)(object + 0x18) = position[2];
@@ -497,13 +497,16 @@ void BackPose(int type, int hand, float out[12])
     out[11] = offset[2];
 }
 
-void Pose(int model, float* angle, float bodyHeight, BYTE action = 0)
+void Pose(int model, float* angle, float bodyHeight, BYTE action = 0, float frame = 0.0f)
 {
     BMD* bmd = (BMD*)(Models + model * BMD_STRIDE);
     bmd->CurrentAction = action < bmd->NumActions ? action : 0;
     bmd->BodyHeight = bodyHeight;
     float head[3] = { 0.0f, 0.0f, 0.0f };
-    BMD_Animation(bmd, reinterpret_cast<float*>(&DAT_06970a9c), 0.0f, 0, 0,
+    // El cuadro anterior es el mismo de la misma acción: sin mezcla.
+    unsigned int prior = 0;
+    memcpy(&prior, &frame, sizeof(prior));
+    BMD_Animation(bmd, reinterpret_cast<float*>(&DAT_06970a9c), frame, prior, bmd->CurrentAction,
                   (unsigned int*)angle, head, '\0', '\0');
 }
 
@@ -693,15 +696,33 @@ void Render3D()
     Skins::PreviewPiece pieces[Skins::kPreviewPieces];
     if (!Skins::HeroPreview(s_Look, pieces)) return;
 
+    // Vuelta lenta si no se lo está girando con el mouse.
+    if (!s_Dragging) s_Rotation += 0.6f;
+    if (s_Rotation >= 360.0f) s_Rotation -= 360.0f;
+
+    // La pose del héroe parado (SetPlayerStop la elige según la clase y el arma:
+    // las acciones 1..12); la acción 0 es la pose de armado, con los brazos
+    // abiertos.  Mientras camina o ataca se queda la última.
+    static BYTE s_PoseAction = 1;
+    const BYTE heroAction = AsCharacter(Hero)->Object.CurrentAction;
+    if (heroAction >= 1 && heroAction <= 12) s_PoseAction = heroAction;
+
+    RenderCharacter(pieces, s_X + PreviewX, s_Y + PreviewY, PreviewWidth, PreviewHeight, s_Rotation, PreviewScale,
+                    s_PoseAction, 0.0f, AsCharacter(Hero)->SafeZone != 0);
+}
+
+void RenderCharacter(const Skins::PreviewPiece* pieces, int boxX, int boxY, int boxW, int boxH, float rotation,
+                     float scale, unsigned char action, float frame, bool onBack)
+{
     // Se dibuja en un viewport del tamaño del recuadro: así lo que sobresale
     // (las alas abiertas) queda recortado.  El FOV se achica en la misma
     // proporción que el alto para que el personaje salga del mismo tamaño que
     // con el viewport entero del pase de ítems (1 grado de alto de pantalla).
     const int screenH = (int)gWindow.GetHeight();
-    const int left = gWindow.PixelFromUiX(s_X + PreviewX + 1);
-    const int right = gWindow.PixelFromUiX(s_X + PreviewX + PreviewWidth - 1);
-    const int top = screenH * (s_Y + PreviewY + 1) / 480;
-    const int bottom = screenH * (s_Y + PreviewY + PreviewHeight - 1) / 480;
+    const int left = gWindow.PixelFromUiX(boxX + 1);
+    const int right = gWindow.PixelFromUiX(boxX + boxW - 1);
+    const int top = screenH * (boxY + 1) / 480;
+    const int bottom = screenH * (boxY + boxH - 1) / 480;
     if (right <= left || bottom <= top) return;
     const float fovFull = 1.0f;
     const float fovBox = (float)(2.0 * atan(tan(0.5 * 0.017453292519943295) * (double)(bottom - top) / (double)screenH)
@@ -721,23 +742,14 @@ void Render3D()
     } restore{ fovFull, setView };
 
     float target[3];
-    Camera_BuildMouseRay(s_X + PreviewX + PreviewWidth / 2, s_Y + PreviewY + PreviewHeight / 2, target);
+    Camera_BuildMouseRay(boxX + boxW / 2, boxY + boxH / 2, target);
     float camera[3] = { _CameraRayOriginX, _CameraRayOriginY, _CameraRayOriginZ };
     float direction[3] = { target[0] - camera[0], target[1] - camera[1], target[2] - camera[2] };
     float position[3];
     VectorMA(camera, 0.1f, direction, position);
 
-    // Vuelta lenta si no se lo está girando con el mouse.
-    if (!s_Dragging) s_Rotation += 0.6f;
-    if (s_Rotation >= 360.0f) s_Rotation -= 360.0f;
-    float angle[3] = { 270.0f, s_Rotation, 0.0f };
-
-    // La pose del héroe parado (SetPlayerStop la elige según la clase y el arma:
-    // las acciones 1..12); la acción 0 es la pose de armado, con los brazos
-    // abiertos.  Mientras camina o ataca se queda la última.
-    static BYTE s_PoseAction = 1;
-    const BYTE heroAction = AsCharacter(Hero)->Object.CurrentAction;
-    if (heroAction >= 1 && heroAction <= 12) s_PoseAction = heroAction;
+    float angle[3] = { 270.0f, rotation, 0.0f };
+    const float bodyHeight = PreviewBodyHeight;
 
     // El cuerpo: el esqueleto del jugador (390) y cada pieza encima.
     BMD* player = (BMD*)(Models + 390 * BMD_STRIDE);
@@ -749,18 +761,18 @@ void Render3D()
     float backBone[12] = {};
     for (int n = 0; n < Skins::kPreviewPieces; n++) {
         if (n == Skins::kPreviewWing || n >= Skins::kPreviewWeapon || pieces[n].model < 0) continue;
-        Pose(390, angle, PreviewBodyHeight, s_PoseAction);
+        Pose(390, angle, bodyHeight, action, frame);
         if (!wingPlaced) {
             wingPlaced = true;
             // Dónde van las alas: el hueso de la espalda (sin escala ni
             // traslación en BMD_Animation; se escala acá).
             const float* bone = reinterpret_cast<const float*>(&DAT_06970a9c) + WingBone * 12;
-            for (int k = 0; k < 3; k++) wingAt[k] = position[k] + bone[k * 4 + 3] * PreviewScale;
+            for (int k = 0; k < 3; k++) wingAt[k] = position[k] + bone[k * 4 + 3] * scale;
         }
-        DrawPiece(pieces[n].model, position, pieces[n].level, pieces[n].glow, pieces[n].option);
+        DrawPiece(pieces[n].model, position, pieces[n].level, pieces[n].glow, pieces[n].option, scale);
     }
     // Los huesos de las manos, para colgar las armas.
-    Pose(390, angle, PreviewBodyHeight, s_PoseAction);
+    Pose(390, angle, bodyHeight, action, frame);
     for (int hand = 0; hand < 2; hand++)
         memcpy(handBone[hand], reinterpret_cast<const float*>(&DAT_06970a9c) + WeaponBone[hand] * 12, sizeof(handBone[hand]));
     memcpy(backBone, reinterpret_cast<const float*>(&DAT_06970a9c) + WingBone * 12, sizeof(backBone));
@@ -774,7 +786,7 @@ void Render3D()
         const BYTE wingAction = bmd->CurrentAction;
         const float wingHeight = bmd->BodyHeight;
         Pose(wing.model, angle, 0.0f);
-        DrawPiece(wing.model, wingAt, wing.level, wing.glow);
+        DrawPiece(wing.model, wingAt, wing.level, wing.glow, 0, scale);
         bmd->CurrentAction = wingAction;
         bmd->BodyHeight = wingHeight;
     }
@@ -783,7 +795,6 @@ void Render3D()
     // colgadas en la espalda, y si no en la mano, donde el hueso de la mano es
     // el padre del hueso raíz del arma (BMD__RotationPosition + BMD_Animation
     // con Parent).  Todo en el espacio del esqueleto que se acaba de dibujar.
-    const bool onBack = AsCharacter(Hero)->SafeZone != 0;
     for (int hand = 0; hand < 2; hand++) {
         const Skins::PreviewPiece& weapon = pieces[Skins::kPreviewWeapon + hand];
         if (weapon.model < 0) continue;
@@ -804,7 +815,7 @@ void Render3D()
         float head[3] = { 0.0f, 0.0f, 0.0f };
         BMD_Animation(bmd, reinterpret_cast<float*>(&DAT_06970a9c), 0.0f, 0, 0,
                       (unsigned int*)angle, head, '\x01', '\0');
-        DrawPiece(weapon.model, position, weapon.level, weapon.glow, weapon.option);
+        DrawPiece(weapon.model, position, weapon.level, weapon.glow, weapon.option, scale);
         bmd->CurrentAction = weaponAction;
         bmd->BodyHeight = weaponHeight;
     }

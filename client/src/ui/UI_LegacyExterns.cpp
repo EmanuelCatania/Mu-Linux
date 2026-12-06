@@ -416,7 +416,22 @@ void __cdecl CutText(void *param_1_v, char* param_2, void *param_3_v, int param_
     unsigned int uVar4 = 0, uVar3 = 0;
     const std::vector<unsigned char> breaks =
         TextEngine::LineBreaks(std::string_view(param_1, param_4 > 0 ? (std::size_t)param_4 : 0));
-    if (param_4 > 0) {
+    // DESVIACION (0.98): se corta en el punto de corte MAS CERCANO al medio,
+    // no solo en los que caen a +-2 caracteres.  El original, sin espacio en
+    // esa ventana, partia la palabra ("'Destruct" / "ive Ogre Soldier'"); con
+    // los avisos largos de las invasiones pasaba siempre.  Sin ningun punto
+    // de corte en todo el texto se vuelve al corte forzado de abajo.
+    int best = -1;
+    for (int i = 0; i < param_4; ) {
+        if (i > 0 && (param_1[i] == ' ' || breaks[i])) {
+            if (best < 0 || abs(i - param_4 / 2) < abs(best - param_4 / 2)) best = i;
+        }
+        const int step = (unsigned char)mbclen((byte*)(param_1 + i));
+        i += (step > 0) ? step : 1;
+    }
+    if (best > 0) {
+        uVar3 = (unsigned int)best;
+    } else if (param_4 > 0) {
         do {
             uVar3 = uVar4;
             if ((param_4/2 - 2 <= (int)uVar4 && (param_1[uVar4] == ' ' || breaks[uVar4])) ||
