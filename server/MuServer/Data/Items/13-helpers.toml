@@ -53,6 +53,12 @@ value = [
 	{ level = 6, buy = 60000 },
 ]
 
+# Wizard's Ring (0.98): premio del White Wizard (5.2 ItemValue: 3000).
+[020]
+value = [
+	{ level = 0, buy = 3000 },
+]
+
 # Cloak of Invisibility
 [018]
 value = [

@@ -155,6 +155,8 @@
 # (5.2 MODEL_EVENT + 12 y + 13): Ring of Glory (14,23 +1) y Dark Stone (14,24 +1).
 959 = ["Data/Item/", "QuestItem3rd", 0]
 960 = ["Data/Item/", "QuestItem3rd", 1]
+# 0.98 (Webzen 0.97.17): Wizard's Ring (13,20), el premio del White Wizard.
+836 = ["Data/Item/", "MagicRing", 0]
 871 = ["Data/Item/", "Quest", 0]
 872 = ["Data/Item/", "Quest", 1]
 873 = ["Data/Item/", "Quest", 2]
@@ -209,6 +211,7 @@
 958 = "Item/"
 959 = "Item/"
 960 = "Item/"
+836 = "Item/"
 787 = "Item/"
 788 = "Item/"
 789 = "Item/"

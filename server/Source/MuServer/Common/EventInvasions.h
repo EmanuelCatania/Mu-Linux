@@ -70,6 +70,7 @@ struct InvasionDef
 	int WarningTime = 0;  // minutos
 	int WarningMessage = -1;
 	int InvasionEffect = 0;
+	int Version = 0;      // MU_VERSION mínima ("version" del .toml); 0 = todas
 	std::vector<InvasionSchedule> Schedule;
 	std::vector<InvasionGroup> Groups; // la posición es el número de grupo
 	std::string Source;

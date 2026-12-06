@@ -108,6 +108,11 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         case 826:
             ItemLevelFx = 8;
             break;
+#if MU_VERSION >= MU_VERSION_098
+        case 836:   // 0.98: Wizard's Ring (5.2 MODEL_EVENT+15: Level = 8)
+            ItemLevelFx = 8;
+            break;
+#endif
         default:
             break;
         }

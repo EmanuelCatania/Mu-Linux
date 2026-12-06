@@ -1,4 +1,5 @@
 #include "EventInvasions.h"
+#include "MuVersion.h"
 #include "Utf8Path.h"
 
 #include <cctype>
@@ -141,6 +142,30 @@ static bool ParseTime(const std::string& text, InvasionSchedule& s)
 	}
 
 	return true;
+}
+
+// "version" de una invasión: la versión de MU desde la que existe.
+static const struct
+{
+	const char* Text;
+	int Value;
+} kInvasionVersions[] = {
+	{ "0.97", MU_VERSION_097 },
+	{ "0.98", MU_VERSION_098 },
+	{ "0.99", MU_VERSION_099 },
+};
+
+static std::string VersionText(int value)
+{
+	for (const auto& v : kInvasionVersions)
+	{
+		if (v.Value == value)
+		{
+			return v.Text;
+		}
+	}
+
+	return std::to_string(value);
 }
 
 static std::string FormatTime(const InvasionSchedule& s)
@@ -297,7 +322,7 @@ static bool ReadInvasion(const toml::table& table, InvasionDef& def, const std::
 
 	def.Source = file + ":" + std::to_string(table.source().begin.line);
 
-	if (!CheckKeys(table, { "index", "name", "schedule", "duration", "warning", "effect", "boss", "messages", "groups" }, where, error))
+	if (!CheckKeys(table, { "index", "name", "version", "schedule", "duration", "warning", "effect", "boss", "messages", "groups" }, where, error))
 	{
 		return false;
 	}
@@ -330,6 +355,26 @@ static bool ReadInvasion(const toml::table& table, InvasionDef& def, const std::
 		def.Defined = true;
 
 		def.Name = *text;
+	}
+
+	if (const toml::node* node = table.get("version"))
+	{
+		std::optional<std::string> text = node->value<std::string>();
+
+		for (const auto& v : kInvasionVersions)
+		{
+			if (text && *text == v.Text)
+			{
+				def.Version = v.Value;
+			}
+		}
+
+		if (def.Version == 0)
+		{
+			error = Where(file, *node) + "'version' es \"0.97\", \"0.98\" o \"0.99\"";
+
+			return false;
+		}
 	}
 
 	if (!ReadInt(table, "duration", 0, 1440, def.InvasionTime, where, error)
@@ -477,6 +522,13 @@ bool EventInvasions_Load(const std::string& path, std::vector<InvasionDef>& out,
 		if (!ReadInvasion(*table, def, path, error))
 		{
 			return false;
+		}
+
+		// Una invasión de una versión posterior a la compilada no existe acá
+		// (sus monstruos tampoco).
+		if (def.Version > MU_VERSION)
+		{
+			continue;
 		}
 
 		if (byIndex.count(def.Index) != 0)
@@ -834,6 +886,11 @@ bool EventInvasions_WriteToml(const std::string& path, const std::vector<Invasio
 			file << "name = " << Quote(def.Name) << "\n";
 		}
 
+		if (def.Version != 0)
+		{
+			file << "version = " << Quote(VersionText(def.Version)) << "\n";
+		}
+
 		if (!def.Schedule.empty())
 		{
 			file << "schedule = [";
@@ -972,7 +1029,7 @@ bool EventInvasions_Equal(const std::vector<InvasionDef>& a, const std::vector<I
 			return p == q;
 		};
 
-		if (!field("index", x.Index, y.Index) || !field("definida", x.Defined, y.Defined)
+		if (!field("index", x.Index, y.Index) || !field("definida", x.Defined, y.Defined) || !field("version", x.Version, y.Version)
 			|| !field("respawn_message", x.RespawnMessage, y.RespawnMessage) || !field("despawn_message", x.DespawnMessage, y.DespawnMessage)
 			|| !field("boss", x.BossIndex, y.BossIndex) || !field("boss_message", x.BossMessage, y.BossMessage)
 			|| !field("duration", x.InvasionTime, y.InvasionTime) || !field("warning", x.WarningTime, y.WarningTime)

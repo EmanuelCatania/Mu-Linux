@@ -26,6 +26,7 @@
 "952-954" = [270.0, 0.0, 0.0]   # 952 .. 954
 "953" = [270.0, 90.0, 0.0]   # 953
 "958" = [-90.0, -20.0, -20.0]   # 958
+"836" = [270.0, 0.0, 0.0]   # 836 — Wizard's Ring (0.98, 5.2 MODEL_EVENT+15)
 
 # [altura del cuerpo, escala]. La altura es BodyHeight del modelo; las piezas de
 # armadura se dibujan con el cuerpo del jugador (modelo 390).
@@ -56,6 +57,7 @@
 "958" = [0.0, 0.0015]   # 958
 "959" = [0.0, 0.0012]   # 959 — Ring of Glory (0.98, 5.2 RenderObjectScreen)
 "960" = [0.0, 0.0025]   # 960 — Dark Stone (0.98)
+"836" = [0.0, 0.0023]   # 836 — Wizard's Ring (0.98, 5.2 RenderObjectScreen)
 
 # Escala cuando el item viene con nivel negativo (las reglas de [size] la igualan
 # a la escala normal; estas la cambian después).

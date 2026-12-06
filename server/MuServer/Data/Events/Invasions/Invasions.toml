@@ -7,6 +7,8 @@
 # duration   minutos que dura; warning: minutos de aviso antes de empezar
 # effect     1 = dragones rojos volando, 3 = dragones dorados
 # boss       monstruo jefe (su muerte manda el mensaje `boss`)
+# version    versión de MU desde la que existe ("0.98"); un server compilado
+#            para una versión anterior la ignora
 # messages   números de mensaje de Message_*.txt (sin uno, no se avisa)
 # groups     al empezar, de cada grupo se elige un mapa al azar y salen ahí
 #            todos sus monstruos. Un mapa es un número o { map, value }:
@@ -68,3 +70,16 @@ name = "Tamachan"
 schedule = ["00:00:00", "02:00:00", "04:00:00", "06:00:00", "08:00:00", "10:00:00", "12:00:00", "14:00:00", "16:00:00", "18:00:00", "20:00:00", "22:00:00"]
 duration = 5
 messages = { despawn = 21 }
+
+[[invasion]]
+index = 4
+name = "White Wizard"
+version = "0.98"
+schedule = ["00:50:00", "04:50:00", "08:50:00", "12:50:00", "16:50:00", "20:50:00"]
+duration = 10
+warning = 5
+boss = 135
+messages = { respawn = 19, despawn = 21, boss = 20, warning = 18 }
+groups = [
+  { maps = [0, 2, 3], monsters = [135, 136, 137] },
+]

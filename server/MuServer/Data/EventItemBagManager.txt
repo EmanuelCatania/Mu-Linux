@@ -36,4 +36,5 @@
 *		*		*		12		//Golden Archer Rena Reward 3
 *		*		*		13		//Golden Archer Rena Reward 4
 *		*		*		14		//Golden Archer Bingo
+*		*		135		*		//White Wizard (0.98)
 end

@@ -142,6 +142,12 @@
 2	65		1		13,012		13,012		*		*		1		*		// Pendant of Lightning Additional Option
 2	65		1		13,013		13,013		*		*		1		*		// Pendant of Fire Wings Additional Option
 
+//***************** Wizard's Ring (0.98) *****************//
+// Opciones fijas, sin excelente (5.2 ItemConvert ITEM_HELPER+20 nivel 0).
+3	74		10		13,020		13,020		*		*		*		*		// Wizard's Ring: daño +10%
+4	76		10		13,020		13,020		*		*		*		*		// Wizard's Ring: daño mágico +10%
+5	77		10		13,020		13,020		*		*		*		*		// Wizard's Ring: velocidad de ataque +10
+
 //***************** Excellent Option 1 *****************//
 3	72		10		00,000		00,031		*		*		*		1		// Sword Excellent 1
 3	72		10		01,000		01,031		*		*		*		1		// Axe Excellent 1

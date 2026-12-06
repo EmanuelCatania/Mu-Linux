@@ -985,6 +985,26 @@ scale = 1.8
 blend_mesh = 2
 level = 1
 
+[spawn.135]   # White Wizard (0.98, Webzen 0.97.17): el Cursed king con otro nombre
+model = 318
+load = "monster"
+resource = 48
+scale = 1.7
+
+[spawn.136]   # Destructive Ogre Soldier (0.98): el Elite Ogre del evento
+model = 317
+load = "monster"
+resource = 47
+scale = 1.3
+
+[spawn.137]   # Destructive Ogre Archer (0.98): el Ogre archer con el arco +5
+model = 316
+load = "monster"
+resource = 46
+scale = 1.2
+left = [4, 3]
+left_level = 5
+
 [spawn.229]   # Marlon (0.98): un jugador con el set Dragon +7 y la lanza 3,7 +8 (5.2 CreateMonster)
 model = 390
 load = "none"

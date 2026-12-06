@@ -563,6 +563,11 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
         if (partType < 391) { ip->Part = 7; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
     }
     if (partType >= ITEM_HELPER_ANGEL && partType < 424) { ip->Part = 8; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: el Wizard's Ring (13,20) es un anillo aunque cae en el rango de los
+    // colgantes del 0.97k (Item.txt de Webzen 0.97.18: slot 10).
+    if (partType == 436) { ip->Part = 10; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
+#endif
     if (partType >= 424 && partType < 428) { ip->Part = 10; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
     if (partType >= 428 && partType < ITEM_POTION_BASE) { ip->Part = 9; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
     ip->Part = (BYTE)-1;

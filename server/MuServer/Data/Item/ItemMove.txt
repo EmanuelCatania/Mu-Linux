@@ -12,6 +12,7 @@
 13,002	0		1		1		1		//Horn of Uniria
 13,003	0		1		1		1		//Horn of Dinorant
 13,019	1		0		0		0		//Divine Weapon of Archangel
+13,020	1		1		0		0		//Wizard's Ring (0.98)
 14,013	0		1		1		1		//Jewel of Bless
 14,015	0		1		1		1		//Jewel of Soul
 14,016	0		1		1		1		//Jewel of Life
