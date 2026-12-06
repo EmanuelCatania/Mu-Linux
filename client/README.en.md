@@ -37,6 +37,22 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.51
+
+- **Skins:** K window with sets, wings, pets and weapons, a rotating preview and
+  unlocking by code.
+- **Celestial Warden** (Noria): weapon skill and glow tinted with Glow Crystals,
+  with a recipe guide in the chaos box.
+- **`/ware` warehouses** with arrows in the panel title.
+- **`MU_VERSION`** and the 0.97 scenes in `src/scenes/v097/` (see
+  [Compiled version](#compiled-version-mu_version)).
+- Fixes: NPCs frozen after coming back into the viewport; in the web version,
+  emoji as boxes and the screenshot.
+
+**Compatibility: client 0.97.51 ↔ [server 0.97.51](../README.en.md).** The
+protocol stays at version 15: it also joins a 0.97.50 server, without the new
+features.
+
 ### What's new in 0.97.50 — end of Phase 5
 
 - **64 bits only:** SDL3 with WebGPU (DirectX 12, DirectX 11 or Vulkan) and

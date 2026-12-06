@@ -1,6 +1,6 @@
 FROM node:24-alpine
 
-LABEL org.opencontainers.image.version="0.97.50" org.opencontainers.image.source="https://github.com/EmanuelCatania/Mu-Linux"
+LABEL org.opencontainers.image.version="0.97.51" org.opencontainers.image.source="https://github.com/EmanuelCatania/Mu-Linux"
 
 WORKDIR /app
 
