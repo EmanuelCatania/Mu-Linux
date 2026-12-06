@@ -36,6 +36,22 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
 | Navegador | WebGPU | Em beta (`/jugar` do site) |
 
+### Novidades da 0.97.51
+
+- **Skins:** janela K com sets, asas, pets e armas, prévia giratória e desbloqueio
+  por código.
+- **Celestial Warden** (Noria): skill na arma e brilho tingido com Glow Crystals,
+  com guia de receitas no chaos box.
+- **Baús do `/ware`** com setas no título do painel.
+- **`MU_VERSION`** e as cenas da 0.97 em `src/scenes/v097/` (veja
+  [Versão compilada](#versão-compilada-mu_version)).
+- Correções: NPCs congelados ao voltar ao viewport; na versão web, emoji como
+  quadradinhos e a captura de tela.
+
+**Compatibilidade: cliente 0.97.51 ↔ [server 0.97.51](../README.pt-BR.md).** O
+protocolo continua na versão 15: entra também em um server 0.97.50, sem as funções
+novas.
+
 ### Novidades da 0.97.50 — conclusão da Fase 5
 
 - **Só 64 bits:** SDL3 com WebGPU (DirectX 12, DirectX 11 ou Vulkan) e OpenGL

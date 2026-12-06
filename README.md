@@ -18,6 +18,66 @@ Servidor y cliente de Mu Online 0.97k en un solo repositorio. El servidor (Mu-Li
 
 Cliente y servidor comparten la numeración y salen juntos en cada Release. Hasta 0.97.40 el cliente estaba en [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), donde siguen sus Releases anteriores.
 
+## Novedades de 0.97.51
+
+- **Skins.** Cambian cómo se ve el personaje, no sus estadísticas. Se eligen en
+  la ventana K (tecla K), con pestañas de sets, alas, pets y armas y vista previa
+  giratoria.
+  - Completar un set del juego lo desbloquea para la cuenta; las armas y escudos
+    se desbloquean al equiparlos.
+  - Las skins de `Content/skin` se desbloquean con un código (`/skin <código>` o
+    desde la ventana). Vienen las alas Rainbow Spirit, las seis armas Blue Eye y
+    el pet Butterfree (códigos `arcoiris`, `blueeye` y `butterfree`).
+  - Se configuran en `Data/Skins/Skins.toml`, también desde el panel web
+    (*Editor servidor > Skins y códigos*).
+- **Celestial Warden**, nuevo NPC de mezclas en Noria (185, 105).
+  - Agrega un skill a un arma o escudo que no lo tenga.
+  - Tiñe el brillo de los +7 o más con **Glow Crystals**: 24 colores, mezclas
+    entre cristales y una receta para quitar el color. El cristal base sale de
+    las bolsas de Blood Castle.
+  - Los NPC de mezclas se definen en `Data/ChaosMix/Npcs.toml` y cada receta de
+    `Recipes.toml` dice qué NPC la ofrece. El chaos box tiene un botón
+    **Recetas** con la guía de combinaciones.
+- **Baúles de `/ware` desde el panel:** con más de un baúl, el título muestra el
+  número y dos flechas pasan al anterior o al siguiente.
+- **Bonus de set completo** visible en el panel C, con un extra opcional para
+  sets excellent (`ArmorSetExcellent*` en `GameServerInfo - Common.dat`; en 0
+  queda como en el 0.97k).
+- `MU_VERSION` identifica la versión de Webzen que se compila (ver el
+  [README del cliente](client/README.md)).
+- Correcciones:
+  - los NPC se congelaban al volver a entrar al viewport (herrero, chaos goblin);
+  - en la versión web los emoji salían como cuadraditos;
+  - la captura de pantalla de la versión web dejaba el cuadro sin dibujar;
+  - `docker-compose.images.yml` no tenía la versión web.
+
+**Compatibilidad:** el protocolo sigue en la versión 15, así que un cliente
+0.97.50 entra a un server 0.97.51. Las funciones nuevas usan paquetes nuevos:
+para tenerlas hacen falta cliente y server 0.97.51.
+
+### Cómo actualizar desde 0.97.50
+
+La base de datos no requiere pasos: las tablas de skins (`AccountSkin`,
+`AccountSkinCode` y `CharacterSkin`) se crean solas al arrancar.
+
+1. **Imágenes:** `pull`, o las imágenes con tag `0.97.51`.
+2. **Volúmenes:** `Data/` es un volumen, así que los archivos nuevos no llegan
+   solos. Copiá de esta versión:
+   - `Data/ChaosMix/Npcs.toml` y `Data/ChaosMix/Recipes.toml`;
+   - `Data/Skins/Skins.toml`;
+   - `Data/Item/Item.txt`, `Data/Monster/Monster.txt` y
+     `Data/Custom/Encoder/CustomMonster.txt`;
+   - `Data/Maps/03-Noria/Spawns.toml`;
+   - `Data/EventItemBag/017` a `022` (Blood Castle);
+   - `Data/Text/*/` (`Client.txt`, `Item.txt`, `Monster.txt`).
+
+   Las claves nuevas de `GameServerInfo - Common.dat` (`ArmorSetExcellent*`)
+   valen 0 si faltan.
+3. **Cliente:** repartí el cliente 0.97.51 por el launcher o a mano.
+
+**Pterodactyl:** seleccioná `0.97.51` en `MU_RELEASE_TAG` y reemplazá los
+binarios como en 0.97.50.
+
 ## Novedades de 0.97.50 — cierre de la Fase 5
 
 La 0.97.50 completa la Fase 5: contenido compartido entre cliente y server,
