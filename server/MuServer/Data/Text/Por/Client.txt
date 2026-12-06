@@ -236,4 +236,10 @@
 124	"Excelente"
 //SkinNormal
 125	"Normal"
+//QuestRingOfGlory
+126	"Anel da Glória"
+//QuestDarkStone
+127	"Pedra Sombria"
+//SkillDamage
+128	"Dano da habilidade: %d~%d"
 end

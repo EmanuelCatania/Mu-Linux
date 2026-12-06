@@ -236,4 +236,10 @@
 124	"Excellent"
 //SkinNormal
 125	"Normal"
+//QuestRingOfGlory
+126	"Ring of Glory"
+//QuestDarkStone
+127	"Dark Stone"
+//SkillDamage
+128	"Skill Damage: %d~%d"
 end

@@ -102,6 +102,8 @@ enum class ClientTextId {
     // 0.98: variantes +1 de los items de quest de Marlon.
     QuestRingOfGlory,
     QuestDarkStone,
+    // 0.98: tooltip de skill del DK, la elfa y el MG (Text.bmd 879 de Webzen).
+    SkillDamage,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

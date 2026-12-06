@@ -129,7 +129,8 @@ const char* const English[] = {
     "Excellent",
     "Normal",
     "Ring of Glory",
-    "Dark Stone"
+    "Dark Stone",
+    "Skill Damage: %d~%d"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -146,6 +147,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::LanguageDefault, "Predeterminado", "Padr\xC3\xA3" "o" },
         { ClientTextId::QuestRingOfGlory, "Anillo de Gloria", "Anel da Gl\xC3\xB3ria" },
         { ClientTextId::QuestDarkStone, "Piedra Oscura", "Pedra Sombria" },
+        { ClientTextId::SkillDamage, "Da\xC3\xB1o del skill: %d~%d", "Dano da habilidade: %d~%d" },
         { ClientTextId::ScreenWindowed, "Ventana", "Janela" },
         { ClientTextId::ScreenFullscreen, "Pantalla completa", "Tela cheia" },
         { ClientTextId::ScreenBorderless, "Sin bordes", "Sem bordas" },

@@ -36,6 +36,7 @@ constexpr int SOUND098_RAGEBLOW1 = 117;
 constexpr int SOUND098_RAGEBLOW2 = 61;
 constexpr int SOUND098_RAGEBLOW3 = 62;
 constexpr int SOUND098_PIERCING = 63;
+constexpr int SOUND098_LEVEL_UP = 58;
 constexpr int SOUND098_COMBO = 57;
 
 // Eco del 0x1E del server para Decay e Ice Storm (le llega también al que castea).

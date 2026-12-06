@@ -236,4 +236,10 @@
 124	"Excelente"
 //SkinNormal
 125	"Normal"
+//QuestRingOfGlory
+126	"Anillo de Gloria"
+//QuestDarkStone
+127	"Piedra Oscura"
+//SkillDamage
+128	"Daño del skill: %d~%d"
 end

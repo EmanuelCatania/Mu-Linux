@@ -24,6 +24,8 @@ int  __cdecl    Cloth_Solve(DWORD *a1);
 
 #include "net/Net.h"
 #include "assets/data/ContentCatalog.h"
+#include "assets/text/ClientText.h"
+#include "net/ServerCharacterStats.h"
 
 extern "C" BYTE OffsetInventoryItems[];
 extern void __cdecl operator_delete(void* ptr);
@@ -236,12 +238,43 @@ void __cdecl RenderSkillTooltip(float a1, int a2, int a3)
     TextBold[idx] = 0;
     idx++;
 
-    if (piMinDamage > 0 || piMaxDamage > 0) {
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98 (5.2 RenderSkillInfo): el DK, la elfa y el MG ven el daño del skill
+    // sobre el daño físico ("Skill Damage", Text 879 de Webzen); el daño mágico
+    // queda para el DW y el MG.  Los skills de apoyo no muestran ninguno.
+    const int heroClass = AsCharacter((char*)Hero)->Class & 7;
+    const bool supportSkill = skillType == 6 || skillType == 16 || skillType == 18 ||
+        (skillType >= 26 && skillType <= 28) || (skillType >= 30 && skillType <= 37) ||
+        skillType == 48;
+    const bool showMagic = !supportSkill && (heroClass == 0 || heroClass == 3);
+    const bool showSkill = !supportSkill && heroClass != 0;
+#else
+    const bool showMagic = true;
+    const bool showSkill = false;
+#endif
+    if (showMagic && (piMinDamage > 0 || piMaxDamage > 0)) {
         Platform::TextFormatTruncated(TextListN(idx), 100, Platform::TruncateText,
                     GlobalTextOr(170, "Wizardry Dmg:%d~%d"), piMinDamage, piMaxDamage);
         TextListColor[idx] = 0;
         TextBold[idx] = 0;
         idx++;
+    }
+    if (showSkill && skillStatRec && CharacterMachine) {
+        // GetSkillDamage: Damage ~ Damage * 1.5, más el daño físico (el que
+        // calcula el server si lo mandó; si no, el de la mano principal).
+        const int skillDamage = (int)*(WORD*)(skillStatRec + 0x24);
+        DWORD attackMin = *(unsigned short*)((char*)CharacterMachine + 60);
+        DWORD attackMax = *(unsigned short*)((char*)CharacterMachine + 62);
+        gServerCharacterStats.GetPhysicalDamage(attackMin, attackMax);
+        if (skillDamage > 0 && skillDamage < 5000) {
+            Platform::TextFormatTruncated(TextListN(idx), 100, Platform::TruncateText,
+                        gClientText.Get(ClientTextId::SkillDamage),
+                        skillDamage + (int)attackMin,
+                        skillDamage + skillDamage / 2 + (int)attackMax);
+            TextListColor[idx] = 0;
+            TextBold[idx] = 0;
+            idx++;
+        }
     }
     if (piDistance > 0) {
         Platform::TextFormatTruncated(TextListN(idx), 100, Platform::TruncateText,

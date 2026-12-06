@@ -9,6 +9,7 @@
 #include "game/combat/PlayerAttackSpeed.h"
 #include "net/Protocol/RejectReason.h"
 #include "assets/text/ClientText.h"
+#include "game/combat/Skills098.h"
 #include "ui/BuffBar.h"
 #include "ui/ChatListBox.h"
 #include "net/NetText.h"
@@ -899,6 +900,9 @@ void Recv_LevelUp(const BYTE* Msg, int Size)
         CreateEffect(BITMAP_MAGIC + 1, (float*)(hero + 16), (float*)(hero + 28),
                      (float*)(hero + 232), nullptr, (float*)hero,
                      (float*)-1, nullptr, 0);
+#if MU_VERSION >= MU_VERSION_098
+        PlayBuffer(SOUND098_LEVEL_UP, 0, 0);   // 0.98 (5.2 ReceiveLevelUp)
+#endif
     }
 }
 
