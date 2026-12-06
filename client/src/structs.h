@@ -222,6 +222,28 @@ inline ITEM_t* AsGroundItem(uintptr_t p) { return reinterpret_cast<ITEM_t*>(p); 
 inline ITEM_t* AsGroundItem(void* p) { return static_cast<ITEM_t*>(p); }
 inline const ITEM_t* AsGroundItem(const void* p) { return static_cast<const ITEM_t*>(p); }
 
+// Tabla de skills (SkillAttribute y su sombra DAT_07cf1ff8): registros de 40
+// bytes.  El 0.97k reserva 64 (0xA00, lo que trae skill.bmd); desde la 0.98 la
+// tabla tiene 256, el tamaño de Webzen 0.99.17, para Infinity Arrow (77) y los
+// skills de la 0.99.  skill.bmd sigue llenando sólo los 64 primeros: el resto lo
+// manda el server (F3:F4 y los nombres en F3:F0).
+constexpr int MAX_SKILL_TYPES = (MU_VERSION >= MU_VERSION_098) ? 256 : 64;
+constexpr int SKILL_ATTRIBUTE_SIZE = 0x28;
+
+// Atlas de íconos de skill (bitmap 298, Interface/Skill): celdas de 32x36 en 8
+// columnas, la celda del skill N es la N-1.  El 0.97k lo tiene de 256x256 (56
+// celdas); desde la 0.98 es de 256x512 (112 celdas) para Infinity Arrow (77) y
+// los skills de la 0.99.  Las coordenadas UV se normalizan con estas medidas
+// (el pack HD tiene el doble de píxeles y las mismas UV).
+constexpr float SKILL_ICON_ATLAS_WIDTH = 256.0f;
+constexpr float SKILL_ICON_ATLAS_HEIGHT = (MU_VERSION >= MU_VERSION_098) ? 512.0f : 256.0f;
+
+// Celda del atlas para un skill (0 = sin ícono).
+inline int SkillIconCell(int skill)
+{
+    return skill - 1;
+}
+
 struct ITEM_ATTRIBUTE  // size = 64
 {
     /*+00*/ char  Name[30];

@@ -1666,7 +1666,9 @@ extern unsigned char TerrainWall[0x10000];   // IDA: TerrainWall (0x0838BC70) �
 // de a 0x28 (40) bytes por entrada, así que la stride es 40 — no 300.  Los
 // consumidores indexan por BYTE: `&SkillAttribute[8 * (5*Level + 150)]`
 // (= entrada 30+Level), con el nombre en el offset 0 de la entrada.
-struct _SkillAttrEntry { char Raw[2560]; };
+// 0.98: 256 registros (MAX_SKILL_TYPES en structs.h); el 0.97k reservaba 2560 (64 x 40).
+// El tamaño va literal: los pointer tests extraen esta línea sola.
+struct _SkillAttrEntry { char Raw[256 * 40]; };
 extern _SkillAttrEntry SkillAttribute;  // base of table @ 0x07D29D20
 
 // ── CharactersClient extra BMD heap buffer ────────────────────────────────────

@@ -68,8 +68,8 @@ void __cdecl RenderSkillIcon(int iIndex, float x, float y, float width, float he
     if (!charAttr) return;
     unsigned int skillId = (unsigned char)*(charAttr + 0x57 + iIndex);
 
-    // Skip if skillId is invalid (0 = empty, >= 64 = OOB on SkillAttribute table).
-    if (skillId == 0 || skillId >= 64) {
+    // Skip if skillId is invalid (0 = empty, fuera de la tabla de SkillAttribute).
+    if (skillId == 0 || skillId >= (unsigned int)MAX_SKILL_TYPES) {
         return;
     }
 
@@ -91,16 +91,17 @@ void __cdecl RenderSkillIcon(int iIndex, float x, float y, float width, float he
     // 004BB940: skill icons are eight columns wide.  The original advances U
     // with the icon width and V with the icon height, then trims one pixel from
     // the V extent to avoid sampling the next atlas row.
-    const int atlasIndex = (int)skillId - 1;
+    const int atlasIndex = SkillIconCell((int)skillId);
     const float atlasU = (float)((atlasIndex % 8) * (int)width);
     const float atlasV = (float)((atlasIndex / 8) * (int)height);
 
     // RenderBitmap(298, x, y, width, height, u, v, uWidth, vHeight, 1, 1)
+    // DESVIACION (0.98): la V se normaliza con el alto del atlas (512), no 1/256.
     GL_DrawTexture(0x12a, fX, fY, fWidth, fHeight,
-                 atlasU * 0.00390625f,
-                 atlasV * 0.00390625f,
-                 fWidth * 0.00390625f,
-                 (fHeight - 1.0f) * 0.00390625f,
+                 atlasU / SKILL_ICON_ATLAS_WIDTH,
+                 atlasV / SKILL_ICON_ATLAS_HEIGHT,
+                 fWidth / SKILL_ICON_ATLAS_WIDTH,
+                 (fHeight - 1.0f) / SKILL_ICON_ATLAS_HEIGHT,
                  1, 1);
 
     // anti-tamper hash table — skipped (encrypt CharacterMachine before read)

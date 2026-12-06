@@ -1771,6 +1771,7 @@ BYTE   DAT_0055a770[3]    = { 0, 0, 0 };
 
 // ── SkillAttribute table ──────────────────────────────────────────────────────
 // HeroTile (HeroTile) ya está definido como DWORD más arriba.
+static_assert(sizeof(_SkillAttrEntry) >= MAX_SKILL_TYPES * SKILL_ATTRIBUTE_SIZE, "SkillAttribute: tabla chica para MAX_SKILL_TYPES");
 _SkillAttrEntry SkillAttribute = {};   // skill attribute table base @ 0x07D29D20
 LPVOID DAT_07abf164       = nullptr;   // character extra BMD heap buffer
 // DAT_07c82cd0 es el inicio de g_PointerPool.

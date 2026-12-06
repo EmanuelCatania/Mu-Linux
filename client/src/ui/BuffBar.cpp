@@ -21,11 +21,11 @@ constexpr int IconW = 16, IconH = 18, Gap = 2, BarY = 10, BarX = 110;
 
 void DrawSkillIcon(int skill, float x, float y)
 {
-    const int index = skill - 1;
-    const float u = (float)((index % 8) * CellW) / 256.0f;
-    const float v = (float)((index / 8) * CellH) / 256.0f;
+    const int index = SkillIconCell(skill);
+    const float u = (float)((index % 8) * CellW) / SKILL_ICON_ATLAS_WIDTH;
+    const float v = (float)((index / 8) * CellH) / SKILL_ICON_ATLAS_HEIGHT;
     GL_DrawTexture(298, x, y, (float)IconW, (float)IconH, u, v,
-                   (float)CellW / 256.0f, (float)(CellH - 1) / 256.0f, 1, 1);
+                   (float)CellW / SKILL_ICON_ATLAS_WIDTH, (float)(CellH - 1) / SKILL_ICON_ATLAS_HEIGHT, 1, 1);
 }
 
 void FormatTime(unsigned long seconds, char* out, size_t size)

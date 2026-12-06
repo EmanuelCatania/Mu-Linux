@@ -123,7 +123,7 @@ static void FUN_004c9730_old(float a1, int a2, int a3)
     if (a3 < 0 || a3 >= 60 || !CharacterAttribute) return;
 
     unsigned char skillType = *(unsigned char*)((char*)CharacterAttribute + a3 + 87);
-    if (skillType == 0 || skillType >= 64) return;  // empty slot or OOB type
+    if (skillType == 0 || skillType >= MAX_SKILL_TYPES) return;  // empty slot or OOB type
 
     char szName[256];
     szName[0] = 0;
@@ -152,7 +152,7 @@ void __cdecl RenderSkillTooltip(float a1, int a2, int a3)
         CharacterAttribute != CharacterMachine) return;
 
     unsigned char skillType = *(unsigned char*)((char*)CharacterAttribute + a3 + 87);
-    if (skillType == 0 || skillType >= 64) return;
+    if (skillType == 0 || skillType >= MAX_SKILL_TYPES) return;
 
     unsigned char* skillBaseTbl = (unsigned char*)SkillAttribute.Raw;
     unsigned char* skillStatTbl = DAT_07cf1ff8 ? DAT_07cf1ff8 : skillBaseTbl;

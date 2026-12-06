@@ -5,7 +5,13 @@
 #include "ProtocolDefines.h"
 #include "User.h"
 
+// Índices de skill (SkillDelay, Skill.txt).  0.97k: 57; desde la 0.98, 256
+// (Infinity Arrow es el 77 y la 0.99 llega a 255).
+#if MU_VERSION >= MU_VERSION_098
+#define MAX_SKILL 256
+#else
 #define MAX_SKILL 57
+#endif
 #define MAX_SKILL_LIST 60
 // Cupo de reportes de impacto (0x1D) de los skills de área: cada casteo (0x1E)
 // suma HITS_PER_CAST, acumulable hasta HITS_MAX (ver MultiSkillAttack).

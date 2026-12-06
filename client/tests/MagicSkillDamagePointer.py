@@ -19,14 +19,14 @@ std::uint64_t RunDamage(BYTE* machine, BYTE* minStorage, BYTE* maxStorage) {
     std::uint64_t digest = 14695981039346656037ull;
     for(int trial = 0; trial < 32768; ++trial) {
         std::memset(machine, 0x5a, 128); std::memset(minStorage, 0xa5, 32); std::memset(maxStorage, 0x3c, 32);
-        for(int i = 0; i < 2560; ++i) SkillAttribute.Raw[i] = char((i + trial) & 255);
+        for(int i = 0; i < int(sizeof(SkillAttribute.Raw)); ++i) SkillAttribute.Raw[i] = char((i + trial) & 255);
         const unsigned short minimum = static_cast<unsigned short>(trial * 17), maximum = static_cast<unsigned short>(65535 - trial * 31);
         std::memcpy(machine + 70, &minimum, 2); std::memcpy(machine + 72, &maximum, 2);
         const int type = trial % 64 + 256 * (trial % 9 - 4), mode = trial % 4;
         int* low = mode == 2 ? reinterpret_cast<int*>(machine + 72) : reinterpret_cast<int*>(minStorage + 8);
         int* high = mode == 1 ? low : mode == 3 ? reinterpret_cast<int*>(machine + 68) : reinterpret_cast<int*>(maxStorage + 8);
-        BYTE expectedMachine[128], expectedMin[32], expectedMax[32], beforeSkills[2560];
-        std::memcpy(expectedMachine, machine, 128); std::memcpy(expectedMin, minStorage, 32); std::memcpy(expectedMax, maxStorage, 32); std::memcpy(beforeSkills, SkillAttribute.Raw, 2560);
+        BYTE expectedMachine[128], expectedMin[32], expectedMax[32], beforeSkills[sizeof(SkillAttribute.Raw)];
+        std::memcpy(expectedMachine, machine, 128); std::memcpy(expectedMin, minStorage, 32); std::memcpy(expectedMax, maxStorage, 32); std::memcpy(beforeSkills, SkillAttribute.Raw, sizeof(beforeSkills));
         const BYTE damage = BYTE(SkillAttribute.Raw[40 * (type & 255) + 33]);
         const int expectedLow = int(damage) + minimum;
         BYTE* lowDest = mode == 2 ? expectedMachine + 72 : expectedMin + 8;
@@ -37,7 +37,7 @@ std::uint64_t RunDamage(BYTE* machine, BYTE* minStorage, BYTE* maxStorage) {
         std::memcpy(highDest, &expectedHigh, 4);
         CallDamage(machine, type, low, high);
         Require(std::memcmp(machine, expectedMachine, 128) == 0 && std::memcmp(minStorage, expectedMin, 32) == 0 && std::memcmp(maxStorage, expectedMax, 32) == 0);
-        Require(std::memcmp(SkillAttribute.Raw, beforeSkills, 2560) == 0);
+        Require(std::memcmp(SkillAttribute.Raw, beforeSkills, sizeof(beforeSkills)) == 0);
         for(int i = 0; i < 128; ++i) { digest ^= machine[i]; digest *= 1099511628211ull; }
         for(const BYTE* bytes : {minStorage, maxStorage}) for(int i = 0; i < 32; ++i) { digest ^= bytes[i]; digest *= 1099511628211ull; }
     }
@@ -64,7 +64,7 @@ int main() {
 def harness(revision=None):
     prefix = PREAMBLE.split("BYTE* reservation;", 1)[0]
     prefix += re.search(r"struct _SkillAttrEntry\s*\{.*?\};", read_source("src/globals.h", revision), re.S).group()
-    prefix += "\n_SkillAttrEntry SkillAttribute{};\nstatic_assert(sizeof(SkillAttribute.Raw) == 64 * 40);\n"
+    prefix += "\n_SkillAttrEntry SkillAttribute{};\nstatic_assert(sizeof(SkillAttribute.Raw) >= 64 * 40);\n"
     damage = function(read_source("src/scenes/Scene_CharSelect_Nav.cpp", revision), "GetMagicSkillDamage")
     if "gContentCatalog" in damage:
         # Sin daño del server (F3/F4): vale el byte de la tabla, que es lo que se verifica.

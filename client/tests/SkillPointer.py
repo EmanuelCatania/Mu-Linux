@@ -26,10 +26,17 @@ EXTRA = r'''
 using UINT = unsigned int;
 DWORD DAT_00b43000 = 0x00b43000;
 const char s__s___File_corrupted__00559bd4[] = "archivo corrupto";
+
+constexpr int MAX_SKILL_TYPES = 256;
+constexpr int SKILL_ATTRIBUTE_SIZE = 0x28;
 BYTE* reservations[1];
 int allocationIndex;
+std::size_t shadowSize;
+constexpr std::size_t kReserve = 0x3000;
 void* AllocateSkills(std::size_t n) {
-    Require(n == 0xa00 && allocationIndex < 1);
+    Require((n == 0xa00 || n == std::size_t(MAX_SKILL_TYPES) * SKILL_ATTRIBUTE_SIZE) && n + 32 <= kReserve
+            && allocationIndex < 1);
+    shadowSize = n;
     return reservations[allocationIndex++] + 16;
 }
 '''
@@ -40,8 +47,8 @@ void NormalizeTextFileInPlace(char* p, int size) {
     const auto address = reinterpret_cast<std::uintptr_t>(p);
     const auto raw = reinterpret_cast<std::uintptr_t>(SkillAttribute.Raw);
     const auto shadow = reinterpret_cast<std::uintptr_t>(reinterpret_cast<void*>(DAT_07cf1ff8));
-    Require(size == 32 && ((address >= raw && address + size <= raw + 2560) ||
-                          (address >= shadow && address + size <= shadow + 2560)));
+    Require(size == 32 && ((address >= raw && address + size <= raw + sizeof(SkillAttribute.Raw)) ||
+                          (address >= shadow && address + size <= shadow + shadowSize)));
 }
 }
 '''
@@ -56,7 +63,7 @@ void Run(std::uintptr_t address, const std::vector<BYTE>& file) {
     for(int i = 0; i < 1; ++i) {
         reservations[i] = static_cast<BYTE*>(Reserve(address + i * 0x10000));
         Require(reservations[i] != nullptr);
-        std::memset(reservations[i], 0xa5, 2592);
+        std::memset(reservations[i], 0xa5, kReserve);
     }
     InitializeSkills();
     Require(allocationIndex == 1);
@@ -71,7 +78,8 @@ void Run(std::uintptr_t address, const std::vector<BYTE>& file) {
         Require(shadow[i] == BYTE(i % 40 == 38 ? plain * 2 : plain));
     }
     Require(Warrior_GetSkillRecord97k(-1) == nullptr);
-    Require(Warrior_GetSkillRecord97k(64) == nullptr);
+    const int records = int(shadowSize / 40);
+    Require(Warrior_GetSkillRecord97k(records) == nullptr);
     for(int i = 0; i < 64; ++i)
         Require(Warrior_GetSkillRecord97k(i) == shadow + i * 40);
     const auto savedShadow = DAT_07cf1ff8;
@@ -83,7 +91,7 @@ void Run(std::uintptr_t address, const std::vector<BYTE>& file) {
     Require(Read("skills-roundtrip.bmd") == file);
     for(int table = 0; table < 1; ++table)
         for(int i = 0; i < 16; ++i)
-            Require(reservations[table][i] == 0xa5 && reservations[table][2576 + i] == 0xa5);
+            Require(reservations[table][i] == 0xa5 && reservations[table][16 + shadowSize + i] == 0xa5);
 }
 int main() {
     const auto file = Read(SAMPLE_PATH); Require(file.size() == 2564);
@@ -106,7 +114,8 @@ def harness(revision=None):
         definitions += optional_definition(re.search(rf"extern [^;\n]*\b{name}\s*;", header))
         definitions += re.search(rf"^[^/\n]*\b{name}\s*=\s*[^;]+;", globals_source, re.M).group()
         allocations += re.search(rf"^[ \t]*{name}\s*=\s*[^;]+;", entry, re.M).group().replace(
-            "malloc(0xa00)", "AllocateSkills(0xa00)")
+            "malloc(0xa00)", "AllocateSkills(0xa00)").replace(
+            "malloc(MAX_SKILL_TYPES * SKILL_ATTRIBUTE_SIZE)", "AllocateSkills(MAX_SKILL_TYPES * SKILL_ATTRIBUTE_SIZE)")
     raw = re.search(r"struct _SkillAttrEntry\s*\{.*?\};", header, re.S).group()
     raw += "\n_SkillAttrEntry SkillAttribute{};\n"
     scene = read_source("src/scenes/Scene_CharSelect_Nav.cpp", revision)

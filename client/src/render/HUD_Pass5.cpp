@@ -223,10 +223,13 @@ extern "C" void __cdecl sub_4BB940(float HeightArg, float xArg, float yArg,
     float fw = (float)a4;
     float fh = (float)a5;
 
-    float v_uv = (float)((double)(a5 * ((v10 - 1) / 8)) * 0.00390625);
-    float u_uv = (float)((double)(a4 * ((v10 - 1) % 8)) * 0.00390625);
-    float uW   = fw * 0.00390625f;
-    float vH   = (fh - 1.0f) * 0.00390625f;
+    // DESVIACION (0.98): celda por SkillIconCell y V normalizada con el alto
+    // del atlas (512); el original multiplica todo por 1/256.
+    const int cell = SkillIconCell(v10);
+    float v_uv = (float)(a5 * (cell / 8)) / SKILL_ICON_ATLAS_HEIGHT;
+    float u_uv = (float)(a4 * (cell % 8)) / SKILL_ICON_ATLAS_WIDTH;
+    float uW   = fw / SKILL_ICON_ATLAS_WIDTH;
+    float vH   = (fh - 1.0f) / SKILL_ICON_ATLAS_HEIGHT;
     GL_DrawTexture(298, fx, fy, fw, fh, u_uv, v_uv, uW, vH, 1, 1);
 
     // Keybind digit per-hero.

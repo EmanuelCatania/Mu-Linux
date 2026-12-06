@@ -734,7 +734,7 @@ int main(int, [[maybe_unused]] char** argv)
     // 19: alocación de buffers (tamaños sacados del decompile)
     GateAttribute = static_cast<GATE_ATTRIBUTE*>(malloc(900)); memset(GateAttribute, 0, 0xe1 * 4);
     // SkillAttribute (0x07D29D20) es estática en este build: no se reserva.
-    DAT_07cf1ff8 = static_cast<BYTE*>(malloc(0xa00)); memset(DAT_07cf1ff8, 0, 0x280 * 4);
+    DAT_07cf1ff8 = static_cast<BYTE*>(malloc(MAX_SKILL_TYPES * SKILL_ATTRIBUTE_SIZE)); memset(DAT_07cf1ff8, 0, MAX_SKILL_TYPES * SKILL_ATTRIBUTE_SIZE);  // 0.97k: 0xa00
 
     // ItemAttribute — base aleatorizada (anti-tamper, pero igual necesitamos el alloc)
     // DESVIACION (0.97.20): la tabla tiene ITEM_MAX_EX filas (agregados del

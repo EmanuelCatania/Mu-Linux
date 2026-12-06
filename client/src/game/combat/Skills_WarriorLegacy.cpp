@@ -11,7 +11,7 @@ extern void __cdecl operator_delete(void* ptr);
 
 static BYTE* Warrior_GetSkillRecord97k(int skillType)
 {
-    if (skillType < 0 || skillType >= 64)
+    if (skillType < 0 || skillType >= MAX_SKILL_TYPES)
         return nullptr;
     if (DAT_07cf1ff8 != 0)
         return DAT_07cf1ff8 + skillType * 0x28;

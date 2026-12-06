@@ -1706,7 +1706,7 @@ static BYTE Combat_ResolveQueuedSkillId97k()
 
 static int Combat_GetSkillRange97k(int skillType)
 {
-    if (skillType < 0 || skillType >= 64)
+    if (skillType < 0 || skillType >= MAX_SKILL_TYPES)
         return 0;
 
     // GetSkillInformation @ 47E7A0 takes this from clear SkillAttribute
