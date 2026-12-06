@@ -116,7 +116,7 @@
 #include "stdafx.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
-#include "Scene.h"
+#include "scenes/Scene.h"
 
 // DESVIACION (interfaz táctil): la lista de servers se dibuja ampliada
 // alrededor de un punto fijo, porque sus filas de 16 unidades son unos 12

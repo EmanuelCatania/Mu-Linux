@@ -118,7 +118,7 @@
 #include "stdafx.h"
 #include "assets/data/AssetList.h"
 #include "render/Gfx.h"
-#include "scenes/Scene_Intro.h"
+#include "scenes/v097/Scene_Intro.h"
 #include "net/ContentSync.h"
 
 // Debug trace (defined in WinMain.cpp)

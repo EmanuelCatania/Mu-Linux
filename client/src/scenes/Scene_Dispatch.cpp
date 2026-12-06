@@ -22,8 +22,8 @@
 #include "stdafx.h"
 #include "platform/ISocket.h"
 #include "scenes/Scene_Dispatch.h"
-#include "scenes/Scene_Intro.h"
-#include "scenes/Scene_Loading.h"
+#include "scenes/v097/Scene_Intro.h"
+#include "scenes/v097/Scene_Loading.h"
 #include "game/core/Game_MainLoop.h"
 #include "net/Net.h"
 #include <stdlib.h>   // for rand()

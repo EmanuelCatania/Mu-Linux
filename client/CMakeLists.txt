@@ -45,10 +45,10 @@ set(MU_SOURCES
     src/platform/GLFunctions.cpp
     src/assets/text/Text_Data.cpp
     src/scenes/Scene_Dispatch.cpp
-    src/scenes/Scene_Intro.cpp
-    src/scenes/Scene_Login.cpp
-    src/scenes/Scene_Loading.cpp
-    src/scenes/Scene_CharSelect.cpp
+    src/scenes/v097/Scene_Intro.cpp
+    src/scenes/v097/Scene_Login.cpp
+    src/scenes/v097/Scene_Loading.cpp
+    src/scenes/v097/Scene_CharSelect.cpp
     src/render/GlyphAtlas.cpp
     src/render/BufferedDraw.cpp
     src/render/Skinning.cpp
@@ -187,7 +187,7 @@ set(MU_SOURCES
     src/render/Scene_CharPreview.cpp
     src/scenes/Scene_Resources.cpp
     src/scenes/Scene_MapTick.cpp
-    src/scenes/Scene_ServerSelect_Input.cpp
+    src/scenes/v097/Scene_ServerSelect_Input.cpp
     src/ui/Chat.cpp
     src/ui/Chat_Bubbles.cpp
     src/ui/Chat_CommandParser.cpp
@@ -381,7 +381,7 @@ set(MU_SOURCES
     src/render/Trail_Render.cpp
     src/render/Weather.cpp
     src/render/Weather_Particles.cpp
-    src/scenes/Scene_Login_ServerSelect.cpp
+    src/scenes/v097/Scene_Login_ServerSelect.cpp
     src/audio/Sound.cpp
     src/game/terrain/Terrain.cpp
     src/ui/UI_InGameMenu.cpp
@@ -609,12 +609,12 @@ set(MU_HEADERS
     src/render/text/TextAtlas.h
     src/render/Texture/Texture.h
     src/scenes/Scene.h
-    src/scenes/Scene_CharSelect.h
+    src/scenes/v097/Scene_CharSelect.h
     src/scenes/Scene_Dispatch.h
-    src/scenes/Scene_Intro.h
-    src/scenes/Scene_Loading.h
-    src/scenes/Scene_Login.h
-    src/scenes/Scene_Login_ServerSelect.h
+    src/scenes/v097/Scene_Intro.h
+    src/scenes/v097/Scene_Loading.h
+    src/scenes/v097/Scene_Login.h
+    src/scenes/v097/Scene_Login_ServerSelect.h
     src/audio/Sound.h
     src/game/terrain/Terrain.h
     src/ui/UI.h

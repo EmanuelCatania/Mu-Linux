@@ -183,7 +183,7 @@
 #include "app/config/UserSettings.h"
 #include "platform/Text.h"
 #include "platform/ITimer.h"
-#include "scenes/Scene_CharSelect.h"
+#include "scenes/v097/Scene_CharSelect.h"
 
 
 // Scene_CharSelect @ 0x00523B30

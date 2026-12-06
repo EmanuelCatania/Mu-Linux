@@ -7,6 +7,7 @@ import subprocess
 
 # nueva -> vieja, como prefijos de ruta relativos a client/.
 MOVED = {
+    "src/scenes/v097/": "src/scenes/",
     "src/render/text/": "src/Text/",
     "src/game/terrain/": "src/Terrain/",
     "src/render/Terrain_RenderTerrain.cpp": "src/Terrain/Terrain_RenderTerrain.cpp",
@@ -58,9 +59,13 @@ MOVED = {
 def candidates(path):
     """La ruta pedida y, si estaba en una carpeta movida, la de antes."""
     out = [path]
-    for new, old in MOVED.items():
-        if path.startswith(new):
-            out.append(old + path[len(new):])
+    # Transitivo: una ruta pudo moverse más de una vez (scenes/v097 -> scenes -> Scene).
+    for current in out:
+        for new, old in MOVED.items():
+            if current.startswith(new):
+                candidate = old + current[len(new):]
+                if candidate not in out:
+                    out.append(candidate)
     return out
 
 

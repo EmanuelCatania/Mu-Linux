@@ -60,7 +60,7 @@
 #include "stdafx.h"
 #include "assets/data/AssetList.h"
 #include "render/Gfx.h"
-#include "scenes/Scene_Loading.h"
+#include "scenes/v097/Scene_Loading.h"
 
 // Scene_Loading @ 0x00524B20 (34 lines)
 // Loading screen: loads 3 JPGs, draws them tiled, swaps, then transitions to InGame.

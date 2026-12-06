@@ -17,9 +17,9 @@ from SceneObjectPointer import build_and_run, read_source
 SITES = {
     "src/platform/input/Input_Timing.cpp": [0],
     "src/ui/inventory/Item_Display.cpp": [0],
-    "src/scenes/Scene_CharSelect.cpp": [0,1,2,3,4],
-    "src/scenes/Scene_Intro.cpp": [0],
-    "src/scenes/Scene_Login.cpp": [0],
+    "src/scenes/v097/Scene_CharSelect.cpp": [0,1,2,3,4],
+    "src/scenes/v097/Scene_Intro.cpp": [0],
+    "src/scenes/v097/Scene_Login.cpp": [0],
     "src/ui/CharMenu_Build.cpp": [0,1,2,3],
     "src/ui/Chat.cpp": [1,2],
     "src/ui/Quest_Legacy.cpp": [2,3,4],
