@@ -102,3 +102,17 @@ glow = [127, 127, 204]
 model = { folder = "Player/Custom/21/", name = "ArmorMale22" }
 glow = [204, 117, 63]
 
+# Dark Soul Armor
+[022]
+model = { folder = "Player/Custom/22/", name = "ArmorMale23" }
+glow = [153, 102, 204]
+
+# Hurricane Armor
+[023]
+model = { folder = "Player/Custom/23/", name = "ArmorMale24" }
+glow = [63, 153, 204]
+
+# Red Spirit Armor
+[024]
+model = { folder = "Player/Custom/24/", name = "ArmorMale25" }
+glow = [204, 63, 63]

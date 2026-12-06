@@ -84,6 +84,10 @@
 # Player/. Es una sola carpeta (set/21-GreatDragon); hide y level_man01 de esa
 # carpeta son versiones propias del set y sólo se usan por esta ruta.
 "Player/Custom/21" = "set/21-GreatDragon"
+# Sets de la 0.99 que entran en la 0.98 (mismo esquema que Great Dragon).
+"Player/Custom/22" = "set/22-DarkSoul"
+"Player/Custom/23" = "set/23-Hurricane"
+"Player/Custom/24" = "set/24-RedSpirit"
 
 # BMD identicos byte a byte (mismo modelo para varios items u objetos): queda
 # un solo archivo y las demas rutas apuntan a el.

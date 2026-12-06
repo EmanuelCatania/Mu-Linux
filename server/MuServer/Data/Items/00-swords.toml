@@ -98,6 +98,11 @@ glow = [255, 127, 0]
 model = { name = "Sword21" }
 glow = [191, 165, 127]
 
+# Dark Reign Blade
+[021]
+model = { name = "Sword22" }
+glow = [191, 165, 127]
+
 # Rune Blade
 [031]
 glow = [191, 165, 127]
