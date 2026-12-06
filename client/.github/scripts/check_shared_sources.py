@@ -21,6 +21,7 @@ PAIRS = [
     ("src/net/crypto/monocypher.h", "monocypher/monocypher.h"),
     ("src/net/crypto/monocypher.c", "monocypher/monocypher.c"),
     ("src/guard/GuardProtocol.h", "GuardProtocol.h"),
+    ("src/app/config/MuVersion.h", "MuVersion.h"),
 ]
 
 

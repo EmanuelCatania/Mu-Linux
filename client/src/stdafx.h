@@ -44,6 +44,7 @@ extern int SceneFlag; // IDA: SceneFlag (0x005615C0)
 #include "game/core/MapManager.h"
 
 // ── Primitive type aliases (Ghidra pseudo-types) ─────────────────────────────
+#include "app/config/MuVersion.h"   // MU_VERSION: versión de Webzen que se compila
 #include "types.h"
 #include "game/entity/EntityTypes.h"
 #include "assets/model/ModelTypes.h"

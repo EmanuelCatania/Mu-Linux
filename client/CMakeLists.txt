@@ -437,6 +437,7 @@ set(MU_HEADERS
     src/ghidra_compat.h
     src/types.h
     src/app/config/Config.h
+    src/app/config/MuVersion.h
     src/app/config/Release.h
     src/app/config/ServerConfig.h
     src/app/config/OptionTable.h
