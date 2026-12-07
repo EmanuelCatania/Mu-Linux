@@ -680,6 +680,8 @@ docker compose -f docker-compose.images.yml up -d
 
 En ARM con 1 GB de RAM o menos, habilitá 2 GB de swap antes del primer build. `uname -m`: `x86_64` = amd64, `aarch64` = arm64.
 
+Si algo no arranca (sobre todo con Docker Desktop en Windows: el `.env` que no se aplica, el cliente que se queda conectando, el editor sin conexión), ver [Problemas frecuentes al instalar](docs/problemas-frecuentes.md).
+
 ## Variables de entorno
 
 `.env` se basa en `.env.example`. Cambiá los valores antes de producción.
