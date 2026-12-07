@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "game/item/PersonalShop.h"
 
 // SendRequestEquipmentItem @ 0x0043C250 — Equipment move / item drag
 //
@@ -43,6 +44,11 @@
 // C++-linkage forward decl matching Net.h:89.
 
 static BYTE InventoryPoolToMoveFlag(const BYTE* poolBase) {
+#if MU_VERSION >= MU_VERSION_098
+    if (poolBase == &OffsetPShopItems[0]) {
+        return PersonalShop::MoveFlag;
+    }
+#endif
     if (poolBase == &OffsetTradeItems[0] || poolBase == &Inventory[0]) {
         return 1;
     }
@@ -74,6 +80,12 @@ void __cdecl SendRequestEquipmentItem(int srcFlag, int iSrcIndex, ITEM* pItem,
     // emite el frame C3.
     BYTE pkt[16];
     memset(pkt, 0, sizeof(pkt));
+#if MU_VERSION >= MU_VERSION_098
+    // Tienda personal: los callers pasan la celda de la grilla 8x4 y el server
+    // espera el slot del inventario (76..107).
+    if (srcFlag == PersonalShop::MoveFlag && iSrcIndex < PersonalShop::Slots) iSrcIndex += PersonalShop::SlotBase;
+    if (dstFlag == PersonalShop::MoveFlag && iDstIndex < PersonalShop::Slots) iDstIndex += PersonalShop::SlotBase;
+#endif
     pkt[0]  = 0xC1;
     pkt[1]  = (BYTE)(7 + ITEM_INFO_SIZE);
     pkt[2]  = 0x24;

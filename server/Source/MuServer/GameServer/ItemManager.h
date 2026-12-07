@@ -41,8 +41,16 @@ constexpr int GetItemSub(int index)
 #define GET_ITEM_SUB(i) GetItemSub(i)
 #define CHECK_ITEM(x) (((x)<0)?-1:((x)>=MAX_ITEM)?-1:x)
 #define INVENTORY_RANGE(x) (((x)<0)?0:((x)>=INVENTORY_SIZE)?0:1)
+// Equipo + bolsa (0..75): lo que tocan los movimientos con flag 0, el uso,
+// la venta, el tirar al piso, etc.  La tienda (0.98) sólo se toca con el flag 4.
+#define INVENTORY_FULL_RANGE(x) (((x)<0)?0:((x)>=INVENTORY_MAIN_SIZE)?0:1)
 #define INVENTORY_WEAR_RANGE(x) (((x)<0)?0:((x)>=INVENTORY_WEAR_SIZE)?0:1)
-#define INVENTORY_MAIN_RANGE(x) (((x)<INVENTORY_WEAR_SIZE)?0:((x)>=INVENTORY_SIZE)?0:1)
+// Bolsa 8x8 (12..75).  En la 0.98 INVENTORY_SIZE incluye la tienda personal.
+#define INVENTORY_MAIN_RANGE(x) (((x)<INVENTORY_WEAR_SIZE)?0:((x)>=INVENTORY_MAIN_SIZE)?0:1)
+// Grilla completa (bolsa + tienda): índice de InventoryMap = slot - 12.
+#define INVENTORY_BASE_RANGE(x) (((x)<INVENTORY_WEAR_SIZE)?0:((x)>=INVENTORY_SIZE)?0:1)
+// Tienda personal 8x4 (76..107); vacío en la 0.97.
+#define INVENTORY_SHOP_RANGE(x) (((x)<INVENTORY_MAIN_SIZE)?0:((x)>=INVENTORY_SIZE)?0:1)
 #define TRADE_RANGE(x) (((x)<0)?0:((x)>=TRADE_SIZE)?0:1)
 #define WAREHOUSE_RANGE(x) (((x)<0)?0:((x)>=WAREHOUSE_SIZE)?0:1)
 #define CHAOS_BOX_RANGE(x) (((x)<0)?0:((x)>=CHAOS_BOX_SIZE)?0:1)
@@ -465,6 +473,12 @@ public:
 	BYTE MoveItemToChaosBoxFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag);
 
 	BYTE MoveItemToChaosBoxFromChaosBox(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag);
+#if MU_VERSION >= MU_VERSION_098
+	// Tienda personal (flag 4 del 0x24).
+	BYTE MoveItemToPersonalShopFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag);
+	BYTE MoveItemToInventoryFromPersonalShop(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag);
+	BYTE MoveItemToPersonalShopFromPersonalShop(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag);
+#endif
 
 	void CGItemGetRecv(PMSG_ITEM_GET_RECV* lpMsg, int aIndex);
 

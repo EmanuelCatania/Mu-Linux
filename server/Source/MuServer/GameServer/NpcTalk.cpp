@@ -35,7 +35,7 @@ CNpcTalk::~CNpcTalk()
 
 bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 {
-	if (lpObj->Interface.use != 0)
+	if (lpObj->Interface.use != 0 || gObjPShopOpen(lpObj))
 	{
 		return 1;
 	}
@@ -249,7 +249,7 @@ void CNpcTalk::CGNpcTalkRecv(PMSG_NPC_TALK_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (lpObj->Interface.use != 0)
+	if (lpObj->Interface.use != 0 || gObjPShopOpen(lpObj))
 	{
 		return;
 	}

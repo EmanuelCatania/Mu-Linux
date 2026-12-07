@@ -2104,7 +2104,7 @@ void CBloodCastle::CGBloodCastleEnterRecv(PMSG_BLOOD_CASTLE_ENTER_RECV* lpMsg, i
 
 	BLOOD_CASTLE_LEVEL* lpLevel = &this->m_BloodCastleLevel[lpMsg->level];
 
-	if (INVENTORY_RANGE(lpMsg->slot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->slot) == 0)
 	{
 		pMsg.result = 1;
 

@@ -1371,7 +1371,7 @@ void CDevilSquare::CGDevilSquareEnterRecv(PMSG_DEVIL_SQUARE_ENTER_RECV* lpMsg, i
 
 	DEVIL_SQUARE_LEVEL* lpLevel = &this->m_DevilSquareLevel[lpMsg->level];
 
-	if (INVENTORY_RANGE(lpMsg->slot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->slot) == 0)
 	{
 		pMsg.result = 1;
 

@@ -1,6 +1,12 @@
 #pragma once
 
+#include "../Common/MuVersion.h"
+
+#if MU_VERSION >= MU_VERSION_098
+#define INVENTORY_SIZE 108
+#else
 #define INVENTORY_SIZE 76
+#endif
 #define MAX_EFFECT_LIST 16
 #define MAX_SKILL_LIST 60
 #define ITEM_BYTE_SIZE 10
@@ -387,3 +393,9 @@ void DGGlobalWhisperEchoSend(WORD ServerCode, WORD index, char* account, char* n
 void GDRankingBloodCastleSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
 
 void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
+
+#if MU_VERSION >= MU_VERSION_098
+// 0.98: el inventario pasa de 76 a 108 slots (tienda personal).  Agranda la
+// columna y rellena con slots vacíos lo guardado antes.
+void DataServerMigrateInventory();
+#endif

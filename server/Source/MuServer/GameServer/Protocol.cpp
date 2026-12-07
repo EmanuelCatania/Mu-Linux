@@ -38,6 +38,9 @@
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
+#if MU_VERSION >= MU_VERSION_098
+#include "PersonalShop.h"
+#endif
 
 void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int serial)
 {
@@ -264,6 +267,32 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 		}
 
 #if MU_VERSION >= MU_VERSION_098
+		// Tienda personal (0.98): PersonalShop.cpp.  Encrypt=1 en
+		// HackPacketCheck.txt: llega como C3 y acá ya está pasado a C1.
+		case 0x3F:
+			switch (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]))
+			{
+				case 0x01:
+					if (size >= (int)sizeof(PMSG_PSHOP_SET_ITEM_PRICE_RECV)) gPersonalShop.CGPShopSetItemPriceRecv((PMSG_PSHOP_SET_ITEM_PRICE_RECV*)lpMsg, aIndex);
+					break;
+				case 0x02:
+					if (size >= (int)sizeof(PMSG_PSHOP_OPEN_RECV)) gPersonalShop.CGPShopOpenRecv((PMSG_PSHOP_OPEN_RECV*)lpMsg, aIndex);
+					break;
+				case 0x03:
+					gPersonalShop.CGPShopCloseRecv(aIndex);
+					break;
+				case 0x05:
+					if (size >= (int)sizeof(PMSG_PSHOP_ITEM_LIST_RECV)) gPersonalShop.CGPShopItemListRecv((PMSG_PSHOP_ITEM_LIST_RECV*)lpMsg, aIndex);
+					break;
+				case 0x06:
+					if (size >= (int)sizeof(PMSG_PSHOP_BUY_ITEM_RECV)) gPersonalShop.CGPShopBuyItemRecv((PMSG_PSHOP_BUY_ITEM_RECV*)lpMsg, aIndex);
+					break;
+				case 0x07:
+					if (size >= (int)sizeof(PMSG_PSHOP_LEAVE_RECV)) gPersonalShop.CGPShopLeaveRecv((PMSG_PSHOP_LEAVE_RECV*)lpMsg, aIndex);
+					break;
+			}
+			break;
+
 		// Amigos y correo (0.98): Friend.cpp.
 		case 0xC0:
 			gFriend.CGListRecv(aIndex);

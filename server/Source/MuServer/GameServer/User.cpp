@@ -44,6 +44,9 @@
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
+#if MU_VERSION >= MU_VERSION_098
+#include "PersonalShop.h"
+#endif
 
 int gObjCount;
 
@@ -152,6 +155,19 @@ void gObjViewportProc()
 	{
 		gObjViewportListProtocol(n);
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	// Carteles de tiendas personales y refresco de la que se está mirando.
+	for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
+	{
+		gPersonalShop.GCPShopViewportSend(n);
+	}
+
+	for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
+	{
+		gObj[n].PShopItemChange = 0;
+	}
+#endif
 
 	gObjectManager.ObjectSetStateProc();
 }
@@ -297,6 +313,19 @@ void gObjCharZeroSet(int aIndex)
 	lpObj->EnableDelCharacter = 1;
 
 	lpObj->TimeCount = 0;
+
+#if MU_VERSION >= MU_VERSION_098
+	lpObj->PShopOpen = 0;
+	lpObj->PShopTransaction = 0;
+	lpObj->PShopItemChange = 0;
+	lpObj->PShopRedrawAbs = 0;
+	memset(lpObj->PShopText, 0, sizeof(lpObj->PShopText));
+	lpObj->PShopWantDeal = 0;
+	lpObj->PShopDealerIndex = -1;
+	memset(lpObj->PShopDealerName, 0, sizeof(lpObj->PShopDealerName));
+	memset(lpObj->VpPShopPlayer, 0, sizeof(lpObj->VpPShopPlayer));
+	lpObj->VpPShopPlayerCount = 0;
+#endif
 
 	lpObj->PKTickCount = 0;
 

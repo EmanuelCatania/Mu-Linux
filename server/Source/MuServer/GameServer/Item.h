@@ -1,7 +1,15 @@
 #pragma once
 
+#include "../Common/MuVersion.h"
+
 #define INVENTORY_WEAR_SIZE 12
+#define INVENTORY_MAIN_SIZE 76
+#if MU_VERSION >= MU_VERSION_098
+// 0.98: la tienda personal ocupa 76..107 (8x4), como en la 0.99.
+#define INVENTORY_SIZE 108
+#else
 #define INVENTORY_SIZE 76
+#endif
 #define TRADE_SIZE 32
 #define WAREHOUSE_SIZE 120
 #define CHAOS_BOX_SIZE 32
@@ -151,6 +159,10 @@ public:
 	int m_OldSellMoney;
 
 	int m_OldBuyMoney;
+#if MU_VERSION >= MU_VERSION_098
+	// Precio en la tienda personal (0.98).  Sólo en memoria: se pierde al salir.
+	int m_PShopValue;
+#endif
 
 	BYTE m_SkillOption;
 

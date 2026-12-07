@@ -120,6 +120,7 @@ set(MU_SOURCES
     src/net/ServerCharacterStats.cpp
     src/game/item/ChaosMixRates.cpp
     src/game/item/ItemServerInfo.cpp
+    src/game/item/PersonalShop.cpp
     src/ui/HealthBar.cpp
     src/net/Recv/Recv_Account.cpp
     src/net/Recv/Recv_Character.cpp

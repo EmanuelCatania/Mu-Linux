@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/item/PersonalShop.h"
 #include "ui/ChaosGuide.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemServerInfo.h"
@@ -1124,6 +1125,14 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             if (Size < 5 + ITEM_INFO_SIZE) break;
             NetLog("NET:  -> F3/14 ItemModify slot=%d", Msg[4]);
             pPickedItemKey = 0;            // suelta el item agarrado
+#if MU_VERSION >= MU_VERSION_098
+            if (Msg[4] >= PersonalShop::SlotBase) {
+                InsertInventoryItem(OffsetPShopItems, PersonalShop::GridW, PersonalShop::GridH,
+                                    Msg[4] - PersonalShop::SlotBase, (BYTE*)Msg + 5, 1);
+                PlayBuffer(49, 0, 0);
+                break;
+            }
+#endif
             InsertInventoryItem(OffsetInventoryItems, 8, 8, Msg[4],
                          (BYTE*)Msg + 5, 0);
             PlayBuffer(49, 0, 0);

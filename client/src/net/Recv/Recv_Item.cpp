@@ -11,6 +11,7 @@
 #include "ui/ChaosStation.h"
 #include <algorithm>
 #include "net/Recv/NetRecv.h"
+#include "game/item/PersonalShop.h"
 
 // ── ShopInsertItem (PORT FIEL de IDA sub_4CC0E0) ──────────────────────────────
 // Inserta un item de tienda en el pool de la tienda (ShopItems, 120 celdas de
@@ -64,6 +65,9 @@ BYTE* ItemMove_GetPool(BYTE* pool)
 
 int ItemMove_GetGridH(BYTE* pool)
 {
+#if MU_VERSION >= MU_VERSION_098
+    if (pool == OffsetPShopItems) return PersonalShop::GridH;
+#endif
     if (pool == OffsetWarehouseItems) return 15;
     if (pool == OffsetTradeItems || pool == OffsetMixItems) return 4;
     return 8;
@@ -71,6 +75,10 @@ int ItemMove_GetGridH(BYTE* pool)
 
 int ItemMove_ToGridSlot(BYTE* pool, int slot)
 {
+#if MU_VERSION >= MU_VERSION_098
+    // El server numera la tienda personal como slots 76..107 del inventario.
+    if (pool == OffsetPShopItems && slot >= PersonalShop::SlotBase) return slot - PersonalShop::SlotBase;
+#endif
     return slot;
 }
 
@@ -1004,6 +1012,13 @@ void NetRecv_28(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (slot < 76) {
         UI_Main((int)slot, (short*)OffsetInventoryItems, 8u);
     }
+#if MU_VERSION >= MU_VERSION_098
+    else if (slot < PersonalShop::SlotBase + PersonalShop::Slots) {
+        // Vendido de la tienda personal (o sacado por el server).
+        UI_Main((int)slot - PersonalShop::SlotBase, (short*)OffsetPShopItems, 8u);
+        PersonalShop::ForgetOwnPrice((int)slot - PersonalShop::SlotBase);
+    }
+#endif
     SeedQuickPotionTypesFromInventory();
     PlayBuffer(29, 0, 0);
 }

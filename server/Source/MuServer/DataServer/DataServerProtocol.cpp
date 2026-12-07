@@ -1451,3 +1451,35 @@ void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg)
 
 #endif
 }
+
+#if MU_VERSION >= MU_VERSION_098
+void DataServerMigrateInventory()
+{
+	// GetAsBinary completa con 0x00 lo que falte del blob, y un ítem en cero es
+	// un Kris: lo guardado con 76 slots se rellena con 0xFF (slot vacío).
+	static const char* const kTables[] = { "Character", "DefaultClassType" };
+
+	for (const char* table : kTables)
+	{
+		int length = 0;
+
+		if (gQueryManager.ExecResultQuery("SELECT CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '%s' AND COLUMN_NAME = 'Inventory'", table) && gQueryManager.Fetch())
+		{
+			length = gQueryManager.GetAsInteger("len");
+		}
+
+		gQueryManager.Close();
+
+		if (length > 0 && length < INVENTORY_SIZE * ITEM_BYTE_SIZE)
+		{
+			gQueryManager.ExecUpdateQuery("ALTER TABLE `%s` MODIFY `Inventory` VARBINARY(%d) NULL", table, INVENTORY_SIZE * ITEM_BYTE_SIZE);
+
+			gQueryManager.Close();
+		}
+
+		gQueryManager.ExecUpdateQuery("UPDATE `%s` SET `Inventory` = CONCAT(`Inventory`, REPEAT(UNHEX('FF'), %d - LENGTH(`Inventory`))) WHERE `Inventory` IS NOT NULL AND LENGTH(`Inventory`) < %d", table, INVENTORY_SIZE * ITEM_BYTE_SIZE, INVENTORY_SIZE * ITEM_BYTE_SIZE);
+
+		gQueryManager.Close();
+	}
+}
+#endif

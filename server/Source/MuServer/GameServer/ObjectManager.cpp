@@ -1507,12 +1507,12 @@ bool CObjectManager::CharacterUsePortal(LPOBJ lpObj, CItem* lpItem, int gate)
 // un agregado (>= 512) se trata como el vanilla que imita.
 bool CObjectManager::CharacterUseJewelOfBles(LPOBJ lpObj, int SourceSlot, int TargetSlot)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0;
 	}
@@ -1569,12 +1569,12 @@ bool CObjectManager::CharacterUseJewelOfBles(LPOBJ lpObj, int SourceSlot, int Ta
 
 bool CObjectManager::CharacterUseJewelOfSoul(LPOBJ lpObj, int SourceSlot, int TargetSlot)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0;
 	}
@@ -1652,12 +1652,12 @@ bool CObjectManager::CharacterUseJewelOfSoul(LPOBJ lpObj, int SourceSlot, int Ta
 
 bool CObjectManager::CharacterUseJewelOfLife(LPOBJ lpObj, int SourceSlot, int TargetSlot)
 {
-	if (INVENTORY_RANGE(SourceSlot) == false)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == false)
 	{
 		return 0;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == false)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == false)
 	{
 		return 0;
 	}

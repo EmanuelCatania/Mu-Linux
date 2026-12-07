@@ -708,6 +708,11 @@ function normalizeHexInput(raw, expectedBytes) {
   return { ok: true, buffer };
 }
 
+// Inventario guardado: 76 slots (equipo + bolsa) y, desde la 0.98, 32 más de
+// la tienda personal.  El editor sólo muestra los 76 primeros.
+const INVENTORY_EDIT_BYTES = 760;
+const INVENTORY_BYTES = muVersion.atLeast(muVersion.MU_VERSION_098) ? 1080 : 760;
+
 function bufferToHex(buffer, expectedBytes) {
   if (!buffer) return '';
   const hex = Buffer.from(buffer).toString('hex').toUpperCase();
@@ -1465,7 +1470,7 @@ app.post('/account/character/:name/clear-inventory', requireUser, async (req, re
   const cd = await checkCooldown(accountId, charName, 'clear_inventory');
   if (!cd.ok) return res.redirect(`/account?err=${encodeURIComponent(formatCooldown(cd.remainingSeconds))}`);
 
-  const emptyInv = Buffer.alloc(760, 0xFF);
+  const emptyInv = Buffer.alloc(INVENTORY_BYTES, 0xFF);
   const [result] = await pool.query(
     'UPDATE `Character` SET Inventory = ? WHERE AccountID = ? AND Name = ?',
     [emptyInv, accountId, charName]
@@ -4328,7 +4333,7 @@ app.get('/admin/accounts/:id/characters/:name/inventory', requireAdmin, requireA
     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
   }
 
-  const inventoryHex = bufferToHex(rows[0].Inventory, 760);
+  const inventoryHex = bufferToHex(rows[0].Inventory, INVENTORY_EDIT_BYTES);
   const offline = await ensureAccountOffline(accountId);
 
   res.render('admin_inventory_edit', {
@@ -4351,23 +4356,32 @@ app.post('/admin/accounts/:id/characters/:name/inventory', requireAdmin, require
   }
 
   const [rows] = await pool.query(
-    'SELECT Name FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
+    'SELECT Name, Inventory FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
     [accountId, charName]
   );
   if (rows.length === 0) {
     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
   }
 
-  const parsed = normalizeHexInput(req.body.inventory_hex, 760);
+  const parsed = normalizeHexInput(req.body.inventory_hex, INVENTORY_EDIT_BYTES);
   if (!parsed.ok) {
     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}/inventory?err=${encodeURIComponent(parsed.error || 'Hex invalido.')}`);
   }
 
   await applySerialsIfNeeded(parsed.buffer);
 
+  // La tienda personal (0.98) no se edita acá: se conserva lo guardado.
+  let inventory = parsed.buffer;
+  if (INVENTORY_BYTES > INVENTORY_EDIT_BYTES) {
+    const tail = Buffer.alloc(INVENTORY_BYTES - INVENTORY_EDIT_BYTES, 0xFF);
+    const saved = rows[0].Inventory ? Buffer.from(rows[0].Inventory) : null;
+    if (saved && saved.length > INVENTORY_EDIT_BYTES) saved.copy(tail, 0, INVENTORY_EDIT_BYTES, Math.min(saved.length, INVENTORY_BYTES));
+    inventory = Buffer.concat([parsed.buffer, tail]);
+  }
+
   await pool.query(
     'UPDATE `Character` SET Inventory = ? WHERE AccountID = ? AND Name = ?',
-    [parsed.buffer, accountId, charName]
+    [inventory, accountId, charName]
   );
 
   return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}/inventory?ok=${encodeURIComponent('Inventario actualizado')}`);

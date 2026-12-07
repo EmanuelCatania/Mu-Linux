@@ -161,6 +161,9 @@ public:
 	int m_PendantDurabilityRate;
 	int m_RingDurabilityRate;
 	int m_TradeSwitch;
+#if MU_VERSION >= MU_VERSION_098
+	int m_PersonalShopSwitch;
+#endif
 	int m_TradeItemBlockExc;
 	int m_ShopItemBlockExc;
 	int m_ShopItemBlockSellOnMaxMoney;

@@ -16,6 +16,7 @@
 //     `ItemAttribute[type].Width / .Height`.
 
 #include "stdafx.h"
+#include "game/item/PersonalShop.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemDefines.h"
 #include "globals.h"
@@ -378,6 +379,12 @@ extern "C" void __cdecl Recv_Inventory(const BYTE* Msg)
 
 
 
+#if MU_VERSION >= MU_VERSION_098
+    // La tienda personal (slots 76..107) llega en el mismo snapshot.  Los
+    // precios no: el server los olvida al salir.
+    PersonalShop::ClearOwnGrid();
+#endif
+
     if (count == 0) return;
 
     for (int i = 0; i < (int)count; ++i) {
@@ -386,6 +393,13 @@ extern "C" void __cdecl Recv_Inventory(const BYTE* Msg)
         BYTE* item = rec + 1;
         if (item[0] == 0xFF)
             continue;
+#if MU_VERSION >= MU_VERSION_098
+        if (slotIdx >= PersonalShop::SlotBase) {
+            InsertInventoryItem(OffsetPShopItems, PersonalShop::GridW, PersonalShop::GridH,
+                                slotIdx - PersonalShop::SlotBase, item, true);
+            continue;
+        }
+#endif
         InsertInventoryItem(OffsetInventoryItems, 8, 8, slotIdx, item, true);
     }
 

@@ -1667,6 +1667,10 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_TradeSwitch = GetPrivateProfileInt(section, "TradeSwitch", 0, path);
 
+#if MU_VERSION >= MU_VERSION_098
+	this->m_PersonalShopSwitch = GetPrivateProfileInt(section, "PersonalShopSwitch", 1, path);
+#endif
+
 	this->m_GuildCreateSwitch = GetPrivateProfileInt(section, "GuildCreateSwitch", 0, path);
 
 	this->m_GuildDeleteSwitch = GetPrivateProfileInt(section, "GuildDeleteSwitch", 0, path);

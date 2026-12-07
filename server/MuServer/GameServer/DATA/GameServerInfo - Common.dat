@@ -225,6 +225,9 @@ RingDurabilityRate=100
 ; Enable Trade (0 = No / 1 = Yes)
 TradeSwitch=1
 
+; Tienda personal (0.98): 0 = deshabilitada, 1 = habilitada
+PersonalShopSwitch=1
+
 ; Enable block trading Excellent Items (0 = No / 1 = Yes)
 TradeItemBlockExc=0
 

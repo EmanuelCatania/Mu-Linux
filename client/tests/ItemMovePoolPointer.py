@@ -27,6 +27,9 @@ BYTE* pools[5];
 #define OffsetMixItems (*reinterpret_cast<BYTE(*)[2176]>(pools[2]))
 #define OffsetWarehouseItems (*reinterpret_cast<BYTE(*)[8160]>(pools[3]))
 #define Inventory (*reinterpret_cast<BYTE(*)[4352]>(pools[4]))
+// Tienda personal (0.98): grilla aparte, fuera de los pools que se comparan.
+BYTE OffsetPShopItems[2176];
+namespace PersonalShop { constexpr int GridH=4; constexpr int SlotBase=76; }
 #define dword_7EA9800 DAT_07ea9800
 alignas(ITEM) char DAT_07e91350[68];
 #define pPickedItem DAT_07e91350

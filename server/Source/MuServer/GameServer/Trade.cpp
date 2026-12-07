@@ -111,7 +111,7 @@ void CTrade::CGTradeRequestRecv(PMSG_TRADE_REQUEST_RECV* lpMsg, int aIndex)
 
 	LPOBJ lpTarget = &gObj[bIndex];
 
-	if (lpObj->Interface.use != 0 || lpTarget->Interface.use != 0)
+	if (lpObj->Interface.use != 0 || lpTarget->Interface.use != 0 || gObjPShopOpen(lpObj) || gObjPShopOpen(lpTarget))
 	{
 		return;
 	}

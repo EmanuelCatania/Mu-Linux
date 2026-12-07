@@ -241,6 +241,9 @@ void NetRecv_3A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_3B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_3C(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_3D(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+#if MU_VERSION >= MU_VERSION_098
+void NetRecv_3F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);   // game/item/PersonalShop.cpp
+#endif
 // Recv_Party.cpp
 void NetRecv_44(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_40(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);

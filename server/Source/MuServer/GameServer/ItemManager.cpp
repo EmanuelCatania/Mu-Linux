@@ -770,7 +770,8 @@ int CItemManager::GetInventoryEmptySlotCount(LPOBJ lpObj)
 
 int CItemManager::GetInventoryMaxValue(LPOBJ lpObj)
 {
-	return INVENTORY_SIZE;
+	// Sólo la bolsa: la tienda personal (0.98) no recibe ítems sueltos.
+	return INVENTORY_MAIN_SIZE;
 }
 
 bool CItemManager::CheckItemRequireLevel(LPOBJ lpObj, CItem* lpItem)
@@ -1108,7 +1109,7 @@ bool CItemManager::CheckItemInventorySpace(LPOBJ lpObj, int width, int height)
 
 void CItemManager::InventoryItemSet(int aIndex, int slot, BYTE type)
 {
-	if (INVENTORY_MAIN_RANGE(slot) == 0)
+	if (INVENTORY_BASE_RANGE(slot) == 0)
 	{
 		return;
 	}
@@ -1129,6 +1130,12 @@ void CItemManager::InventoryItemSet(int aIndex, int slot, BYTE type)
 		return;
 	}
 
+	// Tienda personal: filas 8..11 de la grilla.
+	if (INVENTORY_SHOP_RANGE(slot) != false && ((x + ItemInfo.Width) > 8 || (y + ItemInfo.Height) > 12))
+	{
+		return;
+	}
+
 	for (int sy = 0; sy < ItemInfo.Height; sy++)
 	{
 		for (int sx = 0; sx < ItemInfo.Width; sx++)
@@ -1143,6 +1150,11 @@ BYTE CItemManager::InventoryRectCheck(int aIndex, int x, int y, int width, int h
 	int slot = ((y * 8) + x) + INVENTORY_WEAR_SIZE;
 
 	if (INVENTORY_MAIN_RANGE(slot) != 0 && ((x + width) > 8 || (y + height) > 8))
+	{
+		return 0xFF;
+	}
+
+	if (INVENTORY_SHOP_RANGE(slot) != 0 && ((x + width) > 8 || (y + height) > 12))
 	{
 		return 0xFF;
 	}
@@ -2011,7 +2023,7 @@ void CItemManager::DeleteInventoryItemCount(LPOBJ lpObj, int index, int level, i
 
 void CItemManager::DecreaseItemDur(LPOBJ lpObj, int slot, int dur)
 {
-	if (INVENTORY_RANGE(slot) == 0)
+	if (INVENTORY_FULL_RANGE(slot) == 0)
 	{
 		return;
 	}
@@ -2093,12 +2105,12 @@ bool CItemManager::RepairItem(LPOBJ lpObj, CItem* lpItem, int slot, int type, DW
 
 BYTE CItemManager::MoveItemToInventoryFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0xFF;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2159,7 +2171,7 @@ BYTE CItemManager::MoveItemToInventoryFromTrade(LPOBJ lpObj, BYTE SourceSlot, BY
 		return 0xFF;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2211,7 +2223,7 @@ BYTE CItemManager::MoveItemToInventoryFromWarehouse(LPOBJ lpObj, BYTE SourceSlot
 		return 0xFF;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2270,7 +2282,7 @@ BYTE CItemManager::MoveItemToInventoryFromChaosBox(LPOBJ lpObj, BYTE SourceSlot,
 		return 0xFF;
 	}
 
-	if (INVENTORY_RANGE(TargetSlot) == 0)
+	if (INVENTORY_FULL_RANGE(TargetSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2304,7 +2316,7 @@ BYTE CItemManager::MoveItemToInventoryFromChaosBox(LPOBJ lpObj, BYTE SourceSlot,
 
 BYTE CItemManager::MoveItemToTradeFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2404,7 +2416,7 @@ BYTE CItemManager::MoveItemToTradeFromTrade(LPOBJ lpObj, BYTE SourceSlot, BYTE T
 
 BYTE CItemManager::MoveItemToWarehouseFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2490,7 +2502,7 @@ BYTE CItemManager::MoveItemToWarehouseFromWarehouse(LPOBJ lpObj, BYTE SourceSlot
 
 BYTE CItemManager::MoveItemToChaosBoxFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
 {
-	if (INVENTORY_RANGE(SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0xFF;
 	}
@@ -2782,7 +2794,7 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->slot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->slot) == 0)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -2900,6 +2912,19 @@ void CItemManager::CGItemMoveRecv(PMSG_ITEM_MOVE_RECV* lpMsg, int aIndex)
 		}
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// Con la tienda abierta (o en plena venta) no se toca su contenido.
+	if (lpMsg->SourceFlag == 4 || lpMsg->TargetFlag == 4) // Personal Shop
+	{
+		if (lpObj->PShopOpen != 0 || lpObj->PShopTransaction != 0 || lpObj->Interface.use != 0)
+		{
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+			return;
+		}
+	}
+#endif
+
 	if (lpMsg->SourceFlag == 0 && lpMsg->TargetFlag == 0) // Inventory -> Inventory
 	{
 		if ((pMsg.result = this->MoveItemToInventoryFromInventory(lpObj, lpMsg->SourceSlot, lpMsg->TargetSlot, lpMsg->TargetFlag)) != 0xFF)
@@ -2970,6 +2995,29 @@ void CItemManager::CGItemMoveRecv(PMSG_ITEM_MOVE_RECV* lpMsg, int aIndex)
 			this->ItemByteConvert(pMsg.ItemInfo, lpObj->ChaosBox[lpMsg->TargetSlot]);
 		}
 	}
+#if MU_VERSION >= MU_VERSION_098
+	else if (lpMsg->SourceFlag == 0 && lpMsg->TargetFlag == 4) // Inventory -> Personal Shop
+	{
+		if ((pMsg.result = this->MoveItemToPersonalShopFromInventory(lpObj, lpMsg->SourceSlot, lpMsg->TargetSlot, lpMsg->TargetFlag)) != 0xFF)
+		{
+			this->ItemByteConvert(pMsg.ItemInfo, lpObj->Inventory[lpMsg->TargetSlot]);
+		}
+	}
+	else if (lpMsg->SourceFlag == 4 && lpMsg->TargetFlag == 0) // Personal Shop -> Inventory
+	{
+		if ((pMsg.result = this->MoveItemToInventoryFromPersonalShop(lpObj, lpMsg->SourceSlot, lpMsg->TargetSlot, lpMsg->TargetFlag)) != 0xFF)
+		{
+			this->ItemByteConvert(pMsg.ItemInfo, lpObj->Inventory[lpMsg->TargetSlot]);
+		}
+	}
+	else if (lpMsg->SourceFlag == 4 && lpMsg->TargetFlag == 4) // Personal Shop -> Personal Shop
+	{
+		if ((pMsg.result = this->MoveItemToPersonalShopFromPersonalShop(lpObj, lpMsg->SourceSlot, lpMsg->TargetSlot, lpMsg->TargetFlag)) != 0xFF)
+		{
+			this->ItemByteConvert(pMsg.ItemInfo, lpObj->Inventory[lpMsg->TargetSlot]);
+		}
+	}
+#endif
 
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -3010,7 +3058,7 @@ void CItemManager::CGItemUseRecv(PMSG_ITEM_USE_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->SourceSlot) == 0)
 	{
 		return;
 	}
@@ -3175,7 +3223,7 @@ void CItemManager::CGItemStackUnstackRecv(PMSG_ITEM_UNSTACK_RECV* lpMsg, int aIn
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->SourceSlot) == 0)
 	{
 		return;
 	}
@@ -3265,7 +3313,7 @@ void CItemManager::CGItemStackStackRecv(PMSG_ITEM_UNSTACK_RECV* lpMsg, int aInde
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->SourceSlot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->SourceSlot) == 0)
 	{
 		return;
 	}
@@ -3438,7 +3486,7 @@ void CItemManager::CGItemSellRecv(PMSG_ITEM_SELL_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->slot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->slot) == 0)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -3591,7 +3639,7 @@ void CItemManager::CGItemRepairRecv(PMSG_ITEM_REPAIR_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (INVENTORY_RANGE(lpMsg->slot) == 0)
+	if (INVENTORY_FULL_RANGE(lpMsg->slot) == 0)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -3810,3 +3858,127 @@ void CItemManager::GCItemDropSend(int aIndex, BYTE slot)
 
 	this->UpdateInventoryViewport(aIndex, slot);
 }
+
+#if MU_VERSION >= MU_VERSION_098
+// Tienda personal (5.2 ItemManager.cpp).  Sólo entre la bolsa y la tienda: el
+// equipo no entra ni sale directo.
+BYTE CItemManager::MoveItemToPersonalShopFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
+{
+	if (INVENTORY_MAIN_RANGE(SourceSlot) == 0 || INVENTORY_SHOP_RANGE(TargetSlot) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (this->CheckItemMoveToTrade(lpObj, &lpObj->Inventory[SourceSlot], TargetFlag) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (gObjInventorySearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (gObjWarehouseSearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	BYTE map[INVENTORY_SIZE];
+
+	memcpy(map, lpObj->InventoryMap, INVENTORY_SIZE);
+
+	this->InventoryItemSet(lpObj->Index, SourceSlot, 0xFF);
+
+	if (this->InventoryAddItem(lpObj->Index, lpObj->Inventory[SourceSlot], TargetSlot) == 0xFF)
+	{
+		memcpy(lpObj->InventoryMap, map, INVENTORY_SIZE);
+
+		return 0xFF;
+	}
+
+	this->InventoryDelItem(lpObj->Index, SourceSlot);
+
+	this->InventoryItemSet(lpObj->Index, TargetSlot, 1);
+
+	// Entra sin precio: la ventana lo pide de nuevo y así no queda uno viejo
+	// que el dueño no ve.
+	lpObj->Inventory[TargetSlot].m_PShopValue = -1;
+
+	return TargetFlag;
+}
+
+BYTE CItemManager::MoveItemToInventoryFromPersonalShop(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
+{
+	if (INVENTORY_SHOP_RANGE(SourceSlot) == 0 || INVENTORY_MAIN_RANGE(TargetSlot) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (gObjInventorySearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (gObjWarehouseSearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	BYTE map[INVENTORY_SIZE];
+
+	memcpy(map, lpObj->InventoryMap, INVENTORY_SIZE);
+
+	this->InventoryItemSet(lpObj->Index, SourceSlot, 0xFF);
+
+	if (this->InventoryAddItem(lpObj->Index, lpObj->Inventory[SourceSlot], TargetSlot) == 0xFF)
+	{
+		memcpy(lpObj->InventoryMap, map, INVENTORY_SIZE);
+
+		return 0xFF;
+	}
+
+	this->InventoryDelItem(lpObj->Index, SourceSlot);
+
+	this->InventoryItemSet(lpObj->Index, TargetSlot, 1);
+
+	return TargetFlag;
+}
+
+BYTE CItemManager::MoveItemToPersonalShopFromPersonalShop(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
+{
+	if (INVENTORY_SHOP_RANGE(SourceSlot) == 0 || INVENTORY_SHOP_RANGE(TargetSlot) == 0 || SourceSlot == TargetSlot)
+	{
+		return 0xFF;
+	}
+
+	if (gObjInventorySearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	if (gObjWarehouseSearchSerialNumber(lpObj, lpObj->Inventory[SourceSlot].m_Serial) == 0)
+	{
+		return 0xFF;
+	}
+
+	BYTE map[INVENTORY_SIZE];
+
+	memcpy(map, lpObj->InventoryMap, INVENTORY_SIZE);
+
+	this->InventoryItemSet(lpObj->Index, SourceSlot, 0xFF);
+
+	if (this->InventoryAddItem(lpObj->Index, lpObj->Inventory[SourceSlot], TargetSlot) == 0xFF)
+	{
+		memcpy(lpObj->InventoryMap, map, INVENTORY_SIZE);
+
+		return 0xFF;
+	}
+
+	this->InventoryDelItem(lpObj->Index, SourceSlot);
+
+	this->InventoryItemSet(lpObj->Index, TargetSlot, 1);
+
+	return TargetFlag;
+}
+#endif

@@ -534,6 +534,19 @@ struct OBJECTSTRUCT
 	BYTE* TradeMap;
 	int TradeMoney;
 	bool TradeOk;
+#if MU_VERSION >= MU_VERSION_098
+	// Tienda personal (PersonalShop.cpp).
+	bool PShopOpen;
+	bool PShopTransaction;
+	bool PShopItemChange;
+	bool PShopRedrawAbs;
+	char PShopText[36];
+	bool PShopWantDeal;
+	int PShopDealerIndex;
+	char PShopDealerName[CHARACTER_NAME_BUFFER];
+	int VpPShopPlayer[MAX_VIEWPORT];
+	int VpPShopPlayerCount;
+#endif
 	CItem* Warehouse;
 	BYTE* WarehouseMap;
 	char WarehouseCount;
@@ -660,6 +673,17 @@ struct OBJECTSTRUCT_HEADER
 };
 
 typedef OBJECTSTRUCT* LPOBJ;
+
+// Tienda personal abierta (0.98): no comercia, no se mueve, no habla con NPCs.
+inline bool gObjPShopOpen(LPOBJ lpObj)
+{
+#if MU_VERSION >= MU_VERSION_098
+	return lpObj->PShopOpen != 0;
+#else
+	(void)lpObj;
+	return false;
+#endif
+}
 
 extern OBJECTSTRUCT_HEADER gObj;
 

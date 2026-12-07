@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "AllowableIpList.h"
 #include "BadSyntax.h"
+#include "DataServerProtocol.h"
 #include "GuildManager.h"
 #include "Skin.h"
 #include "MuServerInfo.h"
@@ -70,6 +71,11 @@ int main()
 
 			// Skins (0.97.51): sus tablas, si la base todavía no las tiene.
 			gSkin.CreateTables();
+
+#if MU_VERSION >= MU_VERSION_098
+			// Inventario de 108 slots (tienda personal).
+			DataServerMigrateInventory();
+#endif
 
 			// Versión de MU de este server, para la web y el editor (0.98).
 			MuServerInfo::Write();

@@ -179,7 +179,7 @@ void CMove::Move(LPOBJ lpObj, int index)
 		return;
 	}
 
-	if (lpObj->Interface.use != 0 || lpObj->Teleport != 0 || lpObj->DieRegen != 0)
+	if (lpObj->Interface.use != 0 || lpObj->Teleport != 0 || lpObj->DieRegen != 0 || gObjPShopOpen(lpObj))
 	{
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(65, lpObj->Lang));
 
@@ -255,7 +255,7 @@ void CMove::CGTeleportRecv(PMSG_TELEPORT_RECV* lpMsg, int aIndex)
 	}
 	else
 	{
-		if (lpObj->Interface.use != 0 || lpObj->DieRegen != 0)
+		if (lpObj->Interface.use != 0 || lpObj->DieRegen != 0 || gObjPShopOpen(lpObj))
 		{
 			gObjClearViewport(lpObj);
 

@@ -30,6 +30,10 @@ void CItem::Clear()
 {
 	this->m_Serial = 0;
 
+#if MU_VERSION >= MU_VERSION_098
+	this->m_PShopValue = -1;
+#endif
+
 	this->m_Index = -1;
 
 	this->m_Level = 0;
