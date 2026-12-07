@@ -498,6 +498,7 @@ set(MU_HEADERS
     src/platform/SessionLog.h
     src/platform/ISocket.h
     src/platform/SDL3/SDLFont.h
+    src/platform/SDL3/DisplayModes.h
     src/render/GlyphAtlas.h
     src/render/Gfx.h
     src/render/ResourceTables.h
