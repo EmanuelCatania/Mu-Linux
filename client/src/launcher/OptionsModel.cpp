@@ -93,6 +93,12 @@ bool AllowedTextChar(char c)
 	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
 
+namespace {
+ResolutionFilter g_ResolutionFilter = nullptr;
+}
+
+void SetResolutionFilter(ResolutionFilter filter) { g_ResolutionFilter = filter; }
+
 std::vector<OptionTab> BuildOptionTabs()
 {
 	std::vector<OptionTab> tabs;
@@ -136,9 +142,22 @@ std::vector<OptionTab> BuildOptionTabs()
 		r.label = "Resolución";
 		r.section = Opt::kResolution.section;
 		r.key = Opt::kResolution.key;
+		// Sólo las que tiene el monitor; el valor sigue siendo el índice de la
+		// tabla.  Si la de por defecto no está, la primera que quede.
+		r.defaultIndex = 0;
 		for (int i = 0; i < Opt::kResolutionCount; ++i)
-			r.choices.push_back({ std::to_string(Opt::kResolutions[i].width) + "x" + std::to_string(Opt::kResolutions[i].height), std::to_string(i) });
-		r.defaultIndex = Opt::kResolution.def;
+		{
+			const Opt::Resolution& res = Opt::kResolutions[i];
+			if (g_ResolutionFilter && !g_ResolutionFilter(res.width, res.height)) continue;
+			if (i == Opt::kResolution.def) r.defaultIndex = static_cast<int>(r.choices.size());
+			r.choices.push_back({ std::to_string(res.width) + "x" + std::to_string(res.height), std::to_string(i) });
+		}
+		if (r.choices.empty())
+			for (int i = 0; i < Opt::kResolutionCount; ++i)
+			{
+				if (i == Opt::kResolution.def) r.defaultIndex = static_cast<int>(r.choices.size());
+				r.choices.push_back({ std::to_string(Opt::kResolutions[i].width) + "x" + std::to_string(Opt::kResolutions[i].height), std::to_string(i) });
+			}
 		screen.rows.push_back(r);
 	}
 	{

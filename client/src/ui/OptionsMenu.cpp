@@ -10,6 +10,7 @@
 #include "net/HWID.h"
 #include "audio/SoundManager.h"
 #include "platform/Web/WebPage.h"
+#include "platform/IWindow.h"
 
 COptionsMenu gOptionsMenu;
 
@@ -560,6 +561,22 @@ int CurrentResolution()
     return CUserSettings::FindResolution(gWindow.GetRealWidth(), gWindow.GetHeight());
 #endif
 }
+// DESVIACION: sólo las resoluciones que el monitor tiene como modo de
+// pantalla; las demás se saltean con las flechas.
+bool SupportedResolution(int index)
+{
+    DWORD width = 0, height = 0;
+    return CUserSettings::GetResolutionSize(index, &width, &height) &&
+           Platform::GetWindow().SupportsResolution(width, height);
+}
+// La siguiente resolución soportada en esa dirección, o -1.  Desde una fuera
+// de la tabla (-1), hacia adelante es la primera.
+int NextResolution(int from, int direction)
+{
+    for (int i = from + direction; i >= 0 && i < MAX_USER_RESOLUTION; i += direction)
+        if (SupportedResolution(i)) return i;
+    return -1;
+}
 // Sin bordes no existe en el navegador.
 bool ShowBorderless()
 {
@@ -598,7 +615,8 @@ void COptionsMenu::RenderScreen()
     char text[32];
     Platform::TextFormatSecure(text, "%lu x %lu", (unsigned long)gWindow.GetRealWidth(), (unsigned long)gWindow.GetHeight());
     const int resolution = CurrentResolution();
-    RenderSelector((float)RowY(row++), text, resolution != 0, resolution < MAX_USER_RESOLUTION - 1);
+    RenderSelector((float)RowY(row++), text, resolution > 0 && NextResolution(resolution, -1) >= 0,
+                   NextResolution(resolution, 1) >= 0);
     // DESVIACION: controles de presentación dentro del panel Pantalla existente.
     RenderToggle((float)RowY(row++),gClientText.Get(ClientTextId::RenderVSync),gUserSettings.GetVSync());
     if (m_VSyncUnavailable) RenderButton((float)RowY(row++),gClientText.Get(ClientTextId::RenderVSyncUnavailable),true);
@@ -724,9 +742,11 @@ bool COptionsMenu::UpdateScreen()
         }
     }
     // Fuera de la tabla (resolución del registro): la flecha va a la primera.
-    const int step = UpdateSelector(RowY(row++), resolution != 0, resolution < MAX_USER_RESOLUTION - 1);
+    const int step = UpdateSelector(RowY(row++), resolution > 0 && NextResolution(resolution, -1) >= 0,
+                                    NextResolution(resolution, 1) >= 0);
     if (step != INT_MIN) {
-        if (step) ApplyScreen(windowMode, borderless, resolution < 0 ? 0 : resolution + step);
+        const int next = step ? NextResolution(resolution, step > 0 ? 1 : -1) : -1;
+        if (next >= 0) ApplyScreen(windowMode, borderless, next);
         return true;
     }
     if (UpdateToggle(RowY(row++),clicked)) {

@@ -130,6 +130,8 @@ void CWindow::RequestCloseApplication() { Platform::GetWindow().RequestCloseAppl
 HWND CWindow::GetHwnd() const { return Platform::NativeWindow(); }
 HINSTANCE CWindow::GetInstance() const { return Platform::NativeInstance(); }
 
+extern "C" void DbgLogPublic(const char* msg);
+
 // IDA: Window_Create (0x0041DFF0). WndProc conserva el despacho existente.
 bool CWindow::Create(HINSTANCE hInst, WNDPROC wndProc)
 {
@@ -150,7 +152,34 @@ bool CWindow::Create(HINSTANCE hInst, WNDPROC wndProc)
     RenderBackend::active = RenderBackend::Kind::WebGPU;
 #endif
 #endif
-    return Platform::GetWindow().Create({m_Width, m_Height, m_WindowMode, m_Borderless, !RenderBackend::IsWebGPU(), Gfx::Multisample()});
+    if (!Platform::GetWindow().Create({m_Width, m_Height, m_WindowMode, m_Borderless, !RenderBackend::IsWebGPU(), Gfx::Multisample()}))
+        return false;
+    // DESVIACION: una resolución que el monitor no tiene (copiada de otra PC o
+    // elegida antes de este filtro) se reemplaza por la mayor que sí tiene y
+    // entra en ella; si ninguna entra, por la más chica que tenga.  No se
+    // guarda: el Config.ini queda como estaba.
+    if (!Platform::GetWindow().SupportsResolution(m_Width, m_Height)) {
+        int best = -1, smallest = -1;
+        DWORD bestArea = 0, smallestArea = 0;
+        for (int i = 0; i < MAX_USER_RESOLUTION; ++i) {
+            DWORD w = 0, h = 0;
+            if (!CUserSettings::GetResolutionSize(i, &w, &h) || !Platform::GetWindow().SupportsResolution(w, h)) continue;
+            const DWORD area = w * h;
+            if (w <= m_Width && h <= m_Height && area > bestArea) { best = i; bestArea = area; }
+            if (smallest < 0 || area < smallestArea) { smallest = i; smallestArea = area; }
+        }
+        if (best < 0) best = smallest;
+        DWORD w = 0, h = 0;
+        if (best >= 0 && CUserSettings::GetResolutionSize(best, &w, &h)) {
+            char text[96];
+            Platform::TextFormatSecure(text, "Window: el monitor no tiene %lux%lu; se usa %lux%lu", (unsigned long)m_Width,
+                                       (unsigned long)m_Height, (unsigned long)w, (unsigned long)h);
+            DbgLogPublic(text);
+            SetResolution(w, h);
+            Platform::GetWindow().ChangeMode({w, h, m_WindowMode, m_Borderless, !RenderBackend::IsWebGPU()});
+        }
+    }
+    return true;
 }
 
 #ifdef MU_RENDER_WEBGPU
