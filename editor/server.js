@@ -682,6 +682,100 @@ app.post('/api/patches/delete', async (req, res) => {
   }
 });
 
+// ── Logs del server ─────────────────────────────────────────────────────────
+// El volumen de logs del GameServer, montado de sólo lectura.  Ahí también
+// quedan los del ConnectServer, JoinServer y DataServer, y los LOG_* del
+// GameServer (chat, comandos, trade...): el entrypoint los enlaza a subcarpetas.
+const LOG_DIR = process.env.EDITOR_LOG_DIR || path.join(MU_ROOT, 'GameServer', 'LOG');
+const LOG_FIRST_BYTES = 64 * 1024;   // al abrir un archivo: el final
+const LOG_MAX_BYTES = 256 * 1024;    // por pedido
+
+function logPath(input) {
+  const raw = String(input || '').trim().replace(/\\/g, '/');
+  if (!raw || raw.includes('\u0000') || raw.split('/').some((part) => part === '..' || part === '')) {
+    throw new Error('Invalid path');
+  }
+  if (!/\.(txt|log)$/i.test(raw)) throw new Error('Not a log file');
+  const root = path.resolve(LOG_DIR);
+  const abs = path.resolve(root, raw);
+  if (!abs.startsWith(root + path.sep)) throw new Error('Path escapes root');
+  return abs;
+}
+
+async function listLogs(dir, rel, depth, out) {
+  let entries = [];
+  try {
+    entries = await fsp.readdir(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const name = rel ? `${rel}/${entry.name}` : entry.name;
+    const abs = path.join(dir, entry.name);
+    let stat;
+    try {
+      stat = await fsp.stat(abs);
+    } catch {
+      continue;
+    }
+    // La traza de paquetes (mu-trace) es binaria.
+    if (stat.isDirectory()) {
+      if (depth > 0 && entry.name !== 'trace') await listLogs(abs, name, depth - 1, out);
+    } else if (stat.isFile() && /\.(txt|log)$/i.test(entry.name)) {
+      out.push({ file: name, size: stat.size, modified: stat.mtimeMs });
+    }
+  }
+}
+
+app.get('/api/logs', async (req, res) => {
+  try {
+    const files = [];
+    await listLogs(path.resolve(LOG_DIR), '', 2, files);
+    files.sort((a, b) => b.modified - a.modified);
+    res.json({ files: files.slice(0, 300) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Desde offset (lo que ya se leyó); sin offset, o si el archivo se achicó, el
+// final del archivo.  Devuelve el nuevo offset para pedir lo que siga.
+app.get('/api/logs/read', async (req, res) => {
+  try {
+    const abs = logPath(req.query.file);
+    const stat = await fsp.stat(abs);
+    const size = stat.size;
+    let start = Number.parseInt(req.query.offset, 10);
+    const fresh = !Number.isFinite(start) || start < 0 || start > size;
+    if (fresh) start = Math.max(0, size - LOG_FIRST_BYTES);
+    let skipped = false;
+    if (size - start > LOG_MAX_BYTES) {
+      start = size - LOG_MAX_BYTES;
+      skipped = true;
+    }
+    const length = size - start;
+    let text = '';
+    if (length > 0) {
+      const handle = await fsp.open(abs, 'r');
+      try {
+        const buffer = Buffer.alloc(length);
+        await handle.read(buffer, 0, length, start);
+        text = buffer.toString('utf8');
+      } finally {
+        await handle.close();
+      }
+    }
+    // Al empezar por el medio, el primer renglón llega cortado.
+    if ((fresh || skipped) && start > 0) {
+      const cut = text.indexOf('\n');
+      text = cut >= 0 ? text.slice(cut + 1) : '';
+    }
+    res.json({ size, offset: size, text, reset: fresh, skipped });
+  } catch (err) {
+    res.status(err.code === 'ENOENT' ? 404 : 400).json({ error: err.message });
+  }
+});
+
 app.post('/api/reload', async (req, res) => {
   try {
     const target = String(req.body?.target || '').toLowerCase();
