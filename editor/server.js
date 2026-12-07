@@ -686,6 +686,7 @@ app.post('/api/reload', async (req, res) => {
   try {
     const target = String(req.body?.target || '').toLowerCase();
     const allowed = [
+      'common',
       'shop',
       'monster',
       'spawns',
