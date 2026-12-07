@@ -1433,7 +1433,7 @@ int CContentCatalog::LoadItemModel(int index, const char* folder, const char* na
 
 // Carga un BMD del catálogo.  `fixedSlot` >= 0 lo pone en ese slot; si no, va
 // a un slot dinámico (una sola vez por ruta).  Las texturas van a la región
-// del catálogo (>= BITMAP_MAX_VANILLA), que los mapas no reciclan.
+// del catálogo (>= BITMAP_CLIENT_FIXED_END), que los mapas no reciclan.
 int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSlot)
 {
     char sub[96];
@@ -1473,10 +1473,10 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
         return -1;
     }
 
-    if (m_NextTexture == 0) m_NextTexture = BITMAP_MAX_VANILLA;
+    if (m_NextTexture == 0) m_NextTexture = BITMAP_CLIENT_FIXED_END;
     const DWORD savedBegin = TextureBegin;
     const DWORD savedCurrent = TextureCurrent;
-    TextureBegin = BITMAP_MAX_VANILLA;
+    TextureBegin = BITMAP_CLIENT_FIXED_END;
     TextureCurrent = m_NextTexture;
     OpenTexture(slot, sub, 0x2600, '\x01');
     m_NextTexture = (int)TextureCurrent;
@@ -1505,7 +1505,7 @@ int CContentCatalog::LoadTexture(const char* path)
     std::map<std::string, int>::iterator it = s_LoadedTextures.find(sub);
     if (it != s_LoadedTextures.end()) return it->second;
 
-    if (m_NextTexture == 0) m_NextTexture = BITMAP_MAX_VANILLA;
+    if (m_NextTexture == 0) m_NextTexture = BITMAP_CLIENT_FIXED_END;
     const int slot = m_NextTexture++;
     ResourceTables::EnsureTextures(std::size_t(slot)+1);
     const char* ext = strrchr(sub, '.');
