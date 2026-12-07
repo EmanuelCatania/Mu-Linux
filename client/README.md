@@ -281,7 +281,7 @@ todavía no está probado.
 
 La dirección y la identidad del server van **compiladas en el cliente**, como en
 MU 5.2: no hay archivo de configuración que distribuir. Están en
-`src/Config/ServerConfig.h` y apuntan al server de referencia del proyecto; para
+`src/app/config/ServerConfig.h` y apuntan al server de referencia del proyecto; para
 usar el tuyo, editá ese archivo y recompilá.
 
 La dirección puede ser una IP o un nombre de host (el cliente lo resuelve por

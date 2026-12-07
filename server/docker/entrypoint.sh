@@ -182,6 +182,8 @@ sed -i -E "s/^Port *=.*/Port = ${MU_GUARD_PORT:-28980}/" "$guard_toml"
 
 if [ -n "$PUBLIC_IP" ] && [ -f /opt/mu/ConnectServer/ServerList.dat ]; then
   sed -i -E "s/\"([0-9]{1,3}\.){3}[0-9]{1,3}\"/\"${PUBLIC_IP}\"/g" /opt/mu/ConnectServer/ServerList.dat
+elif [ -z "$PUBLIC_IP" ]; then
+  echo "AVISO: PUBLIC_IP vacío; el ConnectServer manda al cliente a la IP de ServerList.dat (ver docs/problemas-frecuentes.md)."
 fi
 
 if command -v nc >/dev/null 2>&1; then
