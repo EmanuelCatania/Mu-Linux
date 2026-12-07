@@ -1880,6 +1880,29 @@ app.get('/admin/server-editor', requireAdmin, requireAdminPasswordChange, (req, 
   res.render('admin_server_editor');
 });
 
+// Logs del server en vivo y consola de recarga (editor: /api/logs).
+app.get('/admin/server-editor/logs', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_logs', { title: 'Logs del server' });
+});
+
+app.get('/admin/server-editor/api/logs', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    return res.json(await editorRequest('GET', '/api/logs'));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.get('/admin/server-editor/api/logs/read', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  try {
+    const params = new URLSearchParams({ file: String(req.query.file || '') });
+    if (req.query.offset !== undefined) params.set('offset', String(req.query.offset));
+    return res.json(await editorRequest('GET', `/api/logs/read?${params}`));
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
 app.get('/admin/server-editor/shops', requireAdmin, requireAdminPasswordChange, (req, res) => {
   res.render('admin_shop_editor');
 });

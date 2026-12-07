@@ -12,6 +12,7 @@
 #include "Lang.h"
 #include "LauncherConfig.h"
 #include "OptionsModel.h"
+#include "platform/SDL3/DisplayModes.h"
 #include "SelfUpdate.h"
 #include "Shortcuts.h"
 #include "Resources.h"
@@ -643,6 +644,8 @@ int main(int argc, char** argv)
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Launcher", SDL_GetError(), nullptr);
 		return 1;
 	}
+	// El juego abre en la pantalla principal: sus resoluciones son las que se ofrecen.
+	SetResolutionFilter([](unsigned w, unsigned h) { return DisplayModes::HasMode(0, w, h); });
 	SDL_Window* window = SDL_CreateWindow(config.title.c_str(), g_Theme.width, g_Theme.height,
 	                                      SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN |
 	                                          (g_Theme.shaped ? kShapedFlags : 0));

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "MU Linux server 0.97.51 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.51"
+echo "MU Linux server 0.97.52 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.52"
 
 DB_HOST=${DB_HOST:-mysql}
 DB_PORT=${DB_PORT:-3306}
@@ -182,6 +182,8 @@ sed -i -E "s/^Port *=.*/Port = ${MU_GUARD_PORT:-28980}/" "$guard_toml"
 
 if [ -n "$PUBLIC_IP" ] && [ -f /opt/mu/ConnectServer/ServerList.dat ]; then
   sed -i -E "s/\"([0-9]{1,3}\.){3}[0-9]{1,3}\"/\"${PUBLIC_IP}\"/g" /opt/mu/ConnectServer/ServerList.dat
+elif [ -z "$PUBLIC_IP" ]; then
+  echo "AVISO: PUBLIC_IP vacío; el ConnectServer manda al cliente a la IP de ServerList.dat (ver docs/problemas-frecuentes.md)."
 fi
 
 if command -v nc >/dev/null 2>&1; then
@@ -192,6 +194,29 @@ if command -v nc >/dev/null 2>&1; then
 fi
 
 export MU_DATA_PATH
+
+# Logs en el volumen de GameServer/LOG, que el panel web lee en vivo (editor):
+# los del ConnectServer, JoinServer y DataServer, y los LOG_* del GameServer
+# (chat, comandos, trade...), cada uno en su subcarpeta.  Los que ya estaban en
+# el contenedor se mueven ahí.
+link_log() {
+  src="$1"; dst="/opt/mu/GameServer/LOG/$2"
+  mkdir -p "$dst"
+  if [ -d "$src" ] && [ ! -L "$src" ]; then
+    cp -a "$src/." "$dst/" 2>/dev/null || true
+    rm -rf "$src"
+  fi
+  ln -sfn "$dst" "$src"
+}
+if [ -d /opt/mu/GameServer/LOG ]; then
+  link_log /opt/mu/ConnectServer/LOG ConnectServer
+  link_log /opt/mu/JoinServer/LOG JoinServer
+  link_log /opt/mu/DataServer/LOG DataServer
+  link_log /opt/mu/DataServer/LOG_QUERY DataServer-Query
+  for d in LOG_CHAT LOG_COMMAND LOG_TRADE LOG_CONNECT LOG_HACK LOG_CHAOS_MIX; do
+    link_log "/opt/mu/GameServer/$d" "$d"
+  done
+fi
 
 cd /opt/mu/ConnectServer
 ./ConnectServer &

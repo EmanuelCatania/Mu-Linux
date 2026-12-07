@@ -1041,5 +1041,21 @@
   "¿Eliminar esta skin? También se quita de los códigos.": "Delete this skin? It is also removed from the codes.",
   "¿Eliminar este código?": "Delete this code?",
   "Arma": "Weapon",
-  "Set": "Set"
+  "Set": "Set",
+  "Logs del server": "Server logs",
+  "Los archivos de log del GameServer, el ConnectServer, el JoinServer y el DataServer, en vivo. Se actualizan solos cada dos segundos.": "Live log files of the GameServer, ConnectServer, JoinServer and DataServer. They refresh every two seconds.",
+  "Archivo": "File",
+  "texto a buscar": "text to search",
+  "Seguir": "Follow",
+  "Limpiar": "Clear",
+  "Recargar el server": "Reload the server",
+  "Escribí lo que querés recargar y Enter (o elegilo de la lista). Se pueden poner varios separados por espacio. El server lo toma en unos segundos y lo anota en el log.": "Type what you want to reload and press Enter (or pick it from the list). You can enter several separated by spaces. The server picks it up in a few seconds and writes it to the log.",
+  "Recargar": "Reload",
+  "event y all reinician los eventos: no los uses durante un evento.": "event and all restart the events: do not use them during an event.",
+  "Los logs de los cuatro servidores en vivo, y una consola para recargar la configuración.": "Live logs of the four servers, and a console to reload the configuration.",
+  "Abrir logs": "Open logs",
+  "Todavía no hay archivos de log.": "There are no log files yet.",
+  "se saltearon líneas: el archivo creció muy rápido": "lines skipped: the file grew too fast",
+  "pedido enviado": "request sent",
+  "Error": "Error"
 }
