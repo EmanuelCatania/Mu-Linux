@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <h2><%= t("Logs del server") %></h2>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
+      <a class="button-link" href="/admin/accounts"><%= t("Cuentas") %></a>
+      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+    </div>
+  </div>
+
+  <% if (!editorEnabled) { %>
+    <div class="alert">
+      <%= t("El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con") %>
+      <code>EDITOR_ENABLED=1</code> <%= t("y el compose del editor.") %>
+    </div>
+  <% } else { %>
+    <p class="muted"><%= t("Los archivos de log del GameServer, el ConnectServer, el JoinServer y el DataServer, en vivo. Se actualizan solos cada dos segundos.") %></p>
+    <div id="server-logs">
+      <div class="logs-bar">
+        <label><%= t("Archivo") %>
+          <select id="logs-file"></select>
+        </label>
+        <label><%= t("Filtrar") %>
+          <input type="text" id="logs-filter" placeholder="<%= t('texto a buscar') %>" />
+        </label>
+        <label class="checkbox"><input type="checkbox" id="logs-follow" checked /> <%= t("Seguir") %></label>
+        <button type="button" id="logs-clear"><%= t("Limpiar") %></button>
+      </div>
+      <pre id="logs-text" class="logs-text"></pre>
+      <p class="muted" id="logs-status"></p>
+    </div>
+  <% } %>
+</section>
+
+<% if (editorEnabled) { %>
+<section class="card">
+  <h3><%= t("Recargar el server") %></h3>
+  <p class="muted"><%= t("Escribí lo que querés recargar y Enter (o elegilo de la lista). Se pueden poner varios separados por espacio. El server lo toma en unos segundos y lo anota en el log.") %></p>
+  <form id="reload-form" class="logs-bar">
+    <input type="text" id="reload-target" list="reload-targets" placeholder="common" autocomplete="off" />
+    <datalist id="reload-targets">
+      <% ['all','common','shop','monster','spawns','move','gate','quest','util','item','skill','event','eventitembag','chaosmix','skins','command','custom','character','map','mapmanager','hack'].forEach((target) => { %>
+        <option value="<%= target %>"></option>
+      <% }) %>
+    </datalist>
+    <button type="submit"><%= t("Recargar") %></button>
+  </form>
+  <p class="muted"><%= t("event y all reinician los eventos: no los uses durante un evento.") %></p>
+  <pre id="reload-result" class="logs-text logs-small"></pre>
+</section>
+
+<style>
+  .logs-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 8px; }
+  .logs-bar label { margin: 0; }
+  .logs-text { background: #0b0d12; color: #d6dae3; border: 1px solid var(--border, #3a3f4b); border-radius: 6px;
+               padding: 8px 10px; height: 60vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+               font-size: 12px; line-height: 1.4; margin: 0; }
+  .logs-small { height: auto; max-height: 160px; }
+  .logs-text mark { background: #6b5a00; color: inherit; }
+</style>
+<script src="/js/server-logs.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>

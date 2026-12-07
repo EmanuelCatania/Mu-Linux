@@ -143,6 +143,8 @@ services:
       # que mu-server publica con mu-patch.
       - mu_patches:/opt/mu/Data/Patches:rw
       - mu_editor_backups:/backups
+      # Logs del server, para verlos en vivo desde el panel (sólo lectura).
+      - mu_gameserver_log:/opt/mu/GameServer/LOG:ro
     networks:
       - default
 

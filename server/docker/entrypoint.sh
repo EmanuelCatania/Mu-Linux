@@ -195,6 +195,29 @@ fi
 
 export MU_DATA_PATH
 
+# Logs en el volumen de GameServer/LOG, que el panel web lee en vivo (editor):
+# los del ConnectServer, JoinServer y DataServer, y los LOG_* del GameServer
+# (chat, comandos, trade...), cada uno en su subcarpeta.  Los que ya estaban en
+# el contenedor se mueven ahí.
+link_log() {
+  src="$1"; dst="/opt/mu/GameServer/LOG/$2"
+  mkdir -p "$dst"
+  if [ -d "$src" ] && [ ! -L "$src" ]; then
+    cp -a "$src/." "$dst/" 2>/dev/null || true
+    rm -rf "$src"
+  fi
+  ln -sfn "$dst" "$src"
+}
+if [ -d /opt/mu/GameServer/LOG ]; then
+  link_log /opt/mu/ConnectServer/LOG ConnectServer
+  link_log /opt/mu/JoinServer/LOG JoinServer
+  link_log /opt/mu/DataServer/LOG DataServer
+  link_log /opt/mu/DataServer/LOG_QUERY DataServer-Query
+  for d in LOG_CHAT LOG_COMMAND LOG_TRADE LOG_CONNECT LOG_HACK LOG_CHAOS_MIX; do
+    link_log "/opt/mu/GameServer/$d" "$d"
+  done
+fi
+
 cd /opt/mu/ConnectServer
 ./ConnectServer &
 
