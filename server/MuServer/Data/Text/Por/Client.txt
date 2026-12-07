@@ -505,7 +505,37 @@
 //PShopItemGone
 259	"Esse item não está mais à venda."
 //PShopBuyHelp
-260	"Selecione um jogador com loja e digite /purchase"
+260	"Selecione um jogador com loja e digite /buy"
 //PShopPriceTooHigh
 261	"O preço máximo é %s zen."
-end
+//CmdTitle
+262	"Janela de comandos"
+//CmdTrade
+263	"Trocar"
+//CmdBuy
+264	"Comprar"
+//CmdParty
+265	"Grupo"
+//CmdWhisper
+266	"Sussurrar"
+//CmdGuild
+267	"Guild"
+//CmdAddFriend
+268	"Adicionar amigo"
+//CmdFollow
+269	"Seguir"
+//CmdDuel
+270	"Duelo"
+//CmdClose
+271	"Fechar (D)"
+//CmdHint
+272	"Escolha um comando e clique com o botão direito num jogador."
+//CmdTooFar
+273	"O jogador está longe demais."
+//CmdNoTradeShop
+274	"Não é possível trocar com um jogador com a loja aberta."
+//CmdDuelUnavailable
+275	"Os duelos ainda não estão disponíveis."
+//CmdFollowing
+276	"Seguindo %s. Clique para parar."
+end

@@ -505,7 +505,37 @@
 //PShopItemGone
 259	"That item is no longer for sale."
 //PShopBuyHelp
-260	"Select a player with a shop and write /purchase"
+260	"Select a player with a shop and write /buy"
 //PShopPriceTooHigh
 261	"The maximum price is %s zen."
-end
+//CmdTitle
+262	"Command Window"
+//CmdTrade
+263	"Trade"
+//CmdBuy
+264	"Buy"
+//CmdParty
+265	"Party"
+//CmdWhisper
+266	"Whisper"
+//CmdGuild
+267	"Guild"
+//CmdAddFriend
+268	"Add Friend"
+//CmdFollow
+269	"Follow"
+//CmdDuel
+270	"Duel"
+//CmdClose
+271	"Close (D)"
+//CmdHint
+272	"Choose a command and right-click a player."
+//CmdTooFar
+273	"The player is too far away."
+//CmdNoTradeShop
+274	"You can't trade with a player who has a shop open."
+//CmdDuelUnavailable
+275	"Duels are not available yet."
+//CmdFollowing
+276	"Following %s. Click to stop."
+end

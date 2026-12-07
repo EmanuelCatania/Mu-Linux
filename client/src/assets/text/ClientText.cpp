@@ -262,8 +262,23 @@ const char* const English[] = {
     "The price could not be set.",
     "Someone else is buying. Try again.",
     "That item is no longer for sale.",
-    "Select a player with a shop and write /purchase",
-    "The maximum price is %s zen."
+    "Select a player with a shop and write /buy",
+    "The maximum price is %s zen.",
+    "Command Window",
+    "Trade",
+    "Buy",
+    "Party",
+    "Whisper",
+    "Guild",
+    "Add Friend",
+    "Follow",
+    "Duel",
+    "Close (D)",
+    "Choose a command and right-click a player.",
+    "The player is too far away.",
+    "You can't trade with a player who has a shop open.",
+    "Duels are not available yet.",
+    "Following %s. Click to stop."
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

@@ -100,7 +100,7 @@ static bool HUD_IsInventorySidePairOpen(void)
 static bool HUD_IsAnyRightPanelOpen(void)
 {
     return InventoryOpened || CharacterOpened || PartyOpened ||
-           GuildOpened || GuildCreatorOpened ||
+           GuildOpened || GuildCreatorOpened || CommandWindowOpened ||
            HUD_IsGoldenArcherPanelRuntime() ||
            HUD_IsQuestPanelOpenRuntime() ||
            (ServerDivisionOpened != '\0') ||

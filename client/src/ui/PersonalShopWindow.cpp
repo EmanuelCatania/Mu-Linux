@@ -8,6 +8,7 @@
 #if MU_VERSION >= MU_VERSION_098
 
 #include "ui/PanelAnchor.h"
+#include "ui/CommandWindow.h"
 #include "game/item/PersonalShop.h"
 #include "game/item/ItemDefines.h"
 #include "game/item/ItemTypes.h"
@@ -171,7 +172,9 @@ bool Blocked()
 
 void Show(Mode mode)
 {
-    // La tienda va donde va el personaje o el party: los cierra.
+    // La tienda va donde va el personaje o el party: los cierra (y la ventana
+    // de comandos, como FUN_00548490 del 0.98.10).
+    CommandWindow::Close();
     CharacterOpened = 0;
     PartyOpened = 0;
     InventoryOpened = 1;

@@ -8,10 +8,10 @@
 // (WX+15, WY+110), el título de la tienda, los botones Abrir/Aplicar y Cerrar
 // y el aviso.  En modo 2 muestra la tienda de otro jugador.
 //
-// DESVIACION: el 0.98.10 pide la tienda de otro desde la ventana de comandos
-// (click derecho sobre el jugador con el comando "Comprar").  Ese cliente no
-// la tiene todavía, así que el cartel sobre el jugador se puede clickear, y
-// también queda el comando /purchase con el jugador seleccionado.
+// La tienda de otro se pide como en el 0.98.10, desde la ventana de comandos
+// (ui/CommandWindow.cpp, click derecho sobre el jugador con "Comprar").
+// DESVIACION: además el cartel sobre el jugador se puede clickear, y está el
+// comando /buy con el jugador seleccionado (en Webzen era /purchase).
 
 #include "app/config/MuVersion.h"
 
@@ -69,7 +69,7 @@ bool TooltipPrice(const void* item, char* text, int size, bool* red);
 
 // /personalshop: abre la tienda propia (desde nivel 6).
 void OpenOwnFromCommand();
-// /purchase y el click en un cartel: pide la tienda de ese jugador (0x05).
+// /buy y el click en un cartel: pide la tienda de ese jugador (0x05).
 void RequestView(int key, const char* name);
 
 } // namespace PersonalShopWindow

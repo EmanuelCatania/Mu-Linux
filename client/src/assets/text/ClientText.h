@@ -242,6 +242,22 @@ enum class ClientTextId {
     PShopItemGone,
     PShopBuyHelp,
     PShopPriceTooHigh,
+    // 0.98: la ventana de comandos (ui/CommandWindow.cpp).
+    CmdTitle,
+    CmdTrade,
+    CmdBuy,
+    CmdParty,
+    CmdWhisper,
+    CmdGuild,
+    CmdAddFriend,
+    CmdFollow,
+    CmdDuel,
+    CmdClose,
+    CmdHint,
+    CmdTooFar,
+    CmdNoTradeShop,
+    CmdDuelUnavailable,
+    CmdFollowing,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

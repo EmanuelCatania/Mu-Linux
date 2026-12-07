@@ -28,6 +28,10 @@ bool OnChar(int character);
 // La rueda del mouse sobre una lista o la foto.  true si la tomó.
 bool Wheel(int notches);
 
+// La ventana de comandos (ui/CommandWindow.cpp): pedido de amistad y susurro.
+void RequestFriend(const char* name);
+void Whisper(const char* name);
+
 // Al entrar al mundo (F3/03): pide la lista, los pedidos y las cartas.
 void RequestList();
 // Al desconectar o cambiar de personaje.

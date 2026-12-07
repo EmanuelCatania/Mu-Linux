@@ -194,7 +194,7 @@ static bool Chat_TrySendTradeRequest(const char* text)
 }
 
 #if MU_VERSION >= MU_VERSION_098
-// 0.98: /personalshop abre la tienda propia; /purchase [nombre] pide la del
+// 0.98: /personalshop abre la tienda propia; /buy [nombre] pide la del
 // jugador nombrado o la del seleccionado (FUN_004DE740 del 0.98.10).
 static bool Chat_TryPersonalShopCommand(const char* text)
 {
@@ -203,7 +203,7 @@ static bool Chat_TryPersonalShopCommand(const char* text)
         PersonalShopWindow::OpenOwnFromCommand();
         return true;
     }
-    const char* command = "/purchase";
+    const char* command = "/buy";
     const size_t len = strlen(command);
     if (Platform::TextCompareIgnoreCaseN(text, command, len) != 0 ||
         (text[len] != '\0' && text[len] != ' '))

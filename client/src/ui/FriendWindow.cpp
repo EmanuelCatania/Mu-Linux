@@ -1432,6 +1432,16 @@ void CloseWindow(int id)
 
 bool IsOpen() { return Hero && s_Win[WinMain].open; }
 
+void RequestFriend(const char* name)
+{
+    if (name && *name) SendName(0xC1, name);
+}
+
+void Whisper(const char* name)
+{
+    if (name && *name) OpenWhisper(name);
+}
+
 bool HasTextFocus()
 {
     if (!Hero || s_Focus == Field::None) return false;

@@ -8,6 +8,7 @@
 #include "game/combat/Skills098.h"
 #include "game/item/PersonalShop.h"
 #include "ui/PersonalShopWindow.h"
+#include "ui/CommandWindow.h"
 #include "net/NetText.h"
 #include "globals.h"
 #include "functions.h"
@@ -59,6 +60,7 @@ void __stdcall InitGame(void)
     SkillFx098_Clear();
     PersonalShop::Reset();
     PersonalShopWindow::Reset();
+    CommandWindow::Reset();
 #endif
     // --- Phase 1: Reset game state globals ---
     EnableUse = 0;

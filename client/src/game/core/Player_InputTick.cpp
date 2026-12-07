@@ -3,6 +3,7 @@
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
+#include "ui/CommandWindow.h"
 #include "ui/EmojiPicker.h"
 #include "ui/EmoteMenu.h"
 #include "game/entity/EntityName.h"
@@ -110,6 +111,7 @@ static void MouseOnWindow_Update(void)
 #if MU_VERSION >= MU_VERSION_098
     if (FriendWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
     if (PersonalShopWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+    if (CommandWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 #endif
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
@@ -477,6 +479,7 @@ static void HUD_HotkeyTick(void)
     int kK = PressKey('K');
     int kF = PressKey('F');
     int kS = PressKey('S');
+    int kD = PressKey('D');
     int kTab = PressKey(VK_TAB);
     int kSpace = PressKey(VK_SPACE);
     int kF10 = PressKey(VK_F10);
@@ -526,8 +529,10 @@ static void HUD_HotkeyTick(void)
     // 0.98: S abre o cierra la tienda personal, sólo con el inventario abierto
     // (FUN_00541DE0 del 0.98.10).
     if (kS && InventoryOpened) PersonalShopWindow::Toggle();
+    // 0.98: D abre la ventana de comandos (tooltip "Cerrar (D)" del 0.98.10).
+    if (kD) CommandWindow::Toggle();
 #else
-    (void)kS;
+    (void)kS; (void)kD;
 #endif
     // DESVIACION (DLL Controller.cpp): Tab abre el mapa.
     if (kTab) gMiniMap.Toggle();

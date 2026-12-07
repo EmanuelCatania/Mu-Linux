@@ -9,6 +9,7 @@
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
+#include "ui/CommandWindow.h"
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
@@ -79,6 +80,8 @@ void UpdateWindowsMouse(void)
   FriendWindow::UpdateMouse();
   // 0.98: los diálogos, los botones y los carteles de la tienda personal.
   PersonalShopWindow::UpdateMouse();
+  // 0.98: la ventana de comandos y el seguir.
+  CommandWindow::UpdateMouse();
 #endif
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;

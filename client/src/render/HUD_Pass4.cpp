@@ -22,6 +22,7 @@
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
+#include "ui/CommandWindow.h"
 #include "game/item/ItemGlow.h"
 #include "render/text/TextCore.h"
 #include "render/Gfx.h"
@@ -402,6 +403,8 @@ void Render_QuickButtons_(void)
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: la tienda personal, a la izquierda del inventario.
     PersonalShopWindow::Render();
+    // 0.98: la ventana de comandos, en el lugar de los paneles de la derecha.
+    CommandWindow::Render();
 #endif
     // DESVIACION 0.97.51: la ventana de skins (a la izquierda).
     SkinWindow::Render();
@@ -410,6 +413,7 @@ void Render_QuickButtons_(void)
     FriendWindow::Render();
     // El diálogo de la tienda personal va encima de todo.
     PersonalShopWindow::RenderDialog();
+    CommandWindow::RenderCursor();
 #endif
 
     // Render del panel de quest.  IDA sub_4F5820 L38:

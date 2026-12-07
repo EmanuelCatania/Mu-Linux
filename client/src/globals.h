@@ -530,6 +530,8 @@ extern char    ChaosMixOpened;  // IDA: ChaosMixOpened (0x07EAA11A)
 // 0.98: la ventana de la tienda personal (ui/PersonalShopWindow.cpp).  En la
 // línea 0.97 queda siempre en 0.
 extern "C" char PersonalShopOpened;
+// 0.98: la ventana de comandos (ui/CommandWindow.cpp).
+extern "C" char CommandWindowOpened;
 extern char    TradeOpened;  // IDA: TradeOpened (0x07EAA11B)
 extern char    EventWindowOpened;  // IDA: EventWindowOpened (0x07EAA11C)
 extern DWORD   GuildCreatorOpened;  // IDA: GuildCreatorOpened (0x07EAA124)
