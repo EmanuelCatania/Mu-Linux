@@ -127,6 +127,12 @@
     </div>
 
     <div class="card-sub">
+      <h3><%= t("Logs del server") %></h3>
+      <p class="muted"><%= t("Los logs de los cuatro servidores en vivo, y una consola para recargar la configuración.") %></p>
+      <a class="button-link" href="/admin/server-editor/logs"><%= t("Abrir logs") %></a>
+    </div>
+
+    <div class="card-sub">
       <h3><%= t("CFG general") %></h3>
       <p class="muted"><%= t("Edita toda la configuracion del") %> <code>GameServerInfo - Common.dat</code>.</p>
       <a class="button-link" href="/admin/server-editor/rates"><%= t("Abrir CFG general") %></a>

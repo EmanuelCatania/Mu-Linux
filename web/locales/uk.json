@@ -1047,5 +1047,21 @@
   "¿Eliminar esta skin? También se quita de los códigos.": "Видалити цей скін? Його також буде прибрано з кодів.",
   "¿Eliminar este código?": "Видалити цей код?",
   "Arma": "Зброя",
-  "Set": "Сет"
+  "Set": "Сет",
+  "Logs del server": "Логи сервера",
+  "Los archivos de log del GameServer, el ConnectServer, el JoinServer y el DataServer, en vivo. Se actualizan solos cada dos segundos.": "Файли логів GameServer, ConnectServer, JoinServer і DataServer у реальному часі. Оновлюються кожні дві секунди.",
+  "Archivo": "Файл",
+  "texto a buscar": "текст для пошуку",
+  "Seguir": "Стежити",
+  "Limpiar": "Очистити",
+  "Recargar el server": "Перезавантажити сервер",
+  "Escribí lo que querés recargar y Enter (o elegilo de la lista). Se pueden poner varios separados por espacio. El server lo toma en unos segundos y lo anota en el log.": "Введіть, що перезавантажити, і натисніть Enter (або виберіть зі списку). Можна кілька через пробіл. Сервер застосує за кілька секунд і запише в лог.",
+  "Recargar": "Перезавантажити",
+  "event y all reinician los eventos: no los uses durante un evento.": "event і all перезапускають події: не використовуйте їх під час події.",
+  "Los logs de los cuatro servidores en vivo, y una consola para recargar la configuración.": "Логи чотирьох серверів у реальному часі та консоль для перезавантаження конфігурації.",
+  "Abrir logs": "Відкрити логи",
+  "Todavía no hay archivos de log.": "Файлів логів ще немає.",
+  "se saltearon líneas: el archivo creció muy rápido": "рядки пропущено: файл зростав надто швидко",
+  "pedido enviado": "запит надіслано",
+  "Error": "Помилка"
 }

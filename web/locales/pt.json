@@ -1041,5 +1041,21 @@
   "¿Eliminar esta skin? También se quita de los códigos.": "Excluir esta skin? Ela também sai dos códigos.",
   "¿Eliminar este código?": "Excluir este código?",
   "Arma": "Arma",
-  "Set": "Set"
+  "Set": "Set",
+  "Logs del server": "Logs do servidor",
+  "Los archivos de log del GameServer, el ConnectServer, el JoinServer y el DataServer, en vivo. Se actualizan solos cada dos segundos.": "Os arquivos de log do GameServer, ConnectServer, JoinServer e DataServer, ao vivo. Atualizam sozinhos a cada dois segundos.",
+  "Archivo": "Arquivo",
+  "texto a buscar": "texto a buscar",
+  "Seguir": "Acompanhar",
+  "Limpiar": "Limpar",
+  "Recargar el server": "Recarregar o servidor",
+  "Escribí lo que querés recargar y Enter (o elegilo de la lista). Se pueden poner varios separados por espacio. El server lo toma en unos segundos y lo anota en el log.": "Digite o que quer recarregar e Enter (ou escolha na lista). Pode colocar vários separados por espaço. O servidor aplica em alguns segundos e registra no log.",
+  "Recargar": "Recarregar",
+  "event y all reinician los eventos: no los uses durante un evento.": "event e all reiniciam os eventos: não use durante um evento.",
+  "Los logs de los cuatro servidores en vivo, y una consola para recargar la configuración.": "Os logs dos quatro servidores ao vivo e um console para recarregar a configuração.",
+  "Abrir logs": "Abrir logs",
+  "Todavía no hay archivos de log.": "Ainda não há arquivos de log.",
+  "se saltearon líneas: el archivo creció muy rápido": "linhas puladas: o arquivo cresceu muito rápido",
+  "pedido enviado": "pedido enviado",
+  "Error": "Erro"
 }
