@@ -51,6 +51,11 @@ struct OptionTab
 
 std::vector<OptionTab> BuildOptionTabs();
 
+// Qué resoluciones ofrecer (las que tiene el monitor).  Sin filtro, todas.
+// Se aplica al armar las pestañas: llamarlo antes de crear el OptionsEditor.
+using ResolutionFilter = bool (*)(unsigned width, unsigned height);
+void SetResolutionFilter(ResolutionFilter filter);
+
 class OptionsEditor
 {
 public:

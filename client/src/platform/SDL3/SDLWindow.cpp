@@ -1,5 +1,6 @@
 #include "platform/SDL3/SDLPlatform.h"
 #include "platform/IWindow.h"
+#include "platform/SDL3/DisplayModes.h"
 #include "platform/ISocket.h"
 #include <string>
 #include <cstring>
@@ -200,6 +201,16 @@ public:
             SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
         }
         SDL_SyncWindow(window);
+    }
+    bool SupportsResolution(uint32_t width, uint32_t height) const override {
+#ifdef __EMSCRIPTEN__
+        // Navegador: la resolución es la del dibujo dentro de la página.
+        (void)width; (void)height;
+        return true;
+#else
+        if (!window) return true;
+        return DisplayModes::HasMode(SDL_GetDisplayForWindow(window), width, height);
+#endif
     }
     void RestoreDisplay() override { if (window) SDL_SetWindowFullscreen(window, false); }
     void SetTitle(const char* title) override { if (window) SDL_SetWindowTitle(window, TitleUTF8(title).c_str()); }
