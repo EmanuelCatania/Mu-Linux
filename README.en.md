@@ -18,6 +18,36 @@ Mu Online 0.97k server and client in a single repository. The server (Mu-Linux, 
 
 Client and server share the version numbers and ship together in each Release. Up to 0.97.40 the client lived in [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), where its earlier Releases remain.
 
+## What's new in 0.97.52
+
+- **Live server logs** in the web panel (*Server editor > Server logs*):
+  GameServer, ConnectServer, JoinServer and DataServer, with a filter and
+  follow mode. It includes a console to request reloads (`common`, `shop`,
+  `all`...) without entering the container.
+- **Monitor resolutions:** the desktop client and the launcher only offer the
+  resolutions the monitor has. If the saved one is missing, the largest one that
+  fits is used on startup. This avoids a cut-off screen and a mouse that cannot
+  reach the bottom edge.
+- **Troubleshooting guide** ([docs/problemas-frecuentes.md](docs/problemas-frecuentes.md),
+  in Spanish, and on the [site](https://mu-linux.com/en/docs/troubleshooting/)),
+  plus a [Docker Desktop on Windows](https://mu-linux.com/en/docs/docker-desktop/)
+  guide. The server warns on startup when `PUBLIC_IP` is empty.
+- Fixes: saving the **general CFG** from the panel did not reload it.
+
+**Compatibility:** the protocol stays at version 15. 0.97.51 and 0.97.52
+clients and servers mix without problems.
+
+### How to update from 0.97.51
+
+1. **Compose files:** get this version's (`docker-compose.images.yml` or
+   `docker-compose.editor.yml`): the editor now mounts the log volume.
+2. **Images:** `pull`, or the images tagged `0.97.52`, and
+   `docker compose up -d`. There is no new data or tables.
+3. **Client:** distribute the 0.97.52 client through the launcher or by hand.
+
+**Pterodactyl:** select `0.97.52` in `MU_RELEASE_TAG` and replace the binaries
+as in 0.97.51.
+
 ## What's new in 0.97.51
 
 - **Skins.** They change how a character looks, not its stats. Pick them in the
