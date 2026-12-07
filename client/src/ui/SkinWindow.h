@@ -32,8 +32,11 @@ void Render3D();
 // Un personaje armado con `pieces` (Skins::kPreviewPieces piezas) dentro del
 // recuadro (x, y, w, h) en coordenadas 640x480, en el pase de ítems: la
 // vista previa de esta ventana y la foto de las cartas (FriendWindow).
-// `frame` es el cuadro de la acción; `onBack` cuelga las armas en la espalda.
+// `frame` es el cuadro de la acción; `onBack` cuelga las armas en la espalda;
+// `anchorY` es la altura del recuadro (0..1) donde quedan los pies y `cls`
+// el byte de clase (la piel de los sets que la dejan ver).
 void RenderCharacter(const Skins::PreviewPiece* pieces, int x, int y, int w, int h, float rotation,
-                     float scale, unsigned char action, float frame, bool onBack);
+                     float scale, unsigned char action, float frame, bool onBack, float anchorY,
+                     unsigned char cls);
 
 } // namespace SkinWindow

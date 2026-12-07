@@ -460,7 +460,8 @@ constexpr Pose kPoses[] = {
 constexpr int PoseCount = (int)(sizeof(kPoses) / sizeof(kPoses[0]));
 
 constexpr int PhotoWidth = 119, PhotoHeight = 141;
-constexpr float PhotoScale = 0.0026f;
+// Tamaño y altura de los pies: el cuerpo entero con las alas, como la foto de la 5.2.
+constexpr float PhotoScale = 0.0040f, PhotoFeet = 0.88f;
 
 struct Photo {
     Skins::PreviewPiece pieces[Skins::kPreviewPieces];
@@ -644,7 +645,7 @@ void RenderPhoto3D(Photo& photo)
     // Con alas, los gestos van con el arma en la espalda (SafeZone de la 5.2).
     const bool onBack = photo.pieces[Skins::kPreviewWing].model >= 0 && !kPoses[photo.pose].loop;
     SkinWindow::RenderCharacter(photo.pieces, photo.x, photo.y, PhotoWidth, PhotoHeight, photo.angle,
-                                PhotoScale * photo.zoom, PoseAction(photo, photo.pose), photo.frame, onBack);
+                                PhotoScale * photo.zoom, PoseAction(photo, photo.pose), photo.frame, onBack, PhotoFeet, photo.cls);
 }
 
 // ── Campos de texto ─────────────────────────────────────────────────────────
