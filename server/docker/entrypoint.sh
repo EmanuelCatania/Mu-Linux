@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "MU Linux server 0.97.51 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.51"
+echo "MU Linux server 0.97.52 | Cliente compatible: https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.52"
 
 DB_HOST=${DB_HOST:-mysql}
 DB_PORT=${DB_PORT:-3306}

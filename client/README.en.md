@@ -37,6 +37,15 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.52
+
+- **Monitor resolutions:** the desktop client and the launcher only offer the
+  ones the monitor has; if the saved one is missing, the largest one that fits
+  is used on startup. The web client still offers all of them.
+
+**Compatibility: client 0.97.52 ↔ [server 0.97.52](../README.en.md).** The
+protocol stays at version 15: it also connects to a 0.97.51 server.
+
 ### What's new in 0.97.51
 
 - **Skins:** K window with sets, wings, pets and weapons, a rotating preview and

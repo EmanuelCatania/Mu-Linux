@@ -36,6 +36,15 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 | Linux x64 | OpenGL 3.3 y WebGPU (Vulkan) | Completo; es el build publicado |
 | Navegador | WebGPU | En beta (`/jugar` del sitio) |
 
+### Novedades de 0.97.52
+
+- **Resoluciones del monitor:** el cliente de escritorio y el launcher sólo
+  ofrecen las que tiene el monitor; si la guardada no está, al iniciar se usa la
+  más grande que entra. El cliente web sigue ofreciendo todas.
+
+**Compatibilidad: cliente 0.97.52 ↔ [server 0.97.52](../README.md).** El
+protocolo sigue en la versión 15: entra también a un server 0.97.51.
+
 ### Novedades de 0.97.51
 
 - **Skins:** ventana K con sets, alas, pets y armas, vista previa giratoria y
