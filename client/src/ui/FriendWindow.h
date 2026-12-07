@@ -42,6 +42,7 @@ void Render3D();
 // textura 232, con el botón apretado y el aviso de carta nueva.  false si la
 // textura no está (se dibuja la de siempre).
 bool RenderBar();
+void RenderBarOverlay();
 // El botón de la barra (582..634 x 435..453).  true si el click era suyo.
 bool BarButtonClick(int mouseX, int mouseY);
 
@@ -54,9 +55,21 @@ void OnIncoming(const char* name);
 void OnDelete(BYTE result, const char* name);
 void OnState(const char* name, BYTE server);
 void OnMailResult(BYTE result, DWORD window);
-void OnMailEntry(DWORD id, const char* name, const char* date, const char* subject, BYTE state);
+// El regalo de una carta del admin (FRIEND_MAIL_GIFT); section 0xFF = sin ítem.
+struct Gift {
+    DWORD money = 0;
+    BYTE section = 0xFF;
+    WORD index = 0;
+    BYTE level = 0;
+    bool claimed = false;
+};
+
+// `gift`: la carta trae un regalo sin recibir.
+void OnMailEntry(DWORD id, const char* name, const char* date, const char* subject, BYTE state, bool gift);
 // `photo`: [CharSet:11][dir][action] (FRIEND_MAIL_PHOTO); los ceros son "sin foto".
-void OnMailText(DWORD id, const BYTE* photo, const char* body, int size);
+void OnMailText(DWORD id, const BYTE* photo, const Gift& gift, const char* body, int size);
+// `result`: FRIEND_GIFT_RESULT del server (GameServer/Friend.h).
+void OnGiftResult(BYTE result, DWORD id, const Gift& gift);
 void OnMailDelete(BYTE result, DWORD id);
 
 } // namespace FriendWindow

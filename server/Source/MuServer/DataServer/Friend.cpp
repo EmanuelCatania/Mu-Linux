@@ -55,23 +55,72 @@ void CFriend::Init(const char* iniPath)
 	gQueryManager.Close();
 
 	// Las tablas de antes de la foto de la carta (FRIEND_MAIL_PHOTO).
-	bool hasPhoto = false;
-
-	if (gQueryManager.ExecResultQuery("SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'FriendMail' AND COLUMN_NAME = 'Photo'"))
-	{
-		hasPhoto = gQueryManager.Fetch();
-	}
-
-	gQueryManager.Close();
-
-	if (hasPhoto == false)
+	if (this->HasColumn("Photo") == false)
 	{
 		gQueryManager.ExecUpdateQuery("ALTER TABLE FriendMail ADD COLUMN `Photo` varbinary(13) NULL AFTER `Body`");
 
 		gQueryManager.Close();
 	}
 
+	// El regalo de las cartas del admin (FRIEND_MAIL_GIFT).  GiftSection 255 =
+	// sin ítem.
+	if (this->HasColumn("GiftMoney") == false)
+	{
+		gQueryManager.ExecUpdateQuery(
+			"ALTER TABLE FriendMail"
+			" ADD COLUMN `GiftMoney` int unsigned NOT NULL DEFAULT 0 AFTER `IsRead`,"
+			" ADD COLUMN `GiftSection` tinyint unsigned NOT NULL DEFAULT 255 AFTER `GiftMoney`,"
+			" ADD COLUMN `GiftIndex` smallint unsigned NOT NULL DEFAULT 0 AFTER `GiftSection`,"
+			" ADD COLUMN `GiftLevel` tinyint unsigned NOT NULL DEFAULT 0 AFTER `GiftIndex`,"
+			" ADD COLUMN `GiftClaimed` tinyint unsigned NOT NULL DEFAULT 0 AFTER `GiftLevel`");
+
+		gQueryManager.Close();
+	}
+
+	// Cómo se ve cada personaje la última vez que se grabó (el CharSet del
+	// GameServer).  Lo usa la web para la foto de las cartas del admin: el
+	// panel no puede armar el CharSet, que depende de los datos de ítems.
+	gQueryManager.ExecUpdateQuery(
+		"CREATE TABLE IF NOT EXISTS FriendPhoto ("
+		"`Name` varchar(40) NOT NULL,"
+		"`CharSet` varbinary(11) NOT NULL,"
+		"`UpdatedAt` datetime NOT NULL,"
+		"PRIMARY KEY (`Name`)"
+		") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+	gQueryManager.Close();
+
 	this->PurgeMail();
+}
+
+void CFriend::SavePhoto(const char* name, const BYTE* charSet, int size)
+{
+	if (size != FRIEND_PHOTO_CHARSET_SIZE)
+	{
+		return;
+	}
+
+	gQueryManager.PrepareQuery("REPLACE INTO FriendPhoto (Name, CharSet, UpdatedAt) VALUES ('%s', ?, NOW())", name);
+
+	gQueryManager.SetAsBinary(1, (unsigned char*)charSet, size);
+
+	gQueryManager.ExecPreparedUpdateQuery();
+
+	gQueryManager.Close();
+}
+
+bool CFriend::HasColumn(const char* column)
+{
+	bool found = false;
+
+	if (gQueryManager.ExecResultQuery("SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'FriendMail' AND COLUMN_NAME = '%s'", column))
+	{
+		found = gQueryManager.Fetch();
+	}
+
+	gQueryManager.Close();
+
+	return found;
 }
 
 void CFriend::PurgeMail()
@@ -311,7 +360,7 @@ void CFriend::GDListRecv(SDHP_FRIEND_LIST_SEND* lpMsg, int index)
 	// Las cartas.
 	std::vector<SDHP_FRIEND_MAIL_ENTRY_RECV> mails;
 
-	if (gQueryManager.ExecResultQuery("SELECT Id, Sender, SentAt, Subject, IsRead FROM FriendMail WHERE Recipient = '%s' ORDER BY Id", name))
+	if (gQueryManager.ExecResultQuery("SELECT Id, Sender, SentAt, Subject, IsRead, (GiftClaimed = 0 AND (GiftMoney > 0 OR GiftSection <> %d)) AS Gift FROM FriendMail WHERE Recipient = '%s' ORDER BY Id", FRIEND_GIFT_NO_ITEM, name))
 	{
 		while (gQueryManager.Fetch())
 		{
@@ -330,6 +379,8 @@ void CFriend::GDListRecv(SDHP_FRIEND_LIST_SEND* lpMsg, int index)
 			gQueryManager.GetAsString("Subject", pMail.subject, sizeof(pMail.subject));
 
 			pMail.state = (gQueryManager.GetAsInteger("IsRead") != 0) ? 1 : 0;
+
+			pMail.gift = (gQueryManager.GetAsInteger("Gift") != 0) ? 1 : 0;
 
 			mails.push_back(pMail);
 		}
@@ -657,8 +708,20 @@ void CFriend::GDMailReadRecv(SDHP_FRIEND_MAIL_ID_SEND* lpMsg, int index)
 
 	bool found = false;
 
-	if (gQueryManager.ExecResultQuery("SELECT Body, LENGTH(Body) AS Size, Photo, COALESCE(LENGTH(Photo), 0) AS PhotoSize FROM FriendMail WHERE Id = %u AND Recipient = '%s'", lpMsg->id, name) && gQueryManager.Fetch())
+	pMsg.gift.section = FRIEND_GIFT_NO_ITEM;
+
+	if (gQueryManager.ExecResultQuery("SELECT Body, LENGTH(Body) AS Size, Photo, COALESCE(LENGTH(Photo), 0) AS PhotoSize, GiftMoney, GiftSection, GiftIndex, GiftLevel, GiftClaimed FROM FriendMail WHERE Id = %u AND Recipient = '%s'", lpMsg->id, name) && gQueryManager.Fetch())
 	{
+		pMsg.gift.money = (DWORD)gQueryManager.GetAsInteger64("GiftMoney");
+
+		pMsg.gift.section = (BYTE)gQueryManager.GetAsInteger("GiftSection");
+
+		pMsg.gift.index = (WORD)gQueryManager.GetAsInteger("GiftIndex");
+
+		pMsg.gift.level = (BYTE)gQueryManager.GetAsInteger("GiftLevel");
+
+		pMsg.gift.claimed = (BYTE)(gQueryManager.GetAsInteger("GiftClaimed") != 0);
+
 		int length = gQueryManager.GetAsInteger("Size");
 
 		pMsg.size = (WORD)((length > 0 && length <= FRIEND_MAIL_BODY_SIZE) ? length : 0);
@@ -720,6 +783,71 @@ void CFriend::GDMailDeleteRecv(SDHP_FRIEND_MAIL_ID_SEND* lpMsg, int index)
 	{
 		gQueryManager.ExecUpdateQuery("DELETE FROM FriendMail WHERE Id = %u AND Recipient = '%s'", lpMsg->id, name);
 
+		gQueryManager.Close();
+	}
+
+	gSocketManager.DataSend(index, (BYTE*)&pMsg, sizeof(pMsg));
+}
+
+// Recibir el regalo de una carta.  El DataServer atiende los mensajes de a uno,
+// así que entre el SELECT y el UPDATE nadie más lo puede recibir.
+void CFriend::GDGiftRecv(SDHP_FRIEND_GIFT_SEND* lpMsg, int index)
+{
+	char name[CHARACTER_NAME_BUFFER] = {};
+
+	TextField::Copy(name, lpMsg->user.name);
+
+	SDHP_FRIEND_GIFT_RECV pMsg = {};
+
+	pMsg.header.set(0x09, 0x09, sizeof(pMsg));
+
+	pMsg.user = lpMsg->user;
+
+	pMsg.id = lpMsg->id;
+
+	pMsg.result = FRIEND_GIFT_FAILED;
+
+	pMsg.gift.section = FRIEND_GIFT_NO_ITEM;
+
+	bool found = false;
+
+	if (gQueryManager.ExecResultQuery("SELECT GiftMoney, GiftSection, GiftIndex, GiftLevel FROM FriendMail WHERE Id = %u AND Recipient = '%s' AND GiftClaimed = 0 AND (GiftMoney > 0 OR GiftSection <> %d)", lpMsg->id, name, FRIEND_GIFT_NO_ITEM) && gQueryManager.Fetch())
+	{
+		pMsg.gift.money = (DWORD)gQueryManager.GetAsInteger64("GiftMoney");
+
+		pMsg.gift.section = (BYTE)gQueryManager.GetAsInteger("GiftSection");
+
+		pMsg.gift.index = (WORD)gQueryManager.GetAsInteger("GiftIndex");
+
+		pMsg.gift.level = (BYTE)gQueryManager.GetAsInteger("GiftLevel");
+
+		found = true;
+	}
+
+	gQueryManager.Close();
+
+	if (found == false)
+	{
+		// FRIEND_GIFT_FAILED
+	}
+	else if (pMsg.gift.section != FRIEND_GIFT_NO_ITEM && lpMsg->space == 0)
+	{
+		pMsg.result = FRIEND_GIFT_NO_SPACE;
+	}
+	else if ((unsigned long long)lpMsg->money + pMsg.gift.money > FRIEND_GIFT_MAX_MONEY)
+	{
+		pMsg.result = FRIEND_GIFT_TOO_MUCH_MONEY;
+	}
+	else if (gQueryManager.ExecUpdateQuery("UPDATE FriendMail SET GiftClaimed = 1, IsRead = 1 WHERE Id = %u AND Recipient = '%s' AND GiftClaimed = 0", lpMsg->id, name))
+	{
+		gQueryManager.Close();
+
+		pMsg.gift.claimed = 1;
+
+		pMsg.result = FRIEND_GIFT_RECEIVED;
+	}
+	else
+	{
 		gQueryManager.Close();
 	}
 

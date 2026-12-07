@@ -402,4 +402,24 @@
 207	"Clic derecho: como estaba"
 //FriendButtonTip
 208	"Amigos (F)"
+//MailGift
+209	"Regalo: %s"
+//MailGiftZen
+210	"%s zen"
+//MailGiftReceive
+211	"Recibir"
+//MailGiftReceived
+212	"Recibido"
+//MailGiftOk
+213	"Recibiste el regalo."
+//MailGiftNoSpace
+214	"No hay lugar en el inventario."
+//MailGiftTooMuchZen
+215	"Pasarías el tope de zen."
+//MailGiftBusy
+216	"Cerrá las otras ventanas primero."
+//MailGiftFailed
+217	"El regalo ya no está."
+//MailDeleteGiftPrompt
+218	"La carta tiene un regalo sin recibir. ¿La borrás igual?"
 end

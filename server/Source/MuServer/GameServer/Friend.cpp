@@ -1,6 +1,9 @@
 #include "stdafx.h"
 #include "Friend.h"
+#include "DSProtocol.h"
 #include "GameMain.h"
+#include "ItemManager.h"
+#include "Log.h"
 #include "Protocol.h"
 #include "TextField.h"
 #include "TextName.h"
@@ -250,6 +253,67 @@ void CFriend::CGMailDeleteRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex)
 	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
 }
 
+void CFriend::CGGiftRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex)
+{
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	// Con el trade, el baúl o la caja de chaos abiertos el inventario está en
+	// juego: el regalo espera.
+	if (lpObj->Interface.use != 0)
+	{
+		PMSG_FRIEND_GIFT_SEND pMsg = {};
+
+		pMsg.header.set(0xC9, sizeof(pMsg));
+
+		pMsg.result = FRIEND_GIFT_BUSY;
+
+		pMsg.id = lpMsg->id;
+
+		pMsg.gift.section = FRIEND_GIFT_NO_ITEM;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	SDHP_FRIEND_GIFT_SEND pMsg;
+
+	pMsg.header.set(0x09, 0x08, sizeof(pMsg));
+
+	this->Fill(pMsg.user, aIndex);
+
+	pMsg.id = lpMsg->id;
+
+	pMsg.money = lpObj->Money;
+
+	pMsg.space = gItemManager.CheckItemInventorySpace(lpObj, 1, 1) ? 1 : 0;
+
+	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+// La foto de cada personaje de la cuenta al armar la selección de personaje:
+// así la web la tiene aunque el personaje no haya entrado al mundo con el
+// server nuevo.  Al grabar el personaje se pisa con la de adentro del juego.
+void CFriend::GDPhotoSend(const char* name, const BYTE* charSet)
+{
+	SDHP_FRIEND_PHOTO_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0x09, 0x0A, sizeof(pMsg));
+
+	TextField::CopyString(pMsg.name, name);
+
+	memcpy(pMsg.charSet, charSet, sizeof(pMsg.charSet));
+
+	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
 //**********************************************//
 //************ DataServer -> GameServer ********//
 //**********************************************//
@@ -391,6 +455,8 @@ void CFriend::DGRecv(BYTE* lpMsg, int size)
 
 			pMsg.state = lpData->state;
 
+			pMsg.gift = lpData->gift;
+
 			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
 			break;
@@ -425,6 +491,8 @@ void CFriend::DGRecv(BYTE* lpMsg, int size)
 
 			pMsg.photo = lpData->photo;
 
+			pMsg.gift = lpData->gift;
+
 			pMsg.size = lpData->size;
 
 			memcpy(pMsg.body, lpData->body, lpData->size);
@@ -434,6 +502,16 @@ void CFriend::DGRecv(BYTE* lpMsg, int size)
 			pMsg.header.set(0xC7, sendSize);
 
 			DataSend(aIndex, (BYTE*)&pMsg, sendSize);
+
+			break;
+		}
+
+		case 0x09:
+		{
+			if (size >= (int)sizeof(SDHP_FRIEND_GIFT_RECV))
+			{
+				this->DGGiftRecv((SDHP_FRIEND_GIFT_RECV*)lpMsg);
+			}
 
 			break;
 		}
@@ -537,6 +615,62 @@ void CFriend::DGMailResultRecv(SDHP_FRIEND_MAIL_RESULT_RECV* lpMsg)
 	pMsg.result = lpMsg->result;
 
 	pMsg.window = lpMsg->window;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CFriend::DGGiftRecv(SDHP_FRIEND_GIFT_RECV* lpMsg)
+{
+	const int aIndex = this->Target(lpMsg->user);
+
+	if (aIndex < 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpMsg->result == FRIEND_GIFT_RECEIVED)
+	{
+		if (lpMsg->gift.money != 0)
+		{
+			// El DataServer ya chequeó el tope con el zen de cuando se pidió.
+			const unsigned long long money = (unsigned long long)lpObj->Money + lpMsg->gift.money;
+
+			lpObj->Money = (DWORD)((money > MAX_MONEY) ? MAX_MONEY : money);
+
+			GCMoneySend(aIndex, lpObj->Money);
+		}
+
+		if (lpMsg->gift.section < MAX_ITEM_SECTION)
+		{
+			const int index = GET_ITEM(lpMsg->gift.section, lpMsg->gift.index);
+
+			const BYTE dur = (BYTE)gItemManager.GetItemDurability(index, lpMsg->gift.level, 0);
+
+			// Si en el medio se llenó el inventario, el ítem cae a los pies.
+			if (gItemManager.CheckItemInventorySpace(lpObj, index))
+			{
+				GDCreateItemSend(aIndex, 0xEB, 0, 0, index, lpMsg->gift.level, dur, 0, 0, 0, -1, 0);
+			}
+			else
+			{
+				GDCreateItemSend(aIndex, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, index, lpMsg->gift.level, dur, 0, 0, 0, aIndex, 0);
+			}
+		}
+
+		LogAdd(LOG_BLACK, "[Friend] %s recibió el regalo de la carta %u: %u zen, ítem %d/%d +%d", lpObj->Name, lpMsg->id, lpMsg->gift.money, lpMsg->gift.section, lpMsg->gift.index, lpMsg->gift.level);
+	}
+
+	PMSG_FRIEND_GIFT_SEND pMsg;
+
+	pMsg.header.set(0xC9, sizeof(pMsg));
+
+	pMsg.result = lpMsg->result;
+
+	pMsg.id = lpMsg->id;
+
+	pMsg.gift = lpMsg->gift;
 
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 }

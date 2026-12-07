@@ -399,6 +399,12 @@ void RenderMainFrameWindow_(void)
         GL_DrawTexture(0x5F0, barX - 61.0f, 411.0f, 144.0f, 69.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
         GL_DrawTexture(0x5F0, barX + 556.0f, 411.0f, 144.0f, 69.0f, 1.0f, 0.0f, -1.0f, 1.0f, 1, 1);
         GL_ResetState();
+#if MU_VERSION >= MU_VERSION_098
+        // El botón de amigos queda debajo de la cabeza derecha; el sobre de
+        // cartas nuevas y el tooltip van encima.
+        FriendWindow::RenderBarOverlay();
+        GL_ResetState();
+#endif
     }
 }
 

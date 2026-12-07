@@ -5,7 +5,9 @@
 // (DataServer/Friend.cpp):
 //   Friend         una fila por cada lado de una amistad (Name tiene a FriendName)
 //   FriendRequest  pedidos sin responder (Name tiene que responderle a FromName)
-//   FriendMail     cartas; sin tope de cantidad, se borran a los MailDays días
+//   FriendMail     cartas; sin tope de cantidad, se borran a los MailDays días.
+//                  Las que manda el admin desde la web pueden traer un regalo
+//                  (zen y un ítem); las de los jugadores no.
 //
 // Todo el estado lo lleva el DataServer: sabe qué personaje está conectado en
 // qué GameServer (CharacterManager), así un aviso cruza de un server a otro.
@@ -21,6 +23,8 @@
 #define FRIEND_MAIL_DATE_SIZE 20           // "AAAA-MM-DD HH:MM:SS" + 0
 #define FRIEND_SERVER_OFFLINE 0xFF         // estado de un amigo desconectado
 #define FRIEND_PHOTO_CHARSET_SIZE 11       // CharSet del jugador (Viewport.h)
+#define FRIEND_GIFT_NO_ITEM 0xFF           // GiftSection de una carta sin ítem
+#define FRIEND_GIFT_MAX_MONEY 2000000000   // MAX_MONEY del GameServer (User.h)
 
 // Resultado de un pedido de amistad (C1 al cliente).
 enum FRIEND_REQUEST_RESULT
@@ -45,7 +49,27 @@ enum FRIEND_MAIL_RESULT
 	FRIEND_MAIL_SELF = 4,
 };
 
+// Resultado de recibir el regalo de una carta (C9 al cliente).
+enum FRIEND_GIFT_RESULT
+{
+	FRIEND_GIFT_FAILED = 0,                // no hay regalo o ya se recibió
+	FRIEND_GIFT_RECEIVED = 1,
+	FRIEND_GIFT_NO_SPACE = 2,              // no hay lugar en el inventario
+	FRIEND_GIFT_TOO_MUCH_MONEY = 3,        // pasaría el tope de zen
+	FRIEND_GIFT_BUSY = 4,                  // con una ventana abierta (trade, baúl...)
+};
+
 #pragma pack(push, 1)
+
+// El regalo de una carta.  Sólo lo pone la web del admin (web/lib/admin-mail.js).
+struct FRIEND_MAIL_GIFT
+{
+	DWORD money;
+	BYTE section;                          // FRIEND_GIFT_NO_ITEM = sin ítem
+	WORD index;
+	BYTE level;
+	BYTE claimed;                          // 1 = ya se recibió
+};
 
 // La "foto" de una carta (5.2 FS_LETTER_TEXT: Class, Equipment, PhotoAction,
 // PhotoDir): el remitente como estaba vestido al mandarla, en la pose y el
@@ -187,6 +211,7 @@ struct SDHP_FRIEND_MAIL_ENTRY_RECV
 	char date[FRIEND_MAIL_DATE_SIZE];
 	char subject[FRIEND_MAIL_SUBJECT_SIZE];
 	BYTE state;                            // 0 = sin leer, 1 = leída, 2 = recién llegada
+	BYTE gift;                             // 1 = trae un regalo sin recibir
 };
 
 // GameServer -> DataServer 0x09:06: leer la carta `id`.
@@ -205,8 +230,42 @@ struct SDHP_FRIEND_MAIL_READ_RECV
 	FRIEND_DB_TARGET user;
 	DWORD id;
 	FRIEND_MAIL_PHOTO photo;
+	FRIEND_MAIL_GIFT gift;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
+};
+
+// GameServer -> DataServer 0x09:08: recibir el regalo de la carta `id`.  El
+// GameServer manda el zen que tiene y si hay lugar para un ítem de 1x1 (los
+// regalos de la web son cajas); el DataServer marca el regalo como recibido
+// sólo si entra.
+struct SDHP_FRIEND_GIFT_SEND
+{
+	PSBMSG_HEAD header;
+	FRIEND_DB_TARGET user;
+	DWORD id;
+	DWORD money;
+	BYTE space;
+};
+
+// GameServer -> DataServer 0x09:0A: cómo se ve un personaje de la cuenta (el
+// CharSet de la selección de personaje), para la foto de las cartas del admin.
+struct SDHP_FRIEND_PHOTO_SEND
+{
+	PSBMSG_HEAD header;
+	char name[CHARACTER_NAME_BUFFER];
+	BYTE charSet[FRIEND_PHOTO_CHARSET_SIZE];
+};
+
+// DataServer -> GameServer 0x09:09: el regalo, ya marcado como recibido si
+// result es FRIEND_GIFT_RECEIVED.
+struct SDHP_FRIEND_GIFT_RECV
+{
+	PSBMSG_HEAD header;
+	FRIEND_DB_TARGET user;
+	DWORD id;
+	BYTE result;
+	FRIEND_MAIL_GIFT gift;
 };
 
 // DataServer -> GameServer 0x09:08: resultado de borrar una carta.

@@ -402,4 +402,24 @@
 207	"Right Click: Default"
 //FriendButtonTip
 208	"Friend (F)"
+//MailGift
+209	"Gift: %s"
+//MailGiftZen
+210	"%s zen"
+//MailGiftReceive
+211	"Receive"
+//MailGiftReceived
+212	"Received"
+//MailGiftOk
+213	"You received the gift."
+//MailGiftNoSpace
+214	"There is no room in the inventory."
+//MailGiftTooMuchZen
+215	"You would go over the zen limit."
+//MailGiftBusy
+216	"Close the other windows first."
+//MailGiftFailed
+217	"The gift is no longer available."
+//MailDeleteGiftPrompt
+218	"This letter has a gift you did not receive. Delete it?"
 end

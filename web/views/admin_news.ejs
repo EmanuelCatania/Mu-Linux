@@ -9,6 +9,7 @@
         <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
       <% } %>
       <a class="button-link" href="/admin/news/new"><%= t("Nueva noticia") %></a>
+      <% if (adminMailEnabled) { %><a class="button-link" href="/admin/mail"><%= t("Cartas") %></a><% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
       <a class="button-link" href="/admin/mu-guard">MU-Guard</a>
       <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>

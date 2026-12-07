@@ -700,6 +700,7 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0xC0, NetRecv_C0}, {0xC1, NetRecv_C1}, {0xC2, NetRecv_C2}, {0xC3, NetRecv_C3},
     {0xC4, NetRecv_C4}, {0xC5, NetRecv_C5}, {0xC6, NetRecv_C6}, {0xC7, NetRecv_C7},
     {0xC8, NetRecv_C8},
+    {0xC9, NetRecv_C9},
 #endif
     {0xDD, NetRecv_DD}, {0xDE, NetRecv_DE},
     {0xDF, NetRecv_DF}, {0xF1, NetRecv_F1}, {0xF3, NetRecv_F3}, {0xF4, NetRecv_F4},

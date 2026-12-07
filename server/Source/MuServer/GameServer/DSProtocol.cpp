@@ -534,6 +534,10 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 		size += sizeof(info);
 
 		pMsg.count++;
+
+#if MU_VERSION >= MU_VERSION_098
+		gFriend.GDPhotoSend(lpInfo->name, info.CharSet);
+#endif
 	}
 
 	gObj[lpMsg->index].ClassCode = 2;
@@ -926,6 +930,12 @@ void GDCharacterInfoSaveSend(int aIndex)
 	{
 		gEffectManager.EffectByteConvert(pMsg.Effect[n], &lpObj->Effect[n]);
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	static_assert(sizeof(pMsg.CharSet) == sizeof(lpObj->CharSet), "CharSet");
+
+	memcpy(pMsg.CharSet, lpObj->CharSet, sizeof(pMsg.CharSet));
+#endif
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
 

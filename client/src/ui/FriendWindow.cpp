@@ -15,6 +15,7 @@
 #include "platform/Text.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
+#include "app/config/UserSettings.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -82,6 +83,7 @@ void LoadTextures()
 
 DWORD Rgb(int r, int g, int b) { return 0xFF000000u | (DWORD)r | ((DWORD)g << 8) | ((DWORD)b << 16); }
 const DWORD kCaption = Rgb(230, 220, 200), kCaptionOff = Rgb(115, 110, 100);
+const DWORD kGift = Rgb(255, 204, 25);       // el dorado del zen y las joyas
 const DWORD kText = Rgb(230, 230, 230), kTextDim = Rgb(150, 150, 150), kDisabled = Rgb(100, 100, 100);
 
 bool Inside(int x, int y, int w, int h)
@@ -347,7 +349,15 @@ struct Letter {
     BYTE state = 0;                           // 0 sin leer, 1 leída, 2 recién llegada
     bool hasBody = false, checked = false;
     BYTE photo[PhotoSize] = {};
+    bool giftPending = false;                 // de la lista, antes de leerla
+    Gift gift;                                // del texto (hasBody)
 };
+
+bool HasGift(const Gift& gift) { return gift.money != 0 || gift.section != 0xFF; }
+bool GiftPending(const Letter& letter)
+{
+    return letter.hasBody ? (HasGift(letter.gift) && !letter.gift.claimed) : letter.giftPending;
+}
 
 std::vector<Friend> s_Friends;
 std::vector<Letter> s_Mail;
@@ -975,7 +985,8 @@ void RenderLetters(const MainLayout& l)
         const DWORD color = selected ? Rgb(0, 0, 0) : (unread ? kText : kTextDim);
         DrawLabel(c.sender + 3, ry + 1, Fit(letter.from, c.date - c.sender - 4).c_str(), color);
         TextCentered(c.date, ry + 1, c.title - c.date, letter.date.substr(0, 10).c_str(), color);
-        DrawLabel(c.title + 3, ry + 1, Fit(letter.subject, c.end - c.title - 4).c_str(), color);
+        DrawLabel(c.title + 3, ry + 1, Fit(letter.subject, c.end - c.title - 4).c_str(),
+                  (GiftPending(letter) && !selected) ? kGift : color);
     }
     Scrollbar(s_MailList, l.scrollX, l.rowsY, l.listBottom - 1, rows, l.visible);
     const bool selected = s_MailSel >= 0 && s_MailSel < rows;
@@ -1132,17 +1143,79 @@ void ClickWrite(const Window& win)
     s_Focus = Field::None;
 }
 
-struct ReadLayout { int bodyX, bodyY, bodyH, visible, buttons; };
-ReadLayout ReadGeometry(const Window& win)
+// Con regalo, abajo del cuerpo va una franja con lo que trae y el botón de
+// recibirlo (sólo las cartas del admin, web/lib/admin-mail.js).
+constexpr int GiftHeight = 18, GiftButtonWidth = 56;
+
+struct ReadLayout { int bodyX, bodyY, bodyH, visible, buttons, giftY; };
+ReadLayout ReadGeometry(const Window& win, const Letter& letter)
 {
     ReadLayout r{};
     r.bodyX = win.x + Frame;
     r.bodyY = win.y + TitleBar + 36;
     r.buttons = win.y + win.h - Frame - ButtonHeight - 3;
-    r.bodyH = r.buttons - 4 - r.bodyY;
+    const bool gift = letter.hasBody && HasGift(letter.gift);
+    r.giftY = gift ? r.buttons - 4 - GiftHeight : 0;
+    r.bodyH = (gift ? r.giftY - 2 : r.buttons - 4) - r.bodyY;
     r.visible = (std::max)(1, (r.bodyH - 6) / RowHeight);
     return r;
 }
+
+std::string GroupDigits(DWORD value)
+{
+    const char sep = (gUserSettings.GetLanguage() == USER_LANG_ENGLISH) ? ',' : '.';
+    std::string digits = std::to_string(value), out;
+    for (size_t i = 0; i < digits.size(); ++i) {
+        if (i != 0 && (digits.size() - i) % 3 == 0) out += sep;
+        out += digits[i];
+    }
+    return out;
+}
+
+// El nombre del ítem: la Box of Luck cambia según el nivel (Item_Display).
+std::string GiftItemName(const Gift& gift)
+{
+    const int type = GetItemIndex(gift.section, gift.index);
+    if (type < 0) return std::string();
+    if (type == GetItemIndex(14, 11)) {
+        switch (gift.level) {
+        case 1: return GlobalText[105];
+        case 2: return GlobalText[106];
+        case 3: return GlobalText[107];
+        case 5: return GlobalText[109];
+        case 6: return GlobalText[110];
+        case 7: return GlobalText[111];
+        case 8: case 9: case 10: case 11: case 12: {
+            char text[96];
+            Platform::TextFormatSecure(text, "%s +%d", GlobalText[115], gift.level - 7);
+            return text;
+        }
+        default: break;
+        }
+    }
+    std::string name = gContentCatalog.GetItemName(type);
+    if (gift.level != 0) name += " +" + std::to_string(gift.level);
+    return name;
+}
+
+std::string GiftText(const Gift& gift)
+{
+    std::string what;
+    if (gift.money != 0) {
+        char zen[64];
+        Platform::TextFormatSecure(zen, gClientText.Get(ClientTextId::MailGiftZen), GroupDigits(gift.money).c_str());
+        what = zen;
+    }
+    if (gift.section != 0xFF) {
+        if (!what.empty()) what += " + ";
+        what += GiftItemName(gift);
+    }
+    char text[200];
+    Platform::TextFormatSecure(text, gClientText.Get(ClientTextId::MailGift), what.c_str());
+    return text;
+}
+
+bool s_Claiming = false;                      // pedido de regalo en vuelo
 
 void RenderRead(const Window& win)
 {
@@ -1155,7 +1228,7 @@ void RenderRead(const Window& win)
     char title[200];
     Platform::TextFormatSecure(title, "%s %s", gClientText.Get(ClientTextId::MailTitleField), letter->subject.c_str());
     DrawLabel(cx + 3, cy + 19, Fit(title, BodyWidth - 4).c_str(), kText);
-    const ReadLayout r = ReadGeometry(win);
+    const ReadLayout r = ReadGeometry(win, *letter);
     Fill(r.bodyX, r.bodyY, BodyWidth, r.bodyH, kLine[7], 0.4f);
     Box(2, r.bodyX, r.bodyY, BodyWidth, r.bodyH);
     if (!letter->hasBody) {
@@ -1169,6 +1242,16 @@ void RenderRead(const Window& win)
             DrawLabel(r.bodyX + 4, r.bodyY + 3 + i * RowHeight, lines[at].c_str(), kText);
         }
         Scrollbar(s_ReadBody, r.bodyX + BodyWidth - ScrollWidth, r.bodyY, r.bodyY + r.bodyH, (int)lines.size(), r.visible);
+    }
+    if (r.giftY != 0) {
+        Fill(r.bodyX, r.giftY, BodyWidth, GiftHeight, kLine[7], 0.4f);
+        Box(2, r.bodyX, r.giftY, BodyWidth, GiftHeight);
+        DrawLabel(r.bodyX + 4, r.giftY + 3, Fit(GiftText(letter->gift), BodyWidth - GiftButtonWidth - 12).c_str(),
+                  letter->gift.claimed ? kTextDim : kGift);
+        const bool claimed = letter->gift.claimed;
+        Button(r.bodyX + BodyWidth - GiftButtonWidth - 2, r.giftY + 2, GiftButtonWidth, GiftHeight - 4,
+               gClientText.Get(claimed ? ClientTextId::MailGiftReceived : ClientTextId::MailGiftReceive),
+               !claimed && !s_Claiming);
     }
     const int index = LetterIndex(s_ReadId);
     Button(cx + 2, r.buttons, 50, ButtonHeight, gClientText.Get(ClientTextId::FriendReply));
@@ -1185,7 +1268,15 @@ void ClickRead(const Window& win)
     Letter* letter = FindLetter(s_ReadId);
     if (!letter) { CloseRead(); return; }
     const int cx = win.x + Frame;
-    const ReadLayout r = ReadGeometry(win);
+    const ReadLayout r = ReadGeometry(win, *letter);
+    if (r.giftY != 0 && Inside(r.bodyX + BodyWidth - GiftButtonWidth - 2, r.giftY + 2, GiftButtonWidth, GiftHeight - 4)) {
+        if (!letter->gift.claimed && !s_Claiming) {
+            s_Claiming = true;
+            SendId(0xC9, letter->id);
+            PlayBuffer(25, 0, 0);
+        }
+        return;
+    }
     if (letter->hasBody) {
         const int rows = (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size();
         if (ScrollbarClick(s_ReadBody, r.bodyX + BodyWidth - ScrollWidth, r.bodyY, r.bodyY + r.bodyH, rows, r.visible)) return;
@@ -1193,7 +1284,9 @@ void ClickRead(const Window& win)
     const int index = LetterIndex(s_ReadId);
     if (Inside(cx + 2, r.buttons, 50, ButtonHeight)) { ReplyTo(*letter); return; }
     if (Inside(cx + 53, r.buttons, 50, ButtonHeight)) {
-        PushPopup(PopupKind::DeleteMail, gClientText.Get(ClientTextId::MailDeletePrompt), std::string(), { letter->id });
+        PushPopup(PopupKind::DeleteMail,
+                  gClientText.Get(GiftPending(*letter) ? ClientTextId::MailDeleteGiftPrompt : ClientTextId::MailDeletePrompt),
+                  std::string(), { letter->id });
         return;
     }
     if (Inside(cx + 104, r.buttons, 40, ButtonHeight) && index > 0) { OpenRead(s_Mail[index - 1]); return; }
@@ -1262,7 +1355,13 @@ void ClickLetters(const MainLayout& l)
     if (Inside(l.cx + 155, l.buttonsY, 50, ButtonHeight)) {
         std::vector<DWORD> ids = CheckedLetters();
         if (ids.empty()) PushMessage(ClientTextId::MailSelectPrompt);
-        else PushPopup(PopupKind::DeleteMail, gClientText.Get(ClientTextId::MailDeletePrompt), std::string(), std::move(ids));
+        else {
+            bool gift = false;
+            for (DWORD id : ids) if (const Letter* letter = FindLetter(id)) gift = gift || GiftPending(*letter);
+            PushPopup(PopupKind::DeleteMail,
+                      gClientText.Get(gift ? ClientTextId::MailDeleteGiftPrompt : ClientTextId::MailDeletePrompt),
+                      std::string(), std::move(ids));
+        }
         return;
     }
     const MailColumns c = MailCols(l);
@@ -1395,6 +1494,7 @@ void Reset()
     s_Title.clear();
     s_Body.clear();
     s_Sending = false;
+    s_Claiming = false;
     s_BlinkStart = 0;
 }
 
@@ -1446,7 +1546,7 @@ bool Wheel(int notches)
             const Letter* letter = FindLetter(s_ReadId);
             if (letter && letter->hasBody) {
                 s_ReadBody.first -= notches;
-                const ReadLayout r = ReadGeometry(win);
+                const ReadLayout r = ReadGeometry(win, *letter);
                 ClampList(s_ReadBody, (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size(), r.visible);
             }
         }
@@ -1483,9 +1583,10 @@ void UpdateMouse()
     }
     if (s_Win[WinRead].open) {
         const Letter* letter = FindLetter(s_ReadId);
-        const ReadLayout r = ReadGeometry(s_Win[WinRead]);
-        if (letter && letter->hasBody)
+        if (letter && letter->hasBody) {
+            const ReadLayout r = ReadGeometry(s_Win[WinRead], *letter);
             ScrollbarDrag(s_ReadBody, r.bodyY, r.bodyY + r.bodyH, (int)Wrap(s_ReadWrap, letter->body, BodyWidth - ScrollWidth - 8).size(), r.visible);
+        }
     }
 
     const bool dragging = s_Drag >= 0 || s_WritePhoto.dragging || s_FriendList.dragging || s_MailList.dragging || s_ReadBody.dragging;
@@ -1591,11 +1692,20 @@ bool RenderBar()
     // CUIFriendMenu (582, 435, 52x18): apretado mientras la ventana está abierta.
     if (s_Win[WinMain].open)
         Bitmap(s_Tex[TexPush], 582.0f, 435.0f, 52.0f, 18.0f, 0.0f, 0.0f, 52.0f / 64.0f, 18.0f / 32.0f);
+    // En pantalla ancha la cabeza de dragón de la derecha tapa el botón: el
+    // sobre y el tooltip van después, con RenderBarOverlay.
+    if (!gWindow.IsWide()) RenderBarOverlay();
+    return true;
+}
+
+void RenderBarOverlay()
+{
+    if (s_Tex[TexBar] < 0 || gWindow.IsTouchHud() || !Hero) return;
+    Gfx::Color3f(1.0f, 1.0f, 1.0f);
     // El sobre que parpadea con cartas sin leer y la ventana cerrada.
     if (!s_Win[WinMain].open && UnreadCount() > 0 && ((GetTickCount() - s_BlinkStart) / 480) % 2 == 0)
         Bitmap(s_Tex[TexLetter], 615.0f, 440.0f, 15.0f, 9.0f, 0.0f, 0.0f, 15.0f / 16.0f, 9.0f / 16.0f);
     if (Inside(582, 435, 52, 18)) RenderTipText(608, 420, const_cast<char*>(gClientText.Get(ClientTextId::FriendButtonTip)));
-    return true;
 }
 
 bool BarButtonClick(int mouseX, int mouseY)
@@ -1697,7 +1807,7 @@ void OnMailResult(BYTE result, DWORD window)
     }
 }
 
-void OnMailEntry(DWORD id, const char* name, const char* date, const char* subject, BYTE state)
+void OnMailEntry(DWORD id, const char* name, const char* date, const char* subject, BYTE state, bool gift)
 {
     Letter* letter = FindLetter(id);
     if (!letter) {
@@ -1711,6 +1821,7 @@ void OnMailEntry(DWORD id, const char* name, const char* date, const char* subje
     letter->date = Name(date, 20);
     letter->subject = Name(subject, SubjectSize);
     letter->state = state;
+    letter->giftPending = gift;
     if (state == 2) {
         Notice(ClientTextId::MailNew, letter->from);
         PlayBuffer(SoundNewMail, 0, 0);
@@ -1718,15 +1829,44 @@ void OnMailEntry(DWORD id, const char* name, const char* date, const char* subje
     }
 }
 
-void OnMailText(DWORD id, const BYTE* photo, const char* body, int size)
+void OnMailText(DWORD id, const BYTE* photo, const Gift& gift, const char* body, int size)
 {
     Letter* letter = FindLetter(id);
     if (!letter) return;
+    letter->gift = gift;
+    letter->giftPending = HasGift(gift) && !gift.claimed;
     letter->body = TextEngine::Sanitize(std::string_view(body, (size_t)size));
     letter->hasBody = true;
     letter->state = 1;
     if (photo) memcpy(letter->photo, photo, PhotoSize);
     if (s_ReadId == id) LoadReadPhoto(*letter);
+}
+
+void OnGiftResult(BYTE result, DWORD id, const Gift& gift)
+{
+    enum : BYTE { Failed = 0, Received = 1, NoSpace = 2, TooMuchMoney = 3, Busy = 4 };
+    s_Claiming = false;
+    Letter* letter = FindLetter(id);
+    switch (result) {
+    case Received:
+        if (letter) {
+            letter->gift = gift;
+            letter->gift.claimed = true;
+            letter->giftPending = false;
+            letter->state = 1;
+        }
+        Notice(ClientTextId::MailGiftOk);
+        PlayBuffer(SoundNewMail, 0, 0);
+        break;
+    case NoSpace: Notice(ClientTextId::MailGiftNoSpace); break;
+    case TooMuchMoney: Notice(ClientTextId::MailGiftTooMuchZen); break;
+    case Busy: Notice(ClientTextId::MailGiftBusy); break;
+    default:
+        // Ya se había recibido (otra sesión) o la carta no tiene regalo.
+        if (letter) { letter->gift.claimed = true; letter->giftPending = false; }
+        Notice(ClientTextId::MailGiftFailed);
+        break;
+    }
 }
 
 void OnMailDelete(BYTE result, DWORD id)

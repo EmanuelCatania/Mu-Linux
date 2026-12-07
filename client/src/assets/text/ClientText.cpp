@@ -210,7 +210,17 @@ const char* const English[] = {
     "Wheel: Zoom In/Out",
     "Left Click: Rotation",
     "Right Click: Default",
-    "Friend (F)"
+    "Friend (F)",
+    "Gift: %s",
+    "%s zen",
+    "Receive",
+    "Received",
+    "You received the gift.",
+    "There is no room in the inventory.",
+    "You would go over the zen limit.",
+    "Close the other windows first.",
+    "The gift is no longer available.",
+    "This letter has a gift you did not receive. Delete it?"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

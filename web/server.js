@@ -28,6 +28,7 @@ const chaosRecipes = require('./lib/chaos-recipes');
 const skinsLib = require('./lib/skins');
 const zonesLib = require('./lib/zones');
 const muVersion = require('./lib/mu-version');
+const adminMail = require('./lib/admin-mail');
 const mapFoldersLib = require('./lib/map-folders');
 const muGuard = require('./lib/mu-guard');
 const playGateway = require('./lib/play-gateway');
@@ -171,6 +172,7 @@ try {
 app.use((req, res, next) => {
   res.locals.cssVersion = cssVersion;
   res.locals.editorEnabled = editorEnabled;
+  res.locals.adminMailEnabled = adminMailEnabled;
   res.locals.editorApiUrl = EDITOR_API_URL;
   res.locals.editorMaxBackups = editorMaxBackups;
   res.locals.editorMaxSnapshots = editorMaxSnapshots;
@@ -4531,6 +4533,87 @@ app.post('/admin/accounts/:id/warehouse', requireAdmin, requireAdminPasswordChan
 
   const message = action === 'clear' ? 'Baul vaciado' : 'Baul actualizado';
   return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse?ok=${encodeURIComponent(message)}`);
+});
+
+// Cartas del admin (0.98): van directo a FriendMail, con un regalo opcional
+// (zen y una caja).  No hace falta el editor ni el GameServer: el jugador las
+// ve al entrar al mundo.  lib/admin-mail.js.
+const adminMailEnabled = muVersion.atLeast(muVersion.MU_VERSION_098);
+
+async function renderAdminMail(res, { form = {}, notice = null, errors = [] } = {}) {
+  let ready = true;
+  let sends = [];
+  let photoCharacters = [];
+  try {
+    ready = await adminMail.hasGiftColumns(pool);
+    sends = await adminMail.recentSends(pool);
+    photoCharacters = await adminMail.photoCharacters(pool);
+  } catch (err) {
+    console.error('Error en las cartas del admin:', err);
+    ready = false;
+  }
+  res.render('admin_mail', {
+    form,
+    notice,
+    errors,
+    ready,
+    sends,
+    giftItems: adminMail.GIFT_ITEMS,
+    photoCharacters,
+    photoPoses: adminMail.PHOTO_POSES,
+    photoZooms: adminMail.PHOTO_ZOOMS,
+    photoDefaultZoom: adminMail.PHOTO_DEFAULT_ZOOM,
+    limits: {
+      subject: adminMail.MAX_SUBJECT_BYTES,
+      body: adminMail.MAX_BODY_BYTES,
+      zen: adminMail.MAX_MONEY,
+      recipients: adminMail.MAX_RECIPIENTS
+    },
+    defaultSender: adminMail.DEFAULT_SENDER
+  });
+}
+
+app.get('/admin/mail', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!adminMailEnabled) return res.redirect('/admin/news');
+  await renderAdminMail(res);
+});
+
+app.post('/admin/mail', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!adminMailEnabled) return res.redirect('/admin/news');
+  const form = {
+    mode: req.body.mode === 'all' ? 'all' : 'list',
+    names: String(req.body.names || ''),
+    sender: String(req.body.sender || ''),
+    subject: String(req.body.subject || ''),
+    body: String(req.body.body || ''),
+    zen: String(req.body.zen || ''),
+    item: String(req.body.item || ''),
+    photo: String(req.body.photo || ''),
+    pose: String(req.body.pose || '0'),
+    angle: String(req.body.angle || '0'),
+    zoom: String(req.body.zoom ?? '')
+  };
+  const { mail, errors } = adminMail.validateMail(form);
+  if (errors.length) return renderAdminMail(res, { form, errors });
+  if (form.mode === 'all' && req.body.confirm_all !== '1') {
+    return renderAdminMail(res, { form, errors: ['Para mandarla a todos los personajes tildá la confirmación.'] });
+  }
+  try {
+    if (!(await adminMail.hasGiftColumns(pool))) {
+      return renderAdminMail(res, { form, errors: ['La tabla de cartas no está lista: arrancá una vez el DataServer de la 0.98.'] });
+    }
+    const result = await adminMail.sendMail(pool, mail, req.session.admin && req.session.admin.username);
+    if (result.noPhoto) {
+      return renderAdminMail(res, { form, errors: [`${result.noPhoto} todavía no tiene foto: entrá al juego con ese personaje y salí para que se grabe. No se mandó ninguna carta.`] });
+    }
+    if (result.missing.length) {
+      return renderAdminMail(res, { form, errors: [`No existen estos personajes: ${result.missing.join(', ')}. No se mandó ninguna carta.`] });
+    }
+    return renderAdminMail(res, { notice: `Carta enviada a ${result.sent} personaje(s).` });
+  } catch (err) {
+    console.error('Error mandando la carta del admin:', err);
+    return renderAdminMail(res, { form, errors: ['No se pudo mandar la carta.'] });
+  }
 });
 
 app.get('/admin/news', requireAdmin, requireAdminPasswordChange, async (req, res) => {

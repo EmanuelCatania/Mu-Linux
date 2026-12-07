@@ -309,6 +309,23 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 				case 0x07:
 					if (size >= (int)sizeof(SDHP_FRIEND_MAIL_ID_SEND)) gFriend.GDMailDeleteRecv((SDHP_FRIEND_MAIL_ID_SEND*)lpMsg, index);
 					break;
+
+				case 0x08:
+					if (size >= (int)sizeof(SDHP_FRIEND_GIFT_SEND)) gFriend.GDGiftRecv((SDHP_FRIEND_GIFT_SEND*)lpMsg, index);
+					break;
+
+				case 0x0A:
+					if (size >= (int)sizeof(SDHP_FRIEND_PHOTO_SEND))
+					{
+						SDHP_FRIEND_PHOTO_SEND* lpPhoto = (SDHP_FRIEND_PHOTO_SEND*)lpMsg;
+
+						char name[CHARACTER_NAME_BUFFER];
+
+						TextField::CopyBounded(name, sizeof(name), lpPhoto->name, sizeof(lpPhoto->name));
+
+						gFriend.SavePhoto(name, lpPhoto->charSet, sizeof(lpPhoto->charSet));
+					}
+					break;
 			}
 #endif
 
@@ -996,6 +1013,10 @@ void GDCharacterInfoSaveRecv(SDHP_CHARACTER_INFO_SAVE_RECV* lpMsg)
 #endif
 
 	gQueryManager.Close();
+
+#if MU_VERSION >= MU_VERSION_098
+	gFriend.SavePhoto(lpMsg->name, lpMsg->CharSet, sizeof(lpMsg->CharSet));
+#endif
 }
 
 void GDConnectCharacterRecv(SDHP_CONNECT_CHARACTER_RECV* lpMsg, int index)

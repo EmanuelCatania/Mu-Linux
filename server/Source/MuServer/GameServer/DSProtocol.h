@@ -227,6 +227,9 @@ struct SDHP_CHARACTER_INFO_SAVE_SEND
 	WORD FruitAddPoint;
 	WORD FruitSubPoint;
 	BYTE Effect[MAX_EFFECT_LIST][13];
+#if MU_VERSION >= MU_VERSION_098
+	BYTE CharSet[11];                      // el personaje como se ve (foto de las cartas del admin)
+#endif
 };
 
 struct SDHP_CONNECT_CHARACTER_SEND

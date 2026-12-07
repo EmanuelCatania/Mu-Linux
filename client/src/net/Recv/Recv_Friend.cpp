@@ -74,29 +74,53 @@ void NetRecv_C5(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     FriendWindow::OnMailResult(Msg[at], ReadDword(Msg + at + 1));
 }
 
-// 0xC6 — una carta en la lista: [id:4][name:40][date:20][subject:64][state].
+// 0xC6 — una carta en la lista: [id:4][name:40][date:20][subject:64][state][gift].
 void NetRecv_C6(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
     (void)hdr; (void)sub; (void)bEncrypted;
     const int at = Body(Msg);
-    if (Size < at + 4 + NameSize + 20 + 64 + 1) return;
+    const int state = at + 4 + NameSize + 20 + 64;
+    if (Size < state + 2) return;
     FriendWindow::OnMailEntry(ReadDword(Msg + at), (const char*)Msg + at + 4,
                               (const char*)Msg + at + 4 + NameSize, (const char*)Msg + at + 4 + NameSize + 20,
-                              Msg[at + 4 + NameSize + 20 + 64]);
+                              Msg[state], Msg[state + 1] != 0);
 }
 
-// 0xC7 — texto de una carta: [id:4][photo:13][size:2][body].  La foto es el
-// CharSet del que la escribió, el ángulo y el zoom, y la pose (FRIEND_MAIL_PHOTO).
+// El regalo (FRIEND_MAIL_GIFT): [money:4][section][index:2][level][claimed].
+FriendWindow::Gift ReadGift(const BYTE* p)
+{
+    FriendWindow::Gift gift;
+    gift.money = ReadDword(p);
+    gift.section = p[4];
+    gift.index = ReadWord(p + 5);
+    gift.level = p[7];
+    gift.claimed = p[8] != 0;
+    return gift;
+}
+
+// 0xC7 — texto de una carta: [id:4][photo:13][gift:9][size:2][body].  La foto
+// es el CharSet del que la escribió, el ángulo y el zoom, y la pose
+// (FRIEND_MAIL_PHOTO); el regalo lo pone la web del admin.
 void NetRecv_C7(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
     (void)hdr; (void)sub; (void)bEncrypted;
-    constexpr int PhotoSize = 13;
+    constexpr int PhotoSize = 13, GiftSize = 9;
     const int at = Body(Msg);
-    const int text = at + 4 + PhotoSize + 2;
+    const int text = at + 4 + PhotoSize + GiftSize + 2;
     if (Size < text) return;
-    int size = ReadWord(Msg + at + 4 + PhotoSize);
+    int size = ReadWord(Msg + at + 4 + PhotoSize + GiftSize);
     if (size > Size - text) size = Size - text;
-    FriendWindow::OnMailText(ReadDword(Msg + at), Msg + at + 4, (const char*)Msg + text, size);
+    FriendWindow::OnMailText(ReadDword(Msg + at), Msg + at + 4, ReadGift(Msg + at + 4 + PhotoSize),
+                             (const char*)Msg + text, size);
+}
+
+// 0xC9 — resultado de recibir un regalo: [result][id:4][gift:9].
+void NetRecv_C9(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    (void)hdr; (void)sub; (void)bEncrypted;
+    const int at = Body(Msg);
+    if (Size < at + 5 + 9) return;
+    FriendWindow::OnGiftResult(Msg[at], ReadDword(Msg + at + 1), ReadGift(Msg + at + 5));
 }
 
 // 0xC8 — carta borrada: [result][id:4].

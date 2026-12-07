@@ -186,6 +186,17 @@ enum class ClientTextId {
     PhotoHelpRotate,
     PhotoHelpReset,
     FriendButtonTip,
+    // 0.98: el regalo de las cartas del admin (web/lib/admin-mail.js).
+    MailGift,
+    MailGiftZen,
+    MailGiftReceive,
+    MailGiftReceived,
+    MailGiftOk,
+    MailGiftNoSpace,
+    MailGiftTooMuchZen,
+    MailGiftBusy,
+    MailGiftFailed,
+    MailDeleteGiftPrompt,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

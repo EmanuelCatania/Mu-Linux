@@ -292,6 +292,10 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 		case 0xC8:
 			if (size >= (int)sizeof(PMSG_FRIEND_MAIL_ID_RECV)) gFriend.CGMailDeleteRecv((PMSG_FRIEND_MAIL_ID_RECV*)lpMsg, aIndex);
 			break;
+
+		case 0xC9:
+			if (size >= (int)sizeof(PMSG_FRIEND_MAIL_ID_RECV)) gFriend.CGGiftRecv((PMSG_FRIEND_MAIL_ID_RECV*)lpMsg, aIndex);
+			break;
 #endif
 
 		case 0x40:

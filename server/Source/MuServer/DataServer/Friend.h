@@ -22,9 +22,16 @@ public:
 	void GDMailSendRecv(SDHP_FRIEND_MAIL_SEND* lpMsg, int index, int size);
 	void GDMailReadRecv(SDHP_FRIEND_MAIL_ID_SEND* lpMsg, int index);
 	void GDMailDeleteRecv(SDHP_FRIEND_MAIL_ID_SEND* lpMsg, int index);
+	void GDGiftRecv(SDHP_FRIEND_GIFT_SEND* lpMsg, int index);
 
 private:
 	void PurgeMail();
+
+public:
+	void SavePhoto(const char* name, const BYTE* charSet, int size);
+
+private:
+	bool HasColumn(const char* column);
 	void NotifyState(const char* name, BYTE server);
 	BYTE ServerOf(const char* name);
 	bool Exists(const char* query, const char* a, const char* b);

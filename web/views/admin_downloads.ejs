@@ -9,6 +9,7 @@
       <% } %>
       <a class="button-link" href="/admin/accounts"><%= t("Cuentas") %></a>
       <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
+      <% if (adminMailEnabled) { %><a class="button-link" href="/admin/mail"><%= t("Cartas") %></a><% } %>
       <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
     </div>
   </div>

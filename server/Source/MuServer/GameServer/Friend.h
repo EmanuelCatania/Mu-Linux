@@ -44,7 +44,7 @@ struct PMSG_FRIEND_MAIL_RECV
 
 struct PMSG_FRIEND_MAIL_ID_RECV
 {
-	PBMSG_HEAD header; // C1:C7 leer | C1:C8 borrar
+	PBMSG_HEAD header; // C1:C7 leer | C1:C8 borrar | C1:C9 recibir el regalo
 	DWORD id;
 };
 
@@ -109,6 +109,7 @@ struct PMSG_FRIEND_MAIL_ENTRY_SEND
 	char date[FRIEND_MAIL_DATE_SIZE];
 	char subject[FRIEND_MAIL_SUBJECT_SIZE];
 	BYTE state;
+	BYTE gift;                             // 1 = trae un regalo sin recibir
 };
 
 struct PMSG_FRIEND_MAIL_READ_SEND
@@ -116,8 +117,17 @@ struct PMSG_FRIEND_MAIL_READ_SEND
 	PWMSG_HEAD header; // C2:C7
 	DWORD id;
 	FRIEND_MAIL_PHOTO photo;
+	FRIEND_MAIL_GIFT gift;
 	WORD size;
 	char body[FRIEND_MAIL_BODY_SIZE];
+};
+
+struct PMSG_FRIEND_GIFT_SEND
+{
+	PBMSG_HEAD header; // C1:C9
+	BYTE result;                           // FRIEND_GIFT_RESULT
+	DWORD id;
+	FRIEND_MAIL_GIFT gift;
 };
 
 struct PMSG_FRIEND_MAIL_DELETE_SEND
@@ -140,6 +150,8 @@ public:
 	void CGMailRecv(PMSG_FRIEND_MAIL_RECV* lpMsg, int aIndex, int size);
 	void CGMailReadRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex);
 	void CGMailDeleteRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex);
+	void CGGiftRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex);
+	void GDPhotoSend(const char* name, const BYTE* charSet);
 
 	// DataServer -> GameServer (cabecera 0x09).
 	void DGRecv(BYTE* lpMsg, int size);
@@ -149,6 +161,7 @@ private:
 	void Fill(FRIEND_DB_TARGET& target, int aIndex);
 	void DGListRecv(SDHP_FRIEND_LIST_RECV* lpMsg, int size);
 	void DGMailResultRecv(SDHP_FRIEND_MAIL_RESULT_RECV* lpMsg);
+	void DGGiftRecv(SDHP_FRIEND_GIFT_RECV* lpMsg);
 };
 
 extern CFriend gFriend;
