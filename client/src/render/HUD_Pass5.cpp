@@ -70,7 +70,7 @@ static bool HUD_IsGoldenArcherPanelRuntime(void)
 static bool HUD_IsInventoryFamilyActive(void)
 {
     return InventoryOpened || CharacterOpened || ShopOpened ||
-           WarehouseOpened || ChaosMixOpened || TradeOpened ||
+           WarehouseOpened || ChaosMixOpened || TradeOpened || PersonalShopOpened ||
            EventWindowOpened || GuildCreatorOpened ||
            HUD_IsGoldenArcherPanelRuntime() || (ServerDivisionOpened != 0) ||
            HUD_IsQuestPanelOpenRuntime();

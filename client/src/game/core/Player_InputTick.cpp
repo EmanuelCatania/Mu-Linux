@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
 #include "ui/EmojiPicker.h"
 #include "ui/EmoteMenu.h"
 #include "game/entity/EntityName.h"
@@ -108,6 +109,7 @@ static void MouseOnWindow_Update(void)
     if (SkinWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 #if MU_VERSION >= MU_VERSION_098
     if (FriendWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+    if (PersonalShopWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 #endif
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
@@ -474,6 +476,7 @@ static void HUD_HotkeyTick(void)
     int kM = PressKey('M');
     int kK = PressKey('K');
     int kF = PressKey('F');
+    int kS = PressKey('S');
     int kTab = PressKey(VK_TAB);
     int kSpace = PressKey(VK_SPACE);
     int kF10 = PressKey(VK_F10);
@@ -482,6 +485,7 @@ static void HUD_HotkeyTick(void)
     if (SkinWindow::HasTextFocus()) return;
 #if MU_VERSION >= MU_VERSION_098
     if (FriendWindow::HasTextFocus()) return;
+    if (PersonalShopWindow::HasTextFocus()) return;
 #endif
 
     if (GuildInputEnable != '\0') return;  // g_ChatMode
@@ -519,6 +523,11 @@ static void HUD_HotkeyTick(void)
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: F abre amigos y correo (la misma tecla que en la 5.2).
     if (kF) FriendWindow::Toggle();
+    // 0.98: S abre o cierra la tienda personal, sólo con el inventario abierto
+    // (FUN_00541DE0 del 0.98.10).
+    if (kS && InventoryOpened) PersonalShopWindow::Toggle();
+#else
+    (void)kS;
 #endif
     // DESVIACION (DLL Controller.cpp): Tab abre el mapa.
     if (kTab) gMiniMap.Toggle();

@@ -422,4 +422,90 @@
 217	"The gift is no longer available."
 //MailDeleteGiftPrompt
 218	"This letter has a gift you did not receive. Delete it?"
+//PShopTitle
+219	"Personal Shop"
+//PShopPreparing
+220	"Preparing"
+//PShopOpened
+221	"Open"
+//PShopTitlePlaceholder
+222	"Enter the shop name"
+//PShopOpenButton
+223	"Open"
+//PShopApplyButton
+224	"Apply"
+//PShopCloseButton
+225	"Close shop"
+//PShopWarning
+226	"Warning!"
+//PShopWarnOwn1
+227	"Check the selling price"
+//PShopWarnView1
+228	"Check the price of the item"
+//PShopWarn2
+229	"before confirming!"
+//PShopWarn3
+230	"In the personal shop,"
+//PShopWarnOwn4
+231	"items already sold"
+//PShopWarnView4
+232	"items already bought"
+//PShopWarnOwn5
+233	"can't be returned."
+//PShopWarnView5
+234	"can't be refunded."
+//PShopZenOnly1
+235	"All item trading"
+//PShopZenOnly2
+236	"is done only with zen."
+//PShopBuyPrompt
+237	"Do you want to buy the item?"
+//PShopNoPrice
+238	"Right-click to set the price"
+//PShopSellPrice
+239	"Selling price: %s zen"
+//PShopNotReady
+240	"The shop has no name or there are items without a price."
+//PShopNotOpen
+241	"The shop is not open."
+//PShopCantOpen
+242	"You can't open the shop now."
+//PShopSold
+243	"The item was sold to %s."
+//PShopLevel
+244	"Available from level %d."
+//PShopButtonOpen
+245	"Open personal shop (S)"
+//PShopButtonClose
+246	"Close personal shop (S)"
+//PShopOwnerClosed
+247	"The other player closed the shop."
+//PShopEnterTitle
+248	"Enter the shop name."
+//PShopEnterPrice
+249	"Enter the selling price."
+//PShopInvalidTitle
+250	"Invalid shop name."
+//PShopOpenPrompt
+251	"Do you want to open the shop?"
+//PShopPriceConfirm
+252	"Do you want to set this price?"
+//PShopSignPrefix
+253	"[Shop] "
+//PShopInventoryFull
+254	"The inventory is full."
+//PShopNoZen
+255	"You don't have enough zen."
+//PShopZen
+256	"Zen"
+//PShopPriceFailed
+257	"The price could not be set."
+//PShopBusy
+258	"Someone else is buying. Try again."
+//PShopItemGone
+259	"That item is no longer for sale."
+//PShopBuyHelp
+260	"Select a player with a shop and write /purchase"
+//PShopPriceTooHigh
+261	"The maximum price is %s zen."
 end

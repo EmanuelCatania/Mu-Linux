@@ -1457,13 +1457,29 @@ void DataServerMigrateInventory()
 {
 	// GetAsBinary completa con 0x00 lo que falte del blob, y un ítem en cero es
 	// un Kris: lo guardado con 76 slots se rellena con 0xFF (slot vacío).
-	static const char* const kTables[] = { "Character", "DefaultClassType" };
+	// Consultas literales: el QueryManager no deja nombres de tabla con %s.
+	static_assert(INVENTORY_SIZE * ITEM_BYTE_SIZE == 1080, "Actualizar las consultas de la migración");
 
-	for (const char* table : kTables)
+	struct Migration { const char* check; const char* alter; const char* fill; };
+	static const Migration kTables[] =
+	{
+		{
+			"SELECT CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Character' AND COLUMN_NAME = 'Inventory'",
+			"ALTER TABLE `Character` MODIFY `Inventory` VARBINARY(1080) NULL",
+			"UPDATE `Character` SET `Inventory` = CONCAT(`Inventory`, REPEAT(UNHEX('FF'), 1080 - LENGTH(`Inventory`))) WHERE `Inventory` IS NOT NULL AND LENGTH(`Inventory`) < 1080",
+		},
+		{
+			"SELECT CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'DefaultClassType' AND COLUMN_NAME = 'Inventory'",
+			"ALTER TABLE `DefaultClassType` MODIFY `Inventory` VARBINARY(1080) NULL",
+			"UPDATE `DefaultClassType` SET `Inventory` = CONCAT(`Inventory`, REPEAT(UNHEX('FF'), 1080 - LENGTH(`Inventory`))) WHERE `Inventory` IS NOT NULL AND LENGTH(`Inventory`) < 1080",
+		},
+	};
+
+	for (const Migration& table : kTables)
 	{
 		int length = 0;
 
-		if (gQueryManager.ExecResultQuery("SELECT CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '%s' AND COLUMN_NAME = 'Inventory'", table) && gQueryManager.Fetch())
+		if (gQueryManager.ExecResultQuery(table.check) && gQueryManager.Fetch())
 		{
 			length = gQueryManager.GetAsInteger("len");
 		}
@@ -1472,12 +1488,12 @@ void DataServerMigrateInventory()
 
 		if (length > 0 && length < INVENTORY_SIZE * ITEM_BYTE_SIZE)
 		{
-			gQueryManager.ExecUpdateQuery("ALTER TABLE `%s` MODIFY `Inventory` VARBINARY(%d) NULL", table, INVENTORY_SIZE * ITEM_BYTE_SIZE);
+			gQueryManager.ExecUpdateQuery(table.alter);
 
 			gQueryManager.Close();
 		}
 
-		gQueryManager.ExecUpdateQuery("UPDATE `%s` SET `Inventory` = CONCAT(`Inventory`, REPEAT(UNHEX('FF'), %d - LENGTH(`Inventory`))) WHERE `Inventory` IS NOT NULL AND LENGTH(`Inventory`) < %d", table, INVENTORY_SIZE * ITEM_BYTE_SIZE, INVENTORY_SIZE * ITEM_BYTE_SIZE);
+		gQueryManager.ExecUpdateQuery(table.fill);
 
 		gQueryManager.Close();
 	}

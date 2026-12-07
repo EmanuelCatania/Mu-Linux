@@ -3,6 +3,8 @@
 // miembros de party, PIN del baúl, trade, cambio de server y grillas.
 #include <cstdint>
 #include "stdafx.h"
+#include "ui/PersonalShopWindow.h"
+#include "game/item/PersonalShop.h"
 #include "ui/ChatListBox.h"
 extern "C" const char* Guild_GetMarkName(int row);
 #include "render/text/TextCore.h"
@@ -490,6 +492,9 @@ void __cdecl Inventory_HitTest(void) {
             // IDA recorre tambien las 120 celdas de la tienda (L200-208);
             // sin esto las marcas de hover (Color 2, azul) nunca se borraban.
             { ShopItems, 120 },
+#if MU_VERSION >= MU_VERSION_098
+            { OffsetPShopItems, 32 }, { OffsetPShopViewItems, 32 },
+#endif
         };
         for (auto& g : grids)
             for (int i = 0; i < g.cells; ++i) {
@@ -590,6 +595,10 @@ void __cdecl Inventory_HitTest(void) {
                      (int)(DAT_07eaa0cc + 0x6e),
                      (short*)OffsetMixItems, 8, 4, '\0');
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la grilla de la tienda personal.
+    PersonalShopWindow::GridHitTest();
+#endif
 }
 // IDA: sub_4E6C40 (0x004E6C40) — hit-test de la entrada a eventos.
 //   - Click del selector de nivel de la ventana de evento (Devil Square /

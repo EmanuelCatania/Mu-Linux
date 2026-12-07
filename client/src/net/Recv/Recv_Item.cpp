@@ -12,6 +12,7 @@
 #include <algorithm>
 #include "net/Recv/NetRecv.h"
 #include "game/item/PersonalShop.h"
+#include "ui/PersonalShopWindow.h"
 
 // ── ShopInsertItem (PORT FIEL de IDA sub_4CC0E0) ──────────────────────────────
 // Inserta un item de tienda en el pool de la tienda (ShopItems, 120 celdas de
@@ -374,6 +375,13 @@ void NetRecv_24(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 }
             }
         }
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: el precio de la tienda personal acompaña al ítem (o se pide).
+        if (sourcePool == OffsetPShopItems || targetPool == OffsetPShopItems) {
+            PersonalShopWindow::OnMoveConfirmed(sourcePool, (int)DAT_07ea5b18,
+                                                targetPool, ItemMove_ToGridSlot(targetPool, (int)Msg[4]));
+        }
+#endif
         // Algunas ramas del server confirman el movimiento con un paquete más corto
         // pero igual esperan que el cliente suelte el estado de arrastre.
         ItemMove_ClearPickedState();

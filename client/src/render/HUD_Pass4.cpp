@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
 #include "game/item/ItemGlow.h"
 #include "render/text/TextCore.h"
 #include "render/Gfx.h"
@@ -398,11 +399,17 @@ void Render_QuickButtons_(void)
     RenderWarehouse();
     RenderEventWindow();
     RenderGoldenArcherWindow();
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la tienda personal, a la izquierda del inventario.
+    PersonalShopWindow::Render();
+#endif
     // DESVIACION 0.97.51: la ventana de skins (a la izquierda).
     SkinWindow::Render();
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: la ventana de amigos y correo.
     FriendWindow::Render();
+    // El diálogo de la tienda personal va encima de todo.
+    PersonalShopWindow::RenderDialog();
 #endif
 
     // Render del panel de quest.  IDA sub_4F5820 L38:
@@ -421,7 +428,7 @@ void Render_QuickButtons(void) { Render_QuickButtons_(); }
 namespace {
 struct MixCellSample { float green=0.4f, red=0.6f, size=5.0f, x=0, y=0; };
 struct GridSample { int state=0; MixCellSample cells[32]; };
-GridSample gridSamples[2][7];
+GridSample gridSamples[2][8];
 int gridCount[2] = {}, gridCursor[2] = {};
 }
 void HUD_BeginGridPass(int pass) { gridCursor[pass] = 0; }
@@ -430,13 +437,14 @@ void HUD_TickGridPresentation() {
     gridCount[0] = gridCount[1] = 0;
     if (SceneFlag != 5 || !EnableMainRender || LoadingWorld > 30 ||
         gUserSettings.GetAntilag(ANTILAG_INTERFACE)) return;
-    bool pools[7]; int count=0;
+    bool pools[8]; int count=0;
     if (InventoryOpened) pools[count++]=false;
     if (ShopOpened) pools[count++]=false;
     if (TradeOpened) { pools[count++]=false; pools[count++]=false; }
     if (WarehouseOpened) pools[count++]=false;
     if (ChaosMixOpened) pools[count++]=true;
     if (EventWindowOpened) pools[count++]=true;
+    if (PersonalShopOpened) pools[count++]=false;
     for (int pass=0; pass<2; ++pass) {
         if (pass==0 && GoldenArcherOpenType && GoldenArcherOpenType != 3) continue;
         gridCount[pass]=count;

@@ -8,6 +8,8 @@
 #include "game/item/Item_ServerValue.h"
 #include "game/item/ItemOptionTable.h"
 #include "assets/text/ClientText.h"
+#include "game/item/PersonalShop.h"
+#include "ui/PersonalShopWindow.h"
 
 // RenderItemInfo.cpp  @0x004C4650 / 0x004C8D70
 // Populates the item info tooltip string buffer (TextList, stride 100, ~0x18 slots)
@@ -429,6 +431,17 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
         RII_ADD(color, 1, GlobalText[Sell ? 62 : 63], buf);
         RII_GAP();
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: precio de la tienda personal (rojo si falta o si no alcanza el zen).
+    {
+        char buf[100];
+        bool red = false;
+        if (PersonalShopWindow::TooltipPrice(ip, buf, sizeof(buf), &red)) {
+            RII_ADD(red ? 2 : 3, 1, "%s", buf);
+            RII_GAP();
+        }
+    }
+#endif
 
     // ── Nombre ──────────────────────────────────────────────────────────────
     const int nameIdx = TextNum;
@@ -734,6 +747,9 @@ static bool IsTooltipItem(const void* candidate)
         inSlots(OffsetInventoryItems, 64) || inSlots(OffsetTradeItems, 64) ||
         inSlots(OffsetMixItems, 64) || inSlots(OffsetWarehouseItems, 120) ||
         inSlots(Inventory, 160) || inSlots(ShopItems, 120) ||
+#if MU_VERSION >= MU_VERSION_098
+        inSlots(OffsetPShopItems, 32) || inSlots(OffsetPShopViewItems, 32) ||
+#endif
         (CharacterMachine &&
          inSlots((const BYTE*)CharacterMachine + 536, 12));
     if (!known) return false;

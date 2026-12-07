@@ -94,7 +94,7 @@ static bool HUD_IsGoldenArcherPanelRuntime(void)
 static bool HUD_IsInventorySidePairOpen(void)
 {
     return ShopOpened || WarehouseOpened || ChaosMixOpened ||
-           TradeOpened || EventWindowOpened;
+           TradeOpened || EventWindowOpened || PersonalShopOpened;
 }
 
 static bool HUD_IsAnyRightPanelOpen(void)

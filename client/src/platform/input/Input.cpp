@@ -331,7 +331,8 @@ void Input_CycleChatSize(void)
     x = -10; y = Ui::ClassicChatY;           // modo clasico (debajo de los avisos del sistema)
   } else if (InventoryOpened == 0 ||
              (CharacterOpened == 0 && TradeOpened == 0 && WarehouseOpened == 0 &&
-              ChaosMixOpened == 0 && EventWindowOpened == 0 && ShopOpened == 0)) {
+              ChaosMixOpened == 0 && EventWindowOpened == 0 && ShopOpened == 0 &&
+              PersonalShopOpened == 0)) {
     x = 0xba; y = 0x1a4;                     // recuadro, sin paneles al costado
   } else {
     x = 0; y = 0x1a4;                        // recuadro con un panel abierto

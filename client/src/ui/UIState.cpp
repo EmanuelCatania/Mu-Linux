@@ -25,7 +25,7 @@ bool HasRightPanel()
     return InventoryOpened || CharacterOpened || GuildOpened || PartyOpened ||
         ShopOpened || WarehouseOpened || ChaosMixOpened || TradeOpened ||
         EventWindowOpened || GuildCreatorOpened || _g_bEventChipDialogEnable ||
-        ServerDivisionOpened || IsQuestPanelOpen();
+        ServerDivisionOpened || IsQuestPanelOpen() || PersonalShopOpened;
 }
 
 bool CanOpenInformationalPanel()
@@ -42,7 +42,7 @@ bool CanOpenSidePanel()
     return SceneFlag == 5 && !HasTextInput() && !HasModalDialog() && !IsItemMovePending() &&
         !(ShopOpened || WarehouseOpened || ChaosMixOpened || TradeOpened ||
           EventWindowOpened || GuildCreatorOpened || _g_bEventChipDialogEnable ||
-          ServerDivisionOpened || IsQuestPanelOpen());
+          ServerDivisionOpened || IsQuestPanelOpen() || PersonalShopOpened);
 }
 
 bool CanQueryChaosRate()

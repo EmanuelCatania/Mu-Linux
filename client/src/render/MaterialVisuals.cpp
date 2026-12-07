@@ -5,6 +5,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "app/config/UserSettings.h"
 #include "game/core/MapManager.h"
+#include "ui/PersonalShopWindow.h"
 #include <unordered_map>
 #include <vector>
 
@@ -143,6 +144,9 @@ void MaterialVisuals_TickUi() {
             if (WarehouseOpened) PrepareGrid(OffsetWarehouseItems,120);
             if (ChaosMixOpened) PrepareGrid(OffsetMixItems,32);
             if (EventWindowOpened) PrepareGrid(OffsetMixItems,32);
+#if MU_VERSION >= MU_VERSION_098
+            if (PersonalShopOpened) PrepareGrid(PersonalShopWindow::GridPool(),32);
+#endif
             if (pPickedItemKey>0 && !DAT_07eaa13c && *(short *)pPickedItem>=0)
                 MaterialVisuals_PrepareUiItem(*(short *)pPickedItem,*(int *)(pPickedItem+4));
             for (int slot=0; slot<3; ++slot) {

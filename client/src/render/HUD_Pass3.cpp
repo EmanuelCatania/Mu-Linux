@@ -14,6 +14,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/PersonalShopWindow.h"
 #include "game/entity/EntityName.h"
 #include "ui/ChatTypes.h"
 #include "render/Gfx.h"
@@ -427,6 +428,13 @@ void Render_HudPass_4F6050_(void)
                    (float)((double)dword_7EAA0CC + 50.0),
                    OffsetMixItems, 8, 4.0f, 1);
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la grilla de la tienda personal (propia o la que se mira).
+    if (PersonalShopOpened) {
+        sub_4E38B0((float)(PersonalShopWindow::OriginX() + 15), 110.0f,
+                   PersonalShopWindow::GridPool(), 8, 4.0f, 1);
+    }
+#endif
 }
 
 void Render_HudPass_4F6050(void) { Render_HudPass_4F6050_(); }

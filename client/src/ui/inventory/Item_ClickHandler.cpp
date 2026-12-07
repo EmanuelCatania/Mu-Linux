@@ -54,6 +54,8 @@
 #include "game/item/Item_ServerValue.h"
 #include "game/item/RightClickMove.h"
 #include "game/item/ChaosMixRates.h"
+#include "game/item/PersonalShop.h"
+#include "ui/PersonalShopWindow.h"
 #include "globals.h"
 #include "functions.h"
 #include "structs.h"
@@ -723,6 +725,23 @@ void __cdecl InventoryGrid_Tick(char* origin_x, int origin_y, short* inv_base,
                 continue;
             }
 
+#if MU_VERSION >= MU_VERSION_098
+            // 0.98: tienda personal.  La de otro sólo se compra (click
+            // izquierdo); en la propia el click derecho fija el precio.
+            if ((BYTE*)inv_base == OffsetPShopViewItems) {
+                if (MouseLButtonPush != 0) {
+                    MouseLButtonPush = 0;
+                    PersonalShopWindow::AskBuy(gridSlotIdx);
+                }
+                continue;
+            }
+            if ((BYTE*)inv_base == OffsetPShopItems && MouseRButtonPush != 0 && RepairEnable_0 == 0) {
+                MouseRButtonPush = 0;
+                PersonalShopWindow::AskPrice(gridSlotIdx);
+                return;
+            }
+#endif
+
             // ── BRANCH B: mode_flag != 0 → SHOP BUY (click en item de tienda) ──
             // Esta rama sólo la alcanza el shop (único caller con mode_flag=1). Es BUY:
             // clickeás un item del grid de la tienda para comprarlo.
@@ -1269,6 +1288,14 @@ void __cdecl Inventory_DropDispatch(void)
             (int)(DAT_07eaa0cc + 110),
             &OffsetMixItems[0], 8, 4, 3);
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la tienda personal propia (8x4, slots 76..107 del inventario).
+    // La de otro no recibe ítems: soltar ahí devuelve el ítem a su casilla.
+    if (PersonalShopWindow::IsVisible() && !PersonalShopWindow::IsViewing()) {
+        dropMix |= CallDropItem(PersonalShopWindow::OriginX() + 15, 110,
+                                &OffsetPShopItems[0], 8, 4, PersonalShop::MoveFlag);
+    }
+#endif
 
     // ── Mouse-up → drop didn't land in any inventory: shop sell or ground ──
     // A successful grid drop leaves the mouse edge set until the next input
@@ -1417,7 +1444,7 @@ void __cdecl Inventory_DropDispatch(void)
             // `Inventory_DropItemEx` (solo las celdas) y este dispatcher, asi
             // que el hueco hay que taparlo aca, con el mismo criterio que el guard de las
             // casillas de equipo.
-            if ((WarehouseOpened != 0 || ChaosMixOpened != 0)) {
+            if ((WarehouseOpened != 0 || ChaosMixOpened != 0 || PersonalShopOpened != 0)) {
                 const int px = (int)MouseX, py = (int)MouseY;
                 const int ox = (int)DAT_07eaa0c8, oy = (int)DAT_07eaa0cc;
                 if (px >= ox && px < ox + 190 && py >= oy && py < oy + 433) {

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
 #include "ui/EmoteMenu.h"
 #include "platform/IInput.h"
 #include "net/NetText.h"
@@ -182,6 +183,8 @@ void Input_OnEvent(const Platform::InputEvent& event)
 #if MU_VERSION >= MU_VERSION_098
         // 0.98: los campos de la ventana de amigos y correo.
         if (FriendWindow::OnChar((int)event.character)) break;
+        // 0.98: los diálogos de la tienda personal (título, precio, Sí/No).
+        if (PersonalShopWindow::OnChar((int)event.character)) break;
 #endif
         // Diagnóstico: confirma que WM_CHAR está llegando a la ventana y loguea
         // el estado de los flags del subsistema de input, para poder distinguir

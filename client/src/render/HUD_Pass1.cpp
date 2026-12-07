@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
 #include "ui/ChaosGuide.h"
 #include "game/entity/EntityName.h"
 #include "ui/ChatTypes.h"
@@ -310,6 +311,10 @@ void RenderBooleans_(void)
             RenderBoolean(c->x, c->y, (intptr_t)c);
         }
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: los carteles de las tiendas personales, junto a las burbujas.
+    PersonalShopWindow::RenderSigns();
+#endif
 }
 
 void Render_FloatingText(void) { RenderBooleans_(); }
@@ -498,6 +503,8 @@ void Render_HotbarItems3D_(void)
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: las fotos de las cartas.
     FriendWindow::Render3D();
+    // 0.98: el ítem del diálogo de la tienda personal.
+    PersonalShopWindow::Render3D();
 #endif
 
     if (!HUD_IsGoldenArcherPanelRuntime()) {

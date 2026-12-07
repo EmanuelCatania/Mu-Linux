@@ -527,6 +527,9 @@ extern char    InventoryOpened;  // IDA: InventoryOpened (0x07EAA117)
 extern char    ShopOpened;  // IDA: ShopOpened (0x07EAA118)
 extern char    WarehouseOpened;  // IDA: WarehouseOpened (0x07EAA119)
 extern char    ChaosMixOpened;  // IDA: ChaosMixOpened (0x07EAA11A)
+// 0.98: la ventana de la tienda personal (ui/PersonalShopWindow.cpp).  En la
+// línea 0.97 queda siempre en 0.
+extern "C" char PersonalShopOpened;
 extern char    TradeOpened;  // IDA: TradeOpened (0x07EAA11B)
 extern char    EventWindowOpened;  // IDA: EventWindowOpened (0x07EAA11C)
 extern DWORD   GuildCreatorOpened;  // IDA: GuildCreatorOpened (0x07EAA124)

@@ -26,6 +26,8 @@
 #include "stdafx.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
+#include "assets/text/ClientText.h"
 #include "ui/ChatListBox.h"
 #include "ui/ChatHistory.h"
 #include "render/text/TextCore.h"
@@ -191,6 +193,32 @@ static bool Chat_TrySendTradeRequest(const char* text)
     return Chat_TrySendTargetRequest(text, "/trade", 0x36, /*plainC1=*/false);
 }
 
+#if MU_VERSION >= MU_VERSION_098
+// 0.98: /personalshop abre la tienda propia; /purchase [nombre] pide la del
+// jugador nombrado o la del seleccionado (FUN_004DE740 del 0.98.10).
+static bool Chat_TryPersonalShopCommand(const char* text)
+{
+    if (!text) return false;
+    if (Platform::TextCompareIgnoreCase(text, "/personalshop") == 0) {
+        PersonalShopWindow::OpenOwnFromCommand();
+        return true;
+    }
+    const char* command = "/purchase";
+    const size_t len = strlen(command);
+    if (Platform::TextCompareIgnoreCaseN(text, command, len) != 0 ||
+        (text[len] != '\0' && text[len] != ' '))
+        return false;
+    char* entity = Chat_FindPlayerInteractionTarget(text + len);
+    if (!entity) {
+        UIChatLogWindow_AddText("", gClientText.Get(ClientTextId::PShopBuyHelp), 1);
+        return true;
+    }
+    const WORD key = ((CHARACTER*)(uintptr_t)entity)->Key;
+    PersonalShopWindow::RequestView((int)key, EntityName::Get(entity));
+    return true;
+}
+#endif
+
 static bool Chat_TrySendGuildRequest(const char* text)
 {
     // PMSG_GUILD_REQUEST_RECV in MuEmu Guild.h: C1:50 + viewport key.
@@ -220,6 +248,9 @@ extern "C" void Chat_SendChatLine(const char* text)
 
     if (Chat_TrySendTradeRequest(text)) return;
     if (Chat_TrySendGuildRequest(text)) return;
+#if MU_VERSION >= MU_VERSION_098
+    if (Chat_TryPersonalShopCommand(text)) return;
+#endif
 
     // General chat is exactly SendChat @ 0x004C1B90.  Keep the whisper
     // builder below as a separate branch: IDA places it inline in this UI
@@ -595,6 +626,7 @@ void __cdecl Chat_InputTick(void)
             if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus()
 #if MU_VERSION >= MU_VERSION_098
                 && !FriendWindow::HasTextFocus()
+                && !PersonalShopWindow::HasTextFocus()
 #endif
                 )
             {
@@ -802,6 +834,7 @@ void __cdecl Chat_InputTick(void)
     if (SkinWindow::HasTextFocus()) return;
 #if MU_VERSION >= MU_VERSION_098
     if (FriendWindow::HasTextFocus()) return;
+    if (PersonalShopWindow::HasTextFocus()) return;
 #endif
 
     // ── 9. 'B' key — toggle body rendering / battle mode ────────────────────

@@ -422,4 +422,90 @@
 217	"El regalo ya no está."
 //MailDeleteGiftPrompt
 218	"La carta tiene un regalo sin recibir. ¿La borrás igual?"
+//PShopTitle
+219	"Tienda personal"
+//PShopPreparing
+220	"En preparación"
+//PShopOpened
+221	"Abierta"
+//PShopTitlePlaceholder
+222	"Escribí el nombre de la tienda"
+//PShopOpenButton
+223	"Abrir"
+//PShopApplyButton
+224	"Aplicar"
+//PShopCloseButton
+225	"Cerrar"
+//PShopWarning
+226	"¡Atención!"
+//PShopWarnOwn1
+227	"Revisá bien el precio de venta"
+//PShopWarnView1
+228	"Revisá bien el precio del ítem"
+//PShopWarn2
+229	"antes de confirmar."
+//PShopWarn3
+230	"En la tienda personal,"
+//PShopWarnOwn4
+231	"los ítems vendidos"
+//PShopWarnView4
+232	"los ítems comprados"
+//PShopWarnOwn5
+233	"no se pueden recuperar."
+//PShopWarnView5
+234	"no se pueden devolver."
+//PShopZenOnly1
+235	"Todo el comercio de ítems"
+//PShopZenOnly2
+236	"se hace sólo con zen."
+//PShopBuyPrompt
+237	"¿Querés comprar el ítem?"
+//PShopNoPrice
+238	"Clic derecho para fijar el precio"
+//PShopSellPrice
+239	"Precio de venta: %s zen"
+//PShopNotReady
+240	"La tienda no tiene nombre o hay ítems sin precio."
+//PShopNotOpen
+241	"La tienda no está abierta."
+//PShopCantOpen
+242	"Ahora no podés abrir la tienda."
+//PShopSold
+243	"El ítem se vendió a %s."
+//PShopLevel
+244	"Disponible desde el nivel %d."
+//PShopButtonOpen
+245	"Abrir tienda personal (S)"
+//PShopButtonClose
+246	"Cerrar tienda personal (S)"
+//PShopOwnerClosed
+247	"El otro jugador cerró la tienda."
+//PShopEnterTitle
+248	"Escribí el nombre de la tienda."
+//PShopEnterPrice
+249	"Escribí el precio de venta."
+//PShopInvalidTitle
+250	"Nombre de tienda inválido."
+//PShopOpenPrompt
+251	"¿Querés abrir la tienda?"
+//PShopPriceConfirm
+252	"¿Lo dejás a este precio?"
+//PShopSignPrefix
+253	"[Tienda] "
+//PShopInventoryFull
+254	"El inventario está lleno."
+//PShopNoZen
+255	"No tenés suficiente zen."
+//PShopZen
+256	"Zen"
+//PShopPriceFailed
+257	"No se pudo fijar el precio."
+//PShopBusy
+258	"Otro jugador está comprando. Probá de nuevo."
+//PShopItemGone
+259	"Ese ítem ya no está a la venta."
+//PShopBuyHelp
+260	"Seleccioná un jugador con tienda y escribí /purchase"
+//PShopPriceTooHigh
+261	"El precio máximo es %s zen."
 end

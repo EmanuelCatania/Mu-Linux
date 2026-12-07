@@ -30,6 +30,7 @@ BYTE* pools[5];
 // Tienda personal (0.98): grilla aparte, fuera de los pools que se comparan.
 BYTE OffsetPShopItems[2176];
 namespace PersonalShop { constexpr int GridH=4; constexpr int SlotBase=76; }
+namespace PersonalShopWindow { void BeforeMove(const BYTE*,const BYTE*){} void OnMoveConfirmed(const BYTE*,int,const BYTE*,int){} }
 #define dword_7EA9800 DAT_07ea9800
 alignas(ITEM) char DAT_07e91350[68];
 #define pPickedItem DAT_07e91350

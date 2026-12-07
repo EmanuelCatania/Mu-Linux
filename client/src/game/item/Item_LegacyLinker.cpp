@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ui/PersonalShopWindow.h"
 #include "game/item/ItemServerInfo.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemOptionTable.h"
@@ -60,6 +61,10 @@ void __cdecl CloseInventoryRelatedWindows(void) {
     GoldenArcherItemCount            = 0;   // g_shEventChipCount
     g_bServerDivisionEnable = 0;   // 0x07EAA130
     g_bServerDivisionAccept = 0;   // 0x07EAA131
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la ventana de la tienda personal (la tienda sigue abierta en el server).
+    PersonalShopWindow::Close();
+#endif
 
     auto clearItem = [](BYTE* rec) {
         *(short*)rec = (short)0xFFFF;

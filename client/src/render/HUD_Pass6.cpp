@@ -31,6 +31,7 @@
 
 #include "stdafx.h"
 #include "ui/ChaosGuide.h"
+#include "ui/PersonalShopWindow.h"
 #include "game/item/ItemGlow.h"
 #include "ui/ChatListBox.h"
 #include "ui/MoveList.h"
@@ -301,6 +302,13 @@ char __cdecl sub_4F5CE0_(void)
                    (float)((double)dword_7EAA0CC + 50.0),
                    OffsetMixItems, 8, 4.0f, 0);
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: la grilla de la tienda personal (propia o la que se mira).
+    if (PersonalShopOpened) {
+        sub_4E38B0((float)(PersonalShopWindow::OriginX() + 15), 110.0f,
+                   PersonalShopWindow::GridPool(), 8, 4.0f, 0);
+    }
+#endif
     return (char)ChaosMixOpened;
 }
 
@@ -451,6 +459,10 @@ extern "C" void __cdecl RenderInventoryWindow(void)
             RenderTipText((int)xb, (int)yb - 12, GlobalText[233]);
         }
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: el botón de la tienda personal (y su click).
+    PersonalShopWindow::RenderInventoryButton();
+#endif
 }
 
 // =============================================================================

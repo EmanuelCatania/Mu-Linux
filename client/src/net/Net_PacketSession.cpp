@@ -8,6 +8,7 @@
 #include "ui/ChaosGuide.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
+#include "ui/PersonalShopWindow.h"
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
@@ -76,6 +77,8 @@ void UpdateWindowsMouse(void)
 #if MU_VERSION >= MU_VERSION_098
   // 0.98: la ventana de amigos y correo (tecla F).
   FriendWindow::UpdateMouse();
+  // 0.98: los diálogos, los botones y los carteles de la tienda personal.
+  PersonalShopWindow::UpdateMouse();
 #endif
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;

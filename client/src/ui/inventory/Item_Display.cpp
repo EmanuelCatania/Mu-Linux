@@ -10,6 +10,8 @@
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "game/item/PersonalShop.h"
+#include "ui/PersonalShopWindow.h"
 
 extern "C" BYTE OffsetTradeItems[];
 extern "C" BYTE OffsetMixItems[];
@@ -20,6 +22,9 @@ extern "C" int dword_7EAA0C8;
 extern "C" int dword_7EAA0CC;
 
 static BYTE InventoryPoolToMoveFlag(const BYTE* poolBase) {
+#if MU_VERSION >= MU_VERSION_098
+    if (poolBase == &OffsetPShopItems[0]) return PersonalShop::MoveFlag;
+#endif
     if (poolBase == &OffsetTradeItems[0] || poolBase == &Inventory[0]) return 1;
     if (poolBase == &OffsetWarehouseItems[0]) return 2;
     if (poolBase == &OffsetMixItems[0]) return 3;
@@ -28,6 +33,10 @@ static BYTE InventoryPoolToMoveFlag(const BYTE* poolBase) {
 
 static void InventoryMove_SetPendingPools(BYTE* sourcePoolBase,
                                           BYTE* targetPoolBase) {
+#if MU_VERSION >= MU_VERSION_098
+    // Con la tienda personal abierta el server no deja mover sus ítems.
+    PersonalShopWindow::BeforeMove(sourcePoolBase, targetPoolBase);
+#endif
     g_ItemMoveSourcePool = sourcePoolBase;
     g_ItemMoveTargetPool = targetPoolBase;
 }
@@ -642,8 +651,9 @@ unsigned int __stdcall Inventory_DropItemEx(int origin_x, int origin_y,
     // IDA L2671: los tipos 471..474 no se sueltan fuera del inventario.
     if (pickedType >= 471 && pickedType <= 474) goto drop_done;
 
-    // Destinos trade (1), baul (2) y Chaos (3): la celda es sin el +12.
-    if (slotType != 1 && slotType != 2 && slotType != 3) goto drop_done;
+    // Destinos trade (1), baul (2), Chaos (3) y tienda personal (4, 0.98): la
+    // celda es sin el +12 (la de la tienda la convierte SendRequestEquipmentItem).
+    if (slotType != 1 && slotType != 2 && slotType != 3 && slotType != 4) goto drop_done;
     DAT_07e11e78 = (DWORD)(mouseGridY * gridWidth + mouseGridX);
 
     if (slotType == 1 && sourceInvBase == &OffsetInventoryItems[0]) {

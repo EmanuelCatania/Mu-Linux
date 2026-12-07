@@ -198,6 +198,7 @@ set(MU_SOURCES
     src/ui/ChaosGuide.cpp
     src/ui/SkinWindow.cpp
     src/ui/FriendWindow.cpp
+    src/ui/PersonalShopWindow.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp

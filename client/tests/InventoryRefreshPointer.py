@@ -38,6 +38,9 @@ void InventoryGrid_Tick(char* x,int y,short* pool,int width,int height,char mode
  Require(reinterpret_cast<uintptr_t>(x)==static_cast<uintptr_t>(expectedX) && y==expectedY && height==int(cells[id]/8) && mode==(id==4?1:0));events.push_back(410+int(id));
 }
 bool IsClickPushed(){events.push_back(500);return click;}
+// Tienda personal (0.98): grillas aparte, fuera de las que se comparan.
+BYTE OffsetPShopItems[2176],OffsetPShopViewItems[2176];
+namespace PersonalShopWindow{void GridHitTest(){}}
 void CloseInventoryRelatedWindows(){events.push_back(600);}
 '''
 MAIN=r'''

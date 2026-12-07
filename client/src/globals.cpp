@@ -584,6 +584,7 @@ char     InventoryOpened  = 0;  // IDA: InventoryOpened (0x07EAA117)
 char     ShopOpened  = 0;  // IDA: ShopOpened (0x07EAA118)
 char     WarehouseOpened  = 0;  // IDA: WarehouseOpened (0x07EAA119)
 char     ChaosMixOpened  = 0;  // IDA: ChaosMixOpened (0x07EAA11A)
+extern "C" char PersonalShopOpened = 0;  // 0.98: ventana de la tienda personal
 char     TradeOpened  = 0;  // IDA: TradeOpened (0x07EAA11B)
 char     EventWindowOpened  = 0;  // IDA: EventWindowOpened (0x07EAA11C)
 DWORD    GuildCreatorOpened  = 0;  // IDA: GuildCreatorOpened (0x07EAA124)

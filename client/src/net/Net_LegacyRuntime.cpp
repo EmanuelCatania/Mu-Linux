@@ -7,6 +7,7 @@
 #include "stdafx.h"
 #include "game/combat/Skills098.h"
 #include "game/item/PersonalShop.h"
+#include "ui/PersonalShopWindow.h"
 #include "net/NetText.h"
 #include "globals.h"
 #include "functions.h"
@@ -57,6 +58,7 @@ void __stdcall InitGame(void)
 #if MU_VERSION >= MU_VERSION_098
     SkillFx098_Clear();
     PersonalShop::Reset();
+    PersonalShopWindow::Reset();
 #endif
     // --- Phase 1: Reset game state globals ---
     EnableUse = 0;

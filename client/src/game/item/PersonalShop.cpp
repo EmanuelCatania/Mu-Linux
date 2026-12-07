@@ -331,6 +331,8 @@ void NetRecv_3F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         const int result = Msg[at];
         if (result == 1) {
             s_Open = true;
+            // El cartel propio, como el 0.98.10 (registra el título al abrir).
+            SetSign((int)HeroKey, (const BYTE*)s_Title);
             if (s_Callbacks.onOwnOpened) s_Callbacks.onOwnOpened();
         }
         if (s_Callbacks.onResult) s_Callbacks.onResult(0x02, result);
@@ -341,6 +343,7 @@ void NetRecv_3F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         const int key = ReadKey(Msg + at + 1);
         if (key == (int)HeroKey) {
             s_Open = false;
+            RemoveSign(key);
             if (s_Callbacks.onOwnClosed) s_Callbacks.onOwnClosed();
         } else {
             RemoveSign(key);
@@ -388,7 +391,10 @@ void NetRecv_3F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         if (Size < at + 2) return;
         const int key = ReadKey(Msg + at);
         RemoveSign(key);
-        if (s_Viewing && s_ViewKey == key) StopViewing();
+        if (s_Viewing && s_ViewKey == key) {
+            StopViewing();
+            if (s_Callbacks.onResult) s_Callbacks.onResult(0x12, 0);
+        }
         break;
     }
     }
