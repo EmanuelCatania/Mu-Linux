@@ -921,6 +921,11 @@ bool CSkillManager::RunningSkill(int aIndex, int bIndex, CSkill* lpSkill, BYTE x
 		}
 
 #if MU_VERSION >= MU_VERSION_098
+		case SKILL_INFINITY_ARROW:
+		{
+			return this->SkillInfinityArrow(aIndex, bIndex, lpSkill);
+		}
+
 		case SKILL_DECAY:
 		{
 			return this->SkillDecay(aIndex, bIndex, lpSkill, x, y);
@@ -2158,6 +2163,26 @@ static bool SkillAreaAtPoint(CSkillManager* self, int aIndex, int bIndex, CSkill
 			break;
 		}
 	}
+
+	return true;
+}
+
+// Infinity Arrow (5.2 CSkillManager::SkillInfinityArrow): buff propio de la
+// elfa.  Mientras dura, DecreaseArrow no gasta flechas ni saetas.
+bool CSkillManager::SkillInfinityArrow(int aIndex, int bIndex, CSkill* lpSkill)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Type != OBJECT_USER || aIndex != bIndex)
+	{
+		return false;
+	}
+
+	int count = gServerInfo.m_InfinityArrowTime;
+
+	gEffectManager.AddEffect(lpObj, 0, this->GetSkillEffect(lpSkill->m_index), count, 0, 0, 0, 0, aIndex);
+
+	this->GCSkillAttackSend(lpObj, lpSkill->m_index, aIndex, 1);
 
 	return true;
 }

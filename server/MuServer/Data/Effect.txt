@@ -2,6 +2,7 @@
 1	1	*	"Greater Damage"				0	0	0	*	*	*	*	*
 2	2	*	"Greater Defense"				0	0	0	*	*	*	*	*
 4	4	*	"Mana Shield"					0	0	0	*	*	*	*	*
+6	6	*	"Infinity Arrow"				0	0	0	*	*	*	*	*
 7	7	*	"BP Recovery"					0	0	0	*	*	*	*	*
 8	8	*	"Greater Life"					0	0	0	*	*	*	*	*
 12	12	*	"Disable Magic"					0	0	0	*	*	*	*	*

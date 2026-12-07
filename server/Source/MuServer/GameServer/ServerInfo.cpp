@@ -2031,6 +2031,10 @@ void CServerInfo::ReadSkillInfo(const char* section, const char* path)
 
 	this->m_GreaterDamageTime = GetPrivateProfileInt(section, "GreaterDamageTime", 0, path);
 
+#if MU_VERSION >= MU_VERSION_098
+	this->m_InfinityArrowTime = GetPrivateProfileInt(section, "InfinityArrowTime", 0, path);
+#endif
+
 	this->m_SummonMonster1 = GetPrivateProfileInt(section, "SummonMonster1", 0, path);
 
 	this->m_SummonMonster2 = GetPrivateProfileInt(section, "SummonMonster2", 0, path);

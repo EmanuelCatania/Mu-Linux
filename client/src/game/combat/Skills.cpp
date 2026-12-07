@@ -148,6 +148,13 @@ void PacketHandler_0x19(BYTE* pkt)
         SkillFx098_OnCombo(caster);
         return;
     }
+    // 0.98: Infinity Arrow de la elfa (5.2 ReceiveMagic AT_SKILL_INFINITY_ARROW).
+    // Es un buff propio: no hay blanco ni golpe que procesar.
+    if (skill_type == SKILL098_INFINITY_ARROW) {
+        AttackPlayer = caster_idx;
+        SkillFx098_OnInfinityArrow(caster);
+        return;
+    }
     // 0.98: Nova, 58 = empieza la carga y 40 = la suelta (5.2 ReceiveMagic).
     if (skill_type == SKILL098_NOVA_START || skill_type == SKILL098_NOVA) {
         SkillFx098_OnNovaPacket(caster, skill_type);

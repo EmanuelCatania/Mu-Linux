@@ -63,6 +63,13 @@ GreaterDamageRateMG=100
 GreaterDamageTime=60
 
 ;==================================================
+; Infinity Arrow Skill Settings (0.98)
+; Mientras dura, la elfa no gasta flechas ni saetas.
+; Time -> In Seconds
+;==================================================
+InfinityArrowTime=1800
+
+;==================================================
 ; Summon Monster Skill Settings
 ;==================================================
 SummonMonster1=26

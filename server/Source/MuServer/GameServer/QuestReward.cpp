@@ -190,6 +190,18 @@ void CQuestReward::InsertQuestReward(LPOBJ lpObj, int QuestIndex)
 
 		if (lpInfo->Type == QUEST_REWARD_HERO)
 		{
+#if MU_VERSION >= MU_VERSION_098
+			if (lpObj->Class == CLASS_FE)
+			{
+				int slot = gSkillManager.AddSkill(lpObj, SKILL_INFINITY_ARROW, 0);
+
+				if (slot >= 0)
+				{
+					gSkillManager.GCSkillAddSend(lpObj->Index, slot, SKILL_INFINITY_ARROW, 0);
+				}
+			}
+#endif
+
 			int AddPoint = ((lpObj->Level > 220) ? (lpObj->Level - 220) : 0) * gServerInfo.m_PlusStatPoint;
 
 			lpObj->LevelUpPoint += AddPoint;

@@ -1027,6 +1027,16 @@ static Attack_Flow97k Attack_ElfBranch97k(char* entity, int iType)
         return AF_RETURN;
     }
 
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Infinity Arrow (77, 5.2 AT_SKILL_INFINITY_ARROW).  Buff propio sin
+    // blanco: se manda con la key del héroe, como Greater Damage sobre uno mismo.
+    if (iType == SKILL098_INFINITY_ARROW) {
+        Attack_SendSkill19_97k(iType, (WORD)HeroKey);
+        SetPlayerMagic(AsCharacter(entity));
+        return AF_RETURN;
+    }
+#endif
+
     if (iType > 40) {                                         // IDA L2160 (36 en el original)
         // Solo 52 tiene rama propia; el resto cae en LABEL_240.
         if (iType == 52 && *(WORD *)&AsCharacter(entity)->Object.Type == 390) {     // IDA L2162

@@ -497,6 +497,13 @@ bool CAttack::DecreaseArrow(LPOBJ lpObj)
 		return true;
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	if (gEffectManager.CheckEffect(lpObj, EFFECT_INFINITY_ARROW) != 0)
+	{
+		return true;
+	}
+#endif
+
 	if (lpObj->Inventory[0].GetKind() >= GET_ITEM(4, 0) && lpObj->Inventory[0].GetKind() < GET_ITEM(5, 0) && lpObj->Inventory[0].GetKind() != GET_ITEM(4, 15) && lpObj->Inventory[0].m_Slot == 0)
 	{
 		if (lpObj->Inventory[1].GetKind() != GET_ITEM(4, 7) || lpObj->Inventory[1].m_Durability < 1)

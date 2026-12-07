@@ -390,6 +390,9 @@ public:
 	int m_GreaterDamageConstB;
 	int m_GreaterDamageRate[MAX_CLASS];
 	int m_GreaterDamageTime;
+#if MU_VERSION >= MU_VERSION_098
+	int m_InfinityArrowTime;
+#endif
 	int m_SummonMonster1;
 	int m_SummonMonster2;
 	int m_SummonMonster3;

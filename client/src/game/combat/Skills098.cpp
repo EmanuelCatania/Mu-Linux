@@ -80,6 +80,18 @@ struct ComboFx {
     OBJECT* model;
 };
 
+// Infinity Arrow (5.2 CreateEffect MODEL_INFINITY_ARROW 0): las piezas 1-3
+// siguen al personaje 40 frames y se apagan de a 5%; la 4 es un destello
+// naranja de 15 frames donde se lanzó.
+struct InfinityFx {
+    bool active;
+    int life;
+    int type;
+    bool follow;
+    BYTE* owner;
+    OBJECT* model;
+};
+
 // Anillo pendiente: emite durante tantos frames como nivel de carga (5.2 MODEL_CIRCLE 1).
 struct NovaRing {
     bool active;
@@ -93,6 +105,7 @@ IcePiece s_Ice[kMaxIce];
 Spark s_Sparks[kMaxSparks];
 NovaRing s_Rings[8];
 ComboFx s_Combos[16];
+InfinityFx s_Infinity[32];
 BYTE s_NovaCount[kMaxEntities];
 bool s_HeroCharging = false;
 
@@ -180,6 +193,53 @@ void TickCombos()
             f.active = false;
         }
     }
+}
+
+// ── Infinity Arrow ───────────────────────────────────────────────────────────
+void TickInfinity()
+{
+    for (InfinityFx& f : s_Infinity) {
+        if (!f.active) continue;
+        if (f.model && (*(char*)f.model == 0 || f.model->Type != f.type)) f.model = nullptr;
+        if (f.model) {
+            // 5.2 MoveEffect MODEL_INFINITY_ARROW1..3 subtipo 0: sigue al dueño
+            // y el brillo cae un 5% por frame.
+            if (f.follow && f.owner && *(char*)f.owner) {
+                const OBJECT& owner = *AsObject(f.owner);
+                f.model->Position[0] = owner.Position[0];
+                f.model->Position[1] = owner.Position[1];
+                f.model->Position[2] = owner.Position[2];
+                f.model->Angle[2] = owner.Angle[2];
+            }
+            f.model->BlendMeshLight *= 0.95f;
+        }
+        if (--f.life <= 0) {
+            KillModel(f.model, f.type);
+            f.active = false;
+        }
+    }
+}
+
+bool SpawnInfinityPiece(BYTE* caster, int type, int life, bool follow, float r, float g, float b)
+{
+    for (InfinityFx& f : s_Infinity) {
+        if (f.active) continue;
+        const OBJECT& owner = *AsObject(caster);
+        f.model = SpawnEffectModel(type, owner.Position, owner.Angle[2]);
+        if (!f.model) return false;
+        f.model->Scale = 1.0f;
+        f.model->Velocity = 0.25f;          // velocidad de la animación (MoveEffect)
+        f.model->Light[0] = r;
+        f.model->Light[1] = g;
+        f.model->Light[2] = b;
+        f.active = true;
+        f.life = life;
+        f.type = type;
+        f.follow = follow;
+        f.owner = caster;
+        return true;
+    }
+    return false;
 }
 
 // ── Decay ────────────────────────────────────────────────────────────────────
@@ -450,6 +510,21 @@ void SkillFx098_OnCombo(BYTE* caster)
     }
 }
 
+void SkillFx098_OnInfinityArrow(BYTE* caster)
+{
+    // 5.2 ReceiveMagic AT_SKILL_INFINITY_ARROW: CreateEffect(MODEL_INFINITY_ARROW, 0),
+    // que a su vez crea las piezas 1..4.  La pieza 0 (arrowsre01) no tiene
+    // mallas: en el 5.2 sólo marca el hueso 29, así que acá no hace falta.
+    if (!caster) return;
+    PlayBuffer(SOUND098_INFINITY_ARROW, nullptr, 0);
+    SpawnInfinityPiece(caster, MODEL_INFINITY_ARROW1, 40, true, 1.0f, 1.0f, 1.0f);
+    SpawnInfinityPiece(caster, MODEL_INFINITY_ARROW2, 40, true, 1.0f, 1.0f, 1.0f);
+    SpawnInfinityPiece(caster, MODEL_INFINITY_ARROW3, 40, true, 1.0f, 1.0f, 1.0f);
+    SpawnInfinityPiece(caster, MODEL_INFINITY_ARROW4, 15, false, 1.0f, 0.5f, 0.3f);
+    // Los demás jugadores animan el casteo (5.2 ReceiveMagic: SetPlayerMagic).
+    if (caster != (BYTE*)Hero) SetPlayerMagic(AsCharacter(caster));
+}
+
 void SkillFx098_OnNovaCount(int key, int count)
 {
     const int index = Entity_FindById(key & 0x7FFF);
@@ -478,6 +553,7 @@ void SkillFx098_Tick()
     TickIce();
     TickNova();
     TickCombos();
+    TickInfinity();
 }
 
 void SkillFx098_RenderCharacter(BYTE* entity)
@@ -517,6 +593,10 @@ void SkillFx098_Clear()
     for (NovaRing& r : s_Rings) r.active = false;
     for (ComboFx& f : s_Combos) {
         if (f.active) KillModel(f.model, MODEL_COMBO);
+        f.active = false;
+    }
+    for (InfinityFx& f : s_Infinity) {
+        if (f.active) KillModel(f.model, f.type);
         f.active = false;
     }
     for (BYTE& c : s_NovaCount) c = 0;

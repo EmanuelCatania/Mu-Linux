@@ -120,6 +120,8 @@
 57 = ["eCombo.wav", 1]
 # 0.98: subida de nivel (0.97.12, 5.2 SOUND_LEVEL_UP).
 58 = ["pLevelUp.wav", 1]
+# 0.98: Infinity Arrow (5.2 SOUND_INFINITYARROW).
+64 = ["infinityArrow.wav", 1]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

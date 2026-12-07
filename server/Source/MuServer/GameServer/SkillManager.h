@@ -70,6 +70,8 @@ enum eSkillNumber
 	// Combo del Dark Knight: no es un skill aprendible; el server lo manda en
 	// el 0x19 para que el cliente dibuje el efecto (5.2 AT_SKILL_COMBO).
 	SKILL_COMBO = 59,
+	// Infinity Arrow de la elfa (5.2): premio de la quest 2 de Marlon.
+	SKILL_INFINITY_ARROW = 77,
 	// Mu-Linux: orbe de invocación +7..+10.  En la 0.97 vivían en 37..40;
 	// LegacySkillIndex migra los que vienen guardados así.
 	SKILL_SUMMON8 = 160,
@@ -339,6 +341,8 @@ public:
 
 #if MU_VERSION >= MU_VERSION_098
 	bool SkillDecay(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y);
+
+	bool SkillInfinityArrow(int aIndex, int bIndex, CSkill* lpSkill);
 
 	bool SkillIceStorm(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, BYTE y);
 

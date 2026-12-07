@@ -198,7 +198,8 @@ MoneyAmountDropRate_AL3=50
 ; Item Durability Settings
 ;==================================================
 ; Enable infinity arrows (0 = No / 1 = Yes)
-ArrowsInfiniteDurability=1
+; En la 0.98 lo reemplaza el skill Infinity Arrow (quest 2 de Marlon).
+ArrowsInfiniteDurability=0
 
 ; Rate of durability decrease for Weapons and Shields
 WeaponDurabilityRate=100

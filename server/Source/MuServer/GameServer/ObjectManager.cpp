@@ -2831,6 +2831,15 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 		gSkillManager.AddSkill(lpObj, SKILL_ENERGY_BALL, 0);
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// Las elfas que ya terminaron la quest 2 antes de la 0.98 reciben el skill
+	// al entrar (5.2 hace lo mismo en el login).
+	if (lpObj->Class == CLASS_FE && gQuest.CheckQuestListState(lpObj, 2, QUEST_FINISH) != 0)
+	{
+		gSkillManager.AddSkill(lpObj, SKILL_INFINITY_ARROW, 0);
+	}
+#endif
+
 	for (int n = 0; n < INVENTORY_SIZE; n++)
 	{
 		CItem item;

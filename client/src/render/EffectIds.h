@@ -47,6 +47,13 @@ constexpr int MODEL_TAIL            = 254;
 constexpr int MODEL_PIERCING        = 255;
 constexpr int MODEL_COMBO           = 256;   // 0.98: combo del Dark Knight (combo.bmd; 5.2 MODEL_COMBO)
 constexpr int MODEL_BLIZZARD        = 258;   // 0.98: Ice Storm (Blizzard.bmd, MODEL_PIERCING + 3 en 5.2)
+// 0.98: Infinity Arrow (arrowsre01..05.bmd, 5.2 MODEL_INFINITY_ARROW..4).  Son
+// slots libres del rango de efectos: MoveEffect les avanza la animación.
+constexpr int MODEL_INFINITY_ARROW  = 231;
+constexpr int MODEL_INFINITY_ARROW1 = 232;
+constexpr int MODEL_INFINITY_ARROW2 = 235;
+constexpr int MODEL_INFINITY_ARROW3 = 257;
+constexpr int MODEL_INFINITY_ARROW4 = 264;
 constexpr int MODEL_MAGIC_CAPSULE2  = 259;
 constexpr int MODEL_STONECOFFIN     = 260;
 constexpr int MODEL_STONECOFFIN2    = 261;

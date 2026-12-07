@@ -1,0 +1,5 @@
+# Efecto (registro de la Fase 5): los archivos de esta carpeta responden por
+# los de Data/Skill con el mismo nombre.
+# 0.98: Infinity Arrow de la elfa, tomado de MU 5.2 (MODEL_INFINITY_ARROW..4).
+source = "Skill"
+model = "arrowsre01.bmd"
