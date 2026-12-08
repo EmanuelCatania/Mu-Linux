@@ -178,8 +178,9 @@ struct CATALOG_PET
 
 // Textos traducidos (0.97.40): Data/Text/<Eng|Spn|Por>/*.txt.  El server
 // manda sólo los del idioma que pidió el cliente con el F1:04; lo que no esté
-// traducido sigue saliendo de los .bmd del cliente (o del Name de E7/E8 para
-// los items y monstruos agregados).
+// traducido sale del Name de E7/E8 (items y monstruos) o, para los skills, del
+// nombre de Skill.txt que el server agrega en esta misma sección.  Desde la
+// 0.97.53 el cliente no tiene item.bmd ni skill.bmd.
 #define CATALOG_TEXT_ITEM    1
 #define CATALOG_TEXT_MONSTER 2
 #define CATALOG_TEXT_SKILL   3
@@ -226,7 +227,10 @@ struct CATALOG_GATE
 };
 
 // Skills (Fase 5): lo que el cliente usa para decidir si puede lanzar un skill
-// y hasta dónde camina antes de hacerlo. Antes salía de su skill.bmd.
+// y hasta dónde camina antes de hacerlo. Antes salía de su skill.bmd; desde
+// la 0.97.53 el catálogo es la única fuente (el cliente ya no lo carga).  El
+// nombre no va acá: viaja en F3:F0 (CATALOG_TEXT_SKILL) para no cambiar el
+// registro.
 // 0.97.50: el daño del skill (Damage de Skill.txt), que el cliente suma al daño
 // mágico.  Un cliente anterior lee sólo los primeros 8 bytes del registro.
 struct CATALOG_SKILL
