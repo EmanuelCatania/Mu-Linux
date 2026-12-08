@@ -226,7 +226,8 @@ struct CATALOG_GATE
 };
 
 // Skills (Fase 5): lo que el cliente usa para decidir si puede lanzar un skill
-// y hasta dónde camina antes de hacerlo. Antes salía de su skill.bmd.
+// y hasta dónde camina antes de hacerlo. Antes salía de su skill.bmd; desde
+// la 0.98 el catálogo es la única fuente (el cliente ya no lo carga).
 // 0.97.50: el daño del skill (Damage de Skill.txt), que el cliente suma al daño
 // mágico.  Un cliente anterior lee sólo los primeros 8 bytes del registro.
 struct CATALOG_SKILL
@@ -238,8 +239,8 @@ struct CATALOG_SKILL
 	BYTE Reserved;
 	WORD Damage;
 	WORD Reserved2;
-	// 0.98: nombre de Skill.txt.  Hay skills que el skill.bmd del cliente no
-	// tiene (Decay, Ice Storm y Nova, las invocaciones 160..163).
+	// 0.98: nombre de Skill.txt, el único que tiene el cliente (no carga
+	// skill.bmd).
 	char Name[32];
 };
 

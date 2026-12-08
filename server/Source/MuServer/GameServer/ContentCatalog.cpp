@@ -1147,12 +1147,12 @@ void CContentCatalog::Build()
 
 		std::vector<CATALOG_TEXT> texts = this->m_Texts[lang];
 
-		// Un item agregado cuyo nombre de Item.txt no entra en los 31 bytes del
-		// E7 va entero acá, salvo que el idioma ya lo traduzca.  Los vanilla no:
-		// su nombre sale del item.bmd del idioma del cliente.
+		// Un item cuyo nombre de Item.txt no entra en los 31 bytes del E7 va
+		// entero acá, salvo que el idioma ya lo traduzca.  Desde la 0.98 también
+		// los de las 512 filas vanilla: el cliente ya no tiene item.bmd.
 		for (const auto& name : gItemManager.GetLongNames())
 		{
-			if (name.first < MAX_ITEM_VANILLA || name.first > 0xFFFF)
+			if (name.first < 0 || name.first > 0xFFFF)
 			{
 				continue;
 			}
