@@ -761,24 +761,62 @@ function parseItemTxt(content) {
   return defs;
 }
 
-function getItemDefs() {
-  if (cachedItemDefs && cachedItemDefsMap) return { defs: cachedItemDefs, map: cachedItemDefsMap };
+// La lista de items sale del mismo Data/Item/Item.txt que lee el server (por la
+// API del editor), así los agregados (índices >= 32 por sección) y los que se
+// suman después aparecen solos. Los .toml de Data/Items no definen items: sólo
+// agregan datos (modelo, precio, tooltip...) a filas que ya están en Item.txt.
+// Sin editor, o si la API falla, se usa la copia empaquetada (ITEM_TXT_PATH o
+// data/item.txt), que sólo trae los vanilla.
+const ITEM_DEFS_TTL_MS = 30 * 1000;
+let cachedItemDefsAt = 0;
+let cachedItemDefsSource = '';
+
+function readLocalItemTxt() {
   const defaultPath = path.join(__dirname, 'data', 'item.txt');
   const itemPath = process.env.ITEM_TXT_PATH || defaultPath;
-  let raw = '';
   try {
-    raw = fs.readFileSync(itemPath, 'utf8');
+    return fs.readFileSync(itemPath, 'utf8');
   } catch {
-    raw = '';
+    return '';
   }
+}
+
+async function getItemDefs() {
+  if (cachedItemDefs && cachedItemDefsMap && Date.now() - cachedItemDefsAt < ITEM_DEFS_TTL_MS) {
+    return { defs: cachedItemDefs, map: cachedItemDefsMap, source: cachedItemDefsSource };
+  }
+  let raw = '';
+  let source = 'local';
+  if (editorEnabled) {
+    try {
+      const data = await editorRequest('GET', `/api/file?path=${encodeURIComponent('Data/Item/Item.txt')}`);
+      if (data && typeof data.content === 'string' && data.content.trim()) {
+        raw = data.content;
+        source = 'server';
+      }
+    } catch (err) {
+      console.warn('[item-defs] No se pudo leer Data/Item/Item.txt del server:', err.message);
+    }
+  }
+  if (!raw) raw = readLocalItemTxt();
   const defs = parseItemTxt(raw);
+  // Si el server devolvió algo que no parsea, mejor la copia local que una lista vacía.
+  if (!defs.length && source === 'server') {
+    const fallback = parseItemTxt(readLocalItemTxt());
+    if (fallback.length) {
+      defs.push(...fallback);
+      source = 'local';
+    }
+  }
   const map = new Map();
   for (const def of defs) {
     map.set(`${def.section}:${def.index}`, def);
   }
   cachedItemDefs = defs;
   cachedItemDefsMap = map;
-  return { defs, map };
+  cachedItemDefsAt = Date.now();
+  cachedItemDefsSource = source;
+  return { defs, map, source };
 }
 
 function parseMapManager(content) {
@@ -839,7 +877,7 @@ async function fetchItemSerial() {
 }
 
 async function applySerialsIfNeeded(buffer) {
-  const { map } = getItemDefs();
+  const { map } = await getItemDefs();
   for (let offset = 0; offset + 10 <= buffer.length; offset += 10) {
     const chunk = buffer.subarray(offset, offset + 10);
     const item = decodeItemBytes(chunk);
@@ -4490,9 +4528,9 @@ app.post('/admin/accounts/:id/warehouse/editor', requireAdmin, requireAdminPassw
   return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse/editor?ok=${encodeURIComponent('Baul actualizado')}`);
 });
 
-app.get('/admin/item-defs.json', requireAdmin, requireAdminPasswordChange, (req, res) => {
-  const { defs } = getItemDefs();
-  res.json({ items: defs });
+app.get('/admin/item-defs.json', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  const { defs, source } = await getItemDefs();
+  res.json({ items: defs, source });
 });
 
 app.post('/admin/accounts/:id/warehouse', requireAdmin, requireAdminPasswordChange, async (req, res) => {
