@@ -74,8 +74,7 @@
 264 = ["Data/Skill/", "arrowsre", 5]
 
 [textures]
-231 = "Skill/"
-232 = "Skill/"
+269 = "Skill/"
 235 = "Skill/"
 257 = "Effect/"
 264 = "Skill/"
