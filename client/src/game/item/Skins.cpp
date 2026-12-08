@@ -322,8 +322,9 @@ void RestoreBase(int index, CHARACTER* c)
     }
 }
 
-// Cambia las piezas de `c` por las de la skin.  No guarda nada.
-bool ApplyLook(CHARACTER* c, const Proto::PMSG_SKIN_LOOK& look)
+// Cambia las piezas de `c` por las de la skin.  No guarda nada.  `look` va por
+// valor: cargar un modelo bombea el socket y un viewport puede borrar la entrada.
+bool ApplyLook(CHARACTER* c, const Proto::PMSG_SKIN_LOOK look)
 {
     bool changed = false;
     if (look.setKind == KindGameSet) {
@@ -486,9 +487,13 @@ void ReceiveList(const unsigned char* msg, int size)
         if (entry.kind == KindGameSet || entry.kind == KindGameWeapon || ValidKey(entry.key)) s_List.push_back(entry);
     }
     // Los modelos de las skins de la cuenta, ahora (fuera del dibujo): la
-    // ventana y la vista previa sólo los usan.
+    // ventana y la vista previa sólo los usan.  Se recorre una copia de las
+    // claves: cargar un modelo bombea el socket (AccessModel) y otra lista que
+    // llegue en ese momento vacía s_List a mitad del bucle.
+    std::vector<std::string> keys;
     for (const Entry& entry : s_List)
-        if (entry.kind != KindGameSet && entry.kind != KindGameWeapon) Content(entry.key, true);
+        if (entry.kind != KindGameSet && entry.kind != KindGameWeapon) keys.push_back(entry.key);
+    for (const std::string& key : keys) Content(key, true);
 }
 
 void ReceiveViewport(const unsigned char* msg, int size)
