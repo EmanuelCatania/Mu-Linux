@@ -2856,8 +2856,8 @@ void MoveEffect(float *param_1, int param_2)
     sVar3 = AsObject(param_1)->Type;
     if ((((sVar3 != 0xee) && (sVar3 != 0xef)) && (sVar3 != 0xf4)) &&
        (((sVar3 != 0xc5 && (sVar3 != 0xc6)) || (AsObject(param_1)->SubType != 5)))) {
-      // 0.98: la pieza 1 de Infinity Arrow vive fuera del rango (EffectIds.h).
-      if (((0xad < sVar3) && (sVar3 < 0x10d)) || sVar3 == MODEL_INFINITY_ARROW1) {
+      // 0.98: los efectos agregados en los slots del cliente (EffectIds.h).
+      if (((0xad < sVar3) && (sVar3 < 0x10d)) || IsClientEffectModel(sVar3)) {
         pvVar1 = (void *)(Models + sVar3 * BMD_STRIDE);
         fVar13 = AsObject(param_1)->Velocity;
         *(undefined1 *)((intptr_t)pvVar1 + 0xa0 + BMD_FIELD_SHIFT) = AsObject(param_1)->CurrentAction;

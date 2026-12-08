@@ -1,5 +1,11 @@
 #pragma once
 
+#include "app/core/ResourceLimits.h"
+
+// Efectos agregados en los slots de modelo fijos del cliente (ResourceLimits.h):
+// RenderEffects y MoveEffect los tratan como los del rango de efectos del 0.97k.
+inline bool IsClientEffectModel(int type) { return type >= MODEL_MAX_VANILLA && type < MODEL_CLIENT_FIXED_END; }
+
 // Ids de tipo de los efectos, partículas, joints y sprites.
 //
 // Los ids >= 1000 son slots de textura (BITMAP_) y los < 1000 son slots de
@@ -45,14 +51,15 @@ constexpr int MODEL_EARTHQUAKE8     = 252;
 constexpr int MODEL_WAVE            = 253;
 constexpr int MODEL_TAIL            = 254;
 constexpr int MODEL_PIERCING        = 255;
-constexpr int MODEL_COMBO           = 256;   // 0.98: combo del Dark Knight (combo.bmd; 5.2 MODEL_COMBO)
+// 0.98: combo del Dark Knight (combo.bmd; 5.2 MODEL_COMBO).  No va en el 256: los
+// monstruos lo crean (AttackEffect) como portador del ataque y en el 0.97k no
+// tiene modelo; con combo.bmd ahí, los Drakan dibujaban un anillo en el piso.
+constexpr int MODEL_COMBO           = 963;
 constexpr int MODEL_BLIZZARD        = 258;   // 0.98: Ice Storm (Blizzard.bmd, MODEL_PIERCING + 3 en 5.2)
 // 0.98: Infinity Arrow (arrowsre02..05.bmd, 5.2 MODEL_INFINITY_ARROW1..4).  La
-// pieza 1 va en el 269, fuera del rango de efectos (el binario lo deja vacío; los
-// monstruos arrancan en el 270): los slots libres del rango se terminaron y el 231
-// y el 232 son los trozos de las bolas de fuego de los Drakan (MoveEffect 228..230),
-// que en el 0.97k no tienen modelo.  RenderEffects y MoveEffect lo suman a mano.
-constexpr int MODEL_INFINITY_ARROW1 = 269;
+// pieza 1 va en los slots del cliente: el 231 y el 232 son los trozos de las bolas
+// de fuego de los Drakan (MoveEffect 228..230), que en el 0.97k no tienen modelo.
+constexpr int MODEL_INFINITY_ARROW1 = 964;
 constexpr int MODEL_INFINITY_ARROW2 = 235;
 constexpr int MODEL_INFINITY_ARROW3 = 257;
 constexpr int MODEL_INFINITY_ARROW4 = 264;

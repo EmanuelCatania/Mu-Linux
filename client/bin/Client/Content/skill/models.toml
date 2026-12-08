@@ -63,23 +63,25 @@
 255 = ["Data/Skill/", "Piercing", -1]
 193 = ["Data/Skill/", "Tama", 1]
 258 = ["Data/Skill/", "Blizzard", -1]   # 0.98: Ice Storm (MODEL_BLIZZARD)
-256 = ["Data/Skill/", "combo", -1]   # 0.98: combo del Dark Knight (MODEL_COMBO)
+# 0.98: combo del Dark Knight (MODEL_COMBO).  En un slot del cliente: el 256 lo
+# crean los monstruos sin modelo (AttackEffect).
+963 = ["Data/Skill/", "combo", -1]
 # 0.98: Infinity Arrow (5.2 MODEL_INFINITY_ARROW1..4).  La pieza 0 (arrowsre01)
 # no se usa.  231 y 232 NO están libres: son los trozos que sueltan las bolas de
 # fuego de los Drakan (MoveEffect 228..230 crea 231 + rand() % 2) y en el 0.97k no
-# tienen modelo; con uno cargado se dibujaban los anillos de Infinity Arrow.
-269 = ["Data/Skill/", "arrowsre", 2]
+# tienen modelo.  La pieza 1 va en un slot del cliente (963..999).
+964 = ["Data/Skill/", "arrowsre", 2]
 235 = ["Data/Skill/", "arrowsre", 3]
 257 = ["Data/Skill/", "arrowsre", 4]
 264 = ["Data/Skill/", "arrowsre", 5]
 
 [textures]
-269 = "Skill/"
+964 = "Skill/"
 235 = "Skill/"
 257 = "Effect/"
 264 = "Skill/"
 258 = "Skill/"
-256 = "Skill/"
+963 = "Skill/"
 267 = "Skill/"
 268 = "Skill/"
 245 = "Skill/"

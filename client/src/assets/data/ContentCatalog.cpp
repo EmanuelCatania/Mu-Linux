@@ -1458,7 +1458,7 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
 
     int slot = fixedSlot;
     if (slot < 0) {
-        slot = MODEL_MAX_VANILLA + m_NextDynamicModel++;
+        slot = MODEL_CLIENT_FIXED_END + m_NextDynamicModel++;
     }
 
     ResourceTables::EnsureModels(std::size_t(slot)+1);
