@@ -842,7 +842,7 @@ void RenderInventoryButton()
 // la cabeza, sy - 36) y con su misma letra, como en el 0.98.10:
 //   - sin mensaje: "[Tienda] nombre" y abajo el título, en hasta dos renglones;
 //   - con un mensaje o el nombre a la vista: un renglón "[Tienda] título" pegado
-//     arriba de la burbuja, y el marco rodea las dos cosas.
+//     arriba de la burbuja.
 void RenderSigns()
 {
     s_SignRects.clear();
@@ -911,14 +911,6 @@ void RenderSigns()
             if (!second.empty()) TextCentered(x, y + 2 * rowH, w, second.c_str(), kSignTitle);
         }
 
-        // El marco rosa del 0.98.10.
-        const float fx = (float)x - 1.0f, fy = (float)y - 1.0f, fw = (float)w + 2.0f, fh = (float)h + 2.0f;
-        Fill(fx, fy, fw, 1.0f, 1.0f, 0.55f, 0.85f, 1.0f);
-        Fill(fx, fy + fh - 1.0f, fw, 1.0f, 1.0f, 0.55f, 0.85f, 1.0f);
-        Fill(fx, fy, 1.0f, fh, 1.0f, 0.55f, 0.85f, 1.0f);
-        Fill(fx + fw - 1.0f, fy, 1.0f, fh, 1.0f, 0.55f, 0.85f, 1.0f);
-        GL_ResetState();
-        EnableAlphaTest(true);
         s_SignRects.push_back({x, y, w, h, (int)c.Key, name});
     }
     m_dwBackColor = 0;
