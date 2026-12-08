@@ -62,16 +62,12 @@ bool s_HasVanillaGates = false;
 bool s_HasGates = false;
 WORD s_GateLevel[MAX_CATALOG_GATE];
 
-// Skills del server (F3/F4): maná (+0x22), AG (+0x24) y rango (+0x26) de cada
-// registro de SkillAttribute.  Se guardan los 8 bytes de skill.bmd que van
-// después del nombre para volver a ellos al desconectar (los nombres los
-// maneja F3/F0).
+// Skills del server (F3/F4): daño (+0x21), maná (+0x22), AG (+0x24) y rango
+// (+0x26) de cada registro de SkillAttribute; los nombres llegan en F3/F0.  El
+// catálogo es la única fuente de la tabla (ya no se carga skill.bmd): al
+// desconectar queda vacía.
 constexpr int MAX_CATALOG_SKILL = 64;           // SkillAttribute: 64 x 0x28
 constexpr int SKILL_RECORD = 0x28;
-constexpr int SKILL_DATA = 0x20;                // después del nombre
-BYTE s_VanillaSkillData[MAX_CATALOG_SKILL][SKILL_RECORD - SKILL_DATA];
-bool s_HasVanillaSkillData = false;
-bool s_HasSkills = false;
 int s_SkillDamage[MAX_CATALOG_SKILL];           // -1 = sin dato del server
 bool s_SkillDamageInit = false;
 
@@ -145,18 +141,16 @@ Proto::CATALOG_COMBAT_RATES s_CombatRates = {};
 bool s_HasCombatRates = false;
 PendingSection s_PendingMoveList;
 
-// Textos traducidos del server (F3/F0).  Los nombres de items y skills se
-// escriben en sus tablas; los originales se guardan para volver a ellos.
+// Textos del server (F3/F0).  Los nombres de items se escriben sobre los del
+// catálogo (F3/E7); los de skills son la única fuente de sus nombres.
 constexpr int MAX_SKILL_NAME = 64;            // SkillAttribute: 64 entradas x 40
 constexpr int SKILL_NAME_SIZE = 32;
-char s_VanillaSkillNames[MAX_SKILL_NAME][SKILL_NAME_SIZE];
 // Filas de GlobalText (Text.bmd) que reemplazó el server, con su texto original.
 std::map<int, std::string> s_VanillaGlobalText;
 // Nombres del server que no entran en las tablas del 0.97k (Name[30] del item y
 // los 32 bytes del skill); la tabla queda con el nombre cortado para el resto.
 std::map<int, std::string> s_LongItemNames;
 std::map<int, std::string> s_LongSkillNames;
-bool s_HasVanillaSkillNames = false;
 char s_MonsterTexts[512][64];                 // índice de monstruo -> nombre
 std::map<int, std::vector<Proto::CATALOG_TOOLTIP>> s_Tooltips;   // item -> líneas
 // Traducciones de las líneas del tooltip: clave = item * 8 + número de línea.
@@ -175,8 +169,6 @@ std::map<int, std::vector<ItemEffect>> s_Effects;   // item -> efectos
 // Clear: los modelos de los skins siguen cargados entre conexiones.
 std::map<int, std::vector<ItemEffect>> s_ModelEffects;
 std::map<std::string, int> s_LoadedTextures;        // ruta -> slot
-
-std::vector<BYTE> s_VanillaAttributes;   // item.bmd, para volver a él en Clear()
 
 struct ItemExtraData
 {
@@ -674,11 +666,6 @@ void CContentCatalog::ApplySkills()
 {
     if (!SectionComplete(s_PendingSkills)) return;
     BYTE* const table = (BYTE*)SkillAttribute.Raw;
-    if (!s_HasVanillaSkillData) {
-        for (int i = 0; i < MAX_CATALOG_SKILL; ++i)
-            memcpy(s_VanillaSkillData[i], table + i * SKILL_RECORD + SKILL_DATA, sizeof(s_VanillaSkillData[i]));
-        s_HasVanillaSkillData = true;
-    }
     const int skillSize = s_PendingSkills.recordSize;
     ClearSkillDamage();
     const bool hasDamage = skillSize >= (int)(offsetof(Proto::CATALOG_SKILL, Damage) + sizeof(std::uint16_t));
@@ -700,7 +687,6 @@ void CContentCatalog::ApplySkills()
         }
         ++count;
     }
-    s_HasSkills = true;
     s_PendingSkills = PendingSection();
     Log("ContentCatalog: %d skills", count);
 }
@@ -942,6 +928,15 @@ std::string LongName(const std::string& text)
     return std::string(clean.data());
 }
 
+// Borra los nombres de las dos tablas de skills (los 32 bytes de cada registro).
+void ClearSkillNames()
+{
+    for (int i = 0; i < MAX_SKILL_NAME; ++i) {
+        memset(SkillName(SkillAttribute.Raw, i), 0, SKILL_NAME_SIZE);
+        if (DAT_07cf1ff8) memset(SkillName((char*)DAT_07cf1ff8, i), 0, SKILL_NAME_SIZE);
+    }
+}
+
 // Los %d, %s, ... de un formato de printf, en orden (%% no cuenta).
 std::vector<std::string> FormatSpecifiers(const char* text)
 {
@@ -990,22 +985,13 @@ bool ApplyGlobalText(int index, const std::string& text)
     return true;
 }
 
-// Vuelve a los nombres de item.bmd / skill.bmd y aplica los textos recibidos.
+// Aplica los textos recibidos.  Los nombres de items los acaba de escribir
+// ApplyItem (Publish) y la traducción los pisa; los de skills sólo llegan acá,
+// así que se borran antes para no dejar los de una conexión anterior.
 void ApplyTexts(ITEM_ATTRIBUTE* attr)
 {
     RestoreGlobalText();
-    if (!s_HasVanillaSkillNames) {
-        for (int i = 0; i < MAX_SKILL_NAME; ++i)
-            memcpy(s_VanillaSkillNames[i], SkillName(SkillAttribute.Raw, i), SKILL_NAME_SIZE);
-        s_HasVanillaSkillNames = true;
-    }
-    for (int i = 0; i < MAX_SKILL_NAME; ++i) {
-        memcpy(SkillName(SkillAttribute.Raw, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
-        memcpy(SkillName((char*)DAT_07cf1ff8, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
-    }
-    const ITEM_ATTRIBUTE* vanilla = (const ITEM_ATTRIBUTE*)s_VanillaAttributes.data();
-    for (int i = 0; i < ITEM_MAX_VANILLA && !s_VanillaAttributes.empty(); ++i)
-        memcpy(attr[i].Name, vanilla[i].Name, sizeof(attr[i].Name));
+    ClearSkillNames();
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
     s_TooltipTexts.clear();
     s_LongItemNames.clear();
@@ -1090,7 +1076,7 @@ void CContentCatalog::ReceiveEnd(const BYTE* msg, int size)
     const int items = SectionComplete(s_PendingItems) ? (int)(s_PendingItems.records.size() / s_PendingItems.recordSize) : -1;
     const int monsters = SectionComplete(s_PendingMonsters) ? (int)(s_PendingMonsters.records.size() / s_PendingMonsters.recordSize) : -1;
     if (items != end.itemCount || monsters != end.monsterCount || !SectionComplete(s_PendingFog)) {
-        // 0.97.50: con item.bmd el cliente no coincide con el server (items y
+        // 0.97.50: sin el catálogo el cliente no coincide con el server (items y
         // monstruos agregados, requisitos, precios): no se entra al juego.  Si
         // faltó algo de la caché, el F3/F6 ya la borró y el próximo login la
         // pide entera.
@@ -1107,11 +1093,10 @@ void CContentCatalog::ReceiveEnd(const BYTE* msg, int size)
 
 void CContentCatalog::Clear()
 {
-    ITEM_ATTRIBUTE* attr = Attributes();
-    if (attr && !s_VanillaAttributes.empty()) {
-        memcpy(attr, s_VanillaAttributes.data(), s_VanillaAttributes.size());
-        memset(attr + ITEM_MAX_VANILLA, 0, (ITEM_MAX_EX - ITEM_MAX_VANILLA) * sizeof(ITEM_ATTRIBUTE));
-    }
+    // Sin catálogo no hay tabla de items ni de skills: la llena sólo el server.
+    if (ITEM_ATTRIBUTE* attr = Attributes()) memset(attr, 0, ITEM_MAX_EX * sizeof(ITEM_ATTRIBUTE));
+    memset(SkillAttribute.Raw, 0, (size_t)MAX_CATALOG_SKILL * SKILL_RECORD);
+    if (DAT_07cf1ff8) memset(DAT_07cf1ff8, 0, (size_t)MAX_CATALOG_SKILL * SKILL_RECORD);
     for (ItemExtraData& item : s_Items) item = ItemExtraData();
     memset(s_Monsters, 0, sizeof(s_Monsters));
     memset(s_Fog, 0, sizeof(s_Fog));
@@ -1133,11 +1118,6 @@ void CContentCatalog::Clear()
         memcpy(GateAttribute, s_VanillaGates, sizeof(s_VanillaGates));
     s_HasGates = false;
     s_PendingSkills = PendingSection();
-    if (s_HasSkills && s_HasVanillaSkillData) {
-        for (int i = 0; i < MAX_CATALOG_SKILL; ++i)
-            memcpy((BYTE*)SkillAttribute.Raw + i * SKILL_RECORD + SKILL_DATA, s_VanillaSkillData[i], sizeof(s_VanillaSkillData[i]));
-    }
-    s_HasSkills = false;
     ClearSkillDamage();
     s_PendingQuests = PendingSection();
     if (s_HasQuests && !s_VanillaQuests.empty()) {
@@ -1153,12 +1133,6 @@ void CContentCatalog::Clear()
     RestoreGlobalText();
     s_TooltipTexts.clear();
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
-    if (s_HasVanillaSkillNames) {
-        for (int i = 0; i < MAX_SKILL_NAME; ++i) {
-            memcpy(SkillName(SkillAttribute.Raw, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
-            memcpy(SkillName((char*)DAT_07cf1ff8, i), s_VanillaSkillNames[i], SKILL_NAME_SIZE);
-        }
-    }
     // Los modelos y texturas ya cargados se conservan: si el server vuelve a
     // mandar las mismas rutas se reusan sin volver a leer el disco.
     m_Loaded = false;
@@ -1169,10 +1143,9 @@ void CContentCatalog::Publish()
 {
     ITEM_ATTRIBUTE* attr = Attributes();
     if (!attr) return;
-    if (s_VanillaAttributes.empty()) {
-        s_VanillaAttributes.resize(ITEM_MAX_VANILLA * sizeof(ITEM_ATTRIBUTE));
-        memcpy(s_VanillaAttributes.data(), attr, s_VanillaAttributes.size());
-    }
+    // La tabla entera sale del catálogo: un item que el server ya no manda no
+    // queda con los datos de una conexión anterior.
+    memset(attr, 0, ITEM_MAX_EX * sizeof(ITEM_ATTRIBUTE));
     for (ItemExtraData& item : s_Items) item = ItemExtraData();
     s_DynamicModelItem.clear();
     s_TwoSidedMeshes.clear();
@@ -1291,12 +1264,10 @@ void CContentCatalog::ApplyItem(const BYTE* record, int recordSize)
     if (row.Index >= ITEM_MAX_EX) return;
 
     ITEM_ATTRIBUTE* attr = Attributes() + row.Index;
-    // El nombre de un vanilla sale del item.bmd del idioma del cliente; el
-    // del server se usa sólo para los items que el .bmd no tiene.
-    if (row.Index >= ITEM_MAX_VANILLA || attr->Name[0] == 0) {
-        memset(attr->Name, 0, sizeof(attr->Name));
-        NetText::FromServer(attr->Name, sizeof(attr->Name), row.Name, sizeof(row.Name));
-    }
+    // El nombre es el del Item.txt del server; la traducción (F3:F0) lo pisa
+    // después en ApplyTexts.
+    memset(attr->Name, 0, sizeof(attr->Name));
+    NetText::FromServer(attr->Name, sizeof(attr->Name), row.Name, sizeof(row.Name));
     attr->TwoHand = row.TwoHand != 0;
     attr->Level = ClampByte(row.Level);
     attr->Width = row.Width;
