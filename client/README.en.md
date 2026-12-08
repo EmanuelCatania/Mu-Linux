@@ -537,9 +537,10 @@ The rest of `Content/`:
 
 - `text/<language>/` (`spn`, `eng`, `por`, `kor`): `Text.bmd`, `Dialog.bmd` and
   `NPCName.txt` for each language, without a suffix in the name.
-- Tables live with their topic: `item/item.bmd`, `skill/skill.bmd`,
-  `map/Gate.bmd` and `quest/quest.bmd`. The first three are also the fallback
-  for what the server sends in the catalog.
+- Tables live with their topic: `map/Gate.bmd` and `quest/quest.bmd`, which
+  are also the fallback for what the server sends in the catalog. The item and
+  skill tables (`item.bmd`, `skill.bmd`) no longer exist: only the server sends
+  them.
 - `audio/sound/<kind>/`: sounds split into `ambient`, `effect`, `interface`,
   `monster`, `npc`, `player` and `skill`.
 - `monster/unused/`, `npc/unused/`, `player/unused/` and `item/unused/`:

@@ -5,8 +5,9 @@
 // de los "customs" en ClientInfo.bmd del DLL.  Acá el server es la autoridad:
 // manda la tabla completa de items, monstruos y fog por mapa antes de la
 // respuesta del login (F3/E7..EA, ver Net/Protocol/GameServerProtocol.h).
-// El cliente aplica la tabla sobre la de item.bmd (que queda como respaldo si
-// el server no la manda) y sólo resuelve los assets locales.
+// Desde la 0.97.53 el catálogo es la única fuente de la tabla de items y de la
+// de skills: el cliente ya no carga item.bmd ni skill.bmd, sólo resuelve los
+// assets locales.
 
 #include "platform/PlatformHeaders.h"
 #include "game/item/ItemDefines.h"
@@ -87,7 +88,7 @@ public:
     void ReceiveSync(const BYTE* msg, int size);   // F3/F6
     void ReceiveEnd(const BYTE* msg, int size);        // F3/EA: valida y publica
 
-    // Al desconectar: la tabla vuelve a la de item.bmd.
+    // Al desconectar: las tablas de items y de skills quedan vacías.
     void Clear();
 
     bool IsLoaded() const { return m_Loaded; }
@@ -183,8 +184,8 @@ public:
     // leen la tabla con su propio cuidado y sólo lo reemplazan si existe.
     const char* GetLongItemName(int type) const;
     const char* GetLongSkillName(int index) const;
-    // Daño de un skill que mandó el server (F3/F4), o -1: entonces vale el de
-    // skill.bmd (un byte, el server puede mandar más).
+    // Daño de un skill que mandó el server (F3/F4), o -1: entonces vale el
+    // byte +0x21 de SkillAttribute (un server viejo que no lo manda).
     int GetSkillDamage(int index) const;
 
     // Niebla del mapa: colores de día y de noche (0..1).  false = sin fila.

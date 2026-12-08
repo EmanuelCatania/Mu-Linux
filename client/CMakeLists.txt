@@ -322,7 +322,6 @@ set(MU_SOURCES
     src/game/item/Item_Move.cpp
     src/ui/inventory/Item_Display.cpp
     src/game/item/Item_SpecialOption.cpp
-    src/assets/data/Item_Data.cpp
     src/game/item/Item_Inventory.cpp
     src/game/item/Item_EquipmentQueries.cpp
     src/game/item/Item_EquipmentAutoSwap.cpp
@@ -332,7 +331,6 @@ set(MU_SOURCES
     src/ui/inventory/Item_ClickHandler.cpp
     src/game/item/RightClickMove.cpp
     src/assets/data/ContentCatalog.cpp
-    src/assets/data/Skill_Data.cpp
     src/assets/data/Gate_Data.cpp
     src/assets/data/Dialog_Data.cpp
     src/assets/data/Quest_Data.cpp

@@ -249,6 +249,8 @@ struct ITEM_ATTRIBUTE  // size = 64
     /*+60*/ std::uint8_t  Resistance[MAX_RESISTANCE];
 };
 // IDA: Item_LoadBMD (0x0047B740): registros de 0x40 bytes tras BuxConvert.
+// El cliente ya no carga item.bmd (lo llena el catálogo, F3:E7), pero el
+// layout se conserva: lo indexa todo el código de items.
 // TwoHand conserva bool y su representación 0/1 usada por el código de items.
 static_assert(sizeof(bool) == 1, "TwoHand ocupa un byte en item.bmd");
 static_assert(sizeof(ITEM_ATTRIBUTE) == 64, "Registro de item.bmd");

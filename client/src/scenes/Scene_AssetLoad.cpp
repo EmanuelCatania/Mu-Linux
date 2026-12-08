@@ -17,21 +17,17 @@ void __cdecl Scene_LoadGameAssets(void) {
     Model_LoadPlayerAndItemMeshes(); Model_LoadPlayerEquipmentTextures(); Model_LoadItemMeshes();
     Model_AssignItemTexturePrefixes(); Model_LoadSkillEffectAssets(); UI_LoadInterfaceTextures(); Sound_LoadGameSamples();
     // Data/BMD loaders (locale-sensitive)
+    // DESVIACION 0.97.53: Item.bmd y Skill.bmd ya no se cargan.  La tabla de items
+    // (ItemAttribute) y la de skills (SkillAttribute) las llena sólo el catálogo
+    // que manda el server al aceptar la cuenta (F3:E7 y F3:F4, con los nombres
+    // traducidos en F3:F0), antes de la lista de personajes: nada las usa antes.
     if (DAT_0055a7c4 == '\0') {
-        crt_sprintf(local_64, "Data2/Local/item_%s.txt", (char*)DAT_0055a7a4);
-        Item_LoadTextData(local_64);
-        Item_SaveBMD("Data/Local/Item.bmd");
-        crt_sprintf(local_64, "Data2/Local/skill_%s.txt", (char*)DAT_0055a7a4);
-        Skill_LoadTextData(local_64);
-        Skill_SaveBMD("Data/Local/Skill.bmd");
         Gate_LoadTextData("Data2/Gate.txt");
         Gate_SaveBMD("Data/Gate.bmd");
         // DESVIACION 0.97.50: sin los filtros de palabras (Filter_%s.txt y
         // FilterName_%s.txt).  Rama muerta: DAT_0055a7c4 vale 1, como en el
         // binario, así que el convertidor Data2 -> .bmd no corre nunca.
     } else {
-        Item_LoadBMD("Data/Local/Item.bmd");
-        Skill_LoadBMD("Data/Local/Skill.bmd");
         Gate_LoadBMD("Data/Gate.bmd");
         // DESVIACION 0.97.50: Filter.bmd y FilterName.bmd (las listas de
         // palabras del chat y de los nombres) ya no se cargan.

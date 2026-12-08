@@ -1612,7 +1612,6 @@ DWORD   _DAT_0838b710 = 0;
 // ── Model loader format strings ───────────────────────────────────────────────
 
 // ── Item/Skill/Gate data loader globals ──────────────────────────────────────
-BYTE*   DAT_07cf1ff0 = nullptr;    // Base de la tabla sombra de atributos de items.
 BYTE*   DAT_07cf1ff8 = nullptr;    // Base de la tabla sombra de skills.
 GATE_ATTRIBUTE* GateAttribute = nullptr; // Base de la tabla de gates reservada al inicio.
 // dialog data array — original ocupaba 0x07cf5608..0x07d27608 (0x32000 bytes).
@@ -1626,8 +1625,6 @@ int     EditMonsterNumber    = 0;       // NPC name count (EditMonsterNumber)
 // getMonsterName leia de otro → nombres de NPC/mob vacios.  Ahora es UNA tabla
 // real: N entradas × 0x36 (Type[0], Name[1..32], Level, Attribute).
 // Definida abajo como MonsterScript[]; DAT_07cf2000/2001 son macros a ella.
-DWORD   DAT_01c5e200    = 0x01c5e200;  // item BMD checksum seed A (literal = su propia dirección original)
-DWORD   DAT_00b43000    = 0x00b43000;  // skill BMD checksum seed B
 // BuxConvert_0 indexa (&DAT_00559bb4)[i % 3]: tiene que ser un array de 3 bytes,
 // no un escalar (si no, el XOR toma bytes vecinos y rompe el decode de Text.bmd /
 // Filter.bmd / Dialog.bmd).
