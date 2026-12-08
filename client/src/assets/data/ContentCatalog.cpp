@@ -165,6 +165,10 @@ bool s_HasVanillaSkillNames = false;
 // Nombres que manda el server en el catálogo de skills (F3:F4).  Van debajo de
 // las traducciones: reemplazan al skill.bmd, no a Text/<idioma>/Skill.txt.
 std::map<int, std::string> s_CatalogSkillNames;
+// Nombres del catálogo para índices vanilla que el item.bmd deja vacíos (los
+// items que agregó la 0.98 dentro de las 512 filas, como el Wizard's Ring):
+// ApplyTexts restaura el .bmd entero y sin esto los borraría.
+std::map<int, std::string> s_CatalogVanillaItemNames;
 std::set<int> s_TranslatedSkills;
 void WriteSkillName(int index, const std::string& name);
 char s_MonsterTexts[512][64];                 // índice de monstruo -> nombre
@@ -1045,6 +1049,9 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
     const ITEM_ATTRIBUTE* vanilla = (const ITEM_ATTRIBUTE*)s_VanillaAttributes.data();
     for (int i = 0; i < ITEM_MAX_VANILLA && !s_VanillaAttributes.empty(); ++i)
         memcpy(attr[i].Name, vanilla[i].Name, sizeof(attr[i].Name));
+    for (const auto& name : s_CatalogVanillaItemNames)
+        Platform::TextCopySecure(attr[name.first].Name, sizeof(attr[name.first].Name),
+                                 name.second.c_str(), sizeof(attr[name.first].Name) - 1);
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
     s_TooltipTexts.clear();
     s_LongItemNames.clear();
@@ -1201,6 +1208,7 @@ void CContentCatalog::Clear()
         }
     }
     s_CatalogSkillNames.clear();
+    s_CatalogVanillaItemNames.clear();
     s_TranslatedSkills.clear();
     // Los modelos y texturas ya cargados se conservan: si el server vuelve a
     // mandar las mismas rutas se reusan sin volver a leer el disco.
@@ -1220,6 +1228,7 @@ void CContentCatalog::Publish()
     s_DynamicModelItem.clear();
     s_TwoSidedMeshes.clear();
 
+    s_CatalogVanillaItemNames.clear();
     const int itemSize = s_PendingItems.recordSize;
     for (size_t off = 0; off + itemSize <= s_PendingItems.records.size(); off += itemSize)
         ApplyItem(&s_PendingItems.records[off], itemSize);
@@ -1339,6 +1348,8 @@ void CContentCatalog::ApplyItem(const BYTE* record, int recordSize)
     if (row.Index >= ITEM_MAX_VANILLA || attr->Name[0] == 0) {
         memset(attr->Name, 0, sizeof(attr->Name));
         NetText::FromServer(attr->Name, sizeof(attr->Name), row.Name, sizeof(row.Name));
+        if (row.Index < ITEM_MAX_VANILLA && attr->Name[0])
+            s_CatalogVanillaItemNames[row.Index] = attr->Name;
     }
     attr->TwoHand = row.TwoHand != 0;
     attr->Level = ClampByte(row.Level);
