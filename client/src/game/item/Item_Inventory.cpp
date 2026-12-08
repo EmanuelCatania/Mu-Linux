@@ -37,7 +37,7 @@ extern "C" void __cdecl InsertInventoryItem(BYTE* Inv, int Width, int Height,
                                             int Index, BYTE* Item, bool First);
 
 // ItemAttribute base — `(ITEM_ATTRIBUTE*)DAT_07d78068` per HUD_Pass2.cpp:60.
-// La tabla la carga `Item_LoadFromBmd` desde Data\Local\Item.bmd al startup.
+// La tabla la llena el catálogo del server (F3:E7) al aceptar la cuenta.
 // Si no está cargada (ItemAttribute=0 o type fuera de rango), defaulteamos
 // a 1×1 (worst case visualmente, pero al menos el item aparece).
 extern "C" std::uintptr_t DAT_07d78068;

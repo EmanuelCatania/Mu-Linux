@@ -4,8 +4,6 @@ tests/SceneObjectPointer.py --generator Ninja
 tests/BuxPointer.py --generator Ninja
 tests/GatePointer.py --generator Ninja
 tests/DialogPaginationClick.py --generator Ninja
-tests/SkillPointer.py --generator Ninja
-tests/ItemShadowPointer.py --generator Ninja
 tests/EntityPoolPointer.py --generator Ninja
 tests/TargetPointer.py --generator Ninja
 tests/ActionPointer.py --generator Ninja

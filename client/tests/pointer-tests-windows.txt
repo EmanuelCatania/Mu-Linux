@@ -5,8 +5,6 @@ tests/BuxPointer.py --architecture x64
 tests/GatePointer.py --architecture x64
 tests/DialogPaginationClick.py --architecture Win32
 tests/DialogPaginationClick.py --architecture x64
-tests/SkillPointer.py --architecture x64
-tests/ItemShadowPointer.py --architecture x64
 tests/EntityPoolPointer.py --architecture x64
 tests/TargetPointer.py --architecture x64
 tests/ActionPointer.py --architecture x64

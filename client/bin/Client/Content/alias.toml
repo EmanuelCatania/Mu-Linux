@@ -68,10 +68,9 @@
 "Local/NPCName.txt" = "text/eng/NPCName.txt"
 "Local/NPCName(kor).txt" = "text/kor/NPCName.txt"
 # Filtro de palabras del chat y de nombres de personaje.
-# Tablas con su tema. item.bmd, skill.bmd y Gate.bmd son además el respaldo de
-# lo que manda el server en el catálogo (si lo manda, gana el catálogo).
-"Local/item.bmd" = "item/item.bmd"
-"Local/skill.bmd" = "skill/skill.bmd"
+# Tablas con su tema. Gate.bmd es además el respaldo de lo que manda el server
+# en el catálogo (si lo manda, gana el catálogo).  Las de items y skills ya no
+# existen: las manda sólo el server.
 "Local/quest.bmd" = "quest/quest.bmd"
 "Local/Loading01.ozj" = "ui/loading/Loading01.ozj"
 "Local/Loading02.ozj" = "ui/loading/Loading02.ozj"
