@@ -539,7 +539,7 @@ bool OnChar(int character)
 
 bool Contains(int x, int y)
 {
-    if (s_Dialog != Dialog::None) return true;      // modal
+    if (s_Dialog != Dialog::None && s_Dialog != Dialog::Title) return true;   // modal
     for (const SignRect& sign : s_SignRects) {
         if (Ui::Rect{sign.x, sign.y, sign.w, sign.h}.Contains(x, y)) return true;
     }
@@ -551,7 +551,22 @@ void UpdateMouse()
     InstallCallbacks();
     if (!Hero) return;
 
-    if (s_Dialog != Dialog::None) {
+    if (s_Dialog == Dialog::Title) {
+        // El nombre se escribe en la caja de la ventana (0.98.10): un click
+        // fuera la cierra, guardando el nombre si es válido, y sigue de largo
+        // (p. ej. al botón Abrir).
+        if (IsClickPushed()) {
+            const ButtonRect box = Buttons().title;
+            if (Inside(box.x, box.y, box.w, box.h)) {
+                MouseLButtonPush = 0;
+                return;
+            }
+            if (ValidTitle(s_Input)) s_EditTitle = s_Input;
+            CloseDialog();
+        }
+    }
+
+    if (s_Dialog != Dialog::None && s_Dialog != Dialog::Title) {
         // Modal: ningún click pasa al resto.
         if (IsClickPushed()) {
             const ButtonRect ok = OkButton(), cancel = CancelButton();
@@ -694,9 +709,16 @@ void Render()
     // Caja del nombre de la tienda (Item_Money.jpg).
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
     GL_DrawTexture(271, (float)(x + 20), (float)(y + 65), 150.0f, 24.0f, 0.0f, 0.0f, 0.8828125f, 0.5625f, 1, 1);
-    const std::string shopName = own ? s_EditTitle : std::string(ViewTitle());
-    if (shopName.empty() && own) TextCentered(x + 20, y + 72, 150, T(ClientTextId::PShopTitlePlaceholder), kButtonOff);
-    else TextCentered(x + 20, y + 72, 150, shopName.c_str(), kShopName);
+    if (own && s_Dialog == Dialog::Title) {
+        std::string shown = s_Input;
+        while (!shown.empty() && TextWidth(shown) > 140) shown.erase(0, TextEngine::NextCluster(shown, 0));
+        if ((GetTickCount() / 500) % 2 == 0) shown += "_";
+        TextCentered(x + 20, y + 72, 150, shown.c_str(), kShopName);
+    } else {
+        const std::string shopName = own ? s_EditTitle : std::string(ViewTitle());
+        if (shopName.empty() && own) TextCentered(x + 20, y + 72, 150, T(ClientTextId::PShopTitlePlaceholder), kButtonOff);
+        else TextCentered(x + 20, y + 72, 150, shopName.c_str(), kShopName);
+    }
 
     // Aviso que parpadea, y sus líneas.
     const float blink = 0.6f + 0.4f * std::sin(GetTickCount() * 0.005f);
@@ -733,13 +755,17 @@ void Render()
 
 void RenderDialog()
 {
-    if (s_Dialog == Dialog::None) return;
+    if (s_Dialog == Dialog::None || s_Dialog == Dialog::Title) return;
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
     EnableAlphaTest(true);
     const int bottom = DialogBottom();
     GL_DrawTexture(252, 213.0f, 100.0f, 213.0f, 5.0f, 0.0f, 0.0f, 0.83203125f, 0.625f, 1, 1);
-    for (int y = 105; y < bottom; y += 40)
-        GL_DrawTexture(251, 213.0f, (float)y, 213.0f, 40.0f, 0.0f, 0.0f, 0.83203125f, 0.625f, 1, 1);
+    // El fondo va en tramos de 40; el último se recorta para no pasarse del
+    // borde inferior.
+    for (int y = 105; y < bottom; y += 40) {
+        const int h = (bottom - y < 40) ? bottom - y : 40;
+        GL_DrawTexture(251, 213.0f, (float)y, 213.0f, (float)h, 0.0f, 0.0f, 0.83203125f, 0.625f * h / 40.0f, 1, 1);
+    }
     GL_DrawTexture(252, 213.0f, (float)bottom, 213.0f, 5.0f, 0.0f, 0.0f, 0.83203125f, 0.625f, 1, 1);
 
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
