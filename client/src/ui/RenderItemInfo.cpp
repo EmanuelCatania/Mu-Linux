@@ -764,6 +764,10 @@ static bool IsTooltipItem(const void* candidate)
 void __cdecl RenderItemInfo(void* param_1, void* param_2, void* param_3_v, int param_4)
 {
     if (!IsTooltipItem(param_3_v)) { CheckInventory = 0; return; }
+#if MU_VERSION >= MU_VERSION_098
+    // Un diálogo de la tienda personal va encima de todo: el tooltip no lo tapa.
+    if (PersonalShopWindow::HasModalDialog()) return;
+#endif
     if (!Platform::RunValidatedOperation([&]() {
         RenderItemInfo_IDA((int)(uintptr_t)param_1, (int)(uintptr_t)param_2,
                            (ITEM*)param_3_v, param_4 != 0);
@@ -778,6 +782,10 @@ void __cdecl RenderItemInfo(void* param_1, void* param_2, void* param_3_v, int p
 void __cdecl RenderRepairInfo(void* param_1, int param_2, void* param_3_v)
 {
     if (!IsTooltipItem(param_3_v)) { CheckInventory = 0; return; }
+#if MU_VERSION >= MU_VERSION_098
+    // Un diálogo de la tienda personal va encima de todo: el tooltip no lo tapa.
+    if (PersonalShopWindow::HasModalDialog()) return;
+#endif
     if (!Platform::RunValidatedOperation([&]() {
         RenderRepairInfo_impl(param_1, param_2, param_3_v);
     })) {

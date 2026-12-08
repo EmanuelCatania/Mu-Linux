@@ -38,6 +38,8 @@ int OriginX();
 
 // Un diálogo con campo de texto tiene el foco.
 bool HasTextFocus();
+// Hay un diálogo abierto encima de todo (precio, compra, confirmación).
+bool HasModalDialog();
 bool OnChar(int character);
 // El mouse está sobre un diálogo o un cartel (no es un click al mundo).
 bool Contains(int x, int y);

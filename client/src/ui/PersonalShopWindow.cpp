@@ -9,6 +9,7 @@
 
 #include "ui/PanelAnchor.h"
 #include "ui/CommandWindow.h"
+#include "ui/ChatTypes.h"
 #include "game/item/PersonalShop.h"
 #include "game/item/ItemDefines.h"
 #include "game/item/ItemTypes.h"
@@ -514,6 +515,7 @@ BYTE* GridPool() { return IsViewing() ? OffsetPShopViewItems : OffsetPShopItems;
 int OriginX() { return WX(); }
 
 bool HasTextFocus() { return s_Dialog != Dialog::None; }
+bool HasModalDialog() { return s_Dialog != Dialog::None && s_Dialog != Dialog::Title; }
 
 bool OnChar(int character)
 {
@@ -836,44 +838,88 @@ void RenderInventoryButton()
     }
 }
 
+// Los carteles van donde va la burbuja del personaje (RenderBooleans: arriba de
+// la cabeza, sy - 36) y con su misma letra, como en el 0.98.10:
+//   - sin mensaje: "[Tienda] nombre" y abajo el título, en hasta dos renglones;
+//   - con un mensaje o el nombre a la vista: un renglón "[Tienda] título" pegado
+//     arriba de la burbuja, y el marco rodea las dos cosas.
 void RenderSigns()
 {
     s_SignRects.clear();
     if (!Hero || !CharactersClient) return;
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
     const std::string prefix = T(ClientTextId::PShopSignPrefix);
+    const int rowH = (std::max)(1, 480 * gFont.GetHeight() / (int)gWindow.GetHeight());
     const CHARACTER* chars = (const CHARACTER*)(uintptr_t)CharactersClient;
+    const CHAT* chats = AsChat((const void*)DAT_07e016f8);
+    const int chatCount = (int)(sizeof(DAT_07e016f8) / sizeof(CHAT));
+
     for (int i = 0; i < 400; ++i) {
         const CHARACTER& c = chars[i];
         if (!c.Object.Live || !c.Object.Visible || c.Object.Kind != 1) continue;
         const char* title = Sign((int)c.Key);
         if (!title || !*title) continue;
 
-        float head[3] = { c.Object.Position[0], c.Object.Position[1],
-                          c.Object.Position[2] + c.Object.BoundingBoxMax[2] + 60.0f };
-        int sx = 0, sy = 0;
-        Camera_ProjectWorldToScreen(head, &sx, &sy);
-        if (sx < -200 || sx > 840 || sy < 0 || sy > 480) continue;
+        // La burbuja activa del personaje, si tiene (ya ubicada por la pasada 1).
+        const CHAT* bubble = nullptr;
+        for (int n = 0; n < chatCount; ++n) {
+            const CHAT& chat = chats[n];
+            if (chat.Owner == &c && (chat.IDLifeTime > 0 || chat.LifeTime[0] > 0)) { bubble = &chat; break; }
+        }
 
         const std::string name = EntityName::Get(&c);
-        std::string first, second;
-        WrapTitle(title, 110, first, second);
-        const int rowH = 13;
-        const int w = (std::max)((std::max)(TextWidth(prefix + name), TextWidth(first)), TextWidth(second)) + 6;
-        const int rows = second.empty() ? 2 : 3;
-        const int x = sx - w / 2;
-        const int y = sy - 36 - rows * rowH;
+        int x = 0, y = 0, w = 0, h = 0;
+        if (bubble) {
+            // Un renglón arriba de la burbuja: el título cortado al ancho de ella.
+            const int bw = 640 * bubble->Width / (int)gWindow.GetWidth();
+            const int bh = 480 * bubble->Height / (int)gWindow.GetHeight();
+            std::string head = prefix + title;
+            const int maxW = (std::max)(bw, TextWidth(prefix + name));
+            while (head.size() > prefix.size() && TextWidth(head) > maxW)
+                head.erase(TextEngine::PreviousCluster(head, head.size()));
+            w = (std::max)(bw, TextWidth(head) + 4);
+            x = bubble->x;
+            y = bubble->y - rowH;
+            h = rowH + bh;
+            Fill((float)x, (float)y, (float)w, (float)rowH, 0x6C / 255.0f, 0x39 / 255.0f, 0x29 / 255.0f, 0xC8 / 255.0f);
+            GL_ResetState();
+            EnableAlphaTest(true);
+            Text(x + 2, y, head.substr(0, prefix.size()).c_str(), kSignPrefix);
+            Text(x + 2 + TextWidth(prefix), y, head.substr(prefix.size()).c_str(), kSignName);
+        } else {
+            float headPos[3] = { c.Object.Position[0], c.Object.Position[1],
+                                 c.Object.Position[2] + c.Object.BoundingBoxMax[2] + 60.0f };
+            int sx = 0, sy = 0;
+            Camera_ProjectWorldToScreen(headPos, &sx, &sy);
+            if (sx < -200 || sx > 840 || sy < 0 || sy > 480) continue;
 
-        Fill((float)x, (float)y, (float)w, (float)rowH, 0x6C / 255.0f, 0x39 / 255.0f, 0x29 / 255.0f, 0x80 / 255.0f);
-        Fill((float)x, (float)(y + rowH), (float)w, (float)((rows - 1) * rowH),
-             0x6C / 255.0f, 0x39 / 255.0f, 0x29 / 255.0f, 0xC8 / 255.0f);
+            std::string first, second;
+            WrapTitle(title, 110, first, second);
+            const int rows = second.empty() ? 2 : 3;
+            w = (std::max)((std::max)(TextWidth(prefix + name), TextWidth(first)), TextWidth(second)) + 4;
+            h = rows * rowH;
+            x = sx - w / 2;
+            y = sy - 36;
+            Fill((float)x, (float)y, (float)w, (float)rowH, 0x6C / 255.0f, 0x39 / 255.0f, 0x29 / 255.0f, 0xC8 / 255.0f);
+            Fill((float)x, (float)(y + rowH), (float)w, (float)((rows - 1) * rowH),
+                 0x50 / 255.0f, 0x32 / 255.0f, 0x14 / 255.0f, 0x96 / 255.0f);
+            GL_ResetState();
+            EnableAlphaTest(true);
+            Text(x + 2, y, prefix.c_str(), kSignPrefix);
+            Text(x + 2 + TextWidth(prefix), y, name.c_str(), kSignName);
+            TextCentered(x, y + rowH, w, first.c_str(), kSignTitle);
+            if (!second.empty()) TextCentered(x, y + 2 * rowH, w, second.c_str(), kSignTitle);
+        }
+
+        // El marco rosa del 0.98.10.
+        const float fx = (float)x - 1.0f, fy = (float)y - 1.0f, fw = (float)w + 2.0f, fh = (float)h + 2.0f;
+        Fill(fx, fy, fw, 1.0f, 1.0f, 0.55f, 0.85f, 1.0f);
+        Fill(fx, fy + fh - 1.0f, fw, 1.0f, 1.0f, 0.55f, 0.85f, 1.0f);
+        Fill(fx, fy, 1.0f, fh, 1.0f, 0.55f, 0.85f, 1.0f);
+        Fill(fx + fw - 1.0f, fy, 1.0f, fh, 1.0f, 0.55f, 0.85f, 1.0f);
         GL_ResetState();
         EnableAlphaTest(true);
-        Text(x + 3, y + 1, prefix.c_str(), kSignPrefix);
-        Text(x + 3 + TextWidth(prefix), y + 1, name.c_str(), kSignName);
-        TextCentered(x, y + rowH + 1, w, first.c_str(), kSignTitle);
-        if (!second.empty()) TextCentered(x, y + 2 * rowH + 1, w, second.c_str(), kSignTitle);
-        s_SignRects.push_back({x, y, w, rows * rowH, (int)c.Key, name});
+        s_SignRects.push_back({x, y, w, h, (int)c.Key, name});
     }
     m_dwBackColor = 0;
 }

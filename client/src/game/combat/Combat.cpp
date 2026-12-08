@@ -2150,7 +2150,12 @@ void __cdecl Action(intptr_t c, intptr_t o)
         // puede tener un índice menor a 230 (el tipo del viewport viaja en un byte
         // y los libres están por debajo), así que también se le habla.
         const CatalogMonster* customNpc = gContentCatalog.GetMonster(npcType);
-        if (npcType < 230 && !(customNpc && customNpc->Kind == 0))
+        bool talkable = npcType >= 230 || (customNpc && customNpc->Kind == 0);
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: Marlon (229) es un NPC de quest aunque cae debajo de 230.
+        if (npcType == 229) talkable = true;
+#endif
+        if (!talkable)
             return;                                          // IDA: goto LABEL_335
 
         // IDA L827-830.  El decompile lo escribe con el operador coma
