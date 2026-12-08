@@ -9,6 +9,8 @@
 // Nivel (+N) del item que pide cada entrada de cada quest; 0xFF = cualquiera.
 // El quest.bmd del 0.97k no lo trae; el de la 0.97.12 en adelante sí.
 unsigned char g_QuestItemLevel[200][16];
+// true si se cargó el quest.bmd de la 0.97.12 (ver CheckRequestCondition).
+bool g_QuestFormat098 = false;
 
 namespace {
 // DESVIACION (0.98): el quest.bmd de la 0.97.12 tiene registros de 0x2A8
@@ -107,7 +109,8 @@ uint __cdecl CSQuest_OpenQuestScript(BYTE* handle, const char *path)
 
     // DESVIACION (0.98): el quest.bmd de la 0.97.12 tiene otro tamaño de registro.
     memset(g_QuestItemLevel, 0xFF, sizeof(g_QuestItemLevel));
-    if (QuestScript_IsFormat098(fp)) return CSQuest_OpenQuestScript098(handle, fp);
+    g_QuestFormat098 = QuestScript_IsFormat098(fp);
+    if (g_QuestFormat098) return CSQuest_OpenQuestScript098(handle, fp);
 
     char *buf = (char *)operator_new(0x248);
     int   cnt = 200;

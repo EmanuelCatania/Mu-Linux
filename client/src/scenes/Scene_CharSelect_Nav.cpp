@@ -148,7 +148,17 @@ void __fastcall CSQuest_CheckQuestState(void *pThis, char param_1)
     }
 }
 
+extern bool g_QuestFormat098;
+
 // CSQuest::CheckRequestCondition @ 0x00401230 (IDA: FUN_00401230).
+//
+// DESVIACION (0.98): el gate de clase compara la entrada con ChangeUp + 1.
+// Al convertir el quest.bmd de la 0.97.12 el 2 ("hace falta la segunda clase")
+// queda en 1 (ver ConvertQuestRecord098), así que con un Soul Master o un
+// Blade Knight ninguna entrada pasaba el gate, no se miraba ninguna condición
+// y el diálogo dejaba aceptar la quest de Marlon a cualquier nivel (el server
+// la rechazaba sin avisar).  Con ese formato alcanza con que la entrada sea de
+// la clase: si hace falta la segunda clase lo decide el server.
 uint __fastcall CSQuest_CheckRequestCondition(void *pThis, short *param_1, char param_2)
 {
     BYTE* quest = static_cast<BYTE*>(pThis);
@@ -159,8 +169,8 @@ uint __fastcall CSQuest_CheckRequestCondition(void *pThis, short *param_1, char 
         int local_10 = 0;
         char *local_c = reinterpret_cast<char*>(record + 0x2b);
         do {
-            if ((uint)*(record + *(quest + 4) + local_10 + 0x2c) ==
-                *(quest + 5) + 1) {
+            const uint entryClass = *(record + *(quest + 4) + local_10 + 0x2c);
+            if (g_QuestFormat098 ? entryClass != 0 : entryClass == (uint)*(quest + 5) + 1) {
                 iVar8 = 0;
                 char cVar1 = *local_c;
                 if (0 < param_1[1]) {
