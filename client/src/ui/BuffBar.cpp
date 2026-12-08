@@ -146,8 +146,8 @@ void CBuffBar::RenderTooltip(const Buff& buff, int x, int y) const
         TextBold[count] = bold;
         ++count;
     };
-    // El nombre del skill sale de skill.bmd (traducido); si no hay skill, el
-    // que manda el server.
+    // El nombre del skill sale del catálogo (traducido); si no hay skill, el
+    // que manda el server en el buff.
     char name[256] = {};   // GetSkillInformation copia hasta 256
     if (buff.skill > 0 && buff.skill < 256) {
         int mana = 0, distance = 0, skillMana = 0;

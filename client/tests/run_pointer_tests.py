@@ -2,7 +2,7 @@
 
 Cada línea del archivo es un test con sus argumentos, relativo a client/:
 
-    tests/SkillPointer.py --architecture x64
+    tests/BuxPointer.py --architecture x64
 
 Las líneas vacías y las que empiezan con # se ignoran. Cada test arma y compila
 su propio proyecto en una carpeta temporal, así que se pueden correr a la vez.

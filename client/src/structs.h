@@ -223,10 +223,10 @@ inline ITEM_t* AsGroundItem(void* p) { return static_cast<ITEM_t*>(p); }
 inline const ITEM_t* AsGroundItem(const void* p) { return static_cast<const ITEM_t*>(p); }
 
 // Tabla de skills (SkillAttribute y su sombra DAT_07cf1ff8): registros de 40
-// bytes.  El 0.97k reserva 64 (0xA00, lo que trae skill.bmd); desde la 0.98 la
+// bytes.  El 0.97k reserva 64 (0xA00, lo que traía skill.bmd); desde la 0.98 la
 // tabla tiene 256, el tamaño de Webzen 0.99.17, para Infinity Arrow (77) y los
-// skills de la 0.99.  skill.bmd sigue llenando sólo los 64 primeros: el resto lo
-// manda el server (F3:F4 y los nombres en F3:F0).
+// skills de la 0.99.  La llena entera el server (F3:F4 y los nombres en F3:F0):
+// el cliente ya no carga skill.bmd.
 // Gestos originales del 5.2 (Hustle, Provocation, Look around, Cheers, Rush
 // largo, Dance) que Mu-Linux agrega en huecos de player.bmd.  Van en 70..75:
 // 68/69 son la carga de Nova (player.bmd de Webzen 0.97.16) y 76/77 otras dos
@@ -287,6 +287,8 @@ struct ITEM_ATTRIBUTE  // size = 64
     /*+60*/ std::uint8_t  Resistance[MAX_RESISTANCE];
 };
 // IDA: Item_LoadBMD (0x0047B740): registros de 0x40 bytes tras BuxConvert.
+// El cliente ya no carga item.bmd (lo llena el catálogo, F3:E7), pero el
+// layout se conserva: lo indexa todo el código de items.
 // TwoHand conserva bool y su representación 0/1 usada por el código de items.
 static_assert(sizeof(bool) == 1, "TwoHand ocupa un byte en item.bmd");
 static_assert(sizeof(ITEM_ATTRIBUTE) == 64, "Registro de item.bmd");

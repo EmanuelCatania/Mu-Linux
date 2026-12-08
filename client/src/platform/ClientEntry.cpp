@@ -742,8 +742,6 @@ int main(int, [[maybe_unused]] char** argv)
     DAT_055c9e44 = reinterpret_cast<std::uintptr_t>(malloc((ITEM_MAX_EX + 0x400) * 0x40));
     DAT_07d78068 = DAT_055c9e44 + (rand() % 0x400) * 0x40;
     memset((void*)DAT_07d78068, 0, ITEM_MAX_EX * 0x40);
-    DAT_07cf1ff0 = static_cast<BYTE*>(malloc(0x8000));
-    memset(DAT_07cf1ff0, 0, 0x2000 * 4);
 
     // Array de entidades — CRÍTICO, todo lo accede
     DAT_055c9e48 = reinterpret_cast<std::uintptr_t>(malloc(529 * CHARACTER_STRIDE));

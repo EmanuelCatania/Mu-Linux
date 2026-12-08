@@ -578,12 +578,6 @@ void  __cdecl Model_AssignItemTexturePrefixes(void); // IDA: OpenItemTextures
 void  __cdecl Model_LoadSkillEffectAssets(void); // IDA: OpenSkills
 void  __cdecl UI_LoadInterfaceTextures(void); // IDA: OpenImages
 void  __cdecl Sound_LoadGameSamples(void); // IDA: OpenSounds
-void  __cdecl Item_LoadTextData(const char *path);                 // IDA: FUN_0047B130
-void  __cdecl Item_SaveBMD(const char *path);                      // IDA: FUN_0047B650
-void  __cdecl Item_LoadBMD(const char *path);                      // IDA: FUN_0047B740
-void  __cdecl Skill_LoadTextData(const char *path);                // IDA: FUN_0047A5B0
-void  __cdecl Skill_SaveBMD(const char *path);                     // IDA: FUN_0047A970
-void  __cdecl Skill_LoadBMD(const char *path);                     // IDA: FUN_0047AC50
 void  __cdecl Gate_LoadTextData(const char *path);                 // IDA: FUN_0047A010
 void  __cdecl Gate_SaveBMD(const char *path);                      // IDA: FUN_0047A170
 void  __cdecl Gate_LoadBMD(const char *path);                      // IDA: FUN_0047A4D0

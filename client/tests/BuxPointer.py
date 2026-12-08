@@ -125,7 +125,7 @@ def harness(revision=None):
         "void Call1(BYTE* p, int n) { BuxConvert_1(p, n); }\n"
         f"void CallTerrain(BYTE* p, int n) {{ {call_terrain} }}\n")
     samples = [__import__("data_paths").asset(ROOT, "Local/" + name)
-               for name in ("item.bmd", "skill.bmd", "quest.bmd")]
+               for name in ("quest.bmd", "Dialog.bmd")]
     for sample in samples:
         if not sample.is_file():
             raise FileNotFoundError(f"Falta archivo de muestra: {sample}")
