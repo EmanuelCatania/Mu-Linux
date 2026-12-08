@@ -47,10 +47,12 @@ constexpr int MODEL_TAIL            = 254;
 constexpr int MODEL_PIERCING        = 255;
 constexpr int MODEL_COMBO           = 256;   // 0.98: combo del Dark Knight (combo.bmd; 5.2 MODEL_COMBO)
 constexpr int MODEL_BLIZZARD        = 258;   // 0.98: Ice Storm (Blizzard.bmd, MODEL_PIERCING + 3 en 5.2)
-// 0.98: Infinity Arrow (arrowsre01..05.bmd, 5.2 MODEL_INFINITY_ARROW..4).  Son
-// slots libres del rango de efectos: MoveEffect les avanza la animación.
-constexpr int MODEL_INFINITY_ARROW  = 231;
-constexpr int MODEL_INFINITY_ARROW1 = 232;
+// 0.98: Infinity Arrow (arrowsre02..05.bmd, 5.2 MODEL_INFINITY_ARROW1..4).  La
+// pieza 1 va en el 269, fuera del rango de efectos (el binario lo deja vacío; los
+// monstruos arrancan en el 270): los slots libres del rango se terminaron y el 231
+// y el 232 son los trozos de las bolas de fuego de los Drakan (MoveEffect 228..230),
+// que en el 0.97k no tienen modelo.  RenderEffects y MoveEffect lo suman a mano.
+constexpr int MODEL_INFINITY_ARROW1 = 269;
 constexpr int MODEL_INFINITY_ARROW2 = 235;
 constexpr int MODEL_INFINITY_ARROW3 = 257;
 constexpr int MODEL_INFINITY_ARROW4 = 264;

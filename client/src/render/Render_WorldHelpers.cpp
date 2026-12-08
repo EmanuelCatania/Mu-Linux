@@ -981,7 +981,8 @@ void __cdecl EffectPool_RenderAll(void)
         // Types 182, 185, 260-263, 268, 190-268, 568: standard entity render.
         if (type == 182 || type == 185 || type == 568 ||
             (type >= 260 && type <= 263) || type == 268 ||
-            (type >= 190 && type < 269 && type != 266)) {
+            (type >= 190 && type < 269 && type != 266) ||
+            type == MODEL_INFINITY_ARROW1) {   // 0.98: fuera del rango (EffectIds.h)
             Entity_PrepareRender((unsigned char*)(v0 - 10), 0, 0, 0);
             continue;
         }
