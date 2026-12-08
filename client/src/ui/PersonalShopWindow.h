@@ -40,6 +40,10 @@ int OriginX();
 bool HasTextFocus();
 // Hay un diálogo abierto encima de todo (precio, compra, confirmación).
 bool HasModalDialog();
+// Con un diálogo abierto, los modelos de ítems que caen debajo de él no se
+// dibujan: el pase 3D va después del 2D y quedaban encima.  El ítem del propio
+// diálogo y el que lleva el mouse sí se dibujan.
+bool HidesItemAt(float x, float y, float w, float h);
 bool OnChar(int character);
 // El mouse está sobre un diálogo o un cartel (no es un click al mundo).
 bool Contains(int x, int y);

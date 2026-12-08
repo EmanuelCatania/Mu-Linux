@@ -4,6 +4,9 @@
 #include "render/ResourceTables.h"
 #include "render/MaterialVisuals.h"
 #include "assets/data/ContentCatalog.h"
+#if MU_VERSION >= MU_VERSION_098
+#include "ui/PersonalShopWindow.h"
+#endif
 #include "globals.h"
 #include "functions.h"
 #include "structs.h"
@@ -166,6 +169,9 @@ void __cdecl RenderItem3D(float sx, float sy, float Width, float Height,
 {
     // 0.97.20: el anclaje en la casilla se decide por rangos de tipo; un
     // agregado usa el del vanilla que imita y se dibuja con su propio modelo.
+#if MU_VERSION >= MU_VERSION_098
+    if (!PickUp && PersonalShopWindow::HidesItemAt(sx, sy, Width, Height)) return;
+#endif
     const int itemType = Type;
     Type = ItemBehaviorType(Type);
     bool Success = false;

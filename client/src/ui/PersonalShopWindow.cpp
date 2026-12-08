@@ -517,6 +517,15 @@ int OriginX() { return WX(); }
 bool HasTextFocus() { return s_Dialog != Dialog::None; }
 bool HasModalDialog() { return s_Dialog != Dialog::None && s_Dialog != Dialog::Title; }
 
+namespace { bool s_DrawingDialogItem = false; }
+
+bool HidesItemAt(float x, float y, float w, float h)
+{
+    if (s_DrawingDialogItem || !HasModalDialog()) return false;
+    const float left = 213.0f, right = 426.0f, top = 100.0f, bottom = (float)DialogBottom();
+    return x < right && x + w > left && y < bottom && y + h > top;
+}
+
 bool OnChar(int character)
 {
     if (s_Dialog == Dialog::None) return false;
@@ -814,7 +823,9 @@ void RenderDialog()
 void Render3D()
 {
     if (!HasItemDialog() || s_DialogItem.Type < 0) return;
+    s_DrawingDialogItem = true;
     RenderItem3D(245.0f, 115.0f, 40.0f, 60.0f, s_DialogItem.Type, s_DialogItem.Level, s_DialogItem.Option1, 0, false);
+    s_DrawingDialogItem = false;
 }
 
 void RenderInventoryButton()

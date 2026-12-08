@@ -429,10 +429,9 @@ void Render_HudPass_4F6050_(void)
                    OffsetMixItems, 8, 4.0f, 1);
     }
 #if MU_VERSION >= MU_VERSION_098
-    // 0.98: la grilla de la tienda personal (propia o la que se mira).  Con un
-    // diálogo abierto no se dibujan sus modelos: el pase 3D va después del
-    // diálogo y los ítems de la grilla quedaban encima de él.
-    if (PersonalShopOpened && !PersonalShopWindow::HasModalDialog()) {
+    // 0.98: la grilla de la tienda personal (propia o la que se mira).  Los
+    // modelos que caen debajo de un diálogo los saltea RenderItem3D.
+    if (PersonalShopOpened) {
         sub_4E38B0((float)(PersonalShopWindow::OriginX() + 15), 110.0f,
                    PersonalShopWindow::GridPool(), 8, 4.0f, 1);
     }
