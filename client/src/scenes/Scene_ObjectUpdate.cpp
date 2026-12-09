@@ -12,6 +12,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "game/item/Skins.h"
 #include "app/config/UserSettings.h"
+#include "game/core/ChaosCastle.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -134,6 +135,10 @@ void __stdcall MoveObjects(void) {
     // In World 10 with thunder active, spawns lightning joints on random objects.
 
     float Scale = 0.0f;
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Chaos Castle (5.2 MoveChaosCastleObjectSetting y el aviso del anillo).
+    ChaosCastle_MoveObjectsBegin();
+#endif
     if (gMapManager.GetCurrentMap() == MAP_ICARUS) {
         Scale = (float)MoveHeavenThunder();
     }
@@ -179,6 +184,9 @@ void __stdcall MoveObjects(void) {
                        ++bucketIter < kBucketIterMax) {
                     if (*pcVar6 != '\0') {
                         MoveObject_Special(AsObject(pcVar6));
+#if MU_VERSION >= MU_VERSION_098
+                        ChaosCastle_MoveObject(AsObject(pcVar6), false);
+#endif
                     }
                     FieldAs(pcVar6, AsObject(pcVar6)->Visible) = '\0';
                     pcVar6 = reinterpret_cast<char*>(AsObject(pcVar6)->SceneNext);
@@ -237,6 +245,9 @@ void __stdcall MoveObjects(void) {
                             }
                         }
                         MoveObject_Special(AsObject(pcVar6));
+#if MU_VERSION >= MU_VERSION_098
+                        ChaosCastle_MoveObject(AsObject(pcVar6), true);
+#endif
                     }
                     pcVar6 = reinterpret_cast<char*>(AsObject(pcVar6)->SceneNext);
                 } // end while linked list
@@ -248,6 +259,9 @@ void __stdcall MoveObjects(void) {
 
         // El límite es el final real de la grilla, independiente de sizeof(void*).
         if (puVar4 >= g_ObjectBucketGrid + 256) {
+#if MU_VERSION >= MU_VERSION_098
+            ChaosCastle_MoveObjectsEnd();   // 5.2 MoveObjects: g_iActionTime--
+#endif
             return;
         }
     } while (true);

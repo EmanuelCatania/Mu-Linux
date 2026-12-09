@@ -15,6 +15,7 @@
 #include <cstring>
 #include "game/entity/EntityTypes.h"
 #include "scenes/WorldObject_Behavior.h"
+#include "game/core/ChaosCastle.h"
 
 extern void __cdecl Effect_PhysicsTick(std::uintptr_t Object); // Efectos del mapa 4
 
@@ -463,6 +464,13 @@ const OperableObject* WorldObject_FindOperable(int map, int type)
 
 void WorldObject_ApplyMapDefaults(OBJECT& object, void* node, int map, int type)
 {
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Chaos Castle (5.2 CreateChaosCastleObject).
+    if (IsChaosCastleMap(map)) {
+        ChaosCastle_CreateObject(object, type);
+        return;
+    }
+#endif
     if (const OperableObject* op = WorldObject_FindOperable(map, type)) {
         Entity_InitRenderState(node);   // sub_4FF580: lista Operates
         if (op->BigBox) {

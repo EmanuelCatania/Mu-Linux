@@ -7,6 +7,7 @@
 #include "render/Terrain_Render.h"
 #include "game/entity/ObjectPose.h"
 #include "render/WorldEffects.h"
+#include "game/core/ChaosCastle.h"
 #include "game/core/RenderDerivedState.h"
 #include "render/DrawDistance.h"
 
@@ -95,6 +96,11 @@ static void Terrain_ProcessObjects(bool simulation)
                                 }
 
                                 WorldEffects_Tick((intptr_t)entity);
+#if MU_VERSION >= MU_VERSION_098
+                                // 0.98: nubes, rayos y muros de Chaos Castle, con
+                                // los huesos del objeto todavía en g_BoneScratch.
+                                ChaosCastle_ObjectVisual(AsObject(entity));
+#endif
                             } else {
                                 RenderDerivedState_SaveObject(entity);
                                 Entity_PrepareRender((unsigned char*)entity, 0, 0, '\0');
