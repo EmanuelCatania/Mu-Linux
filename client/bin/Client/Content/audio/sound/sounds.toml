@@ -482,3 +482,51 @@
 
 [map.16]   # Blood Castle 6
 110 = ["iBloodCastle.wav", 1]
+
+[map.18]   # Chaos Castle 1
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]
+
+[map.19]   # Chaos Castle 2
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]
+
+[map.20]   # Chaos Castle 3
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]
+
+[map.21]   # Chaos Castle 4
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]
+
+[map.22]   # Chaos Castle 5
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]
+
+[map.23]   # Chaos Castle 6
+24 = ["aChaos.wav", 1]
+36 = ["aChaosEnd.wav", 1]
+47 = ["iChaosCastle.wav", 1]
+59 = ["eWallFall.wav", 1]
+74 = ["eMonsterBoom1.wav", 2]
+99 = ["eMonsterBoom2.wav", 2]

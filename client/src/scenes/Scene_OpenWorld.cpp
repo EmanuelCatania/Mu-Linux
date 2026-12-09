@@ -48,6 +48,8 @@ void __cdecl OpenWorld(void) {
 
     int iVar2 = gMapManager.GetCurrentMap() + 1;
     if (IsBloodCastleMap(gMapManager.GetCurrentMap())) iVar2 = 12;
+    // 0.98: Chaos Castle 1..6 comparten World19 (5.2 MapManager::LoadWorld).
+    if (IsChaosCastleMap(gMapManager.GetCurrentMap())) iVar2 = 19;
 
     crt_sprintf(world_name, "World%d", iVar2);
 

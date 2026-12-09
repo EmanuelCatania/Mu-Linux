@@ -150,8 +150,12 @@
 740 = ["Data/Player/", "GloveMale", 21]
 772 = ["Data/Player/", "BootMale", 21]
 391 = ["Data/Player/", "Shadow", 1]
+# 0.98: en Chaos Castle los jugadores se dibujan con Angel.bmd (5.2 MODEL_ANGEL).
+# Va en un slot del cliente (963..999); su textura es la de los NPC.
+965 = ["Data/Player/", "Angel", -1]
 
 [textures]
+965 = "Player/"
 912 = "Player/"
 919 = "Player/"
 926 = "Player/"

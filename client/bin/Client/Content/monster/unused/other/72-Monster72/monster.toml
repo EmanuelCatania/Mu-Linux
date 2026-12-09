@@ -1,4 +1,3 @@
-# Modelo de monstruo que ningún monstruo del 0.97k usa. En MU 5.2 aparece como MODEL_MONSTER01+71 fuera de los archivos de mapa.
-# Queda disponible para contenido custom.
+# 0.98: soldados de Chaos Castle (5.2 OpenMonsterModel(71)); el cliente los carga en el slot 967.
 source = "Monster"
 model = "Monster72.bmd"

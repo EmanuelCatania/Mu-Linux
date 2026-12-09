@@ -40,6 +40,9 @@
 "Object11" = "map/10-Icarus/objects"
 "World12" = "map/11-BloodCastle/terrain"
 "Object12" = "map/11-BloodCastle/objects"
+# 0.98: Chaos Castle 1..6 comparte una carpeta, igual que Blood Castle (World19/Object19).
+"World19" = "map/18-ChaosCastle/terrain"
+"Object19" = "map/18-ChaosCastle/objects"
 
 # Interfaz: login y seleccion de personaje, HUD y ventanas; sonidos.
 "Logo" = "ui/login"
