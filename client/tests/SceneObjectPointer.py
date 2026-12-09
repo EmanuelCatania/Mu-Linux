@@ -330,6 +330,15 @@ def shared_names(source):
         if marker in source or not path.exists():
             continue
         body = path.read_text(encoding="utf-8").replace("#pragma once", "")
+        # EffectIds.h incluye ResourceLimits.h (slots fijos del cliente): el
+        # harness no tiene src/ en el include path, así que va el contenido.
+        limits_include = '#include "app/core/ResourceLimits.h"'
+        if limits_include in body:
+            limits = ""
+            if "MODEL_CLIENT_FIXED_END" not in source:
+                limits = (ROOT / "src/app/core/ResourceLimits.h").read_text(
+                    encoding="utf-8").replace("#pragma once", "")
+            body = body.replace(limits_include, limits)
         text += body + chr(10)
     return text
 
