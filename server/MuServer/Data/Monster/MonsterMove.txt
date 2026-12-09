@@ -3,7 +3,7 @@
 // segundos indicados antes de mudarse.  Referencia: SSeMU 2.1.7.
 //Monster	Map	X	Y	Dir	Segundos
 229	0	137	87	1	1200	// Lorencia
-229	2	198	52	2	1200	// Devias
+229	2	198	48	2	1200	// Devias
 229	3	170	88	2	1200	// Noria
 229	7	17	25	2	1200	// Atlans
 end
