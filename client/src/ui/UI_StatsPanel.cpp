@@ -323,6 +323,24 @@ LAB_0051c13d:
       } while (iVar3 < 2);
       Gfx::Color3f(1.0f, 1.0f, 1.0f);  // 0x3f800000 = bits de 1.0f
     }
+#if MU_VERSION >= MU_VERSION_098
+    else if (ErrorMessage == MESSAGE_CHAOS_CASTLE_ENTER) {
+      // 0.98: el cartel alto (como el de MESSAGE_CUSTOM), con OK y CANCEL abajo
+      // (capturas del 0.98/0.99).  Los rects los usa también UI_InGameMenu.
+      local_d8 = 0x3c;
+      GL_DrawTexture(0xfc,213.0,60.0,213.0,5.0,0.0,0.0,0.83203125,0.625,'\x01','\x01');
+      local_dc = 0x41;
+      for (int tile = 0; tile < 4; ++tile) {
+        GL_DrawTexture(0xfb,213.0,(float)(int)local_dc,213.0,40.0,0.0,0.0,0.83203125,0.625,'\x01','\x01');
+        local_dc = (int)local_dc + 0x28;
+      }
+      GL_DrawTexture(0xfc,213.0,(float)(int)local_dc,213.0,5.0,0.0,0.0,0.83203125,0.625,'\x01','\x01');
+      const bool overOk = MouseX >= 234 && MouseX < 304 && MouseY >= 181 && MouseY < 202;
+      const bool overCancel = MouseX >= 333 && MouseX < 403 && MouseY >= 181 && MouseY < 202;
+      GL_DrawTexture(overOk ? 0xf2 : 0xf1,234.0,181.0,70.0,21.0,0.0,0.0,0.546875,0.65625,'\x01','\x01');
+      GL_DrawTexture(overCancel ? 0xf4 : 0xf3,333.0,181.0,70.0,21.0,0.0,0.0,0.546875,0.65625,'\x01','\x01');
+    }
+#endif
     else if ((ErrorMessage == MESSAGE_ITEM_CHECK) || (ErrorMessage == MESSAGE_USE_STATE)) {
       local_d8 = 0x64;
       GL_DrawTexture(0xfc,213.0,100.0,213.0,5.0,0.0,0.0,0.83203125,0.625,'\x01','\x01');
@@ -380,10 +398,6 @@ LAB_0051c13d:
       }
       else if ((((ErrorMessage == MESSAGE_GUILD_WAR) || (ErrorMessage == MESSAGE_GUILD)) || (ErrorMessage == MESSAGE_PARTY)) ||
               (ErrorMessage == MESSAGE_TRADE)
-#if MU_VERSION >= MU_VERSION_098
-              // 0.98: el cartel de Chaos Castle usa los mismos OK y Cancelar.
-              || (ErrorMessage == MESSAGE_CHAOS_CASTLE_ENTER)
-#endif
               ) {
         if (((MouseX < 0xea) || (0x12f < MouseX)) ||
            ((MouseY < 0x62 || (0x76 < MouseY)))) {
@@ -990,15 +1004,18 @@ LAB_0051ca70:
   case MESSAGE_CHAOS_CASTLE_ENTER:
   {
     // 5.2 CChaosCastleTimeCheckMsgBoxLayout: dos líneas, OK y Cancelar.
-    const char* first = ChaosCastle_DialogLine(0);
-    ptVar17 = &local_e4;
-    gFont.MeasureText(gFont.GetTextDC(), first, Platform::TextLength(first), ptVar17);
-    UI_RenderText(0x140 - ((uint)(local_e4.cx * 0x280) / gWindow.GetWidth() >> 1),(unsigned int)(uintptr_t)(pCVar2 + 9),
-                 first,(LPSIZE)0x0,0,0);
-    ppCVar11 = const_cast<char*>(ChaosCastle_DialogLine(1));
-    gFont.MeasureText(gFont.GetTextDC(), ppCVar11, Platform::TextLength(ppCVar11), ptVar17);
-    pCVar6 = pCVar2 + 0x15;
-    goto LAB_0051ca70;
+    // Texto naranja, como en las capturas del original.
+    const unsigned int savedColor = m_dwTextColor;
+    m_dwTextColor = 0xff1eb4ff;
+    for (int line = 0; line < 2; ++line) {
+      const char* text = ChaosCastle_DialogLine(line);
+      ptVar17 = &local_e4;
+      gFont.MeasureText(gFont.GetTextDC(), text, Platform::TextLength(text), ptVar17);
+      UI_RenderText(0x140 - ((uint)(local_e4.cx * 0x280) / gWindow.GetWidth() >> 1), 95 + 19 * line,
+                    const_cast<char*>(text),(LPSIZE)0x0,0,0);
+    }
+    m_dwTextColor = savedColor;
+    return 0;
   }
 #endif
   }

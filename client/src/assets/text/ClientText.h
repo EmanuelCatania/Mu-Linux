@@ -279,6 +279,8 @@ enum class ClientTextId {
     CcResultExp,
     CcResultMonsters,
     CcResultPlayers,
+    CcTooltipHeader,
+    CcTooltipEnter,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

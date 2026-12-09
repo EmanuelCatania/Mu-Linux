@@ -605,6 +605,37 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
             RII_TXT(0, 0, 638);
             RII_TXT(0, 0, 639);
             break;
+#if MU_VERSION >= MU_VERSION_098
+        case 445: {
+            // 0.98: Armor of Guardsman (5.2 RenderItemInfo, ITEM_HELPER+29):
+            // castillo, nivel y costo de entrada; la fila del personaje en
+            // naranja y la última línea en azul.  Los rangos y el costo son los
+            // de Data/Event/ChaosCastle.dat (SSeMU 2.1.7).
+            static const int kLevel[2][6][2] = {
+                { { 15, 49 }, { 50, 119 }, { 120, 179 }, { 180, 239 }, { 240, 299 }, { 300, 400 } },
+                { { 15, 29 }, { 30, 99 }, { 100, 159 }, { 160, 219 }, { 220, 279 }, { 280, 400 } },
+            };
+            static const int kZen[6] = { 25, 80, 150, 250, 400, 650 };
+            const int table = ((CA[11] & 7) == 3) ? 1 : 0;   // Magic Gladiator
+            const int heroLevel = *(const WORD*)(CA + 14);
+            RII_Color(TextNum, 0);
+            sprintf(RII_Line(TextNum), "%s", gClientText.Get(ClientTextId::CcTooltipHeader));
+            ++TextNum;
+            for (int i = 0; i < 6; ++i) {
+                const bool mine = heroLevel >= kLevel[table][i][0] && heroLevel <= kLevel[table][i][1];
+                RII_Color(TextNum, mine ? 8 : 0);
+                sprintf(RII_Line(TextNum), "        %d             %3d~%3d     %3d,000",
+                        i + 1, kLevel[table][i][0], kLevel[table][i][1], kZen[i]);
+                ++TextNum;
+            }
+            sprintf(RII_Line(TextNum), "\n");
+            ++TextNum;
+            RII_Color(TextNum, 7);
+            sprintf(RII_Line(TextNum), "%s", gClientText.Get(ClientTextId::CcTooltipEnter));
+            ++TextNum;
+            break;
+        }
+#endif
         case 469:
             RII_Color(TextNum, 0);
             ++TextNum;                                // linea vacia, como el original

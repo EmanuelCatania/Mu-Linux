@@ -1622,7 +1622,9 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
     if (*(char *)&AsCharacter(entity)->Dead != 0) return;
     if (*(char *)&AsCharacter(entity)->SafeZone != 0) {
         const int W = (int)gMapManager.GetCurrentMap();
-        if (W < 11 || W > 16) return;
+        // 0.98: en la espera de Chaos Castle (zona segura hasta que arranca)
+        // pasan los buffs, igual que en Blood Castle; el gate 6 deja sólo esos.
+        if ((W < 11 || W > 16) && !IsChaosCastleMap(W)) return;
     }
 
     // 5) Resolve iType = equipped skill at slot Hero[+913] ────────────────────────────────────────────────────────────

@@ -578,4 +578,8 @@
 295	"Monstros mortos: %u"
 //CcResultPlayers
 296	"Jogadores mortos: %u"
+//CcTooltipHeader
+297	"Nível do Chaos Castle    Nível mín.    Custo"
+//CcTooltipEnter
+298	"Clique direito para entrar."
 end

@@ -226,7 +226,8 @@ void __cdecl RenderTerrainFace(float xf, float yf, int xi, int yi, float lodf)
         // constante de .data que en el binario vale 1.
         if (TER_ALPHA[TER_IDX1] <= 0.0f && TER_ALPHA[TER_IDX2] <= 0.0f &&
             TER_ALPHA[TER_IDX3] <= 0.0f && TER_ALPHA[TER_IDX4] <= 0.0f &&
-            !CurrentLayer && (!IsBloodCastleMap(gMapManager.GetCurrentMap())))   // CurrentLayer
+            !CurrentLayer && !IsBloodCastleMap(gMapManager.GetCurrentMap()) &&
+            !IsChaosCastleMap(gMapManager.GetCurrentMap()))   // 5.2: sin pasto en BC ni CC
         {
             int slot = (int)(unsigned char)TER_L1[TER_IDX1] + 50;
             BITMAP_t* bmp = &Bitmaps[slot];

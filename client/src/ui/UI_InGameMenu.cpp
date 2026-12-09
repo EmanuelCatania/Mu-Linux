@@ -849,11 +849,12 @@ void __cdecl UI_InGameMenu(void)
     // usó para consultar; Cancelar y Escape sólo cierran.
     case MESSAGE_CHAOS_CASTLE_ENTER:
     {
+        // Mismos rects que dibuja RenderErrorMessage (UI_StatsPanel).
         const bool accept = mouseX >= 234 && mouseX < 304 &&
-                            mouseY >= 98  && mouseY < 119 && IsClickPushed();
+                            mouseY >= 181 && mouseY < 202 && IsClickPushed();
         const bool reject = escHit ||
-                            (mouseX >= 334 && mouseX < 404 &&
-                             mouseY >= 98  && mouseY < 119 && IsClickPushed());
+                            (mouseX >= 333 && mouseX < 403 &&
+                             mouseY >= 181 && mouseY < 202 && IsClickPushed());
         if (!accept && !reject) return;
         if (accept) ChaosCastle_ConfirmEnter();
         MouseLButtonPush = 0;

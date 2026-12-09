@@ -40,7 +40,6 @@ constexpr int SOUND_CHAOS_FALLING_STONE = 59;  // eWallFall.wav
 constexpr int SOUND_CHAOS_MOB_BOOM1 = 74;      // eMonsterBoom1.wav
 constexpr int SOUND_CHAOS_MOB_BOOM2 = 99;      // eMonsterBoom2.wav
 constexpr int SOUND_CHAOS_FALLING = 75;        // pMaleScream1.wav (5.2 usa pMaleScream.wav)
-constexpr int SOUND_THUNDER1 = 21;             // aThunder01.wav (5.2 eElec1/2, que el 0.97 no tiene)
 
 constexpr int TW_NOGROUND = 0x08;
 constexpr int PLAYER_RUSH1 = 128;              // la misma acción que arranca Blood Castle
@@ -275,7 +274,9 @@ void Thunder(OBJECT* o)
         float angle[3] = { 0.0f, 0.0f, 0.0f };
         Joint_Create(BITMAP_JOINT_THUNDER + 1, start, target, angle, 9, 0,
                      (float)(rand() % 10) + 60.0f, -1, 0);
-        PlayBuffer(SOUND_THUNDER1 + rand() % 2, nullptr, 0);
+        // Sin sonido: el 0.99B pide eElec1/eElec2.wav (5.2 SOUND_CHAOS_THUNDER01)
+        // pero ningún cliente los trae, así que en el original el rayo no suena.
+        // aThunder01 es el mismo archivo que el Lightning (eThunder).
     }
     if (o->LifeTime < 5) o->PKKey = 0;
     else --o->LifeTime;
@@ -589,7 +590,9 @@ void ChaosCastle_RenderSidePanel()
     EnableAlphaTest(false);
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFFFF7700u;
+    // 5.2 CNewUIChaosCastleTime: naranja (255, 150, 0); el reloj en rojo
+    // (255, 32, 32) los últimos 5 minutos.  Blood Castle sigue en azul.
+    m_dwTextColor = 0xFF0096FFu;
 
     CHAR text[256];
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));
@@ -601,7 +604,7 @@ void ChaosCastle_RenderSidePanel()
 
     const int minutes = m_iMatchTime / 60;
     Platform::TextFormat(text, " %.2d : %.2d", minutes, m_iMatchTime - 60 * minutes);
-    if (minutes < 5) m_dwTextColor = 0xFF1FFFFFu;
+    if (minutes < 5) m_dwTextColor = 0xFF2020FFu;
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BIG));
     RenderCenteredText(570, 367, text);
 }
