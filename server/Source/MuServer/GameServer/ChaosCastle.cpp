@@ -1544,6 +1544,14 @@ void CChaosCastle::SearchUserAndBlow(CHAOS_CASTLE_LEVEL* lpLevel, int x, int y)
 			continue;
 		}
 
+		// Mu-Linux: un empujón por segundo como mucho.  Con varios monstruos
+		// muertos de un golpe (Triple Shot, Twister...) los empujones se sumaban
+		// y tiraban al jugador del castillo.
+		if ((GetTickCount() - lpObj->ChaosCastleBlowTime) < 1000)
+		{
+			continue;
+		}
+
 		if (lpObj->X >= (x - 3) && lpObj->X <= (x + 3) && lpObj->Y >= (y - 3) && lpObj->Y <= (y + 3))
 		{
 			this->BlowUserFromPoint(lpLevel, aIndex, x, y);

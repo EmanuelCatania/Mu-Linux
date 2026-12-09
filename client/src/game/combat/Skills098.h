@@ -22,6 +22,8 @@ constexpr int SKILL098_COMBO = 59;
 // Infinity Arrow de la elfa (5.2 AT_SKILL_INFINITY_ARROW): buff propio que
 // premia la quest 2 de Marlon.  No existe en ningún parche de Webzen.
 constexpr int SKILL098_INFINITY_ARROW = 77;
+// Su efecto en el server (EffectManager EFFECT_INFINITY_ARROW, 0x07 / barra de buffs).
+constexpr int SKILL098_INFINITY_ARROW_EFFECT = 6;
 
 // Acciones de la carga de Nova en player.bmd (Webzen 0.97.16): 68 en bucle
 // mientras se carga, 69 al soltarla.

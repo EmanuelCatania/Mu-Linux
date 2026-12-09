@@ -242,6 +242,10 @@ void __cdecl RenderItem3D(float sx, float sy, float Width, float Height,
                 ofsXmul = 0.50f; ofsYmul = 0.90f; resolved = true; break;
             case 434:
                 ofsXmul = 0.50f; ofsYmul = 0.75f; resolved = true; break;
+#if MU_VERSION >= MU_VERSION_098
+            case 445:   // Armor of Guardsman (5.2 RenderItem3D, ITEM_HELPER+29)
+                ofsXmul = 0.50f; ofsYmul = 0.50f; resolved = true; break;
+#endif
         }
     }
 

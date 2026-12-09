@@ -14,6 +14,8 @@ public:
     // Effect.txt: 1 daño, 2 defensa, 4 daño recibido %, 8 vida máxima %).
     // 0 si no hay ninguno.  Lo usa el panel C.
     int TotalBonus(int effect) const;
+    // true si el efecto (índice de Effect.txt) está activo en el personaje.
+    bool HasEffect(int effect) const;
 
 private:
     struct Buff {

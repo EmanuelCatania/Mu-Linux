@@ -30,6 +30,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/BuffBar.h"
+#include "game/combat/Skills098.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
 #include "game/core/HeroVitals.h"
@@ -217,6 +219,11 @@ extern "C" void __cdecl sub_4BB940(float HeightArg, float xArg, float yArg,
             Gfx::Color3f(1.0f, 0.5f, 0.5f);
         }
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Infinity Arrow en rojo mientras dura (5.2: no se puede relanzar).
+    if (v10 == SKILL098_INFINITY_ARROW && gBuffBar.HasEffect(SKILL098_INFINITY_ARROW_EFFECT))
+        Gfx::Color3f(1.0f, 0.5f, 0.5f);
+#endif
 
     float fx = (float)(int)xArg;
     float fy = (float)(int)yArg;

@@ -174,3 +174,11 @@ void CBuffBar::RenderTooltip(const Buff& buff, int x, int y) const
     }
     CharMenu_RenderTextList(x, y, count, 0, 1, 1);
 }
+
+bool CBuffBar::HasEffect(int effect) const
+{
+    for (int i = 0; i < m_Count; ++i)
+        if (m_Buffs[i].effect == effect && (!m_Buffs[i].seconds || Remaining(m_Buffs[i])))
+            return true;
+    return false;
+}

@@ -2,6 +2,8 @@
 // UI_SkillHotkeys.cpp
 
 #include "stdafx.h"
+#include "ui/BuffBar.h"
+#include "game/combat/Skills098.h"
 #include "render/Gfx.h"
 #include "globals.h"
 #include "functions.h"
@@ -82,6 +84,10 @@ void __cdecl RenderSkillIcon(int iIndex, float x, float y, float width, float he
         if (helperType != 818 && helperType != 819)
             Gfx::Color3f(1.0f, 0.5f, 0.5f);
     }
+#if MU_VERSION >= MU_VERSION_098
+    if (skillId == SKILL098_INFINITY_ARROW && gBuffBar.HasEffect(SKILL098_INFINITY_ARROW_EFFECT))
+        Gfx::Color3f(1.0f, 0.5f, 0.5f);
+#endif
 
     float fWidth = (float)(int)width;
     float fHeight = (float)(int)height;

@@ -415,6 +415,7 @@
 //   CharData_RecalcStats @ 0x0047e3c0
 
 #include "stdafx.h"
+#include "ui/BuffBar.h"
 #include "game/combat/Skills098.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
@@ -1031,6 +1032,8 @@ static Attack_Flow97k Attack_ElfBranch97k(char* entity, int iType)
     // 0.98: Infinity Arrow (77, 5.2 AT_SKILL_INFINITY_ARROW).  Buff propio sin
     // blanco: se manda con la key del héroe, como Greater Damage sobre uno mismo.
     if (iType == SKILL098_INFINITY_ARROW) {
+        // 5.2: mientras dura no se vuelve a lanzar (el ícono queda en rojo).
+        if (gBuffBar.HasEffect(SKILL098_INFINITY_ARROW_EFFECT)) return AF_RETURN;
         Attack_SendSkill19_97k(iType, (WORD)HeroKey);
         SetPlayerMagic(AsCharacter(entity));
         return AF_RETURN;
@@ -1638,7 +1641,11 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
     // 6) Segundo gate de SafeZone (IDA Attack L1314): dentro del pueblo solo
     //    pasan los skills 26/27/28 (buffs de Elf), 16 y 48 (Greater Life).
     if (*(char *)&AsCharacter(entity)->SafeZone != 0 && iType != 26 && iType != 27 && iType != 28
-        && iType != 16 && iType != 48) {
+        && iType != 16 && iType != 48
+#if MU_VERSION >= MU_VERSION_098
+        && iType != SKILL098_INFINITY_ARROW   // 0.98: otro buff propio de la elfa
+#endif
+        ) {
         return;
     }
 
