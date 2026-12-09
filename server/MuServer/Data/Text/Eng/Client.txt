@@ -538,4 +538,44 @@
 275	"Duels are not available yet."
 //CmdFollowing
 276	"Following %s. Click to stop."
+//CcCountClose
+277	"Closing Chaos Castle gate (in %d seconds)"
+//CcCountStart
+278	"Chaos Castle begins (in %d seconds)"
+//CcCountEnd
+279	"Chaos Castle ends in %d seconds"
+//CcCountShut
+280	"Chaos Castle shuts down in %d seconds"
+//CcOpenNow
+281	"Chaos Castle is open."
+//CcEntered
+282	"Inside: %d / %d. Do you want to enter?"
+//CcOpensIn
+283	"Chaos Castle opens in %d h %d min."
+//CcEnterAnyway
+284	"Do you want to try to enter?"
+//CcErrRequirements
+285	"Leave your party, guild war, duel or shop to enter."
+//CcErrClosed
+286	"Chaos Castle is closed."
+//CcErrFull
+287	"Chaos Castle is full."
+//CcErrZen
+288	"You don't have enough zen to enter."
+//CcErrPk
+289	"Killers can't enter Chaos Castle."
+//CcErrOther
+290	"You can't enter Chaos Castle (%d)."
+//CcRemaining
+291	"Remaining: %d"
+//CcResultWin
+292	"You won Chaos Castle!"
+//CcResultLose
+293	"Chaos Castle is over."
+//CcResultExp
+294	"Experience: %u"
+//CcResultMonsters
+295	"Monsters killed: %u"
+//CcResultPlayers
+296	"Players killed: %u"
 end

@@ -538,4 +538,44 @@
 275	"Los duelos todavía no están disponibles."
 //CmdFollowing
 276	"Siguiendo a %s. Hacé clic para dejar de seguir."
+//CcCountClose
+277	"Cerrando la puerta de Chaos Castle (en %d segundos)"
+//CcCountStart
+278	"Chaos Castle empieza (en %d segundos)"
+//CcCountEnd
+279	"Chaos Castle termina en %d segundos"
+//CcCountShut
+280	"Chaos Castle se cierra en %d segundos"
+//CcOpenNow
+281	"Chaos Castle está abierto."
+//CcEntered
+282	"Adentro: %d / %d. ¿Querés entrar?"
+//CcOpensIn
+283	"Chaos Castle abre en %d h %d min."
+//CcEnterAnyway
+284	"¿Querés intentar entrar?"
+//CcErrRequirements
+285	"Dejá el party, la guerra, el duelo o la tienda para entrar."
+//CcErrClosed
+286	"Chaos Castle está cerrado."
+//CcErrFull
+287	"Chaos Castle está lleno."
+//CcErrZen
+288	"No tenés zen suficiente para entrar."
+//CcErrPk
+289	"Los asesinos no pueden entrar a Chaos Castle."
+//CcErrOther
+290	"No podés entrar a Chaos Castle (%d)."
+//CcRemaining
+291	"Quedan: %d"
+//CcResultWin
+292	"¡Ganaste Chaos Castle!"
+//CcResultLose
+293	"Chaos Castle terminó."
+//CcResultExp
+294	"Experiencia: %u"
+//CcResultMonsters
+295	"Monstruos muertos: %u"
+//CcResultPlayers
+296	"Jugadores muertos: %u"
 end
