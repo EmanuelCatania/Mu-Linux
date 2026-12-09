@@ -1461,46 +1461,17 @@ void CChaosCastle::CheckMonsterPosition(CHAOS_CASTLE_LEVEL* lpLevel)
 			continue;
 		}
 
-		int x = lpObj->X;
-
-		int y = lpObj->Y;
-
-		if (this->GetFreePosition(lpLevel, &x, &y) != 0)
+		// Mu-Linux: el monstruo que queda sobre el piso que cayó se cae y muere,
+		// igual que el jugador.  MuEmu y SSeMU lo teletransportaban adentro y,
+		// en la práctica, quedaban parados afuera.
+		if (lpObj->Live == 0 || lpObj->Life <= 0)
 		{
-			gMap[lpObj->Map].DelStandAttr(lpObj->OldX, lpObj->OldY);
-
-			lpObj->X = x;
-
-			lpObj->Y = y;
-
-			lpObj->TX = x;
-
-			lpObj->TY = y;
-
-			lpObj->OldX = x;
-
-			lpObj->OldY = y;
-
-			lpObj->PathCount = 0;
-
-			gMap[lpObj->Map].SetStandAttr(x, y);
-
-			lpObj->ChaosCastleBlowTime = GetTickCount();
-
-			PMSG_POSITION_SEND pMsg;
-
-			pMsg.header.set(PROTOCOL_CODE3, sizeof(pMsg));
-
-			pMsg.index[0] = SET_NUMBERHB(aIndex);
-
-			pMsg.index[1] = SET_NUMBERLB(aIndex);
-
-			pMsg.x = (BYTE)x;
-
-			pMsg.y = (BYTE)y;
-
-			MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+			continue;
 		}
+
+		lpObj->Life = 0;
+
+		gObjectManager.CharacterLifeCheck(lpObj, lpObj, 0, 0, 0, 0, 0);
 	}
 }
 

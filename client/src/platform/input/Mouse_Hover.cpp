@@ -257,7 +257,10 @@ int __cdecl RenderTerrainTile(int iparam_1, int iparam_2, int param_3, int param
                 s_CastleMap = gMapManager.GetCurrentMap();
                 for (int i = 0; i < 256 * 256; ++i) {
                     const unsigned char wall = (unsigned char)TerrainWall[i];
-                    s_CastleTile[i] = wall != 0 && wall != 4;   // 4 = el borde del mapa
+                    // 4 = el borde del mapa; 32 = las esquinas de afuera del
+                    // octógono (el castillo ocupa un rectángulo de tiles con
+                    // atributo, pero sólo el octógono es piso).
+                    s_CastleTile[i] = wall != 0 && wall != 4 && wall != 32;
                 }
             }
             if (!s_CastleTile[TerrainIndex1 & 0xFFFF]) return 0;
