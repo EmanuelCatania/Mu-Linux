@@ -1,0 +1,8 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item con el mismo nombre.
+source = "Item"
+section = 13
+index = 26
+name = "Pendant of Wind"
+model = "windnecklace.bmd"
+# 0.98 (Webzen 0.98.22). Modelo 842 (models.toml).

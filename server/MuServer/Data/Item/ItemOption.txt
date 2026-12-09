@@ -141,6 +141,14 @@
 
 2	65		1		13,012		13,012		*		*		1		*		// Pendant of Lightning Additional Option
 2	65		1		13,013		13,013		*		*		1		*		// Pendant of Fire Wings Additional Option
+2	65		1		13,021		13,021		*		*		1		*		// Ring of Fire Additional Option
+2	65		1		13,022		13,022		*		*		1		*		// Ring of Earth Additional Option
+2	65		1		13,023		13,023		*		*		1		*		// Ring of Wind Additional Option
+2	67		1		13,024		13,024		*		*		1		*		// Ring of Magic Additional Option
+2	65		1		13,025		13,025		*		*		1		*		// Pendant of Ice Additional Option
+2	65		1		13,026		13,026		*		*		1		*		// Pendant of Wind Additional Option
+2	65		1		13,027		13,027		*		*		1		*		// Pendant of Water Additional Option
+2	84		1		13,028		13,028		*		*		1		*		// Pendant of Ability Additional Option
 
 //***************** Wizard's Ring (0.98) *****************//
 // Opciones fijas, sin excelente (5.2 ItemConvert ITEM_HELPER+20 nivel 0).
@@ -170,6 +178,14 @@
 
 3	72		10		13,012		13,012		*		*		*		1		// Pendant of Lightning Excellent 1
 3	72		10		13,013		13,013		*		*		*		1		// Pendant of Fire Wings Excellent 1
+3	66		4		13,021		13,021		*		*		*		1		// Ring of Fire Excellent 1
+3	66		4		13,022		13,022		*		*		*		1		// Ring of Earth Excellent 1
+3	66		4		13,023		13,023		*		*		*		1		// Ring of Wind Excellent 1
+3	66		4		13,024		13,024		*		*		*		1		// Ring of Magic Excellent 1
+3	72		10		13,025		13,025		*		*		*		1		// Pendant of Ice Excellent 1
+3	72		10		13,026		13,026		*		*		*		1		// Pendant of Wind Excellent 1
+3	72		10		13,027		13,027		*		*		*		1		// Pendant of Water Excellent 1
+3	72		10		13,028		13,028		*		*		*		1		// Pendant of Ability Excellent 1
 
 //***************** Excellent Option 2 *****************//
 4	73		20		00,000		00,031		*		*		*		2		// Sword Excellent 2
@@ -193,6 +209,14 @@
 
 4	75		20		13,012		13,012		*		*		*		2		// Pendant of Lightning Excellent 2
 4	73		20		13,013		13,013		*		*		*		2		// Pendant of Fire Wings Excellent 2
+4	67		4		13,021		13,021		*		*		*		2		// Ring of Fire Excellent 2
+4	67		4		13,022		13,022		*		*		*		2		// Ring of Earth Excellent 2
+4	67		4		13,023		13,023		*		*		*		2		// Ring of Wind Excellent 2
+4	67		4		13,024		13,024		*		*		*		2		// Ring of Magic Excellent 2
+4	75		20		13,025		13,025		*		*		*		2		// Pendant of Ice Excellent 2
+4	73		20		13,026		13,026		*		*		*		2		// Pendant of Wind Excellent 2
+4	75		20		13,027		13,027		*		*		*		2		// Pendant of Water Excellent 2
+4	73		20		13,028		13,028		*		*		*		2		// Pendant of Ability Excellent 2
 
 //***************** Excellent Option 3 *****************//
 5	74		2		00,000		00,031		*		*		*		4		// Sword Excellent 3
@@ -216,6 +240,14 @@
 
 5	76		2		13,012		13,012		*		*		*		4		// Pendant of Lightning Excellent 3
 5	74		2		13,013		13,013		*		*		*		4		// Pendant of Fire Wings Excellent 3
+5	68		4		13,021		13,021		*		*		*		4		// Ring of Fire Excellent 3
+5	68		4		13,022		13,022		*		*		*		4		// Ring of Earth Excellent 3
+5	68		4		13,023		13,023		*		*		*		4		// Ring of Wind Excellent 3
+5	68		4		13,024		13,024		*		*		*		4		// Ring of Magic Excellent 3
+5	76		2		13,025		13,025		*		*		*		4		// Pendant of Ice Excellent 3
+5	74		2		13,026		13,026		*		*		*		4		// Pendant of Wind Excellent 3
+5	76		2		13,027		13,027		*		*		*		4		// Pendant of Water Excellent 3
+5	74		2		13,028		13,028		*		*		*		4		// Pendant of Ability Excellent 3
 
 //***************** Excellent Option 4 *****************//
 6	77		7		00,000		00,031		*		*		*		8		// Sword Excellent 4
@@ -237,6 +269,14 @@
 
 6	77		7		13,012		13,012		*		*		*		8		// Pendant of Lightning Excellent 4
 6	77		7		13,013		13,013		*		*		*		8		// Pendant of Fire Wings Excellent 4
+6	69		4		13,021		13,021		*		*		*		8		// Ring of Fire Excellent 4
+6	69		4		13,022		13,022		*		*		*		8		// Ring of Earth Excellent 4
+6	69		4		13,023		13,023		*		*		*		8		// Ring of Wind Excellent 4
+6	69		4		13,024		13,024		*		*		*		8		// Ring of Magic Excellent 4
+6	77		7		13,025		13,025		*		*		*		8		// Pendant of Ice Excellent 4
+6	77		7		13,026		13,026		*		*		*		8		// Pendant of Wind Excellent 4
+6	77		7		13,027		13,027		*		*		*		8		// Pendant of Water Excellent 4
+6	77		7		13,028		13,028		*		*		*		8		// Pendant of Ability Excellent 4
 
 //***************** Excellent Option 5 *****************//
 7	78		8		00,000		00,031		*		*		*		16		// Sword Excellent 5
@@ -258,6 +298,14 @@
 
 7	78		8		13,012		13,012		*		*		*		16		// Pendant of Lightning Excellent 5
 7	78		8		13,013		13,013		*		*		*		16		// Pendant of Fire Wings Excellent 5
+7	70		10		13,021		13,021		*		*		*		16		// Ring of Fire Excellent 5
+7	70		10		13,022		13,022		*		*		*		16		// Ring of Earth Excellent 5
+7	70		10		13,023		13,023		*		*		*		16		// Ring of Wind Excellent 5
+7	70		10		13,024		13,024		*		*		*		16		// Ring of Magic Excellent 5
+7	78		8		13,025		13,025		*		*		*		16		// Pendant of Ice Excellent 5
+7	78		8		13,026		13,026		*		*		*		16		// Pendant of Wind Excellent 5
+7	78		8		13,027		13,027		*		*		*		16		// Pendant of Water Excellent 5
+7	78		8		13,028		13,028		*		*		*		16		// Pendant of Ability Excellent 5
 
 //***************** Excellent Option 6 *****************//
 8	79		8		00,000		00,031		*		*		*		32		// Sword Excellent 6
@@ -274,4 +322,12 @@
 
 8	79		8		13,012		13,012		*		*		*		32		// Pendant of Lightning Excellent 6
 8	79		8		13,013		13,013		*		*		*		32		// Pendant of Fire Wings Excellent 6
+8	71		30		13,021		13,021		*		*		*		32		// Ring of Fire Excellent 6
+8	71		30		13,022		13,022		*		*		*		32		// Ring of Earth Excellent 6
+8	71		30		13,023		13,023		*		*		*		32		// Ring of Wind Excellent 6
+8	71		30		13,024		13,024		*		*		*		32		// Ring of Magic Excellent 6
+8	79		8		13,025		13,025		*		*		*		32		// Pendant of Ice Excellent 6
+8	79		8		13,026		13,026		*		*		*		32		// Pendant of Wind Excellent 6
+8	79		8		13,027		13,027		*		*		*		32		// Pendant of Water Excellent 6
+8	79		8		13,028		13,028		*		*		*		32		// Pendant of Ability Excellent 6
 end

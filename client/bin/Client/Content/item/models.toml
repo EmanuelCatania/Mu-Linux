@@ -157,6 +157,17 @@
 960 = ["Data/Item/", "QuestItem3rd", 1]
 # 0.98 (Webzen 0.97.17): Wizard's Ring (13,20), el premio del White Wizard.
 836 = ["Data/Item/", "MagicRing", 0]
+# 0.98 (Webzen 0.98.22): anillos y collares elementales (13,21-28) y la
+# Armor of Guardsman (13,29). -1: el archivo no lleva número.
+837 = ["Data/Item/", "firering", -1]
+838 = ["Data/Item/", "groundring", -1]
+839 = ["Data/Item/", "windring", -1]
+840 = ["Data/Item/", "manaring", -1]
+841 = ["Data/Item/", "icenecklace", -1]
+842 = ["Data/Item/", "windnecklace", -1]
+843 = ["Data/Item/", "waternecklace", -1]
+844 = ["Data/Item/", "agnecklace", -1]
+845 = ["Data/Item/", "EventChaosCastle", -1]
 871 = ["Data/Item/", "Quest", 0]
 872 = ["Data/Item/", "Quest", 1]
 873 = ["Data/Item/", "Quest", 2]
@@ -212,6 +223,15 @@
 959 = "Item/"
 960 = "Item/"
 836 = "Item/"
+837 = "Item/"
+838 = "Item/"
+839 = "Item/"
+840 = "Item/"
+841 = "Item/"
+842 = "Item/"
+843 = "Item/"
+844 = "Item/"
+845 = "Npc/"
 787 = "Item/"
 788 = "Item/"
 789 = "Item/"

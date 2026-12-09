@@ -59,6 +59,12 @@ value = [
 	{ level = 0, buy = 3000 },
 ]
 
+# Armor of Guardsman (0.98.22): la entrada a Chaos Castle.
+[029]
+value = [
+	{ level = 0, buy = 5000 },
+]
+
 # Cloak of Invisibility
 [018]
 value = [

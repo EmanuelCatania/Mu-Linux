@@ -519,7 +519,11 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
             }
         }
 
-        if ((wType >= ITEM_SHIELD_BASE && wType < ITEM_WING_ELF) || (wType >= 424 && wType <= 425)) {
+        if ((wType >= ITEM_SHIELD_BASE && wType < ITEM_WING_ELF) || (wType >= 424 && wType <= 425)
+#if MU_VERSION >= MU_VERSION_098
+            || (wType >= 437 && wType <= 440)
+#endif
+            ) {
             if (Attribute2 & 0x20) push_special(66, 4);
             if (Attribute2 & 0x10) push_special(67, 4);
             if (Attribute2 & 8)    push_special(68, 4);
@@ -528,9 +532,17 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
             if (Attribute2 & 1)    push_special(71, 30);
         }
 
-        if ((wType >= 0 && wType < ITEM_SHIELD_BASE) || (wType >= 428 && wType <= 429)) {
+        if ((wType >= 0 && wType < ITEM_SHIELD_BASE) || (wType >= 428 && wType <= 429)
+#if MU_VERSION >= MU_VERSION_098
+            || (wType >= 441 && wType <= 444)
+#endif
+            ) {
             if (Attribute2 & 0x20) push_special(72, 10);
-            if ((wType >= ITEM_STAFF_BASE && wType < ITEM_SHIELD_BASE) || wType == 428) {
+            if ((wType >= ITEM_STAFF_BASE && wType < ITEM_SHIELD_BASE) || wType == 428
+#if MU_VERSION >= MU_VERSION_098
+                || wType == 441 || wType == 443
+#endif
+                ) {
                 if (Attribute2 & 0x10) push_special(75, (BYTE)(heroLevel / 20));
                 if (Attribute2 & 8)    push_special(76, 2);
             } else {
@@ -572,6 +584,11 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
     // 0.98: el Wizard's Ring (13,20) es un anillo aunque cae en el rango de los
     // colgantes del 0.97k (Item.txt de Webzen 0.97.18: slot 10).
     if (partType == 436) { ip->Part = 10; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
+    // 0.98.22: los anillos elementales (13,21-24) también caen en el rango de
+    // los colgantes; los colgantes (13,25-28) ya son ranura 9.  La Armor of
+    // Guardsman (13,29) es la entrada a Chaos Castle y no se equipa.
+    if (partType >= 437 && partType <= 440) { ip->Part = 10; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
+    if (partType == 445) { ip->Part = (BYTE)-1; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
 #endif
     if (partType >= 424 && partType < 428) { ip->Part = 10; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
     if (partType >= 428 && partType < ITEM_POTION_BASE) { ip->Part = 9; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }

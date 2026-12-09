@@ -27,6 +27,8 @@
 "953" = [270.0, 90.0, 0.0]   # 953
 "958" = [-90.0, -20.0, -20.0]   # 958
 "836" = [270.0, 0.0, 0.0]   # 836 — Wizard's Ring (0.98, 5.2 MODEL_EVENT+15)
+"837-840" = [270.0, 160.0, 20.0]   # anillos elementales (0.98, 5.2 MODEL_HELPER+21..24)
+"845" = [290.0, 0.0, 0.0]   # Armor of Guardsman (0.98, 5.2 MODEL_HELPER+29)
 
 # [altura del cuerpo, escala]. La altura es BodyHeight del modelo; las piezas de
 # armadura se dibujan con el cuerpo del jugador (modelo 390).
