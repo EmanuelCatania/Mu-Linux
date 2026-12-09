@@ -1,0 +1,119 @@
+# Chaos Castle 6 (mapa 23): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square,
+#        Chaos Castle)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+#
+# Chaos Castle: los 99 puntos del evento (Event/EventSpawnMonster.dat,
+# sección 2).  Al arrancar se ocupan hasta completar 100 entre jugadores y
+# monstruos.
+
+event = [
+  { monster = 172, at = [26, 105], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 98], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [28, 90], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [27, 86], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [28, 82], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 79], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [34, 78], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [33, 81], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [39, 78], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 77], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [38, 80], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [43, 77], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [38, 86], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [43, 84], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [41, 82], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [27, 94], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [32, 91], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 84], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [42, 90], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [44, 87], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [30, 78], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [38, 92], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [40, 98], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 101], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [33, 103], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [38, 89], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [42, 105], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [42, 99], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [35, 105], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 93], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [28, 97], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 84], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [28, 79], dis = 30 }, # Chaos Castle 11
+  { monster = 172, at = [25, 82], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 76], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [33, 76], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [35, 79], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [31, 80], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [41, 79], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [38, 76], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [36, 81], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [39, 82], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [41, 86], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [42, 94], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [35, 92], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [34, 90], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [38, 101], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [30, 105], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 102], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [28, 100], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [38, 106], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [35, 102], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [42, 102], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [43, 96], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [30, 88], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [25, 91], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 91], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [30, 98], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [41, 93], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [41, 89], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [43, 91], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [39, 95], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [32, 101], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [29, 103], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [33, 105], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [25, 97], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [24, 94], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [27, 88], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [32, 94], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [32, 89], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [36, 92], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [37, 89], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [40, 91], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [38, 99], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [40, 101], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [43, 81], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [36, 76], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [42, 75], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [26, 75], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [24, 80], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [30, 82], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [24, 89], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [24, 86], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [24, 101], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [37, 104], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [41, 96], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [39, 87], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [41, 76], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [38, 84], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [38, 96], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [30, 95], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [32, 78], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [29, 86], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [27, 104], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [40, 104], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [44, 102], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [43, 98], dis = 30 }, # Chaos Castle 12
+  { monster = 172, at = [39, 93], dis = 30 }, # Chaos Castle 11
+  { monster = 173, at = [41, 84], dis = 30 }, # Chaos Castle 12
+]
