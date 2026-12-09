@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "MonsterManager.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "BonusManager.h"
 #include "DevilSquare.h"
 #include "GoldenArcherBingo.h"
@@ -308,6 +309,10 @@ void CMonsterManager::SetMonsterData()
 	}
 
 	gBloodCastle.Init();
+
+#if MU_VERSION >= MU_VERSION_098
+	gChaosCastle.Init();
+#endif
 
 	gBonusManager.Init();
 

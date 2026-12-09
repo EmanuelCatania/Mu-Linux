@@ -1029,12 +1029,12 @@ void CGuild::GuildWarRequestSend(int aIndex, char* GuildName, int type)
 		return;
 	}
 
-	if (DS_MAP_RANGE(lpObj->Map) != false || BC_MAP_RANGE(lpObj->Map) != false)
+	if (DS_MAP_RANGE(lpObj->Map) != false || BC_MAP_RANGE(lpObj->Map) != false || CC_MAP_RANGE(lpObj->Map) != false)
 	{
 		return;
 	}
 
-	if (DS_MAP_RANGE(lpTarget->Map) != false || BC_MAP_RANGE(lpTarget->Map) != false)
+	if (DS_MAP_RANGE(lpTarget->Map) != false || BC_MAP_RANGE(lpTarget->Map) != false || CC_MAP_RANGE(lpTarget->Map) != false)
 	{
 		return;
 	}
@@ -1090,7 +1090,7 @@ void CGuild::CGGuildWarRequestResultRecv(PMSG_GUILD_WAR_REQUEST_RESULT_RECV* lpM
 	{
 		LPOBJ lpTarget = &gObj[lpGuild2->Members[0].Index];
 
-		if (BC_MAP_RANGE(lpTarget->Map) != 0 || DS_MAP_RANGE(lpTarget->Map) != 0)
+		if (BC_MAP_RANGE(lpTarget->Map) != 0 || DS_MAP_RANGE(lpTarget->Map) != 0 || CC_MAP_RANGE(lpTarget->Map) != 0)
 		{
 			lpMsg->result = 0;
 		}

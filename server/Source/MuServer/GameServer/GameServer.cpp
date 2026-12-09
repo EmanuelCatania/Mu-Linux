@@ -3,6 +3,7 @@
 #include "GameServer.h"
 #include "GameMain.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "DevilSquare.h"
 #include "BonusManager.h"
 #include "InvasionManager.h"
@@ -508,6 +509,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 					break;
 				}
+
+#if MU_VERSION >= MU_VERSION_098
+				case ID_STARTCC:
+				{
+					gChaosCastle.StartCC();
+
+					break;
+				}
+#endif
 
 				case ID_STARTGOLDENARCHERBINGO:
 				{

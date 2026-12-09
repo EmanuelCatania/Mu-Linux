@@ -6,6 +6,7 @@
 
 #include "DevilSquare.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "InvasionManager.h"
 #include "BonusManager.h"
 #include "GoldenArcherBingo.h"
@@ -107,6 +108,42 @@ void CEventTimeManager::GCEventTimeSend(int aIndex)
 
 		pMsg.count++;
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	if (gServerInfo.m_ChaosCastleEvent)
+	{
+		strcpy_s(info.name, "Chaos Castle");
+
+		info.time = 0;
+
+		state = gChaosCastle.GetState(0);
+
+		if (state == CC_STATE_START)
+		{
+			info.status = EVENT_STATE_START;
+		}
+		else if (state == CC_STATE_EMPTY)
+		{
+			info.status = EVENT_STATE_STAND;
+
+			info.time = gChaosCastle.GetCurrentRemainTime(0);
+		}
+		else if (state == CC_STATE_STAND)
+		{
+			info.status = EVENT_STATE_OPEN;
+		}
+		else
+		{
+			info.status = EVENT_STATE_BLANK;
+		}
+
+		memcpy(&send[size], &info, sizeof(info));
+
+		size += sizeof(info);
+
+		pMsg.count++;
+	}
+#endif
 
 	if (gServerInfo.m_InvasionManagerSwitch)
 	{

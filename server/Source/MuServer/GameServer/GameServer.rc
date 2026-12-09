@@ -75,6 +75,7 @@ BEGIN
     BEGIN
         MENUITEM "Start Blood Castle",          ID_STARTBC
         MENUITEM "Start Devil Square",          ID_STARTDS
+        MENUITEM "Start Chaos Castle",          ID_STARTCC
         POPUP "&Start Invasion"
         BEGIN
             MENUITEM SEPARATOR

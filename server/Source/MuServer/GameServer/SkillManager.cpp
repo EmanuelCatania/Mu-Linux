@@ -1257,6 +1257,12 @@ bool CSkillManager::SkillManaShield(int aIndex, int bIndex, CSkill* lpSkill)
 {
 	LPOBJ lpTarget = &gObj[bIndex];
 
+	// Chaos Castle: los buffs sólo sobre uno mismo (no hay party adentro).
+	if (CC_MAP_RANGE(gObj[aIndex].Map) != 0 && aIndex != bIndex)
+	{
+		return false;
+	}
+
 	if (lpTarget->Type != OBJECT_USER && OBJECT_RANGE(lpTarget->SummonIndex) == false)
 	{
 		return false;
@@ -1362,6 +1368,11 @@ bool CSkillManager::SkillHeal(int aIndex, int bIndex, CSkill* lpSkill)
 {
 	LPOBJ lpTarget = &gObj[bIndex];
 
+	if (CC_MAP_RANGE(gObj[aIndex].Map) != 0 && aIndex != bIndex)
+	{
+		return false;
+	}
+
 	if (lpTarget->Type != OBJECT_USER && OBJECT_RANGE(lpTarget->SummonIndex) == false)
 	{
 		return false;
@@ -1404,6 +1415,11 @@ bool CSkillManager::SkillGreaterDefense(int aIndex, int bIndex, CSkill* lpSkill)
 {
 	LPOBJ lpTarget = &gObj[bIndex];
 
+	if (CC_MAP_RANGE(gObj[aIndex].Map) != 0 && aIndex != bIndex)
+	{
+		return false;
+	}
+
 	if (lpTarget->Type != OBJECT_USER && OBJECT_RANGE(lpTarget->SummonIndex) == false)
 	{
 		return false;
@@ -1432,6 +1448,11 @@ bool CSkillManager::SkillGreaterDefense(int aIndex, int bIndex, CSkill* lpSkill)
 bool CSkillManager::SkillGreaterDamage(int aIndex, int bIndex, CSkill* lpSkill)
 {
 	LPOBJ lpTarget = &gObj[bIndex];
+
+	if (CC_MAP_RANGE(gObj[aIndex].Map) != 0 && aIndex != bIndex)
+	{
+		return false;
+	}
 
 	if (lpTarget->Type != OBJECT_USER && OBJECT_RANGE(lpTarget->SummonIndex) == false)
 	{
@@ -1462,7 +1483,7 @@ bool CSkillManager::SkillSummon(int aIndex, int bIndex, CSkill* lpSkill)
 {
 	LPOBJ lpObj = &gObj[aIndex];
 
-	if (lpObj->Map == MAP_ICARUS)
+	if (lpObj->Map == MAP_ICARUS || CC_MAP_RANGE(lpObj->Map) != 0)
 	{
 		return false;
 	}
@@ -2411,7 +2432,7 @@ void CSkillManager::CGSkillAttackRecv(PMSG_SKILL_ATTACK_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (BC_MAP_RANGE(lpObj->Map) != 0 || DS_MAP_RANGE(lpObj->Map) != 0)
+	if (BC_MAP_RANGE(lpObj->Map) != 0 || DS_MAP_RANGE(lpObj->Map) != 0 || CC_MAP_RANGE(lpObj->Map) != 0)
 	{
 		//Enable buff skills in event maps
 	}

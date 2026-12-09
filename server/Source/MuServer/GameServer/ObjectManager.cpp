@@ -4,6 +4,7 @@
 #include "Attack.h"
 #include "BattleSoccerManager.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "BonusManager.h"
 #include "ChaosBox.h"
 #include "CommandManager.h"
@@ -221,6 +222,16 @@ void CObjectManager::ObjectSetStateProc()
 
 				continue;
 			}
+
+#if MU_VERSION >= MU_VERSION_098
+			// Los monstruos de Chaos Castle no reviven.
+			if (CC_MAP_RANGE(lpObj->Map) != 0)
+			{
+				gObjDel(lpObj->Index);
+
+				continue;
+			}
+#endif
 
 			if (lpObj->Attribute == 60 || lpObj->Attribute == 61)
 			{
@@ -787,6 +798,10 @@ bool CObjectManager::CharacterGetRespawnLocation(LPOBJ lpObj)
 		result = gGate.GetGate(gMapManager.GetMapDeadGate(lpObj->Map), &gate, &map, &x, &y, &dir, &level);
 	}
 	else if (BC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		result = gGate.GetGate(gMapManager.GetMapDeadGate(lpObj->Map), &gate, &map, &x, &y, &dir, &level);
+	}
+	else if (CC_MAP_RANGE(lpObj->Map) != 0)
 	{
 		result = gGate.GetGate(gMapManager.GetMapDeadGate(lpObj->Map), &gate, &map, &x, &y, &dir, &level);
 	}
@@ -2728,6 +2743,10 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 	{
 		result = gGate.GetGate(22, &gate, &map, &x, &y, &dir, &level);
 	}
+	else if (CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		result = gGate.GetGate(17, &gate, &map, &x, &y, &dir, &level);
+	}
 
 	if (result != 0)
 	{
@@ -2983,6 +3002,13 @@ void CObjectManager::CharacterLifeCheck(LPOBJ lpObj, LPOBJ lpTarget, int damage,
 			{
 				gBloodCastle.MonsterDieProc(lpTarget, &gObj[SummonIndex]);
 			}
+
+#if MU_VERSION >= MU_VERSION_098
+			if (CC_MAP_RANGE(lpTarget->Map) != 0)
+			{
+				gChaosCastle.MonsterDieProc(lpTarget, &gObj[SummonIndex]);
+			}
+#endif
 
 			if (DS_MAP_RANGE(lpTarget->Map) != 0)
 			{

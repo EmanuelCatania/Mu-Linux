@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "EffectManager.h"
+#include "Map.h"
 #include "ReadScript.h"
 #include "ObjectManager.h"
 #include "Util.h"
@@ -836,6 +837,13 @@ void CEffectManager::GCEffectStateSend(LPOBJ lpObj, BYTE state, BYTE effect)
 	if (lpObj->Type == OBJECT_USER)
 	{
 		this->GCEffectInfoSend(lpObj, state, effect);
+	}
+
+	// Chaos Castle: los demás no ven los buffs de un jugador (todos van con la
+	// misma armadura y el efecto delataría la clase).
+	if (lpObj->Type == OBJECT_USER && CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		return;
 	}
 
 	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);

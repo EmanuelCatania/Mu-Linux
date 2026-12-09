@@ -4,6 +4,7 @@
 #include "Attack.h"
 #include "BattleSoccerManager.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "BonusManager.h"
 #include "ChaosBox.h"
 #include "CommandManager.h"
@@ -118,6 +119,10 @@ bool gObjMoveBudgetCharge(LPOBJ lpObj, int cost)
 void gObjEventRunProc()
 {
 	gBloodCastle.MainProc();
+
+#if MU_VERSION >= MU_VERSION_098
+	gChaosCastle.MainProc();
+#endif
 
 	gBonusManager.MainProc();
 
@@ -325,6 +330,7 @@ void gObjCharZeroSet(int aIndex)
 	memset(lpObj->PShopDealerName, 0, sizeof(lpObj->PShopDealerName));
 	memset(lpObj->VpPShopPlayer, 0, sizeof(lpObj->VpPShopPlayer));
 	lpObj->VpPShopPlayerCount = 0;
+	lpObj->ChaosCastleBlowTime = 0;
 #endif
 
 	lpObj->PKTickCount = 0;
@@ -1325,6 +1331,14 @@ bool gObjCheckMapTile(LPOBJ lpObj, int type)
 		return 0;
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// En Chaos Castle los huecos los resuelve el evento (caerse mata).
+	if (CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		return 0;
+	}
+#endif
+
 	for (int x = 0; x < 3; x++)
 	{
 		for (int y = 0; y < 3; y++)
@@ -1888,6 +1902,14 @@ void gObjUserDie(LPOBJ lpObj, LPOBJ lpTarget)
 
 		return;
 	}
+#if MU_VERSION >= MU_VERSION_098
+	else if (CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		gChaosCastle.UserDieProc(lpObj, lpTarget);
+
+		return;
+	}
+#endif
 
 	if (gGuild.GuildWarCheck(lpTarget, lpObj) != false)
 	{
@@ -1911,6 +1933,14 @@ void gObjPlayerKiller(LPOBJ lpObj, LPOBJ lpTarget)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	// En Chaos Castle matar es el evento: no suma PK.
+	if (CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		return;
+	}
+#endif
 
 	if (gMapManager.GetMapNonOutlaw(lpObj->Map) != 0)
 	{

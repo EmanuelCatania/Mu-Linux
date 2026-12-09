@@ -997,6 +997,18 @@ bool CItemManager::CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot
 		{
 			return 0;
 		}
+
+		// Chaos Castle: nada de anillos de transformación adentro.
+		if (CC_MAP_RANGE(lpObj->Map) != 0)
+		{
+			return 0;
+		}
+	}
+
+	// Ni Uniria ni Dinorant (tampoco se puede entrar con ellos).
+	if (CC_MAP_RANGE(lpObj->Map) != 0 && (this->GetBehavior(lpItem->m_Index) == GET_ITEM(13, 2) || this->GetBehavior(lpItem->m_Index) == GET_ITEM(13, 3)))
+	{
+		return 0;
 	}
 
 	return 1;

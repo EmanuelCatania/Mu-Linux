@@ -3,6 +3,7 @@
 #include "Attack.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "ChaosBox.h"
 #include "CommandManager.h"
 #include "DefaultClassInfo.h"
@@ -502,6 +503,35 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_098
+		case 0xAF:
+		{
+			if (lpMsg[0] != 0xC1 || size < 6)
+			{
+				break;
+			}
+
+			switch (lpMsg[3])
+			{
+				case 0x01:
+				{
+					gChaosCastle.CGChaosCastleEnterRecv((PMSG_CHAOS_CASTLE_ENTER_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x02:
+				{
+					gChaosCastle.CGChaosCastlePositionRecv((PMSG_CHAOS_CASTLE_POSITION_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+			}
+
+			break;
+		}
+#endif
 
 		case 0x9D:
 		{
@@ -1232,6 +1262,17 @@ void CGEventRemainTimeRecv(PMSG_EVENT_REMAIN_TIME_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+#if MU_VERSION >= MU_VERSION_098
+	// Chaos Castle contesta con su propio registro (minutos en dos bytes y
+	// cantidad de inscriptos).
+	if (lpMsg->EventType == CC_EVENT_REMAIN_TIME_TYPE)
+	{
+		gChaosCastle.GCChaosCastleRemainTimeSend(aIndex);
+
+		return;
+	}
+#endif
+
 	PMSG_EVENT_REMAIN_TIME_SEND pMsg;
 
 	pMsg.header.set(0x91, sizeof(pMsg));
@@ -1343,6 +1384,29 @@ void CGMoveRecv(PMSG_MOVE_RECV* lpMsg, int aIndex)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	// Chaos Castle: durante el segundo que sigue a un empujón el camino del
+	// cliente sale de la posición vieja.  Se descarta y se le reenvía la nueva.
+	if (CC_MAP_RANGE(lpObj->Map) != 0 && (GetTickCount() - lpObj->ChaosCastleBlowTime) < 1000)
+	{
+		PMSG_POSITION_SEND pMsg;
+
+		pMsg.header.set(PROTOCOL_CODE3, sizeof(pMsg));
+
+		pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+		pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+		pMsg.x = (BYTE)lpObj->X;
+
+		pMsg.y = (BYTE)lpObj->Y;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+#endif
 
 	if (gObjCheckMapTile(lpObj, 1) != 0)
 	{

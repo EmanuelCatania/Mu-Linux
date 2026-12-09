@@ -6,6 +6,7 @@
 #include "EffectManager.h"
 #include "Guild.h"
 #include "Map.h"
+#include "ChaosCastle.h"
 #include "MapManager.h"
 #include "Monster.h"
 #include "ObjectManager.h"
@@ -276,6 +277,13 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 	{
 		if (lpTarget->Type == OBJECT_USER)
 		{
+#if MU_VERSION >= MU_VERSION_098
+			if (CC_MAP_RANGE(lpObj->Map) != 0 && CC_MAP_RANGE(lpTarget->Map) != 0)
+			{
+				damage = (damage * gServerInfo.m_ChaosCastleDamageRate) / 100;
+			}
+#endif
+
 			damage = (damage * gServerInfo.m_GeneralDamageRatePvP) / 100;
 
 			damage = (damage * gServerInfo.m_DamageRatePvP[lpObj->Class]) / 100;
@@ -395,6 +403,11 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 			}
 
 			if (gMapManager.GetMapNonOutlaw(lpObj->Map) != false)
+			{
+				CheckSelfDefense = false;
+			}
+
+			if (CC_MAP_RANGE(lpObj->Map) != 0)
 			{
 				CheckSelfDefense = false;
 			}
@@ -859,6 +872,14 @@ bool CAttack::CheckPlayerTarget(LPOBJ lpObj, LPOBJ lpTarget)
 	{
 		return false;
 	}
+
+#if MU_VERSION >= MU_VERSION_098
+	// Chaos Castle: todos contra todos, sólo mientras el evento corre.
+	if (CC_MAP_RANGE(lpObj->Map) != 0 || CC_MAP_RANGE(lpTarget->Map) != 0)
+	{
+		return (lpObj->Map == lpTarget->Map && gChaosCastle.GetState(GET_CC_LEVEL(lpObj->Map)) == CC_STATE_START);
+	}
+#endif
 
 	if (lpObj->Level <= 5 || lpTarget->Level <= 5)
 	{

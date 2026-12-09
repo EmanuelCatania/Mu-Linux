@@ -41,6 +41,7 @@
 #define ID_RELOAD_RELOADALL             32722
 #define ID_STARTBC                      32723
 #define ID_STARTDS                      32724
+#define ID_STARTCC                      32794
 #define ID_STARTINVASION                32725
 #define ID_STARTBONUS                   32755
 #define ID_STARTGOLDENARCHERBINGO	32785
@@ -60,7 +61,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        106
-#define _APS_NEXT_COMMAND_VALUE         32794
+#define _APS_NEXT_COMMAND_VALUE         32795
 #define _APS_NEXT_CONTROL_VALUE         1010
 #define _APS_NEXT_SYMED_VALUE           110
 #endif

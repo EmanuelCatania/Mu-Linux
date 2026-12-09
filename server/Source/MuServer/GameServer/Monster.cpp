@@ -47,6 +47,12 @@ void gObjMonsterDieGiveItem(LPOBJ lpObj, LPOBJ lpTarget)
 		return;
 	}
 
+	// Chaos Castle: los monstruos no dejan nada (el premio es del ganador).
+	if (CC_MAP_RANGE(lpObj->Map) != 0)
+	{
+		return;
+	}
+
 	if (gItemBagManager.DropItemByMonsterClass(lpObj->Class, lpTarget, lpObj->Map, lpObj->X, lpObj->Y) != 0)
 	{
 		return;

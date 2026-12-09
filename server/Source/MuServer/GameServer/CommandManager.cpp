@@ -21,6 +21,7 @@
 #include "Monster.h"
 #include "InvasionManager.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "DevilSquare.h"
 #include "GoldenArcherBingo.h"
 #include <cerrno>
@@ -537,6 +538,7 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 		case COMMAND_GM_DSSTART:
 		case COMMAND_GM_BINGOSTART:
 		case COMMAND_GM_INVASIONSTART:
+		case COMMAND_GM_CCSTART:
 		{
 			this->CommandGMEventStart(lpObj, argument, CommandData.Index);
 			break;
@@ -2175,6 +2177,9 @@ void CCommandManager::CommandGMEventStart(LPOBJ lpObj, char* arg, int command)
 			case COMMAND_GM_BCSTART: name = "Blood Castle"; started = gBloodCastle.StartBC(); break;
 			case COMMAND_GM_DSSTART: name = "Devil Square"; started = gDevilSquare.StartDS(); break;
 			case COMMAND_GM_BINGOSTART: name = "Bingo"; started = gGoldenArcherBingo.StartGoldenArcherBingo(); break;
+#if MU_VERSION >= MU_VERSION_098
+			case COMMAND_GM_CCSTART: name = "Chaos Castle"; started = gChaosCastle.StartCC(); break;
+#endif
 			default: return;
 		}
 	}
