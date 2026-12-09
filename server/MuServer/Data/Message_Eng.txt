@@ -186,4 +186,18 @@
 111	"You've reached the maximum zen."
 112	"You don't have enough zen."
 113	"'%s' defeated '%s' (%d/%d)"
+
+//----------------------------------------------------------------------------------------------------
+// Chaos Castle (0.98)
+//----------------------------------------------------------------------------------------------------
+114	"Chaos Castle will be closed after %d minute(s)"
+115	"Chaos Castle is closed. Try again next time"
+116	"Chaos Castle %d will start in %d minute(s)"
+117	"Chaos Castle has started!"
+118	"Chaos Castle has finished"
+119	"Not enough warriors to start the Chaos Castle!"
+120	"You're not strong enough to enter Chaos Castle"
+121	"You can not enter with transformation rings or mounted on pets!"
+122	"'%s' won %d zen"
+123	"'%s' won the Chaos Castle"
 end

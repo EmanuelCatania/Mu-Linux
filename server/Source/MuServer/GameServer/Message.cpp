@@ -89,6 +89,17 @@ static const char* BuiltInMessage(int index, int lang)
 
 	static const Entry entries[] = {
 		{ 113, { "'%s' defeated '%s' (%d/%d)", "'%s' derrot\xC3\xB3 a '%s' (%d/%d)", "'%s' derrotou '%s' (%d/%d)" } },
+		// Chaos Castle (0.98)
+		{ 114, { "Chaos Castle will be closed after %d minute(s)", "Chaos Castle cerrar\xC3\xA1 en %d minuto(s)", "Chaos Castle fechar\xC3\xA1 em %d minuto(s)" } },
+		{ 115, { "Chaos Castle is closed. Try again next time", "Chaos Castle cerr\xC3\xB3. Intenta la pr\xC3\xB3xima vez", "Chaos Castle fechou. Tente na pr\xC3\xB3xima vez" } },
+		{ 116, { "Chaos Castle %d will start in %d minute(s)", "Chaos Castle %d comenzar\xC3\xA1 en %d minuto(s)", "Chaos Castle %d come\xC3\xA7" "ar\xC3\xA1 em %d minuto(s)" } },
+		{ 117, { "Chaos Castle has started!", "\xC2\xA1" "Chaos Castle comenz\xC3\xB3!", "Chaos Castle come\xC3\xA7ou!" } },
+		{ 118, { "Chaos Castle has finished", "Chaos Castle finaliz\xC3\xB3", "Chaos Castle conclu\xC3\xAD" "do" } },
+		{ 119, { "Not enough warriors to start the Chaos Castle!", "\xC2\xA1No hay suficientes guerreros para comenzar Chaos Castle!", "N\xC3\xA3o h\xC3\xA1 guerreiros suficientes para come\xC3\xA7" "ar o Chaos Castle!" } },
+		{ 120, { "You're not strong enough to enter Chaos Castle", "No eres lo suficientemente fuerte para ingresar a Chaos Castle", "Voc\xC3\xAA n\xC3\xA3o \xC3\xA9 forte o suficiente para entrar no Chaos Castle" } },
+		{ 121, { "You can not enter with transformation rings or mounted on pets!", "\xC2\xA1No puedes ingresar con anillos de transformaci\xC3\xB3n o montado en una mascota!", "Voc\xC3\xAA n\xC3\xA3o pode entrar com an\xC3\xA9is de transforma\xC3\xA7\xC3\xA3o ou montado em um pet!" } },
+		{ 122, { "'%s' won %d zen", "'%s' gan\xC3\xB3 %d zen", "'%s' ganhou %d zen" } },
+		{ 123, { "'%s' won the Chaos Castle", "'%s' gan\xC3\xB3 el Chaos Castle", "'%s' venceu o Chaos Castle" } },
 	};
 
 	for (const Entry& entry : entries)

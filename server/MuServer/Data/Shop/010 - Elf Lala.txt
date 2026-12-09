@@ -30,4 +30,5 @@
 12 18 0 -1 0 0 0 0 7 4 // Orb of Ice Arrow
 2 7 0 -1 1 1 0 0 6 5 // Elemental Mace
 2 0 0 -1 1 1 0 0 7 5 // Mace
+13 29 0 -1 0 0 0 0 6 8 // Armor of Guardsman (0.98: entrada a Chaos Castle)
 end

@@ -19,4 +19,5 @@
 5 5 0 -1 1 1 4 0 2 6 // Legendary Staff
 6 14 0 -1 1 1 4 0 4 2 // Legendary Shield
 5 7 0 -1 1 1 4 0 2 2 // Chaos Lightning Staff
+13 29 0 -1 0 0 0 0 6 4 // Armor of Guardsman (0.98: entrada a Chaos Castle)
 end

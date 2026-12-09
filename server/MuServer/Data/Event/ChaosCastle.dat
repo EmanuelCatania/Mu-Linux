@@ -1,0 +1,63 @@
+// Chaos Castle (0.98).  Valores de SSeMU 2.1.7.
+//
+// WarningTime = minutos antes del arranque en que se abre la entrada
+// NotifyTime  = minutos de espera adentro antes de empezar
+// EventTime   = duración del evento (minutos)
+// CloseTime   = minutos antes de mandar a todos a Devias cuando termina
+0
+//WarningTime	NotifyTime	EventTime	CloseTime
+5		1		10		4
+end
+
+// DOW: 1=Sunday / 2=Monday / 3=Tuesday / 4=Wednesday / 5=Thursday / 6=Friday / 7=Saturday
+1
+//Year	Month	Day	DoW	Hour	Minute	Second
+*	*	*	*	1	0	0
+*	*	*	*	3	0	0
+*	*	*	*	5	0	0
+*	*	*	*	7	0	0
+*	*	*	*	9	0	0
+*	*	*	*	11	0	0
+*	*	*	*	13	0	0
+*	*	*	*	15	0	0
+*	*	*	*	17	0	0
+*	*	*	*	19	0	0
+*	*	*	*	21	0	0
+*	*	*	*	23	0	0
+end
+
+// Experiencia al terminar: UserKill * ExperienceTable1 + MonsterKill * ExperienceTable2
+// (después se multiplica por AddEventExperienceRate).
+2
+//Level	ExperienceTable1	ExperienceTable2
+0	1000			500
+1	1500			1000
+2	2000			1500
+3	2500			2000
+4	3000			2500
+5	3500			3000
+end
+
+// Nivel del personaje para cada castillo.  El server elige el castillo por el
+// nivel: el que manda el cliente no cuenta.  MG = Magic Gladiator.
+3
+//Level	MinRequiredLevel	MaxRequiredLevel	MinRequiredMGLevel	MaxRequiredMGLevel
+0	15			49			15			29
+1	50			119			30			99
+2	120			179			100			159
+3	180			239			160			219
+4	240			299			220			279
+5	300			99999			280			99999
+end
+
+// Zen que se cobra al entrar.  El pozo que se sortea antes de empezar es
+// usuarios * EnterMoney * ChaosCastleMoneyRate / 100.
+4
+//Level	EnterMoney
+0	25000
+1	80000
+2	150000
+3	250000
+4	400000
+5	650000
+end

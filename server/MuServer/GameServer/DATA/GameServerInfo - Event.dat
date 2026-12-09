@@ -12,6 +12,30 @@ BloodCastleMaxUser=10
 BloodCastleAllowPK=1
 
 ;==================================================
+; Chaos Castle (0.98)
+;==================================================
+; Habilitar el evento (0 = No / 1 = Si).  Horarios y tablas en Data/Event/ChaosCastle.dat
+ChaosCastleEvent=1
+
+; Minimo de jugadores para que arranque (con menos, se cancela)
+ChaosCastleMinUser=1
+
+; Maximo de jugadores por castillo (70 en el original)
+ChaosCastleMaxUser=70
+
+; % de las entradas que se sortea entre los jugadores antes de empezar
+ChaosCastleMoneyRate=80
+
+; % de que al morir un monstruo empuje a los jugadores que estan cerca
+ChaosCastleBlowUserRate=50
+
+; % del dano entre jugadores dentro del castillo
+ChaosCastleDamageRate=50
+
+; Pueden entrar los asesinos (PK)? (0 = No / 1 = Si)
+ChaosCastleAllowPK=0
+
+;==================================================
 ; Bonus Manager Settings
 ;==================================================
 ; Enable Bonus Manager Event (0 = No / 1 = Yes)

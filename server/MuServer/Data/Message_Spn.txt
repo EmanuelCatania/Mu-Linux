@@ -186,5 +186,19 @@
 111	"Has alcanzado el máximo zen."
 112	"No tienes suficiente zen."
 113	"'%s' derrotó a '%s' (%d/%d)"
+
+//----------------------------------------------------------------------------------------------------
+// Chaos Castle (0.98)
+//----------------------------------------------------------------------------------------------------
+114	"Chaos Castle cerrará en %d minuto(s)"
+115	"Chaos Castle cerró. Intenta la próxima vez"
+116	"Chaos Castle %d comenzará en %d minuto(s)"
+117	"¡Chaos Castle comenzó!"
+118	"Chaos Castle finalizó"
+119	"¡No hay suficientes guerreros para comenzar Chaos Castle!"
+120	"No eres lo suficientemente fuerte para ingresar a Chaos Castle"
+121	"¡No puedes ingresar con anillos de transformación o montado en una mascota!"
+122	"'%s' ganó %d zen"
+123	"'%s' ganó el Chaos Castle"
 end
 

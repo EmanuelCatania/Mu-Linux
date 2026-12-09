@@ -37,4 +37,5 @@
 *		*		*		13		//Golden Archer Rena Reward 4
 *		*		*		14		//Golden Archer Bingo
 *		*		135		*		//White Wizard (0.98)
+*		*		*		15		//Chaos Castle (0.98)
 end
