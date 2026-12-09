@@ -71,6 +71,10 @@ bool s_ActionMatch = true;
 // los globals de SetActionObject son de la puerta de Blood Castle.
 int s_ActionTime = -1;
 float s_ActionVelocity = -1.0f;
+// Estado de anillo más alto recibido (8/9/10) que todavía no empezó a caer.
+// Con pocos jugadores el server puede mandar dos anillos casi juntos, y el
+// segundo llega mientras el primero cae: no se descarta, se encola.
+BYTE s_PendingRing = 0;
 // Rayos: un objeto 3 al azar entre los visibles (5.2 MoveChaosCastleObjectSetting).
 int s_ThunderCount = 0;
 int s_VisibleObjects = 0;
@@ -127,6 +131,7 @@ void SetActionObject(int time, int velocity)
 void ResetCastle()
 {
     s_Level = 255;
+    s_PendingRing = 0;
     s_ActionMatch = true;
     ClearActionObject();
     s_ThunderCount = s_VisibleObjects = s_VisibleCounting = 0;
@@ -443,6 +448,30 @@ void ChaosCastle_OnPacketAF(const BYTE* msg, int size)
     CreateOkMessageBox(line);
 }
 
+namespace {
+// El anillo `ring` (0..2) sin piso: los cuatro rectángulos de kLimitArea.
+void MarkRing(int ring)
+{
+    const int* r = kLimitArea[ring];
+    for (int n = 0; n < 4; ++n, r += 4)
+        Terrain_UpdateTileAttributeRect(r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, TW_NOGROUND, 1);
+}
+
+// Arranca el derrumbe del siguiente anillo pendiente si el anterior ya cayó.
+// El aviso (0/3/6) puede no haberse visto: de más de 46 a 40 entre dos ticks.
+void StartPendingRing()
+{
+    int ring = -1;
+    if (s_PendingRing >= 8 && (s_Level == 0 || s_Level == 255)) ring = 0;
+    else if (s_PendingRing >= 9 && (s_Level == 2 || s_Level == 3)) ring = 1;
+    else if (s_PendingRing >= 10 && (s_Level == 5 || s_Level == 6)) ring = 2;
+    if (ring < 0) return;
+    s_Level = (BYTE)(3 * ring + 1);
+    SetActionObject(40, 1);
+    PlayBuffer(SOUND_CHAOS_FALLING_STONE, nullptr, 0);
+}
+}
+
 // 5.2 CNewChaosCastleSystem::SetMatchGameCommand.
 void ChaosCastle_OnMatchState(BYTE state, int remainTime, int maxMonster, int curMonster)
 {
@@ -450,6 +479,7 @@ void ChaosCastle_OnMatchState(BYTE state, int remainTime, int maxMonster, int cu
     case 5:
         s_ActionMatch = true;
         s_Level = 255;
+        s_PendingRing = 0;
         Characters_SetActionAll(PLAYER_RUSH1);
         StopBuffer(SOUND_CHAOS_ENVIR, 1);
         PlayBuffer(SOUND_CHAOSCASTLE, nullptr, 1);
@@ -471,38 +501,13 @@ void ChaosCastle_OnMatchState(BYTE state, int remainTime, int maxMonster, int cu
         }
         break;
     case 8:
-        // El aviso puede no haberse visto (de más de 46 a 40 entre dos ticks).
-        if (s_Level == 0 || s_Level == 255) {
-            s_Level = 1;
-            SetActionObject(40, 1);
-            Terrain_UpdateTileAttributeRect(23, 75, 22, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(43, 77, 2, 32, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(23, 107, 20, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(23, 77, 2, 30, TW_NOGROUND, 1);
-            PlayBuffer(SOUND_CHAOS_FALLING_STONE, nullptr, 0);
-        }
-        break;
     case 9:
-        if (s_Level == 2 || s_Level == 3) {
-            s_Level = 4;
-            SetActionObject(40, 1);
-            Terrain_UpdateTileAttributeRect(25, 77, 18, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(41, 79, 2, 28, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(25, 105, 16, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(25, 79, 2, 26, TW_NOGROUND, 1);
-            PlayBuffer(SOUND_CHAOS_FALLING_STONE, nullptr, 0);
-        }
-        break;
     case 10:
-        if (s_Level == 5 || s_Level == 6) {
-            s_Level = 7;
-            SetActionObject(40, 1);
-            Terrain_UpdateTileAttributeRect(27, 79, 14, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(39, 81, 2, 24, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(27, 103, 12, 2, TW_NOGROUND, 1);
-            Terrain_UpdateTileAttributeRect(27, 81, 2, 22, TW_NOGROUND, 1);
-            PlayBuffer(SOUND_CHAOS_FALLING_STONE, nullptr, 0);
-        }
+        // Los tiles del anillo quedan sin piso ya mismo, como en el server; el
+        // derrumbe de los muros se dibuja cuando termina el anillo anterior.
+        for (int ring = 0; ring <= state - 8; ++ring) MarkRing(ring);
+        if (state > s_PendingRing) s_PendingRing = state;
+        StartPendingRing();
         break;
     }
 }
@@ -625,6 +630,7 @@ void ChaosCastle_MoveObjectsBegin()
     s_VisibleObjects = s_VisibleCounting;
     s_VisibleCounting = 0;
     if (rand() % 10 == 0 && s_VisibleObjects > 0) s_ThunderCount = rand() % s_VisibleObjects;
+    StartPendingRing();
     WarningSmoke();
 }
 
