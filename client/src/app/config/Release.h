@@ -13,7 +13,7 @@
 // de CMake la puede fijar con -DMU_RELEASE=<versión>.
 
 #ifndef MU_RELEASE
-#define MU_RELEASE "0.97.52"
+#define MU_RELEASE "0.97.53"
 #endif
 
 namespace ClientRelease {

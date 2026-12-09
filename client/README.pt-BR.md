@@ -36,6 +36,18 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
 | Navegador | WebGPU | Em beta (`/jugar` do site) |
 
+### Novidades da 0.97.53
+
+- **Sem `item.bmd` nem `skill.bmd`:** os nomes e dados de itens e skills vêm só
+  do catálogo que o server envia.
+- **Cliente web:** a aba em segundo plano não desconecta mais nem acelera o jogo
+  ao voltar.
+- Correções: um fechamento ao carregar skins enquanto chegavam pacotes.
+
+**Compatibilidade: cliente 0.97.53 ↔ [server 0.97.53](../README.pt-BR.md).** O
+protocolo continua na versão 15, mas o cliente precisa de um server 0.97.53
+para os nomes de skills e itens.
+
 ### Novidades da 0.97.52
 
 - **Resoluções do monitor:** o cliente desktop e o launcher só oferecem as que o

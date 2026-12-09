@@ -37,6 +37,18 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.53
+
+- **No more `item.bmd` or `skill.bmd`:** item and skill names and data come only
+  from the catalog the server sends.
+- **Web client:** a background tab no longer disconnects or speeds up the game
+  when you come back.
+- Fixes: a crash when skins loaded while packets were arriving.
+
+**Compatibility: client 0.97.53 ↔ [server 0.97.53](../README.en.md).** The
+protocol stays at version 15, but the client needs a 0.97.53 server for skill
+and item names.
+
 ### What's new in 0.97.52
 
 - **Monitor resolutions:** the desktop client and the launcher only offer the

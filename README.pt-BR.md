@@ -18,6 +18,36 @@ Servidor e cliente do Mu Online 0.97k num único repositório. O servidor (Mu-Li
 
 Cliente e servidor compartilham a numeração e saem juntos em cada Release. Até a 0.97.40 o cliente ficava em [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), onde continuam os Releases anteriores.
 
+## Novidades da 0.97.53
+
+- **Sem `item.bmd` nem `skill.bmd`:** o cliente pega os nomes e dados de itens
+  e skills só do catálogo que o server envia (`Item.txt` e `Skill.txt`). O que
+  se muda no server aparece no cliente sem mexer em arquivos do cliente. Corrige
+  os tooltips vazios de itens adicionados e o dano de skills que não batia com o
+  do server.
+- **Editor web:** os editores de shops e de inventário listam todos os itens do
+  `Item.txt` do server, incluindo os adicionados. Os que não têm imagem aparecem
+  com um "(?)" do tamanho real do item.
+- **Cliente web:** deixar a aba em segundo plano não desconecta mais nem acelera
+  o jogo ao voltar.
+- Correções: um fechamento do cliente ao carregar skins enquanto chegavam
+  pacotes do server.
+
+**Compatibilidade:** o protocolo continua na versão 15, mas **o cliente 0.97.53
+precisa de um server 0.97.53**: os nomes das skills e os nomes longos dos itens
+vanilla agora chegam no catálogo. Um server 0.97.53 aceita clientes 0.97.52.
+
+### Como atualizar a partir da 0.97.52
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.53`, e
+   `docker compose up -d`. Não há dados, tabelas nem arquivos de compose novos.
+   Atualize o server **antes** dos clientes.
+2. **Cliente:** distribua o cliente 0.97.53 pelo launcher ou à mão. Se sobrarem
+   `item.bmd` ou `skill.bmd` em `Content/`, eles não são mais usados.
+
+**Pterodactyl:** selecione `0.97.53` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.52.
+
 ## Novidades da 0.97.52
 
 - **Logs do servidor ao vivo** no painel web (*Editor do servidor > Logs do

@@ -36,6 +36,18 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 | Linux x64 | OpenGL 3.3 y WebGPU (Vulkan) | Completo; es el build publicado |
 | Navegador | WebGPU | En beta (`/jugar` del sitio) |
 
+### Novedades de 0.97.53
+
+- **Sin `item.bmd` ni `skill.bmd`:** los nombres y datos de items y skills salen
+  sólo del catálogo que manda el server.
+- **Cliente web:** la pestaña en segundo plano ya no desconecta ni acelera el
+  juego al volver.
+- Correcciones: un cierre al cargar skins mientras llegaban paquetes.
+
+**Compatibilidad: cliente 0.97.53 ↔ [server 0.97.53](../README.md).** El
+protocolo sigue en la versión 15, pero el cliente necesita un server 0.97.53
+para los nombres de skills e items.
+
 ### Novedades de 0.97.52
 
 - **Resoluciones del monitor:** el cliente de escritorio y el launcher sólo
