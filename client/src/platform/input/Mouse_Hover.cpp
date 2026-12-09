@@ -247,12 +247,21 @@ int __cdecl RenderTerrainTile(int iparam_1, int iparam_2, int param_3, int param
         // DESVIACION 0.98: en Chaos Castle el castillo es de objetos y todo lo
         // de afuera es un piso plano sin atributo (Terrain19.att = 0) que con
         // la cámara del original casi no entra en pantalla.  Con la nuestra se
-        // veía alrededor del castillo: no se dibuja.  El rectángulo es el de los
-        // tiles con atributo (5..69 x 53..130); adentro también hay tiles en 0
-        // cuando el server borra la zona segura al arrancar.
-        if (IsChaosCastleMap(gMapManager.GetCurrentMap()) &&
-            (param_3 < 5 || param_3 > 69 || param_4 < 53 || param_4 > 130))
-            return 0;
+        // veía alrededor del castillo: sólo se dibujan los tiles que al entrar
+        // tenían atributo (la foto se toma antes de que el server borre la zona
+        // segura del centro, que también queda en 0).
+        if (IsChaosCastleMap(gMapManager.GetCurrentMap())) {
+            static unsigned char s_CastleTile[256 * 256];
+            static int s_CastleMap = -1;
+            if (s_CastleMap != gMapManager.GetCurrentMap()) {
+                s_CastleMap = gMapManager.GetCurrentMap();
+                for (int i = 0; i < 256 * 256; ++i) {
+                    const unsigned char wall = (unsigned char)TerrainWall[i];
+                    s_CastleTile[i] = wall != 0 && wall != 4;   // 4 = el borde del mapa
+                }
+            }
+            if (!s_CastleTile[TerrainIndex1 & 0xFFFF]) return 0;
+        }
         if (((unsigned char)TerrainWall[TerrainIndex1] & 8) != 8)
             RenderTerrainFace(param_1, param_2, param_3, param_4, param_5);   // RenderTerrainFace(xf,yf,xi,yi,lodf)
         return 0;

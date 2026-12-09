@@ -144,7 +144,8 @@ void __cdecl SetPlayerStop(CHARACTER* c) {
         // Sin helm/armor o cambiando clase fuera de mapas 11-16 → idle estándar
         if ((v5 == -1 && *(unsigned short *)&AsCharacter(c)->Weapon[1].Type == 0xFFFF)
             || (AsCharacter(c)->SafeZone
-                && (!IsBloodCastleMap(gMapManager.GetCurrentMap())))) {
+                && (!IsBloodCastleMap(gMapManager.GetCurrentMap()))
+                && !IsChaosCastleMap(gMapManager.GetCurrentMap()))) {   // 0.98: arma en mano en CC
             bool isElf = ((AsCharacter(c)->Class & 7) == 2);
             SetAction_local(isElf ? 2 : 1);
             goto LABEL_129;
@@ -319,7 +320,10 @@ void __cdecl SetPlayerWalk(CHARACTER* param_1) {
         }
         // No weapons equipped (or dead in non-event-map world):
         bool noWeapons = ((unsigned short)LH == 0xFFFF) && ((unsigned short)RH == 0xFFFF);
-        bool bSafeZoneNonEvent = bSafeZone && (!IsBloodCastleMap(gMapManager.GetCurrentMap()));
+        // 0.98: en Chaos Castle el arma no va a la espalda (Bind = 0), así que
+        // en la espera se camina armado como en Blood Castle.
+        bool bSafeZoneNonEvent = bSafeZone && !IsBloodCastleMap(gMapManager.GetCurrentMap())
+                                 && !IsChaosCastleMap(gMapManager.GetCurrentMap());
         if (noWeapons || bSafeZoneNonEvent) {
             if (stamina >= 0x28) {
                 // Exhausted: action 22.
