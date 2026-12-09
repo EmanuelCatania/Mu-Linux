@@ -155,7 +155,6 @@
 965 = ["Data/Player/", "Angel", -1]
 
 [textures]
-965 = "Player/"
 912 = "Player/"
 919 = "Player/"
 926 = "Player/"
@@ -295,6 +294,9 @@
 740 = "Player/"
 772 = "Player/"
 391 = "Player/"
+# Angel (Chaos Castle): sus texturas están con las de los NPC (ng01 del
+# Archangel), como en 5.2.  Va al final para no correr los slots del 0.97k.
+965 = "Npc/"
 490 = ["Player/Robe01.jpg", "nearest", "clamp"]
 491 = ["Player/Robe02.jpg", "nearest", "clamp"]
 492 = ["Player/Robe03.tga", "nearest", "clamp"]

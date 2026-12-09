@@ -10,5 +10,6 @@
 void __cdecl Model_AssignItemTexturePrefixes(void)
 {
     SetMaxTextures(500);
-    AssetList_Load("item/models.toml", "textures");
+    // Desde 700 cargan los efectos (SkillModels): lo que no entre va al catálogo.
+    AssetList_Load("item/models.toml", "textures", 700);
 }

@@ -31,5 +31,6 @@ void __cdecl Model_LoadPlayerEquipmentTextures(void)
     // Texturas de los modelos del personaje y de la capa del Magic Gladiator:
     // [textures] de Content/player/models.toml.
     SetMaxTextures(0x136);
-    AssetList_Load("player/models.toml", "textures");
+    // 490..492 son las capas del Magic Gladiator.
+    AssetList_Load("player/models.toml", "textures", 490);
 }

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "assets/data/AssetList.h"
 #include "platform/UserPath.h"
 #include "platform/ContentLayers.h"
 #include "assets/model/ModelTypes.h"
@@ -10,6 +11,7 @@
 #include "platform/Text.h"
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
+#include "assets/data/AssetList.h"
 #include "game/item/Item_ServerValue.h"
 #include "game/item/ItemOptionTable.h"
 #include "ui/MoveList.h"
@@ -1454,6 +1456,29 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
     }
     s_LoadedModels[key] = slot;
     return slot;
+}
+
+void CContentCatalog::OpenClientModelTextures(int slot, const char* folder)
+{
+    if (m_NextTexture == 0) m_NextTexture = BITMAP_CLIENT_FIXED_END;
+    const DWORD savedBegin = TextureBegin;
+    const DWORD savedCurrent = TextureCurrent;
+    TextureBegin = BITMAP_CLIENT_FIXED_END;
+    TextureCurrent = m_NextTexture;
+    OpenTexture(slot, folder, 0x2600, 1);
+    m_NextTexture = (int)TextureCurrent;
+    TextureBegin = savedBegin;
+    TextureCurrent = savedCurrent;
+}
+
+void AssetList_OpenModelTexturesBounded(int slot, const char* folder, int textureEnd)
+{
+    // Las texturas nuevas del modelo, como mucho una por malla.
+    const short meshes = *(const short*)((const char*)(uintptr_t)Models + (std::size_t)slot * BMD_STRIDE + 0x24);
+    if ((int)TextureCurrent + meshes > textureEnd)
+        gContentCatalog.OpenClientModelTextures(slot, folder);
+    else
+        OpenTexture(slot, folder, 0x2600, 1);
 }
 
 // Textura suelta de un efecto, en la región del catálogo.  Una vez por ruta.

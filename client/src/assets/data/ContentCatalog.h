@@ -204,6 +204,9 @@ public:
     int LoadClientModel(const char* folder, const char* name) { return LoadModel(folder, name, -1); }
     // Una textura suelta del cliente (ventanas propias); una vez por ruta.
     int LoadClientTexture(const char* path) { return LoadTexture(path); }
+    // Texturas de un modelo ya cargado, en la región del catálogo: para las
+    // listas de carga que se pasan de su rango (ver AssetList_Load).
+    void OpenClientModelTextures(int slot, const char* folder);
 
 private:
     void Publish();

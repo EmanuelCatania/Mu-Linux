@@ -104,7 +104,7 @@ bool IsTga(const std::string& file)
     return ext == ".tga";
 }
 
-void Apply(const Asset& asset)
+void Apply(const Asset& asset, int textureEnd)
 {
     switch (asset.Kind) {
     case Asset::Kind::Image:
@@ -121,6 +121,11 @@ void Apply(const Asset& asset)
                                 const_cast<char*>(asset.Name.c_str()), asset.Index);
         break;
     case Asset::Kind::ModelTextures:
+        if (textureEnd > 0) {
+            // Lo que no entra antes de textureEnd va a la región del catálogo.
+            AssetList_OpenModelTexturesBounded(asset.Slot, asset.Path.c_str(), textureEnd);
+            break;
+        }
         OpenTexture(asset.Slot, asset.Path.c_str(), 0x2600, '\x01');
         break;
     }
@@ -135,7 +140,7 @@ void AssetList_ClearCache()
     files.clear();
 }
 
-void AssetList_Load(const char* file, const char* section)
+void AssetList_Load(const char* file, const char* section, int textureEnd)
 {
     auto found = files.find(file);
     if (found == files.end()) found = files.emplace(file, Read(file)).first;
@@ -145,5 +150,5 @@ void AssetList_Load(const char* file, const char* section)
         return;
     }
     for (const Asset& asset : entries->second)
-        Apply(asset);
+        Apply(asset, textureEnd);
 }

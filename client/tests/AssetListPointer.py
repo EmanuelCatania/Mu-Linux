@@ -83,6 +83,7 @@ static void OpenTexture(int id, const void* d, int fl, char l)
 { std::printf("%s|T|%d|%s|%d|%d\n", g_group, id, N((const char*)d).c_str(), fl, (int)l); }
 static void OpenModels(int, const char*, int) { std::printf("%s|SMD\n", g_group); }
 static void SetMaxTextures(int) {}
+void AssetList_OpenModelTexturesBounded(int id, const char* d, int);
 static char DAT_0055a7c4 = 1;
 static void DbgLogPublic(const char* m) { std::printf("WARN|%s\n", m); }
 '''
@@ -117,7 +118,8 @@ def current_harness():
     table = table.replace('#include "assets/data/AssetList.h"', header("assets/data/AssetList.h"))
     table = table.replace('#include "assets/data/TomlLines.h"', header("assets/data/TomlLines.h"))
     table = table.replace('extern "C" void DbgLogPublic(const char* msg);', "")
-    return STUBS + table + main_for([(tag(t, s), f'AssetList_Load("{t}", "{s}");') for _, _, t, s, _ in GROUPS])
+    stub = "void AssetList_OpenModelTexturesBounded(int id, const char* d, int) { OpenTexture(id, d, 0x2600, 1); }\n"
+    return STUBS + table + stub + main_for([(tag(t, s), f'AssetList_Load("{t}", "{s}");') for _, _, t, s, _ in GROUPS])
 
 
 def reference_harness(revision):
@@ -179,7 +181,8 @@ def main():
         if sections != used:
             raise RuntimeError(f"{toml}: secciones sin usar o faltantes: {sorted(sections ^ used)}")
     for path, name, toml, section, _ in GROUPS:
-        if f'AssetList_Load("{toml}", "{section}")' not in body((ROOT / path).read_text(encoding="utf-8"), name) \
+        # El tercer argumento (fin del rango de texturas) es opcional.
+        if f'AssetList_Load("{toml}", "{section}"' not in body((ROOT / path).read_text(encoding="utf-8"), name) \
                 and not (toml == "interface/textures.toml"
                          and f'TextureList_Load("{section}")' in body((ROOT / path).read_text(encoding="utf-8"),
                                                                        name)):
