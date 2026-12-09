@@ -22,6 +22,12 @@
 
 #define DS_MAP_RANGE(x) (((x) == MAP_DEVIL_SQUARE1) ? 1 : 0)
 #define BC_MAP_RANGE(x) (((x) < MAP_BLOOD_CASTLE1) ? 0 : ((x) > MAP_BLOOD_CASTLE6) ? 0 : 1)
+// Chaos Castle (0.98): en la 0.97 los mapas 18..23 no existen y la macro da 0.
+#if MU_VERSION >= MU_VERSION_098
+#define CC_MAP_RANGE(x) (((x) < MAP_CHAOS_CASTLE1) ? 0 : ((x) > MAP_CHAOS_CASTLE6) ? 0 : 1)
+#else
+#define CC_MAP_RANGE(x) 0
+#endif
 
 enum eMapNumber
 {
@@ -42,6 +48,13 @@ enum eMapNumber
 	MAP_BLOOD_CASTLE4 = 14,
 	MAP_BLOOD_CASTLE5 = 15,
 	MAP_BLOOD_CASTLE6 = 16,
+	MAP_RESERVED2 = 17,
+	MAP_CHAOS_CASTLE1 = 18,
+	MAP_CHAOS_CASTLE2 = 19,
+	MAP_CHAOS_CASTLE3 = 20,
+	MAP_CHAOS_CASTLE4 = 21,
+	MAP_CHAOS_CASTLE5 = 22,
+	MAP_CHAOS_CASTLE6 = 23,
 };
 
 class CMap

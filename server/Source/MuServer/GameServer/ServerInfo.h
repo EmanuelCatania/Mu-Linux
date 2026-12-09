@@ -207,6 +207,15 @@ public:
 	int m_BloodCastleEvent;
 	int m_BloodCastleMaxUser;
 	int m_BloodCastleAllowPK;
+#if MU_VERSION >= MU_VERSION_098
+	int m_ChaosCastleEvent;
+	int m_ChaosCastleMinUser;
+	int m_ChaosCastleMaxUser;
+	int m_ChaosCastleMoneyRate;
+	int m_ChaosCastleBlowUserRate;
+	int m_ChaosCastleDamageRate;
+	int m_ChaosCastleAllowPK;
+#endif
 	int m_BonusManagerSwitch;
 	int m_DevilSquareEvent;
 	int m_DevilSquareMaxUser;

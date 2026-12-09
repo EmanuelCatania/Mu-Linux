@@ -24,6 +24,8 @@ enum eItemBagSpecialValue
 	ITEM_BAG_GOLDEN_ARCHER4 = 13,
 
 	ITEM_BAG_GOLDEN_ARCHER_BINGO = 14,
+
+	ITEM_BAG_CHAOS_CASTLE = 15, // 0.98: premio del ganador
 };
 
 struct ITEM_BAG_MANAGER_INFO

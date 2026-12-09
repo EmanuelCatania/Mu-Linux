@@ -147,6 +147,7 @@ enum eExperienceType
 	EXPERIENCE_QUEST = 2,
 	EXPERIENCE_DEVIL_SQUARE = 3,
 	EXPERIENCE_BLOOD_CASTLE = 4,
+	EXPERIENCE_CHAOS_CASTLE = 5,
 };
 
 enum eLanguages
@@ -546,6 +547,9 @@ struct OBJECTSTRUCT
 	char PShopDealerName[CHARACTER_NAME_BUFFER];
 	int VpPShopPlayer[MAX_VIEWPORT];
 	int VpPShopPlayerCount;
+	// Chaos Castle: momento del último empujón (al morir un monstruo o al
+	// reubicarse).  Durante 1 s el server ignora el movimiento del cliente.
+	DWORD ChaosCastleBlowTime;
 #endif
 	CItem* Warehouse;
 	BYTE* WarehouseMap;

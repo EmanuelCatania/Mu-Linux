@@ -5,6 +5,7 @@
 #include "SkinSystem.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
+#include "ChaosCastle.h"
 #include "BonusManager.h"
 #include "CommandManager.h"
 #include "CustomNpcMove.h"
@@ -259,6 +260,10 @@ void CServerInfo::ReadEventInfo()
 	gEventSpawnMonster.Load(gPath.GetFullPath("Event\\EventSpawnMonster.dat"));
 
 	gBloodCastle.Load(gPath.GetFullPath("Event\\BloodCastle.dat"));
+
+#if MU_VERSION >= MU_VERSION_098
+	gChaosCastle.Load(gPath.GetFullPath("Event\\ChaosCastle.dat"));
+#endif
 
 	gBonusManager.Load(gPath.GetFullPath("Event\\BonusManager.dat"));
 
@@ -1902,6 +1907,24 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 	this->m_BloodCastleMaxUser = GetPrivateProfileInt(section, "BloodCastleMaxUser", 0, path);
 
 	this->m_BloodCastleAllowPK = GetPrivateProfileInt(section, "BloodCastleAllowPK", 1, path);
+
+#if MU_VERSION >= MU_VERSION_098
+	// Chaos Castle (0.98).  Los valores por defecto son los de SSeMU: un
+	// GameServerInfo - Event.dat viejo (sin estas claves) deja el evento andando.
+	this->m_ChaosCastleEvent = GetPrivateProfileInt(section, "ChaosCastleEvent", 1, path);
+
+	this->m_ChaosCastleMinUser = GetPrivateProfileInt(section, "ChaosCastleMinUser", 1, path);
+
+	this->m_ChaosCastleMaxUser = GetPrivateProfileInt(section, "ChaosCastleMaxUser", 70, path);
+
+	this->m_ChaosCastleMoneyRate = GetPrivateProfileInt(section, "ChaosCastleMoneyRate", 80, path);
+
+	this->m_ChaosCastleBlowUserRate = GetPrivateProfileInt(section, "ChaosCastleBlowUserRate", 50, path);
+
+	this->m_ChaosCastleDamageRate = GetPrivateProfileInt(section, "ChaosCastleDamageRate", 50, path);
+
+	this->m_ChaosCastleAllowPK = GetPrivateProfileInt(section, "ChaosCastleAllowPK", 0, path);
+#endif
 
 	this->m_BonusManagerSwitch = GetPrivateProfileInt(section, "BonusManagerSwitch", 0, path);
 
