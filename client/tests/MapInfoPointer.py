@@ -10,6 +10,7 @@ y la compara con la expresión que el código tenía antes de pasar a datos:
     weather         World en 0, 2, 3, 7, 9, 10          (Game_CharSelectTick)
     indoor_tiles    Lorencia: HeroTile == 4; Devias: HeroTile == 3 || >= 10
     ambient         el loop de Game_MainLoop que corta 0,1,2,3,5,6,7,20
+                    (0.98: más el 24 de Chaos Castle, que sólo suena en 18..23)
     swimmable, music, music_safe_zone_only, mini_map    (constructor de CMapManager)
 
 Un cambio deliberado en maps.toml tiene que venir con su cambio acá.
@@ -27,6 +28,9 @@ MAPS = range(-1, 41)
 
 # Qué mapa deja sonar cada sonido ambiental (el resto lo corta).
 AMBIENT_KEEP = {0: {0, 2, 3}, 1: {0, 9}, 3: {1}, 2: {3}, 5: {4}, 6: {7}, 7: {8}, 20: {10}}
+# 0.98: Chaos Castle (mapas 18..23) no tiene ataque automático y lleva nombre propio.
+CHAOS_CASTLE = range(18, 24)
+AMBIENT_KEEP[24] = set(CHAOS_CASTLE)
 MUSIC = {0: "Lorencia.mp3", 1: "Dungeon.mp3", 2: "Devias.mp3", 3: "Noria.mp3", 5: "Dungeon.mp3"}
 
 
@@ -34,9 +38,9 @@ def expected(m):
     stopped = sorted(s for s, keep in AMBIENT_KEEP.items() if m not in keep)
     indoor = "".join("1" if (m == 0 and t == 4) or (m == 2 and (t == 3 or t >= 10)) else "0" for t in range(256))
     return "|".join(str(v) for v in (
-        m, int(m == 7), int(m in (8, 10)), int(m != 6), int(m in (0, 2, 3, 7, 9, 10)),
+        m, int(m == 7), int(m in (8, 10)), int(m != 6 and m not in CHAOS_CASTLE), int(m in (0, 2, 3, 7, 9, 10)),
         ",".join(map(str, stopped)), indoor, MUSIC.get(m, ""), int(m in (0, 2, 3)),
-        2 if 0 <= m <= 16 else 0, ""))
+        2 if 0 <= m <= 16 else 0, f"Chaos Castle {m - 17}" if m in CHAOS_CASTLE else ""))
 
 
 HARNESS = r'''

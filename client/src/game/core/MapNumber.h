@@ -1,7 +1,5 @@
 #pragma once
 
-#include "app/config/MuVersion.h"
-
 // Números de mapa del 0.97k (el `World` del binario, hoy
 // gMapManager.GetCurrentMap()). Coinciden con los del server.
 enum eMapNumber
