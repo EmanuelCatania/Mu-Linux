@@ -85,4 +85,5 @@ enum DialogMessage : unsigned int
     MESSAGE_LOCK_STORAGE                = 152,   // (443/444) candado del baúl
     MESSAGE_USE_STATE                   = 153,   // Sí/No para usar la fruta o la mascota
     MESSAGE_BLOOD_CASTLE_RESULT         = 154,   // resultado de Blood Castle (0x93, flag 0xFF)
+    MESSAGE_CHAOS_CASTLE_ENTER          = 155,   // 0.98: horario y entrada a Chaos Castle (0x91 tipo 4)
 };

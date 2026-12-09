@@ -6,6 +6,7 @@
 #include <vector>
 #include "ui/EventTimer.h"
 #include "net/Recv/NetRecv.h"
+#include "game/core/ChaosCastle.h"
 
 // ── 0x8E-0x99 — EVENTOS, no guild ─────────────────────────────
 // IDA y MuEmu coinciden en que son eventos: ver la tabla
@@ -227,11 +228,27 @@ void NetRecv_9B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // (la consume MoveObject_Special / sub_4FA5F0).
             SetActionObject((int)gMapManager.GetCurrentMap(), 36, 20, 1);
             break;
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: Chaos Castle (5 arranca, 6 tick, 7 fin, 8..10 caen los anillos).
+        case 5: case 6: case 7: case 8: case 9: case 10:
+            ChaosCastle_OnMatchState(state, tRemain, maxMon, curMon);
+            break;
+#endif
         default:
             break;
         }
     }
 }
+
+#if MU_VERSION >= MU_VERSION_098
+// 0xAF -- Chaos Castle (0.98): resultado del pedido de entrada (subcódigo 0x01).
+void NetRecv_AF(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    if (Size < 5) return;
+    NetLog("NET:  -> 0xAF ChaosCastle sub=%u result=%u", Msg[3], Msg[4]);
+    ChaosCastle_OnPacketAF(Msg, Size);
+}
+#endif
 
 // 0x0B
 void NetRecv_0B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)

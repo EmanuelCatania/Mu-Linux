@@ -20,6 +20,7 @@
 #include "net/MuEmu.h"
 #include "net/Net.h"  // gNetwork.Send (proper C3 wrap with serial)
 #include "ui/ChaosStation.h"
+#include "game/core/ChaosCastle.h"
 
 // byte_7EA5249: slot de inventario del item que abrio ShowCheckBox.  Vive
 // dentro del buffer DAT_07ea5240 (0x44 bytes) que copia el click derecho.
@@ -841,6 +842,27 @@ void __cdecl UI_InGameMenu(void)
         PlayBuffer(0x19, 0, 0);
         return;
     }
+
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: cartel de Chaos Castle (0x91 tipo 4).  5.2
+    // CChaosCastleTimeCheckMsgBoxLayout: OK manda C1:AF:01 con el item que se
+    // usó para consultar; Cancelar y Escape sólo cierran.
+    case MESSAGE_CHAOS_CASTLE_ENTER:
+    {
+        const bool accept = mouseX >= 234 && mouseX < 304 &&
+                            mouseY >= 98  && mouseY < 119 && IsClickPushed();
+        const bool reject = escHit ||
+                            (mouseX >= 334 && mouseX < 404 &&
+                             mouseY >= 98  && mouseY < 119 && IsClickPushed());
+        if (!accept && !reject) return;
+        if (accept) ChaosCastle_ConfirmEnter();
+        MouseLButtonPush = 0;
+        ErrorMessage = NextErrorMessage;
+        NextErrorMessage = MESSAGE_NONE;
+        PlayBuffer(0x19, 0, 0);
+        return;
+    }
+#endif
 
     // Guild War declaration (ErrorMessage 128).  IDA sends exactly
     // C1:04:61:01 or C1:04:61:00 and then clears the local pending-war state.

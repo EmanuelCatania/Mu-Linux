@@ -700,6 +700,7 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0x9C, NetRecv_9C}, {0x9D, NetRecv_9D}, {0xA0, NetRecv_A0}, {0xA1, NetRecv_A1},
     {0xA2, NetRecv_A2}, {0xA3, NetRecv_A3},
 #if MU_VERSION >= MU_VERSION_098
+    {0xAF, NetRecv_AF},
     {0xBA, NetRecv_BA},
     {0xC0, NetRecv_C0}, {0xC1, NetRecv_C1}, {0xC2, NetRecv_C2}, {0xC3, NetRecv_C3},
     {0xC4, NetRecv_C4}, {0xC5, NetRecv_C5}, {0xC6, NetRecv_C6}, {0xC7, NetRecv_C7},

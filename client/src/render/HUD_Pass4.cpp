@@ -35,6 +35,7 @@
 #include "structs.h"
 #include "functions.h"
 #include "ui/EventTimer.h"
+#include "game/core/ChaosCastle.h"
 
 extern "C" {
     void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY);
@@ -206,6 +207,11 @@ int Render_MacroTimer_(void)
             // Castle (en %d segundos)".
             int idx = (v1 < 4 || v1 > 7) ? (639 + v1) : (820 + v1);
             const char* fmt = (idx >= 0 && idx < 1000) ? GlobalText[idx] : "%d";
+#if MU_VERSION >= MU_VERSION_098
+            // 0.98: las cuentas de Chaos Castle (0x92 tipos 10..13) no están en
+            // el Text.bmd: salen de ClientText.
+            if (const char* chaos = ChaosCastle_CountDownText(v1)) fmt = chaos;
+#endif
             CHAR String[256];
             Platform::TextFormat(String, fmt, 30 - (int)secs);
             UI_DrawText(gWindow.PanelOrigin(Ui::WindowLeft) + 10, 372, String, 0, 1, 0, sizeof(String));
@@ -231,6 +237,12 @@ extern "C" void __cdecl Render_MapLoadText_(void);
 void Render_MapLoadText_(void)
 {
     if (!m_byMatchType) return;
+#if MU_VERSION >= MU_VERSION_098
+    if (IsChaosCastleMap(gMapManager.GetCurrentMap())) {
+        ChaosCastle_RenderSidePanel();
+        return;
+    }
+#endif
     if (!IsBloodCastleMap(gMapManager.GetCurrentMap())) return;
 
     GL_ResetState();

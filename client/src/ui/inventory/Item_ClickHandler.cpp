@@ -60,6 +60,7 @@
 #include "functions.h"
 #include "structs.h"
 #include "net/Net.h"
+#include "game/core/ChaosCastle.h"
 #include "platform/PlatformHeaders.h"
 
 
@@ -894,6 +895,15 @@ void __cdecl InventoryGrid_Tick(char* origin_x, int origin_y, short* inv_base,
                 // En el decompile de `sub_4D23B0` (raw L1032-1053) `v275 = 73` (0x49) es el
                 // byte 12 de la CLAVE XOR, no un opcode; el opcode real es `v301[4] = -111` =
                 // 0x91, y el EventType es `v302` (1 para el 467, 2 para el 434).
+#if MU_VERSION >= MU_VERSION_098
+                // 0.98: Armor of Guardsman (13,29) -- horario de Chaos Castle
+                // (C1:91 tipo 4).  Se guarda el slot (12 + celda) para el
+                // C1:AF:01 del botón OK del cartel (5.2 GetStandbyItem).
+                if (useType == CHAOS_CASTLE_ENTRY_ITEM) {
+                    ChaosCastle_RequestOpenTime((((int*)rowSlot)[1] >> 3) & 0xF, slotIdx + 12);
+                    continue;
+                }
+#endif
                 if (useType == 467 || useType == 434) {
                     int level = (((int*)rowSlot)[1] >> 3) & 0xF;
                     BYTE pkt[3];

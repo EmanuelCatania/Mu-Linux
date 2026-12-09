@@ -258,6 +258,27 @@ enum class ClientTextId {
     CmdNoTradeShop,
     CmdDuelUnavailable,
     CmdFollowing,
+    // 0.98: Chaos Castle (game/core/ChaosCastle.cpp).
+    CcCountClose,
+    CcCountStart,
+    CcCountEnd,
+    CcCountShut,
+    CcOpenNow,
+    CcEntered,
+    CcOpensIn,
+    CcEnterAnyway,
+    CcErrRequirements,
+    CcErrClosed,
+    CcErrFull,
+    CcErrZen,
+    CcErrPk,
+    CcErrOther,
+    CcRemaining,
+    CcResultWin,
+    CcResultLose,
+    CcResultExp,
+    CcResultMonsters,
+    CcResultPlayers,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

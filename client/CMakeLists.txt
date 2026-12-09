@@ -321,6 +321,7 @@ set(MU_SOURCES
     src/game/core/Game_SceneUpdate.cpp
     src/game/core/Movement.cpp
     src/game/core/CheckGate.cpp
+    src/game/core/ChaosCastle.cpp
     src/platform/input/Input.cpp
     src/platform/input/Mouse_Hover.cpp
     src/game/item/Item_Equip.cpp

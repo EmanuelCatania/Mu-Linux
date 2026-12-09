@@ -28,6 +28,7 @@
 #include "stdafx.h"
 #include "platform/Text.h"
 #include "platform/ITimer.h"
+#include "game/core/ChaosCastle.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -130,6 +131,11 @@ void Recv_EventZoneOpenTime(BYTE* Msg, int Size)
         if (remain) { Platform::TextFormat(strMsg, GlobalText[851], remain); CreateOkMessageBox(strMsg); }
         else        { CreateOkMessageBox(GlobalText[850]); }
     }
+#if MU_VERSION >= MU_VERSION_098
+    else if (eventType == 4) {      // Chaos Castle (0.98)
+        ChaosCastle_OnOpenTime(Msg, Size);
+    }
+#endif
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -165,8 +171,19 @@ void Recv_DevilSquareRank(BYTE* Msg, int Size)
         GuildMemberList_Update((int)Msg[5], (int)Msg[4], Msg + 6);
         return;
     }
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: resultado de Chaos Castle, con el registro de Blood Castle
+    // (name[40], MonsterKill, RewardExp, UserKill) y flag 0xFE.
+    if (Msg[4] == 0xFE) {
+        ChaosCastle_OnResult(Msg[3], Msg + 5, Size - 5);
+        return;
+    }
+#endif
     if (Msg[4] == 0xFF) {
         if (Size < 5 + GUILD_MEMBER_STRIDE) return;
+#if MU_VERSION >= MU_VERSION_098
+        ChaosCastle_ClearResult();
+#endif
         GuildMemberList_Add((int)Msg[3], Msg + 5);
     } else {
         if (Size < 5 + (int)Msg[4] * GUILD_MEMBER_STRIDE) return;

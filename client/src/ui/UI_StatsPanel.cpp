@@ -8,6 +8,7 @@
 #include "platform/Text.h"
 #include "ui/OptionsMenu.h"
 #include "ui/ChaosStation.h"
+#include "game/core/ChaosCastle.h"
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
@@ -378,7 +379,12 @@ LAB_0051c13d:
         }
       }
       else if ((((ErrorMessage == MESSAGE_GUILD_WAR) || (ErrorMessage == MESSAGE_GUILD)) || (ErrorMessage == MESSAGE_PARTY)) ||
-              (ErrorMessage == MESSAGE_TRADE)) {
+              (ErrorMessage == MESSAGE_TRADE)
+#if MU_VERSION >= MU_VERSION_098
+              // 0.98: el cartel de Chaos Castle usa los mismos OK y Cancelar.
+              || (ErrorMessage == MESSAGE_CHAOS_CASTLE_ENTER)
+#endif
+              ) {
         if (((MouseX < 0xea) || (0x12f < MouseX)) ||
            ((MouseY < 0x62 || (0x76 < MouseY)))) {
           iVar3 = 0xf1;
@@ -974,8 +980,27 @@ LAB_0051ca70:
                          (LPCSTR)ppCVar11,(LPSIZE)0x0,'\0',0);
     return (int)uVar9;
   case MESSAGE_BLOOD_CASTLE_RESULT:
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: el mismo cartel lleva el resultado de Chaos Castle (0x93, flag 0xFE).
+    if (ChaosCastle_ResultPending()) return ChaosCastle_RenderResult();
+#endif
     uVar9 = GuildOverview_Render();
     return (int)uVar9;
+#if MU_VERSION >= MU_VERSION_098
+  case MESSAGE_CHAOS_CASTLE_ENTER:
+  {
+    // 5.2 CChaosCastleTimeCheckMsgBoxLayout: dos líneas, OK y Cancelar.
+    const char* first = ChaosCastle_DialogLine(0);
+    ptVar17 = &local_e4;
+    gFont.MeasureText(gFont.GetTextDC(), first, Platform::TextLength(first), ptVar17);
+    UI_RenderText(0x140 - ((uint)(local_e4.cx * 0x280) / gWindow.GetWidth() >> 1),(unsigned int)(uintptr_t)(pCVar2 + 9),
+                 first,(LPSIZE)0x0,0,0);
+    ppCVar11 = const_cast<char*>(ChaosCastle_DialogLine(1));
+    gFont.MeasureText(gFont.GetTextDC(), ppCVar11, Platform::TextLength(ppCVar11), ptVar17);
+    pCVar6 = pCVar2 + 0x15;
+    goto LAB_0051ca70;
+  }
+#endif
   }
   uVar9 = UI_RenderText(0x140 - ((uint)(local_e4.cx * 0x280) / gWindow.GetWidth() >> 1),(unsigned int)(uintptr_t)pCVar6,
                        (LPCSTR)ppCVar11,(LPSIZE)0x0,'\0',0);

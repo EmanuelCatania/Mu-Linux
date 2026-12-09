@@ -278,7 +278,27 @@ const char* const English[] = {
     "The player is too far away.",
     "You can't trade with a player who has a shop open.",
     "Duels are not available yet.",
-    "Following %s. Click to stop."
+    "Following %s. Click to stop.",
+    "Closing Chaos Castle gate (in %d seconds)",
+    "Chaos Castle begins (in %d seconds)",
+    "Chaos Castle ends in %d seconds",
+    "Chaos Castle shuts down in %d seconds",
+    "Chaos Castle is open.",
+    "Inside: %d / %d. Do you want to enter?",
+    "Chaos Castle opens in %d h %d min.",
+    "Do you want to try to enter?",
+    "Leave your party, guild war, duel or shop to enter.",
+    "Chaos Castle is closed.",
+    "Chaos Castle is full.",
+    "You don't have enough zen to enter.",
+    "Killers can't enter Chaos Castle.",
+    "You can't enter Chaos Castle (%d).",
+    "Remaining: %d",
+    "You won Chaos Castle!",
+    "Chaos Castle is over.",
+    "Experience: %u",
+    "Monsters killed: %u",
+    "Players killed: %u"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

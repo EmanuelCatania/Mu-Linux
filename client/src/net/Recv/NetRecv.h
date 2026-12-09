@@ -291,6 +291,9 @@ void NetRecv_99(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_9A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_9B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_0B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+#if MU_VERSION >= MU_VERSION_098
+void NetRecv_AF(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+#endif
 // Recv_Quest.cpp
 void NetRecv_A0(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_A1(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
