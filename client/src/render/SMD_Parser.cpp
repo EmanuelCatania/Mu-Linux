@@ -6,6 +6,8 @@
 // MoveHumming, BMD__RenderBody, CheckAttack, Net_Connect, ...).
 
 #include "stdafx.h"
+#include "game/core/MapManager.h"
+#include "game/core/ChaosCastle.h"
 #include "assets/model/SmdImport.h"
 #include "render/JointTypes.h"
 #include "game/entity/EntityName.h"
@@ -837,6 +839,11 @@ unsigned int __cdecl CheckAttack(void) {
     }
 
     BYTE* target = (BYTE*)(uintptr_t)CharactersClient + CHARACTER_STRIDE * SelectedCharacter;
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: en Chaos Castle se ataca a todos (5.2 CheckAttack).
+    if (IsChaosCastleMap(gMapManager.GetCurrentMap()) && target != (BYTE*)(uintptr_t)Hero)
+        return 1;
+#endif
     const BYTE kind = AsCharacter(target)->Object.Kind;
     if (kind == 2) {
         return 1;

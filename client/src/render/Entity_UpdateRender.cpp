@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
 #include "render/Gfx.h"
 #include "platform/ITimer.h"
@@ -505,6 +506,17 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
         }
     }
 
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: en Chaos Castle los jugadores son Angel.bmd sobre el esqueleto del
+    // jugador, sin piezas ni marca de guild (5.2 RenderCharacter).
+    if (!bSubTypeNpcRendered && ChaosCastle_DrawsAsAngel(AsCharacter(param_1))) {
+        RenderPartObject((intptr_t)param_1, MODEL_CHAOS_CASTLE_ANGEL, AsCharacter(param_1)->BodyPart,
+                         (float *)((int*)&AsCharacter((char *)param_1)->Light[0]),
+                         *(float *)((int*)&AsObject((char *)puVar13)->Alpha),
+                         0, 0, '\0', 0, '\x01', (int)(size_t)param_3, 2);
+        bSubTypeNpcRendered = true;
+    }
+#endif
     if (!bSubTypeNpcRendered && *(char *)&((CHARACTER*)(uintptr_t)(param_1))->Change == '\0') {
         PART_t *piVar16 = AsCharacter(param_1)->BodyPart;   // int*-index: byte offset +0x1f4
         for (int nSlot = 6; nSlot > 0; nSlot--) {
@@ -614,6 +626,9 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
                 }
             }
 
+#if MU_VERSION >= MU_VERSION_098
+            if (IsChaosCastleMap(gMapManager.GetCurrentMap())) bCape = false;   // 5.2: sin capa
+#endif
             if (bCape && AsObject(param_1)->Cloth)
                 ClothWidget_Render((void *)AsObject(param_1)->Cloth);
         }

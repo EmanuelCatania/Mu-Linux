@@ -22,6 +22,7 @@
 //   DAT_007eaa118..11c — anti-tamper bytes
 
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
 #include "render/Gfx.h"
 #include "ui/EmoteMenu.h"
@@ -221,6 +222,10 @@ void Game_CharSelectTick(void)
         intptr_t heroEnt = (intptr_t)Hero;
         intptr_t base = (intptr_t)CharactersClient;
         MoveCharactersClient();
+#if MU_VERSION >= MU_VERSION_098
+        // 0.98: Chaos Castle (unidad fija, velocidad, caída y explosiones al morir).
+        ChaosCastle_TickCharacters();
+#endif
         for (int s = 0; false && s < 400; ++s) {
             intptr_t e = base + s * CHARACTER_STRIDE;
             if (*(char*)e == '\0') continue;   // inactive

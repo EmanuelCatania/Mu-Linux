@@ -9,6 +9,7 @@
 // infer behaviour.
 
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "render/Entity_RenderAll_3D.h"
 #include "render/EffectIds.h"
 #include "render/ResourceTables.h"
@@ -694,6 +695,10 @@ void __cdecl RenderMonsterName(int /*unused*/, int /*unused*/, int /*unused*/, i
     char* base = (char*)(uintptr_t)CharactersClient;
     const int npc = (int)SelectedNpc;
     const int chr = (int)SelectedCharacter;
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: en Chaos Castle no se ven nombres (5.2 RenderMonsterName).
+    if (IsChaosCastleMap(gMapManager.GetCurrentMap()) && (npc != -1 || chr != -1)) return;
+#endif
 
     if (npc != -1) {
         // IDA LABEL_6: charla del NPC (gana aunque haya un item debajo).

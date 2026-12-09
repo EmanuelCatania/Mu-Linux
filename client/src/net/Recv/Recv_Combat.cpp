@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include "ui/BuffBar.h"
@@ -833,6 +834,11 @@ void NetRecv_17(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             clearMatchInfo();   // clearMatchInfo
         }
     }
+
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: Chaos Castle (5.2 FallingStartCharacter): cae si muere sin piso.
+    ChaosCastle_OnDie(AsCharacter(entity));
+#endif
 
     const int entitySlot = basePtr ? (int)((entity - basePtr) / CHARACTER_STRIDE) : -1;
     NetLog("NET:  → 0x17 Die id=%d slot=%d fall=%d",

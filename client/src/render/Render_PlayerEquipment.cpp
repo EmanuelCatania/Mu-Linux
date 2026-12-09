@@ -40,6 +40,7 @@
 // obfuscation, no afectan render.
 
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "assets/model/Model_CustomAnim.h"
 #include "render/EquipmentVisuals.h"
 #include "platform/Text.h"
@@ -604,6 +605,10 @@ extern "C" int RenderCharacterBackItem(intptr_t c, intptr_t o)
 
     if (iWorld >= 11 && iWorld <= 16)               // InBloodCastle()
         Bind = 0;
+#if MU_VERSION >= MU_VERSION_098
+    if (IsChaosCastleMap(iWorld))                    // 5.2: tampoco en Chaos Castle
+        Bind = 0;
+#endif
 
     // IDA LABEL_275: los no-jugadores saltan a LABEL_330 (loop de manos), que
     // el caller resuelve con el valor de retorno.

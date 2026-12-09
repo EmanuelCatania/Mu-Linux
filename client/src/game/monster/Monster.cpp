@@ -481,6 +481,7 @@
 //   Particle_StopLoop       @ 0x00460d20
 
 #include "stdafx.h"
+#include "game/core/ChaosCastle.h"
 #include "game/entity/EntityName.h"
 #include "platform/Text.h"
 #include <array>
@@ -843,8 +844,16 @@ char* __cdecl CreateMonster(unsigned int Type_, int PositionX, int PositionY,
         return reinterpret_cast<char*>(c);
     }
 
-    const MonsterSpawn& definition = MonsterSpawn_Get(Type);
-    c = reinterpret_cast<BYTE*>(CreateMonsterFromDefinition(definition, Key, PositionX, PositionY));
+#if MU_VERSION >= MU_VERSION_098
+    // 0.98: soldados de Chaos Castle (5.2 CreateMonster 162..173).
+    if (ChaosCastle_IsMonster(Type)) {
+        c = reinterpret_cast<BYTE*>(ChaosCastle_CreateMonster(Type, Key, PositionX, PositionY));
+    } else
+#endif
+    {
+        const MonsterSpawn& definition = MonsterSpawn_Get(Type);
+        c = reinterpret_cast<BYTE*>(CreateMonsterFromDefinition(definition, Key, PositionX, PositionY));
+    }
 
     // Ajuste de escala por mundo para los tipos 84..136; se conserva el límite original.
     v9 = gMapManager.GetCurrentMap() - 9;
