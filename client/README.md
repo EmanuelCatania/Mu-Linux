@@ -36,6 +36,18 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 | Linux x64 | OpenGL 3.3 y WebGPU (Vulkan) | Completo; es el build publicado |
 | Navegador | WebGPU | En beta (`/jugar` del sitio) |
 
+### Novedades de 0.97.53
+
+- **Sin `item.bmd` ni `skill.bmd`:** los nombres y datos de items y skills salen
+  sólo del catálogo que manda el server.
+- **Cliente web:** la pestaña en segundo plano ya no desconecta ni acelera el
+  juego al volver.
+- Correcciones: un cierre al cargar skins mientras llegaban paquetes.
+
+**Compatibilidad: cliente 0.97.53 ↔ [server 0.97.53](../README.md).** El
+protocolo sigue en la versión 15, pero el cliente necesita un server 0.97.53
+para los nombres de skills e items.
+
 ### Novedades de 0.97.52
 
 - **Resoluciones del monitor:** el cliente de escritorio y el launcher sólo
@@ -538,9 +550,9 @@ El resto de `Content/`:
 
 - `text/<idioma>/` (`spn`, `eng`, `por`, `kor`): `Text.bmd`, `Dialog.bmd` y
   `NPCName.txt` de cada idioma, sin sufijo en el nombre.
-- Las tablas van con su tema: `item/item.bmd`, `skill/skill.bmd`, `map/Gate.bmd`
-  y `quest/quest.bmd`. Las tres primeras son además el respaldo de lo que manda
-  el server en el catálogo.
+- Las tablas van con su tema: `map/Gate.bmd` y `quest/quest.bmd`, que son
+  además el respaldo de lo que manda el server en el catálogo. Las de items y
+  skills (`item.bmd`, `skill.bmd`) ya no existen: las manda sólo el server.
 - `audio/sound/<tipo>/`: los sonidos separados en `ambient`, `effect`,
   `interface`, `monster`, `npc`, `player` y `skill`.
 - `monster/unused/`, `npc/unused/`, `player/unused/` e `item/unused/`:

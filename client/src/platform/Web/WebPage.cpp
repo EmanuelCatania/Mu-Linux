@@ -20,15 +20,41 @@ EM_JS(int, mu_page_height, (), { return (document.documentElement.clientHeight |
 // monitor con escala.
 EM_JS(double, mu_page_pixel_ratio, (), { return window.devicePixelRatio || 1; });
 // Con la pestaña oculta el navegador no da cuadros: el tope de 100 ms deja
-// correr la red y la lógica (si no, el server corta por inactividad).
+// correr la red y la lógica (si no, el server corta por inactividad).  Ese
+// setTimeout del hilo principal no alcanza: Chrome lo baja a uno por segundo
+// con la pestaña oculta y, pasados 5 minutos, a uno por minuto; el keep-alive
+// salía cada minuto y el server corta a los 60 s.  Un Web Worker no sufre ese
+// recorte, así que su aviso cada 100 ms despierta el loop igual.  Se dejan
+// los tres (cuadro, worker y setTimeout): si el worker no se pudo crear,
+// queda el comportamiento de antes.
 // minMs: con un límite de FPS más bajo que el refresco del monitor se dejan
 // pasar cuadros del navegador hasta cumplirlo (2 ms de margen: los cuadros
 // no llegan exactos).
 EM_ASYNC_JS(void, mu_wait_frame, (double minMs), {
+    if (Module.muTickWorker === undefined) {
+        Module.muTickWorker = null;
+        try {
+            const src = 'onmessage=(e)=>{setTimeout(()=>postMessage(e.data),100);};';
+            Module.muTickWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        } catch (e) {}
+    }
     const wait = () => new Promise((resolve) => {
-        let frame = 0, timer = 0;
-        frame = requestAnimationFrame(() => { clearTimeout(timer); resolve(); });
-        timer = setTimeout(() => { cancelAnimationFrame(frame); resolve(); }, 100);
+        let frame = 0, timer = 0, done = false;
+        const id = (Module.muTickId = ((Module.muTickId || 0) + 1) | 0);
+        const finish = () => {
+            if (done) return;
+            done = true;
+            cancelAnimationFrame(frame);
+            clearTimeout(timer);
+            resolve();
+        };
+        frame = requestAnimationFrame(finish);
+        timer = setTimeout(finish, 100);
+        const worker = Module.muTickWorker;
+        if (worker) {
+            worker.onmessage = (e) => { if (e.data === id) finish(); };
+            worker.postMessage(id);
+        }
     });
     // El próximo cuadro se agenda desde el anterior, no desde ahora: así el
     // promedio da el límite aunque no sea divisor del refresco (60 en 144 Hz).

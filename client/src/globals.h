@@ -1502,7 +1502,6 @@ extern DWORD   _DAT_0838b710;  // terrain LOD scale (float bits)
 // ── Model loader format strings ───────────────────────────────────────────────
 
 // ── Item/Skill/Gate data loader globals ──────────────────────────────────────
-extern BYTE*   DAT_07cf1ff0;       // Base de la tabla sombra de atributos de items.
 extern BYTE*   DAT_07cf1ff8;       // Base de los registros sombra de skills.
 extern GATE_ATTRIBUTE* GateAttribute; // IDA 0x07CF5600: base de 100 registros de nueve bytes
 // ── g_DialogScript @ 0x07CF5608 — 200 entradas x 0x400 bytes ────────────────
@@ -1536,8 +1535,6 @@ extern int     EditMonsterNumber;       // NPC name count  [IDA 0x07D78078]
 // DAT_07cf2000 / DAT_07cf2001: alias a MonsterScript (misma tabla 0x07CF2000).
 // Ver nota en globals.cpp.  &DAT_07cf2000 = base de la tabla; DAT_07cf2001 =
 // primer byte del campo Name de la entrada 0.
-extern DWORD   DAT_01c5e200;       // item/skill BMD checksum seed A
-extern DWORD   DAT_00b43000;       // item/skill BMD checksum seed B
 extern char    DAT_00559bb4[3];    // XOR cipher key for BuxConvert_0 (0xFC,0xCF,0xAB)
 // Error message format strings
 // File open modes

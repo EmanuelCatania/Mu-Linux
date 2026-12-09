@@ -143,6 +143,8 @@ static void FUN_004c9730_old(float a1, int a2, int a3)
     // Original full impl preserved below for reference but disabled.
 }
 
+void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
+
 // IDA: sub_4C9730 (0x004C9730)
 void __cdecl RenderSkillTooltip(float a1, int a2, int a3)
 {
@@ -154,48 +156,32 @@ void __cdecl RenderSkillTooltip(float a1, int a2, int a3)
     unsigned char skillType = *(unsigned char*)((char*)CharacterAttribute + a3 + 87);
     if (skillType == 0 || skillType >= 64) return;
 
-    unsigned char* skillBaseTbl = (unsigned char*)SkillAttribute.Raw;
-    unsigned char* skillStatTbl = DAT_07cf1ff8 ? DAT_07cf1ff8 : skillBaseTbl;
-
     char szName[256] = {};
     int piMinDamage = 0, piMaxDamage = 0;
     int piMana = 0, piDistance = 0, piSkillMana = 0;
 
-    unsigned char* skillBaseRec = skillBaseTbl ? skillBaseTbl + (int)skillType * 0x28 : nullptr;
-    unsigned char* skillStatRec = skillStatTbl ? skillStatTbl + (int)skillType * 0x28 : skillBaseRec;
+    // Todo sale de SkillAttribute, la tabla que llena el catálogo del server
+    // (F3:F4 y los nombres de F3:F0).  La sombra DAT_07cf1ff8 sólo la llenaba
+    // skill.bmd, y su +0x24 es el AG, no el daño.
     const char* skillName = gContentCatalog.GetSkillName((int)skillType);
-    if (!skillName[0] && skillStatRec && memchr(skillStatRec, 0, 32) && ((const char*)skillStatRec)[0] != '\0')
-        skillName = (const char*)skillStatRec;
     if (skillName[0])
         Platform::TextCopySecure(szName, sizeof(szName), skillName, sizeof(szName) - 1);
     GetSkillInformation((int)skillType, 1, szName[0] ? NULL : szName, &piMana, &piDistance, &piSkillMana);
 
-    if (skillStatRec) {
-        int rangeVal = (int)skillStatRec[0x27];
-        if (rangeVal > 0 && rangeVal < 50) {
-            piDistance = rangeVal;
-        } else if (piDistance < 0 || piDistance > 50) {
-            piDistance = 0;
-        }
-    }
-
+    if (piDistance < 0 || piDistance > 50) piDistance = 0;
     if (piMana < 0 || piMana > 5000) piMana = 0;
     if (piSkillMana < 0 || piSkillMana > 5000) piSkillMana = 0;
 
-    // La fila ya esta acotada a 64 * 0x28; Damage ocupa +0x24..25.
-    // Los bonus +70/+72 pertenecen al CharacterMachine reservado en WinMain.
-    if (CharacterMachine && skillStatRec) {
-        if (!Platform::RunValidatedOperation([&]() {
-            int baseDamage = (int)*(WORD*)(skillStatRec + 0x24);
-            if (baseDamage > 0 && baseDamage < 5000) {
-                piMinDamage = baseDamage + *(unsigned short*)((char*)CharacterMachine + 70);
-                piMaxDamage = baseDamage + (baseDamage >> 1) + *(unsigned short*)((char*)CharacterMachine + 72);
-            }
-        })) {
-            piMinDamage = 0;
-            piMaxDamage = 0;
-        }
-    }
+    // IDA sub_4C9730: CHARACTER_MACHINE::GetMagicSkillDamage(CharacterMachine, skill, ...):
+    // el daño del skill (el de Skill.txt que manda el catálogo, o el +0x21 del
+    // registro) más el rango mágico de CHARACTER_MACHINE (+70 / +72); el
+    // máximo lleva +50%.  Sin daño (skills de apoyo) no hay línea.
+    const int catalogDamage = gContentCatalog.GetSkillDamage((int)skillType);
+    const int skillDamage = catalogDamage >= 0
+        ? catalogDamage
+        : (int)(BYTE)SkillAttribute.Raw[(int)skillType * 0x28 + 0x21];
+    if (CharacterMachine && skillDamage > 0)
+        GetMagicSkillDamage(static_cast<const BYTE*>(CharacterMachine), (int)skillType, &piMinDamage, &piMaxDamage);
 
     // ── Build TextList lines ────────────────────────────────────────────────
     // Estructura del binario (0x004C97xx, y el volcado de IDA que quedo en
