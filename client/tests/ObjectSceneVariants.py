@@ -27,6 +27,7 @@ constexpr unsigned Offset(unsigned i){return i+(sizeof(void*)==8?(i>=440?16:i>=3
 static_assert(sizeof(OBJECT)==(sizeof(void*)==4?444:464));
 int SceneFlag;
 struct Map{int current;int GetCurrentMap()const{return current;}}gMapManager;
+void ChaosCastle_CreateObject(OBJECT&,int){}
 std::vector<std::vector<BYTE>> calls;bool nativePhase;
 void Entity_InitRenderState(void* p){auto* bytes=static_cast<BYTE*>(p);calls.emplace_back(bytes,bytes+(nativePhase?sizeof(OBJECT):444));}
 void Require(bool ok){if(!ok){std::fputs("Variante OBJECT o registro incorrecto\n",stderr);std::exit(1);}}

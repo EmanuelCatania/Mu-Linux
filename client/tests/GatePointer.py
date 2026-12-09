@@ -51,6 +51,10 @@ void* Reserve(std::uintptr_t address) {
     return p == MAP_FAILED ? nullptr : p;
 #endif
 }
+// 0.98: formato de quest de las clases evolucionadas (Quest_Data.cpp); va antes
+// de DAT_00559bb4 porque los tests de quest cortan el preámbulo ahí.  En false
+// es el comportamiento del 0.97k.
+bool g_QuestFormat098 = false;
 char DAT_00559bb4[3] = {char(0xfc), char(0xcf), char(0xab)};
 const char DAT_005597d4[] = "wb", DAT_005580ac[] = "rb";
 const char s__s___File_not_exist__00558094[] = "falta archivo";

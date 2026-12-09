@@ -69,6 +69,9 @@ void DeleteCloth(CHARACTER* c, OBJECT* o, PART_t* part) {
 }
 void OpenMonsterModel(int id) { events.push_back(10000 + id); }
 void OpenNpc(int id) { events.push_back(20000 + id); }
+// 0.98: los soldados de Chaos Castle no entran en los casos de este test.
+bool ChaosCastle_IsMonster(int) { return false; }
+CHARACTER* ChaosCastle_CreateMonster(int, int, int, int) { return nullptr; }
 float RequestTerrainHeight(float x, float y) { return x * 0.125f + y * 0.25f + 17.0f; }
 void Joint_Create(int type, float* start, float* end, float* angle, int subtype, int owner, float scale, int key, int flag) {
     Require(!safeMode && type == 1258 && start == AsObject(expectedSlot)->Position && end == start && angle == AsObject(expectedSlot)->Angle);

@@ -20,7 +20,7 @@ BYTE* buffers;uintptr_t Models;unsigned WaterTextureNumber;
 #define DAT_083a7cc8 (*reinterpret_cast<char*>(buffers+1450000))
 #define DAT_05828d5c (*reinterpret_cast<float*>(buffers+1550000))
 float WorldTime;
-constexpr int MODEL_MAX_VANILLA=963;
+// MODEL_MAX_VANILLA llega con EffectIds.h (ResourceLimits.h), ver shared_names.
 std::vector<std::uint32_t> events;unsigned vertices,begins,ends,draws;bool handled;
 std::vector<std::array<float,3>> expectedPositions;unsigned passMask;
 std::vector<std::array<float,2>> expectedUV;bool checkUV;
