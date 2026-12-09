@@ -191,7 +191,7 @@
 // Chaos Castle (0.98)
 //----------------------------------------------------------------------------------------------------
 114	"Chaos Castle cerrará en %d minuto(s)"
-115	"Chaos Castle cerró. Intenta la próxima vez"
+115	"Chaos Castle cerró."
 116	"Chaos Castle %d comenzará en %d minuto(s)"
 117	"¡Chaos Castle comenzó!"
 118	"Chaos Castle finalizó"

@@ -91,7 +91,7 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 113, { "'%s' defeated '%s' (%d/%d)", "'%s' derrot\xC3\xB3 a '%s' (%d/%d)", "'%s' derrotou '%s' (%d/%d)" } },
 		// Chaos Castle (0.98)
 		{ 114, { "Chaos Castle will be closed after %d minute(s)", "Chaos Castle cerrar\xC3\xA1 en %d minuto(s)", "Chaos Castle fechar\xC3\xA1 em %d minuto(s)" } },
-		{ 115, { "Chaos Castle is closed. Try again next time", "Chaos Castle cerr\xC3\xB3. Intenta la pr\xC3\xB3xima vez", "Chaos Castle fechou. Tente na pr\xC3\xB3xima vez" } },
+		{ 115, { "Chaos Castle is closed.", "Chaos Castle cerr\xC3\xB3.", "Chaos Castle fechou." } },
 		{ 116, { "Chaos Castle %d will start in %d minute(s)", "Chaos Castle %d comenzar\xC3\xA1 en %d minuto(s)", "Chaos Castle %d come\xC3\xA7" "ar\xC3\xA1 em %d minuto(s)" } },
 		{ 117, { "Chaos Castle has started!", "\xC2\xA1" "Chaos Castle comenz\xC3\xB3!", "Chaos Castle come\xC3\xA7ou!" } },
 		{ 118, { "Chaos Castle has finished", "Chaos Castle finaliz\xC3\xB3", "Chaos Castle conclu\xC3\xAD" "do" } },

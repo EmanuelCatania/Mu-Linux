@@ -175,6 +175,7 @@ struct CHAOS_CASTLE_LEVEL
 	int Stage;
 	int MaxMonster;
 	int WinnerIndex;
+	int StartUserCount; // jugadores al arrancar: con 1 solo el premio son sólo joyas
 	CHAOS_CASTLE_USER User[MAX_CC_USER];
 	int MonsterIndex[MAX_CC_MONSTER];
 	std::vector<CHAOS_CASTLE_DELAY_SCORE> DelayScore;
@@ -351,6 +352,7 @@ private:
 	int m_ChaosCastleRequiredLevel[MAX_CC_LEVEL][4];
 
 	int m_ChaosCastleEnterMoney[MAX_CC_LEVEL];
+	int m_ChaosCastleReward[MAX_CC_LEVEL][4]; // Bless, Soul, Life, Box of Kundun (0 = ninguna)
 };
 
 extern CChaosCastle gChaosCastle;

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ChaosCastle.h"
+#include "DSProtocol.h"
 
 #if MU_VERSION >= MU_VERSION_098
 
@@ -48,6 +49,14 @@ namespace
 
 	const int kDefaultEnterMoney[MAX_CC_LEVEL] = { 25000, 80000, 150000, 250000, 400000, 650000 };
 
+	// Premio del ganador (Mu-Linux, en lugar del item ancient del original):
+	// joyas por nivel y, del castillo 2 en adelante, una Box of Kundun +1..+5.
+	// Si el evento arrancó con un solo jugador sólo se dan Bless y Soul.
+	const int kDefaultReward[MAX_CC_LEVEL][4] = {
+		{ 1, 1, 1, 0 }, { 1, 1, 0, 1 }, { 1, 1, 0, 2 },
+		{ 1, 1, 0, 3 }, { 1, 2, 0, 4 }, { 1, 2, 0, 5 },
+	};
+
 	const int kEnterGate[MAX_CC_LEVEL] = { 82, 83, 84, 85, 86, 87 };
 
 	// Devias: adonde van todos cuando el castillo se vacía.
@@ -87,6 +96,8 @@ CChaosCastle::CChaosCastle()
 
 		lpLevel->WinnerIndex = -1;
 
+		lpLevel->StartUserCount = 0;
+
 		this->CleanUser(lpLevel);
 
 		this->CleanMonster(lpLevel);
@@ -105,6 +116,8 @@ CChaosCastle::CChaosCastle()
 	memcpy(this->m_ChaosCastleRequiredLevel, kDefaultRequiredLevel, sizeof(this->m_ChaosCastleRequiredLevel));
 
 	memcpy(this->m_ChaosCastleEnterMoney, kDefaultEnterMoney, sizeof(this->m_ChaosCastleEnterMoney));
+
+	memcpy(this->m_ChaosCastleReward, kDefaultReward, sizeof(this->m_ChaosCastleReward));
 }
 
 CChaosCastle::~CChaosCastle()
@@ -167,6 +180,8 @@ void CChaosCastle::Load(const char* path)
 	memcpy(this->m_ChaosCastleRequiredLevel, kDefaultRequiredLevel, sizeof(this->m_ChaosCastleRequiredLevel));
 
 	memcpy(this->m_ChaosCastleEnterMoney, kDefaultEnterMoney, sizeof(this->m_ChaosCastleEnterMoney));
+
+	memcpy(this->m_ChaosCastleReward, kDefaultReward, sizeof(this->m_ChaosCastleReward));
 
 	try
 	{
@@ -262,6 +277,22 @@ void CChaosCastle::Load(const char* path)
 					if (CC_LEVEL_RANGE(level) != 0)
 					{
 						this->m_ChaosCastleEnterMoney[level] = ((money < 0) ? 0 : money);
+					}
+				}
+				else if (section == 5)
+				{
+					int level = lpReadScript->GetNumber();
+
+					int value[4];
+
+					for (int n = 0; n < 4; n++)
+					{
+						value[n] = lpReadScript->GetAsNumber();
+					}
+
+					if (CC_LEVEL_RANGE(level) != 0)
+					{
+						memcpy(this->m_ChaosCastleReward[level], value, sizeof(value));
 					}
 				}
 			}
@@ -533,6 +564,8 @@ void CChaosCastle::SetState_EMPTY(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	lpLevel->WinnerIndex = -1;
 
+	lpLevel->StartUserCount = 0;
+
 	this->GCChaosCastleSimpleStateSend(lpLevel, CC_CLIENT_STATE_END, -1);
 
 	this->ClearUser(lpLevel);
@@ -585,6 +618,8 @@ void CChaosCastle::SetState_START(CHAOS_CASTLE_LEVEL* lpLevel)
 	// MaxMonster = jugadores + monstruos que entraron; SetMonster lo sube con
 	// cada monstruo hasta MAX_CC_MONSTER (100).
 	lpLevel->MaxMonster = this->GetUserCount(lpLevel);
+
+	lpLevel->StartUserCount = this->GetUserCount(lpLevel);
 
 	this->DelSafeZone(lpLevel);
 
@@ -1067,7 +1102,28 @@ void CChaosCastle::GiveUserRewardItem(CHAOS_CASTLE_LEVEL* lpLevel, int aIndex)
 
 	LPOBJ lpObj = &gObj[lpUser->Index];
 
-	gItemBagManager.DropItemBySpecialValue(ITEM_BAG_CHAOS_CASTLE, lpObj, lpObj->Map, lpObj->X, lpObj->Y);
+	const int* reward = this->m_ChaosCastleReward[lpLevel->Level];
+
+	const bool solo = lpLevel->StartUserCount <= 1;
+
+	const int count[3] = { reward[0], reward[1], solo ? 0 : reward[2] };
+
+	const int jewel[3] = { GET_ITEM(14, 13), GET_ITEM(14, 14), GET_ITEM(14, 16) };
+
+	for (int n = 0; n < 3; n++)
+	{
+		for (int i = 0; i < count[n]; i++)
+		{
+			GDCreateItemSend(lpObj->Index, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, jewel[n], 0, 0, 0, 0, 0, lpObj->Index, 0);
+		}
+	}
+
+	if (solo == false && reward[3] >= 1 && reward[3] <= 5)
+	{
+		GDCreateItemSend(lpObj->Index, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, GET_ITEM(14, 11), (BYTE)(7 + reward[3]), 0, 0, 0, 0, lpObj->Index, 0);
+	}
+
+	LogAdd(LOG_EVENT, "[Chaos Castle] (%d) Premio para %s (%d jugadores al arrancar)", (lpLevel->Level + 1), lpObj->Name, lpLevel->StartUserCount);
 }
 
 bool CChaosCastle::AddMonster(CHAOS_CASTLE_LEVEL* lpLevel, int aIndex)
