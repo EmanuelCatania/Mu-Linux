@@ -75,5 +75,8 @@ constexpr int MODEL_CHAOS_CASTLE_ANGEL = 965;
 // ── Monstruos 162..173 ─────────────────────────────────────────────────────
 bool ChaosCastle_IsMonster(int type);
 CHARACTER* ChaosCastle_CreateMonster(int type, int key, int x, int y);
+// 5.2 AttackEffect: los soldados de ataque a distancia (163..173 impares) no
+// tiran la Energy Ball de los monstruos.  1 = ballesta, 2 = báculo, 0 = ninguno.
+int ChaosCastle_RangedKind(const CHARACTER* c);
 
 #endif

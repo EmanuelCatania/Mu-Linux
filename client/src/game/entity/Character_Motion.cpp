@@ -28,6 +28,7 @@ void Terrain_BeginBufferedPass();
 #include "game/item/RightClickMove.h"
 #include "app/config/UserSettings.h"
 #include "game/core/MapManager.h"
+#include "game/core/ChaosCastle.h"
 #include "structs.h"
 #include "globals.h"
 #include "functions.h"
@@ -1353,6 +1354,38 @@ void __cdecl MoveCharacter(intptr_t p1)
     if (AsCharacter(c)->SkillStage) {
         AttackStage(c, o);
         AttackEffect((intptr_t)c);         // AttackEffect @ 00445230
+#if MU_VERSION >= MU_VERSION_098
+        // 5.2 AttackEffect, AT_SKILL_ENERGYBALL de los monstruos 163..173 impares:
+        // la ballesta tira una flecha al frame 8; el báculo, Aqua Beam con el
+        // primer ataque (frame 15) y Blast o fuego sobre el blanco con el segundo.
+        if (AsCharacter(c)->Skill == 17) {
+            const int ccKind = ChaosCastle_RangedKind(AsCharacter(c));
+            const BYTE stage = AsCharacter(c)->SkillStage;
+            if (ccKind == 1 && stage == 8) {
+                CreateArrows(c, o, o, 0, 0, 0);
+            } else if (ccKind == 2 && AsObject(o)->CurrentAction == 3 && stage == 15) {
+                float pos[3];
+                mc_AngleVectorOffset((float*)o, -20.0f, -90.0f, 100.0f, pos);
+                CreateEffect(1210, pos, (float*)(o + 28), Light, (float*)(uintptr_t)0, (float*)o,
+                             (float*)(uintptr_t)-1, nullptr, 0);
+            } else if (ccKind == 2 && AsObject(o)->CurrentAction == 4 && stage == 8) {
+                const short target = AsCharacter(c)->TargetCharacter;
+                if (target >= 0 && target < 400 && CharactersClient) {
+                    float* to = (float*)((intptr_t)CharactersClient + target * CHARACTER_STRIDE + 16);
+                    if (rand() % 2 == 0) {
+                        for (int i = 0; i < 2; ++i)
+                            CreateEffect(MODEL_SKILL_BLAST, to, (float*)(o + 28), (float*)(o + 232), (float*)(uintptr_t)0, (float*)o,
+                                         (float*)(uintptr_t)-1, nullptr, 0);
+                    } else {
+                        float fire[3] = { 0.8f, 0.5f, 0.1f };
+                        for (int i = 0; i < 2; ++i)
+                            CreateEffect(MODEL_FIRE, to, (float*)(o + 28), fire, (float*)(uintptr_t)6, nullptr,
+                                         (float*)(uintptr_t)-1, nullptr, 0);
+                    }
+                }
+            }
+        }
+#endif
         ++AsCharacter(c)->SkillStage;
     }
 
@@ -1700,6 +1733,11 @@ void __cdecl MoveCharacter(intptr_t p1)
                 case 0x7C: case 0x80: case 0x82: case 0x86: case 0x88:
                     skip766 = true; break;
                 default:
+#if MU_VERSION >= MU_VERSION_098
+                    // 5.2: los soldados de Chaos Castle dibujan su ataque en
+                    // AttackEffect (flecha o Aqua Beam), no la Energy Ball.
+                    if (ChaosCastle_RangedKind(AsCharacter(c)) != 0) { skip766 = true; break; }
+#endif
                     if (AsObject(o)->Type == 282) {
                         CreateEffect(212, (float*)(o + 16), v389, (float*)(o + 232), (float*)(uintptr_t)0, (float*)Owner,
                                      (float*)(uintptr_t)-1, nullptr, 0);

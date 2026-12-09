@@ -761,6 +761,16 @@ bool ChaosCastle_IsMonster(int type)
     return type >= 162 && type <= 173 && InCastle();
 }
 
+int ChaosCastle_RangedKind(const CHARACTER* c)
+{
+    if (!c || !InCastle()) return 0;
+    const int index = c->MonsterIndex;
+    if (index < 163 || index > 173 || (index & 1) == 0) return 0;
+    if (c->Object.Type == MODEL_CC_ARCHER) return 1;
+    if (c->Object.Type == MODEL_CC_WIZARD) return 2;
+    return 0;
+}
+
 // 5.2 CreateMonster, 162..173: los pares con dos espadas, los impares con
 // ballesta o báculo al azar.  Escala 0.9.
 CHARACTER* ChaosCastle_CreateMonster(int type, int key, int x, int y)
