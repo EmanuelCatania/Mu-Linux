@@ -857,7 +857,14 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
 
     // ── Experience (cur / max) ──────────────────────────────────────────────
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
-    sprintf(Buffer, GlobalText[201], *(int*)(CA + 16), *(int*)(CA + 52));
+    // La experiencia es un DWORD: con el tope en 1000 pasa INT_MAX cerca del
+    // nivel 800, y el %d del texto la mostraba negativa.
+    {
+        char format[128];
+        Platform::TextCopy(format, GlobalText[201] ? GlobalText[201] : "", (int)sizeof(format));
+        for (char* f = format; (f = strstr(f, "%d")) != nullptr; ++f) f[1] = 'u';
+        sprintf(Buffer, format, *(unsigned*)(CA + 16), *(unsigned*)(CA + 52));
+    }
     m_dwBackColor = 0x80000000u;
     m_dwTextColor = 0xFFFFFFFFu;
     RenderText(iPosX + 24, iPosY + 80, Buffer, 130 * (int)gWindow.GetWidth() / 0x280, 0, 0);
