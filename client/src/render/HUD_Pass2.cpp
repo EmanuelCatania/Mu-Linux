@@ -20,6 +20,8 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include <cmath>
+#include <cstring>
 #include "ui/EmojiPicker.h"
 extern "C" const char* Guild_GetMarkName(int row);
 int GuildMark_FindRecordByName(const char* name);
@@ -648,6 +650,54 @@ void Render_CharNameTags(void)
 // via RenderNumber2D at (425, 434).  Mouse hover over the bar shows a
 // tooltip with the absolute exp values.
 // =============================================================================
+// DESVIACION: dónde empieza el nivel actual.  El 0.97k lo saca de su propia
+// curva (10*l^2*(l+9)), pero el server usa otra: gObjSetExperienceTable,
+// exp(L) = escala * L^e con e = ExperienceExponent (3.0 por defecto).  Con la
+// curva vieja el comienzo del nivel salía varias veces más chico y la barra
+// quedaba siempre clavada en 9.
+//
+// El comienzo exacto es el "próximo nivel" que mandaba el server antes de
+// subir; si todavía no se vio una subida (recién se entró), se estima con la
+// curva del server: exp(L-1) = exp(L) * ((L-1)/L)^e.  e se aprende de cada
+// subida, porque ahí se conocen los dos extremos.
+double HUD_ExperienceProgress()
+{
+    static unsigned s_Level = 0;
+    static unsigned s_Next = 0;
+    static unsigned s_Start = 0;      // comienzo exacto del nivel s_Level (0 = sin dato)
+    static double s_Exponent = 3.0;
+
+    const BYTE* attr = (const BYTE*)CharacterAttribute;
+    if (!attr) return 0.0;
+    const unsigned level = *(const unsigned short*)(attr + 0xE);
+    const unsigned next = *(const unsigned*)(attr + 52);
+    const unsigned exp = *(const unsigned*)(attr + 16);
+    if (level == 0 || next == 0) return 0.0;
+
+    if (level != s_Level) {
+        if (level == s_Level + 1 && s_Next != 0 && next > s_Next) {
+            s_Start = s_Next;
+            if (level > 1)
+                s_Exponent = log((double)next / (double)s_Next) / log((double)level / (double)(level - 1));
+            if (!(s_Exponent >= 1.0 && s_Exponent <= 4.0)) s_Exponent = 3.0;
+        } else {
+            s_Start = 0;
+        }
+        s_Level = level;
+    }
+    s_Next = next;
+
+    double start = s_Start;
+    if (s_Start == 0 && level > 1)
+        start = (double)next * pow((double)(level - 1) / (double)level, s_Exponent);
+    if (start > (double)exp) start = (double)exp;
+
+    const double need = (double)next - start;
+    if (need <= 0.0) return 0.0;
+    double ratio = ((double)exp - start) / need;
+    return ratio < 0.0 ? 0.0 : (ratio > 1.0 ? 1.0 : ratio);
+}
+
 extern "C" void __cdecl RenderExperience_(void);
 void RenderExperience_(void)
 {
@@ -659,21 +709,7 @@ void RenderExperience_(void)
 
     if (*(WORD*)((BYTE*)v3 + 0xE) == 0) return;
 
-    int dwPriorExperience = 0;
-    int wPriorLevel = (int)*(unsigned short*)((BYTE*)v3 + 0xE) - 1;
-    if (wPriorLevel > 0) {
-        dwPriorExperience = 10 * wPriorLevel * wPriorLevel * (wPriorLevel + 9);
-        if (wPriorLevel > 255) {
-            int curLvl = (int)*(unsigned short*)((BYTE*)v3 + 0xE);
-            dwPriorExperience += 1000 * (curLvl - 256) * (curLvl - 256) * (curLvl - 256 + 9);
-        }
-    }
-
-    int fNeedExp = *(int*)((BYTE*)v3 + 52) - dwPriorExperience;
-    int fExp     = *(int*)((BYTE*)v3 + 16) - dwPriorExperience;
-    if (fNeedExp <= 0) return;
-
-    double fExpBarNum = (double)fExp / (double)fNeedExp * 10.0;
+    double fExpBarNum = HUD_ExperienceProgress() * 10.0;
     int iExp = (int)fExpBarNum;
     if (iExp >= 9)      iExp = 9;
     else if (iExp < 0)  iExp = 0;
@@ -695,9 +731,14 @@ void RenderExperience_(void)
     double my = (double)MouseY;
     if (mx >= 219.0 && mx < 421.0 && my >= 439.0 && my < 445.0) {
         CHAR Buffer[100];
-        Platform::TextFormat(Buffer, GlobalText[357],
-                  *(int*)((BYTE*)v3 + 16),
-                  *(int*)((BYTE*)v3 + 52));
+        // La experiencia es un DWORD: pasado INT_MAX (nivel ~800 con el
+        // tope en 1000) el %d del texto la mostraba negativa.
+        char format[100];
+        Platform::TextCopy(format, GlobalText[357] ? GlobalText[357] : "", (int)sizeof(format));
+        for (char* f = format; (f = strstr(f, "%d")) != nullptr; ++f) f[1] = 'u';
+        Platform::TextFormat(Buffer, format,
+                  *(unsigned*)((BYTE*)v3 + 16),
+                  *(unsigned*)((BYTE*)v3 + 52));
         RenderTipText(223, 424, Buffer);
     }
 
