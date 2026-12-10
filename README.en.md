@@ -18,6 +18,27 @@ Mu Online 0.97k server and client in a single repository. The server (Mu-Linux, 
 
 Client and server share the version numbers and ship together in each Release. Up to 0.97.40 the client lived in [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), where its earlier Releases remain.
 
+## What's new in 0.97.54
+
+- **Experience bar:** uses the server's experience curve. It goes back to 0 on
+  level up instead of staying stuck at 9.
+- **High level cap:** with `MaxCharacterLevel` at 1000 there are no more white
+  squares on the life and mana orbs, the AG bar and the buttons, in either the
+  desktop or the web client. Experience is shown unsigned past level ~800.
+- **Blood Castle:** the Linux server builds the event result packet correctly.
+
+**Compatibility:** the protocol stays at version 15. The 0.97.54 client and
+server are compatible with 0.97.53 ones.
+
+### How to update from 0.97.53
+
+1. **Images:** `pull`, or the images tagged `0.97.54`, and
+   `docker compose up -d`. There is no new data, tables or compose files.
+2. **Client:** distribute the 0.97.54 client through the launcher or by hand.
+
+**Pterodactyl:** select `0.97.54` in `MU_RELEASE_TAG` and replace the binaries
+as in 0.97.53.
+
 ## What's new in 0.97.53
 
 - **No more `item.bmd` or `skill.bmd`:** the client takes item and skill names
