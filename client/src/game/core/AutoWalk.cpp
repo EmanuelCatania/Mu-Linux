@@ -23,6 +23,7 @@ constexpr int SegmentLength = 6;
 // Se pide el tramo siguiente cuando al actual le quedan estas casillas, así la
 // caminata no se frena entre tramos.
 constexpr int RefillAt = 2;
+constexpr int MaxWalked = 4;
 // El server descarta en silencio un 0x10 que llega a menos de 100 ms del
 // anterior (CGMoveRecv, LastMoveTime).  Si se descarta un tramo, el cliente lo
 // camina igual y el siguiente arranca lejos de la posición del server, que lo
@@ -140,7 +141,11 @@ void CAutoWalk::Tick()
     // quedan pocas casillas, y sólo si la casilla de arranque guardada sigue
     // cerca del héroe (el mismo gate que el click al piso).
     if (hero->Movement != 0) {
-        if ((int)hero->PathNum - (int)hero->PathCurrent > RefillAt) return;
+        // También cuando ya caminó MaxWalked casillas del tramo: si Path_FindRoute
+        // rodeó algo (un monstruo en el camino) el tramo sale más largo y la
+        // diferencia con el server volvía a pasar la tolerancia.
+        if ((int)hero->PathNum - (int)hero->PathCurrent > RefillAt &&
+            (int)hero->PathCurrent < MaxWalked) return;
         if (abs(hero->PositionX - hx) >= 2 || abs(hero->PositionY - hy) >= 2) return;
     }
 
