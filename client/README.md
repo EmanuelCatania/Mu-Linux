@@ -43,6 +43,8 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 - **Tope de nivel alto:** con el tope en 1000 ya no aparecen cuadros blancos en
   las esferas, la barra de AG y los botones. La experiencia se muestra sin
   signo.
+- **Mapa (Tab):** doble click en una zona caminable y el personaje camina solo
+  hasta ahí.
 
 **Compatibilidad: cliente 0.97.54 ↔ [server 0.97.53 o 0.97.54](../README.md).**
 El protocolo sigue en la versión 15.

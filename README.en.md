@@ -25,6 +25,8 @@ Client and server share the version numbers and ship together in each Release. U
 - **High level cap:** with `MaxCharacterLevel` at 1000 there are no more white
   squares on the life and mana orbs, the AG bar and the buttons, in either the
   desktop or the web client. Experience is shown unsigned past level ~800.
+- **Map (Tab):** double-click a walkable spot and the character walks there on
+  its own. A click on the world, a skill or a map change cancels it.
 - **Blood Castle:** the Linux server builds the event result packet correctly.
 
 **Compatibility:** the protocol stays at version 15. The 0.97.54 client and

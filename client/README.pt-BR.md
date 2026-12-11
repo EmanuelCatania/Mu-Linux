@@ -43,6 +43,8 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 - **Limite de nível alto:** com o limite em 1000 não aparecem mais quadrados
   brancos nas esferas, na barra de AG e nos botões. A experiência é mostrada
   sem sinal.
+- **Mapa (Tab):** clique duplo numa área caminhável e o personagem anda
+  sozinho até lá.
 
 **Compatibilidade: cliente 0.97.54 ↔ [server 0.97.53 ou 0.97.54](../README.pt-BR.md).**
 O protocolo continua na versão 15.

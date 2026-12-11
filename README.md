@@ -26,6 +26,8 @@ Cliente y servidor comparten la numeración y salen juntos en cada Release. Hast
   cuadros blancos en las esferas de vida y mana, la barra de AG y los botones,
   ni en el cliente de escritorio ni en el web. La experiencia se muestra sin
   signo pasado el nivel ~800.
+- **Mapa (Tab):** doble click sobre una zona caminable y el personaje camina
+  solo hasta ahí. Un click al mundo, un skill o cambiar de mapa lo cancelan.
 - **Blood Castle:** el server en Linux arma bien el paquete con el resultado
   del evento.
 
