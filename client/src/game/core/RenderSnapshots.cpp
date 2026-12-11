@@ -46,7 +46,9 @@ struct Sample {
 struct Track {
     Sample previous, current;
     bool published = false, continuous = false;
+    std::uint64_t stamp = 0;   // última captura en que el objeto estaba vivo
 };
+std::uint64_t captureStamp = 0;
 Track characters[401], parts[401][11], items[1000], points[100];
 std::unordered_map<const void*,Track> objects;
 std::vector<const void*> movingObjects;
@@ -93,11 +95,19 @@ bool TeleportStable(int state) { return state != 1 && state != 2; }
 bool Same(const Sample& a, const Sample& b) {
     return SameIdentity(a, b) && a.teleport == b.teleport && TeleportStable(b.teleport);
 }
+// Un slot vacío que sigue vacío: el contenido de una muestra muerta no se lee
+// nunca (Read y Same exigen live), así que no hace falta copiarla.  Son la
+// mayoría de los ~6000 slots y se recorren dos veces por tick.
+bool StillDead(const Track& track, const Sample& sample) {
+    return !sample.live && track.published && !track.previous.live && !track.current.live;
+}
 void Begin(Track& track, const Sample& sample, bool sameScene) {
+    if (StillDead(track, sample)) { track.continuous = false; return; }
     track.continuous = sameScene && track.published && Same(track.current, sample);
     track.previous = sample;
 }
 void End(Track& track, const Sample& sample, bool sameScene) {
+    if (StillDead(track, sample)) { track.continuous = false; return; }
     track.continuous = track.continuous && sameScene && Same(track.previous, sample);
     track.current = sample;
     track.published = true;
@@ -146,8 +156,10 @@ PART_t* Part(CHARACTER& c, int part) {
     if (part == 9) return &c.Helper;
     return &c.Flag;
 }
-Sample PartSample(int slot, int index) {
-    Sample sample = CharacterSample(slot);
+// character: la muestra del personaje (CharacterSample), que Capture arma una
+// sola vez por slot en lugar de una por pieza.
+Sample PartSample(int slot, int index, const Sample& character_sample) {
+    Sample sample = character_sample;
     CHARACTER* character = Character(slot);
     if (!character || !sample.live) return sample;
     const PART_t& part = *Part(*character, index);
@@ -185,25 +197,31 @@ void Capture(bool begin) {
     const bool sameScene = scene == SceneFlag && world == gMapManager.GetCurrentMap();
     CaptureCamera(begin,sameScene);
     if (!sameScene) objects.clear();
-    for (auto it=objects.begin();it!=objects.end();) {
-        if (!SceneObjects::Contains(it->first)) it=objects.erase(it);
-        else ++it;
-    }
     if (!begin) movingObjects.clear();
+    // Los que ya no están en LiveNodes se borran después, por el sello: antes
+    // se preguntaba SceneObjects::Contains por cada uno (otra búsqueda en el
+    // hash por objeto y por captura, ~4% del cuadro en el celular).
+    const std::uint64_t stamp = ++captureStamp;
     for (const void *node:SceneObjects::LiveNodes()) {
         Sample sample=ObjectSample(*(const OBJECT *)node);
         sample.owner=(std::uintptr_t)node; sample.generation=SceneObjects::Generation(node);
         Track& track=objects[node];
+        track.stamp=stamp;
         if (begin) { Begin(track,sample,sameScene); continue; }
         End(track,sample,sameScene);
         if (!track.continuous || !SamePose(track.previous.pose,track.current.pose)) movingObjects.push_back(node);
     }
+    for (auto it=objects.begin();it!=objects.end();) {
+        if (it->second.stamp!=stamp) it=objects.erase(it);
+        else ++it;
+    }
     for (int slot = 0; slot < 401; ++slot) {
-        if (begin) Begin(characters[slot], CharacterSample(slot), sameScene);
-        else End(characters[slot], CharacterSample(slot), sameScene);
+        const Sample character = CharacterSample(slot);
+        if (begin) Begin(characters[slot], character, sameScene);
+        else End(characters[slot], character, sameScene);
         for (int part = 0; part < 11; ++part) {
-            if (begin) Begin(parts[slot][part], PartSample(slot, part), sameScene);
-            else End(parts[slot][part], PartSample(slot, part), sameScene);
+            if (begin) Begin(parts[slot][part], PartSample(slot, part, character), sameScene);
+            else End(parts[slot][part], PartSample(slot, part, character), sameScene);
         }
     }
     for (int slot = 0; slot < 1000; ++slot) {
@@ -288,7 +306,7 @@ bool RenderSnapshots_Character(int slot, float maximum, RenderPosePair& out) {
     return true;
 }
 bool RenderSnapshots_Part(int slot, int part, float maximum, RenderPosePair& out) {
-    if (slot < 0 || slot >= 401 || part < 0 || part >= 11 || !Read(parts[slot][part], PartSample(slot, part), out))
+    if (slot < 0 || slot >= 401 || part < 0 || part >= 11 || !Read(parts[slot][part], PartSample(slot, part, CharacterSample(slot)), out))
         return false;
     RenderPosePair owner;
     if (!RenderSnapshots_Character(slot, maximum, owner)) return false;
