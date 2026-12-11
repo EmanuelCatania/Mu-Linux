@@ -50,7 +50,7 @@ def harness(revision=None):
  code=function(read_source('src/render/SMD_Parser.cpp',revision),'Joint_BoneOffsetApply')
  arg='object' if 'BYTE* param_1' in code else 'static_cast<int>(reinterpret_cast<uintptr_t>(object))'
  constant=optional_definition(re.search(r'^float\s+Math_DegreesToRadians\s*=\s*[^;]+;',read_source('src/globals.cpp',revision),re.M))
- float_type=re.search(r'typedef\s+long double\s+float10\s*;',read_source('src/types.h',revision)).group()
+ float_type=re.search(r'typedef\s+(?:long\s+)?double\s+float10\s*;',read_source('src/types.h',revision)).group()
  stdafx=read_source('src/stdafx.h',revision);sine=re.search(r'static inline double\s+fsin\([^\n]+',stdafx).group();cosine=re.search(r'#define fcos [^\n]+',stdafx).group()
  math=read_source('src/game/math/Math_3D.cpp',revision)
  entity=record(read_source('src/game/entity/EntityTypes.h',revision),'OBJECT')
