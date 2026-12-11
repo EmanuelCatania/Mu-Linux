@@ -42,6 +42,8 @@ music.
 - **Experience bar:** uses the server's curve and goes back to 0 on level up.
 - **High level cap:** with the cap at 1000 there are no more white squares on
   the orbs, the AG bar and the buttons. Experience is shown unsigned.
+- **Map (Tab):** double-click a walkable spot and the character walks there on
+  its own.
 
 **Compatibility: client 0.97.54 ↔ [server 0.97.53 or 0.97.54](../README.en.md).**
 The protocol stays at version 15.
