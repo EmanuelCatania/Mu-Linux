@@ -12,11 +12,17 @@
 CAutoWalk gAutoWalk;
 
 namespace {
-// Tramo que se le pide a Path_FindRoute: cabe holgado en sus 15 waypoints.
-constexpr int SegmentLength = 12;
+// Tramo que se le pide a Path_FindRoute.  El server avanza al personaje a su
+// propio ritmo y sólo se resincroniza con el inicio de cada 0x10; el cliente
+// camina un poco más rápido, así que la diferencia crece con el tramo.  Con 12
+// casillas llegaba a 4-5 (la tolerancia es 4: MoveCheckTolerance) y el server
+// devolvía al personaje a mitad de camino.  Con tramos de 6 y el siguiente
+// pedido a 2 del final, se manda un 0x10 cada ~4 casillas, como al mantener el
+// click al piso, y la diferencia queda en 1-2.
+constexpr int SegmentLength = 6;
 // Se pide el tramo siguiente cuando al actual le quedan estas casillas, así la
 // caminata no se frena entre tramos.
-constexpr int RefillAt = 3;
+constexpr int RefillAt = 2;
 // El server descarta en silencio un 0x10 que llega a menos de 100 ms del
 // anterior (CGMoveRecv, LastMoveTime).  Si se descarta un tramo, el cliente lo
 // camina igual y el siguiente arranca lejos de la posición del server, que lo
