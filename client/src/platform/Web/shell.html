@@ -986,6 +986,28 @@ function startTouchControls() {
       else pad.buttons &= ~2;
     });
   });
+  // Al pasar a otra app (o bloquear el teléfono) con un dedo apoyado no llega
+  // el touchend ni el pointerup: el botón del mouse, el joystick o un botón
+  // del anillo quedaban apretados y el personaje seguía caminando o atacando
+  // solo al volver.  Se suelta todo.
+  const releaseAll = () => {
+    if (finger !== null || pressed >= 0) {
+      finger = null;
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = 0; }
+      if (pressed >= 0 && last) { const button = pressed; pressed = -1; mouse('mouseup', last, button); }
+      pressed = -1;
+    }
+    for (const button of document.querySelectorAll('[data-down]'))
+      button.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+    if (joyPointer !== null) {
+      joyPointer = null; joy.classList.remove('on');
+      knob.style.transform = '';
+    }
+    pad.x = pad.y = 0; pad.buttons = 0;
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+  addEventListener('pagehide', releaseAll);
+  addEventListener('blur', releaseAll);
   document.getElementById('skillsbtn').addEventListener('pointerup', () => { stopAssigning(); body.classList.toggle('picking'); });
   layer.addEventListener('touchstart', closePicker, { passive: true });
 
