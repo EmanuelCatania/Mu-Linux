@@ -512,7 +512,7 @@ static void ParticleSpawn_Type1196(int& param_1, char*& pcVar11)
 }
 
 // IDA: Particle_Spawn (0x00475220), case BITMAP_FLAME.
-static void ParticleSpawn_Flame(float *& param_4, int& param_5, intptr_t& param_7, long double& fVar12, long double& fVar13, float& fVar4, float& fVar5, int& iVar6, int& iVar7, char*& pcVar11, float*& pfVar1, float*& pfVar2, float*& pfVar3, unsigned int& uVar8)
+static void ParticleSpawn_Flame(float *& param_4, int& param_5, intptr_t& param_7, double& fVar12, double& fVar13, float& fVar4, float& fVar5, int& iVar6, int& iVar7, char*& pcVar11, float*& pfVar1, float*& pfVar2, float*& pfVar3, unsigned int& uVar8)
 {
     switch (param_5) {
     case 0:
@@ -547,10 +547,10 @@ static void ParticleSpawn_Flame(float *& param_4, int& param_5, intptr_t& param_
         fVar4 = (fVar4 - fVar5) * 0.06666667f;
         *(float*)(pcVar11 + ParticleDriftOffset + 8) = 0.0f;
         *(float *)(pcVar11 + 0x50) = fVar4;
-        fVar13 = (long double)fsin((long double)WorldTime * (long double)0.002f);
-        fVar13 = fVar13 * (long double)0.3f + (long double)0.7f;
+        fVar13 = (double)fsin((double)WorldTime * (double)0.002f);
+        fVar13 = fVar13 * (double)0.3f + (double)0.7f;
         *(float *)(pcVar11 + 0x28) = (float)fVar13;
-        fVar13 = fVar13 * (long double)0.5f;
+        fVar13 = fVar13 * (double)0.5f;
         *(float *)(pcVar11 + 0x2c) = (float)fVar13;
         *(float *)(pcVar11 + 0x30) = (float)fVar13;
         return;
@@ -562,10 +562,10 @@ static void ParticleSpawn_Flame(float *& param_4, int& param_5, intptr_t& param_
         fVar4 = (float)(int)(uVar8 + 0x20) * 0.01f;
         *(float*)(pcVar11 + ParticleDriftOffset + 8) = 0.0f;
         *(float *)(pcVar11 + 0x0c) = fVar4 + *(float *)(pcVar11 + 0x0c);
-        fVar13 = (long double)fsin((long double)WorldTime * (long double)0.002f);
-        fVar13 = fVar13 * (long double)0.3f + (long double)0.7f;
+        fVar13 = (double)fsin((double)WorldTime * (double)0.002f);
+        fVar13 = fVar13 * (double)0.3f + (double)0.7f;
         *(float *)(pcVar11 + 0x28) = (float)fVar13;
-        fVar13 = fVar13 * (long double)0.5f;
+        fVar13 = fVar13 * (double)0.5f;
         *(float *)(pcVar11 + 0x2c) = (float)fVar13;
         *(float *)(pcVar11 + 0x30) = (float)fVar13;
         return;
@@ -575,15 +575,15 @@ static void ParticleSpawn_Flame(float *& param_4, int& param_5, intptr_t& param_
         *(float*)(pcVar11 + 0x48) = 10.0f;
         *(float *)(pcVar11 + 0x0c) =
             (float)(int)(uVar8 + 0x20) * 0.01f + *(float *)(pcVar11 + 0x0c);
-        fVar12 = (long double)WorldTime;
-        fVar13 = (long double)0.002f;
+        fVar12 = (double)WorldTime;
+        fVar13 = (double)0.002f;
         *(unsigned int *)(pcVar11 + 100) = *(unsigned int *)(param_7 + 0x10);
-        fVar13 = (long double)fsin(fVar12 * fVar13);
+        fVar13 = (double)fsin(fVar12 * fVar13);
         *(unsigned int *)(pcVar11 + 0x68) = *(unsigned int *)(param_7 + 0x14);
         *(unsigned int *)(pcVar11 + 0x6c) = *(unsigned int *)(param_7 + 0x18);
-        fVar13 = fVar13 * (long double)0.3f + (long double)0.7f;
+        fVar13 = fVar13 * (double)0.3f + (double)0.7f;
         *(float *)(pcVar11 + 0x28) = (float)fVar13;
-        fVar13 = fVar13 * (long double)0.5f;
+        fVar13 = fVar13 * (double)0.5f;
         *(float *)(pcVar11 + 0x2c) = (float)fVar13;
         *(float *)(pcVar11 + 0x30) = (float)fVar13;
         return;
@@ -754,8 +754,8 @@ int __cdecl Particle_Spawn(int param_1, float *param_2, float *param_3, float *p
     int   iVar9;
     int   iVar10;
     char *pcVar11;
-    long double fVar12;
-    long double fVar13;
+    double fVar12;
+    double fVar13;
     // Locales contiguos: IDA Particle_Spawn (0x00475220) declara `float in1[3]`
     // en [ebp-3Ch] y lo pasa entero a VectorRotate.  Ghidra lo emitio como TRES
     // escalares sueltos (local_3c/38/34 = ebp-0x3C/-0x38/-0x34) y los seis call

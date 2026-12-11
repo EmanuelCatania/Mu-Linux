@@ -191,7 +191,7 @@ int   __cdecl    Cloth_SpringRange(uintptr_t a1, uintptr_t a3, const float *rang
 // Vec3_Length (IDA-activated)
 float __cdecl Vec3_Length(float *a1)
 {
-  long double v1; // st7
+  double v1; // st7
   int v3; // ecx
   double v4; // st5
 
