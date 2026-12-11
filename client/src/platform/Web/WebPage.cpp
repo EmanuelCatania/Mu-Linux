@@ -88,6 +88,9 @@ EM_JS(void, mu_page_set_fullscreen, (int on), { if (window.muSetFullscreen) wind
 
 extern "C" int __cdecl sub_482E40(int a1);
 extern "C" int __cdecl GetScreenWidth(void);   // cantidad del ítem rápido Q / W / E
+// Fuera del namespace: está definida global en render/HUD_Pass2.cpp (dentro
+// del namespace anónimo el enlazador buscaba otro símbolo).
+double HUD_ExperienceProgress();
 
 // Ingreso con la sesión del sitio.  Le avisa a la página si está a la vista el
 // cuadro de usuario y contraseña (Module.muLoginDialog); la página pide un pase
@@ -134,8 +137,6 @@ void LoginAssist() {
     InputIndex = 1;
     DAT_055ca038 = 1;   // Enter: Game_SceneUpdate manda el login
 }
-
-double HUD_ExperienceProgress();   // render/HUD_Pass2.cpp
 
 // Diez veces por segundo: lo que la página dibuja en su barra.
 void PushHud() {
