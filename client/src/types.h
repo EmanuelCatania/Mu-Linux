@@ -14,7 +14,10 @@ typedef unsigned short  undefined2;   // 2-byte unknown
 typedef unsigned int    undefined4;   // 4-byte unknown
 typedef std::uint64_t undefined8;  // 8-byte unknown
 
-typedef long double     float10;      // x87 80-bit extended precision (fsin etc.)
+// x87 80-bit de Ghidra.  double, como el long double de MSVC (la plataforma
+// de referencia): en wasm long double es un flotante de 128 bits emulado por
+// software y en el celular costaba ~10% del cuadro.
+typedef double          float10;
 typedef long long       longlong;
 typedef unsigned long long ulonglong;
 typedef unsigned int    uint3;        // 3-byte uint (rare Ghidra artifact)

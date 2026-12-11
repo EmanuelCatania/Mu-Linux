@@ -88,11 +88,11 @@ void __cdecl GL_SetPerspective(int fov, float aspect, int near_clip, float far_c
 // FUN_00511980 @ 0x00511980 — Screen_ToGLY
 // Formula: WindowWidth * x * (1/640)   and   WindowHeight * y * (1/480).
 // Used by RenderBitmap, RenderColor, CreateFrustrum2D, SetPositionIME_Wnd, etc.
-long double __cdecl Screen_ToGLX(float v) {
-    return (long double)((float)(int)gWindow.GetWidth() * v * _DAT_0055283c);
+double __cdecl Screen_ToGLX(float v) {
+    return (double)((float)(int)gWindow.GetWidth() * v * _DAT_0055283c);
 }
-long double __cdecl Screen_ToGLY(float v) {
-    return (long double)((float)(int)gWindow.GetHeight() * v * _DAT_00552838);
+double __cdecl Screen_ToGLY(float v) {
+    return (double)((float)(int)gWindow.GetHeight() * v * _DAT_00552838);
 }
 // WriteJpeg @ 0x00529000 — WriteJpeg(path, width, height, pixel_buf, quality)
 // Writes RGB pixel buffer to JPEG file using the pinned stb_image_write encoder.

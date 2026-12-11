@@ -195,8 +195,8 @@
 // vuelve a evaluar el pulso y el hover con su WorldTime y restaura su estado.
 void SceneCharSelect_PrepareLighting()
 {
-    const float pulse=(float)((float10)sinl((long double)WorldTime *
-        (long double)0.002f) * (float10)0.2f + (float10)0.9f);
+    const float pulse=(float)((float10)sin((double)WorldTime *
+        (double)0.002f) * (float10)0.2f + (float10)0.9f);
     // El slot de creación usa DWORD con sentinel -1; IDA lo compara con signo.
     const float brightness=(int)DAT_005616b0>=0 ? 0.2f : pulse;
     if (g_ObjectBucketGrid[0].Head) {
@@ -555,7 +555,7 @@ int Scene_CharSelect(void)
             // Character preview sub-render
             if (-1 < iVar9) {
                 DAT_005597c4 = 0;
-                fVar11 = (float10)sinl((long double)WorldTime * (long double)0.002f);
+                fVar11 = (float10)sin((double)WorldTime * (double)0.002f);
                 CameraFOV = 10.0f;
                 DAT_083a42b8 = 0; DAT_083a42bc = 0; DAT_083a42c0 = 0;   // CameraAngle = {0,0,0}
                 fVar11 = fVar11 * (float10)0.2f + (float10)1.0f;
