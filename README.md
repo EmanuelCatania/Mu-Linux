@@ -18,6 +18,29 @@ Servidor y cliente de Mu Online 0.97k en un solo repositorio. El servidor (Mu-Li
 
 Cliente y servidor comparten la numeración y salen juntos en cada Release. Hasta 0.97.40 el cliente estaba en [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), donde siguen sus Releases anteriores.
 
+## Novedades de 0.97.54
+
+- **Barra de experiencia:** usa la curva de experiencia del server. Vuelve a 0
+  al subir de nivel en vez de quedar clavada en 9.
+- **Tope de nivel alto:** con `MaxCharacterLevel` en 1000 ya no aparecen
+  cuadros blancos en las esferas de vida y mana, la barra de AG y los botones,
+  ni en el cliente de escritorio ni en el web. La experiencia se muestra sin
+  signo pasado el nivel ~800.
+- **Blood Castle:** el server en Linux arma bien el paquete con el resultado
+  del evento.
+
+**Compatibilidad:** el protocolo sigue en la versión 15. Cliente y server
+0.97.54 son compatibles con los 0.97.53.
+
+### Cómo actualizar desde 0.97.53
+
+1. **Imágenes:** `pull`, o las imágenes con tag `0.97.54`, y
+   `docker compose up -d`. No hay datos, tablas ni archivos de compose nuevos.
+2. **Cliente:** repartí el cliente 0.97.54 por el launcher o a mano.
+
+**Pterodactyl:** seleccioná `0.97.54` en `MU_RELEASE_TAG` y reemplazá los
+binarios como en 0.97.53.
+
 ## Novedades de 0.97.53
 
 - **Sin `item.bmd` ni `skill.bmd`:** el cliente toma los nombres y datos de items

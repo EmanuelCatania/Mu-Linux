@@ -36,6 +36,17 @@ trade, chat, party, guild, combate, skills, efectos, eventos, sonido y música.
 | Linux x64 | OpenGL 3.3 y WebGPU (Vulkan) | Completo; es el build publicado |
 | Navegador | WebGPU | En beta (`/jugar` del sitio) |
 
+### Novedades de 0.97.54
+
+- **Barra de experiencia:** usa la curva del server y vuelve a 0 al subir de
+  nivel.
+- **Tope de nivel alto:** con el tope en 1000 ya no aparecen cuadros blancos en
+  las esferas, la barra de AG y los botones. La experiencia se muestra sin
+  signo.
+
+**Compatibilidad: cliente 0.97.54 ↔ [server 0.97.53 o 0.97.54](../README.md).**
+El protocolo sigue en la versión 15.
+
 ### Novedades de 0.97.53
 
 - **Sin `item.bmd` ni `skill.bmd`:** los nombres y datos de items y skills salen
