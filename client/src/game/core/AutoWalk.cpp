@@ -3,6 +3,7 @@
 #include "game/core/MapManager.h"
 #include "globals.h"
 #include "functions.h"
+#include "platform/ITimer.h"
 #include <queue>
 #include <vector>
 #include <stdlib.h>
@@ -16,6 +17,11 @@ constexpr int SegmentLength = 12;
 // Se pide el tramo siguiente cuando al actual le quedan estas casillas, así la
 // caminata no se frena entre tramos.
 constexpr int RefillAt = 3;
+// El server descarta en silencio un 0x10 que llega a menos de 100 ms del
+// anterior (CGMoveRecv, LastMoveTime).  Si se descarta un tramo, el cliente lo
+// camina igual y el siguiente arranca lejos de la posición del server, que lo
+// rechaza y devuelve al personaje.  Se deja margen sobre esos 100 ms.
+constexpr unsigned int MinSendInterval = 200;
 
 // La misma regla que el pathfinder (Path_Legacy.cpp, iWall = 2): el bit 0x20
 // (ACTION) no bloquea; sólo se pasa con atributo 0 o 1 (zona segura).
@@ -105,7 +111,7 @@ bool CAutoWalk::Start(int x, int y)
     m_TargetY = y;
     if (!BuildPath(sx, sy)) return false;
     m_World = gMapManager.GetCurrentMap();
-    m_Wait = 0;
+    m_LastSend = Platform::GetTimer().Ticks();   // el primer click del doble ya mandó un 0x10
     m_Retries = 0;
     m_Active = true;
     return true;
@@ -122,7 +128,7 @@ void CAutoWalk::Tick()
     const int hx = TileOf(hero->Object.Position[0]), hy = TileOf(hero->Object.Position[1]);
     if (hx == m_TargetX && hy == m_TargetY) { m_Active = false; return; }
 
-    if (m_Wait > 0) { --m_Wait; return; }
+    if (Platform::GetTimer().Ticks() - m_LastSend < MinSendInterval) return;
 
     // Mientras camina, el tramo siguiente se pide recién cuando al actual le
     // quedan pocas casillas, y sólo si la casilla de arranque guardada sigue
@@ -159,10 +165,9 @@ void CAutoWalk::Tick()
         hero->MovementType = 0;
         Combat_SendMovePathPacket(hero, AsObject(ent));
         m_Retries = 0;
-        m_Wait = 2;
+        m_LastSend = Platform::GetTimer().Ticks();
         return;
     }
     // Ningún tramo sirvió (algo bloquea la ruta): se recalcula desde acá.
     if (++m_Retries > 3 || !BuildPath(hx, hy)) { m_Active = false; return; }
-    m_Wait = 2;
 }

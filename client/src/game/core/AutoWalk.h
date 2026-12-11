@@ -27,7 +27,7 @@ private:
     int  m_World = -1;
     int  m_TargetX = 0, m_TargetY = 0;
     int  m_Index = 0;          // casilla de la ruta más cercana al héroe
-    int  m_Wait = 0;           // ticks hasta el próximo envío
+    unsigned int m_LastSend = 0;   // Ticks() del último 0x10
     int  m_Retries = 0;        // recálculos seguidos sin avanzar
     int  m_Count = 0;
     unsigned char m_PathX[65536], m_PathY[65536];
