@@ -17,16 +17,18 @@ MU_UPDATE_CHANNEL=miserver/overlay
 ```
 
 - `MU_UPDATE_CHANNEL` es el nombre de tu canal: `<algo>/overlay`, en minúsculas,
-  sin espacios. Tiene que coincidir con el que compilaste en tu launcher
-  (`-DMU_OVERLAY_CHANNEL`).
+  sin espacios. Es sólo un nombre: el launcher no lo necesita compilado, porque
+  el server se lo manda (ver [Lo que el launcher aprende del
+  server](#lo-que-el-launcher-aprende-del-server)). Si lo cambiás, los
+  launchers que ya repartiste lo aprenden solos.
 - `MU_UPDATE_INTERVAL` (por defecto 30): cada cuántos segundos se mira si
   cambió algo.
 - `UPDATES_RATE_LIMIT_PER_MINUTE` (por defecto 120): pedidos por minuto y por IP
   a `/updates/` en `mu-web`.
 
 Con eso `mu-server` publica los parches y `mu-web` los sirve en
-`http://<tu web>/updates/`. Esa es la URL que va en tu launcher
-(`-DMU_OVERLAY_URL`). Si tenés un proxy o un CDN adelante, `/updates/` no
+`http://<tu web>/updates/`. Esa es la URL que va en `MU_UPDATE_URL` (más abajo):
+el server se la pasa al launcher, que tampoco la necesita compilada. Si tenés un proxy o un CDN adelante, `/updates/` no
 necesita nada especial: los zips se pueden guardar en caché para siempre (su
 nombre cambia con cada versión) y el manifiesto no.
 
@@ -36,6 +38,13 @@ Con `MU_UPDATE_ENABLED=1` el server publica además un `launcher.json` firmado
 con su identidad. El launcher lo pide al ConnectServer cada vez que arranca y lo
 guarda: así podés cambiar la dirección del ConnectServer o la de los parches sin
 volver a repartir el launcher.
+
+Por eso al launcher alcanza con compilarle dos datos (ver
+[launcher.md](launcher.md)): `-DMU_CONNECT_SERVER`, la dirección de tu
+ConnectServer, y `-DMU_OVERLAY_KEY`, la clave pública de **tu** server, que
+verifica la firma de todo lo que le llega. El canal y la URL de los parches los
+aprende de acá. `-DMU_OVERLAY_CHANNEL` y `-DMU_OVERLAY_URL` existen sólo como
+respaldo para cuando el server no los anuncia.
 
 En `.env`:
 
