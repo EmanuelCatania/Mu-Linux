@@ -9,6 +9,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "render/Camera3D.h"
 #include "ui/MiniMap.h"
+#include "game/core/AutoWalk.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
 #include "globals.h"
@@ -964,6 +965,18 @@ void __cdecl Player_ProcessInput(void)
         }
     }
 
+    // DESVIACION 0.97.54: la caminata del doble click en el mapa.  Un click al
+    // mundo, un skill o el joystick la cancelan; el doble click no pasa por
+    // MouseLButtonPush (SDL lo manda como LeftDoubleClick), así que no se cancela
+    // a sí misma.
+    if (gAutoWalk.IsActive()) {
+        const bool padMove = s_pad.moveX * s_pad.moveX + s_pad.moveY * s_pad.moveY >= 0.09f;
+        if ((MouseLButtonPush == 1 && !MouseOnWindow) || MouseRButtonPush || padMove ||
+            s_pad.attack || s_pad.skill)
+            gAutoWalk.Cancel();
+        else
+            gAutoWalk.Tick();
+    }
     Pad_Walk((unsigned char*)Hero);
 
     // ── obsolete inline mini-attack disabled below ──────────────────────────

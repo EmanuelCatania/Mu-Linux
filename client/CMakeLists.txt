@@ -84,6 +84,7 @@ set(MU_SOURCES
     src/game/core/SimulationPreparation.cpp
     src/game/core/Game_MainLoop.cpp
     src/game/core/HeroVitals.cpp
+    src/game/core/AutoWalk.cpp
     src/game/core/Player_InputTick.cpp
     src/render/Render_Frame.cpp
     src/net/Net_Process.cpp
