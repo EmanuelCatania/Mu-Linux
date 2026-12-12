@@ -625,6 +625,14 @@ Platform::PadState s_pad;
 bool s_padLeft = false, s_padRight = false;
 int  s_padTarget = -1;
 int  s_padWalkWait = 0;
+// Un objetivo que no se puede atacar (fuera de alcance y sin camino, o detrás
+// de una pared) no puede quedar elegido: con el mouse se clickea otro monstruo,
+// con el mando no hay cómo.  Si el héroe pasa un rato quieto con el botón
+// sostenido, ese objetivo se descarta por unos segundos y se elige el siguiente.
+int   s_padStall = 0;
+DWORD s_padSkipUntil[400] = {};
+constexpr int   PadStallTicks = 25;      // 1 s de lógica
+constexpr DWORD PadSkipMs = 4000;
 bool s_cursorHidden = false; DWORD s_cursorX = 0, s_cursorY = 0;
 constexpr int PadTargetRange = 10;   // casillas
 
@@ -632,6 +640,7 @@ bool Pad_TargetValid(int index) {
     if (index < 0 || index >= 400 || !Hero) return false;
     const CHARACTER* c = AsCharacter(CharactersClient + index * CHARACTER_STRIDE);
     if (!c->Object.Live || c->Object.Kind != 2 || c->Dead || !c->Object.Visible) return false;
+    if ((int)(s_padSkipUntil[index] - Platform::GetTimer().Ticks()) > 0) return false;
     const CHARACTER* hero = AsCharacter(Hero);
     return abs(c->PositionX - hero->PositionX) <= PadTargetRange + 2
         && abs(c->PositionY - hero->PositionY) <= PadTargetRange + 2;
@@ -656,6 +665,19 @@ void Pad_Apply() {
         }
         // Sin ningún skill aprendido, el botón de skill es el golpe básico.
         if (s_pad.skill && skills[-1] == 0) { s_pad.skill = false; s_pad.attack = true; }
+    }
+    if (!s_pad.attack && !s_pad.skill) {
+        // Cada apretón vuelve a elegir el monstruo más cercano.
+        s_padTarget = -1; s_padStall = 0;
+    } else if (Hero && s_padTarget >= 0) {
+        // Parado (acciones 1..12) y sin caminar: no está lanzando ni yendo.
+        const CHARACTER* hero = AsCharacter(Hero);
+        const BYTE action = hero->Object.CurrentAction;
+        if (hero->Movement != 0 || action < 1 || action > 12) s_padStall = 0;
+        else if (++s_padStall >= PadStallTicks) {
+            s_padSkipUntil[s_padTarget] = Platform::GetTimer().Ticks() + PadSkipMs;
+            s_padTarget = -1; s_padStall = 0;
+        }
     }
     if (s_pad.attack || s_pad.skill) {
         // El cursor va al héroe: así un panel o un botón bajo el cursor real
@@ -743,7 +765,8 @@ int PadControls_Target(void) {
     if (!PadControls_ActionHeld() || !Hero) { s_padTarget = -1; return -1; }
     if (Pad_TargetValid(s_padTarget)) return s_padTarget;
     const CHARACTER* hero = AsCharacter(Hero);
-    int best = -1, bestDistance = 0;
+    // El más cercano con línea de tiro; si no hay ninguno, el más cercano.
+    int best = -1, bestDistance = 0, bestClear = -1, bestClearDistance = 0;
     for (int i = 0; i < 400; ++i) {
         if (!Pad_TargetValid(i)) continue;
         const CHARACTER* c = AsCharacter(CharactersClient + i * CHARACTER_STRIDE);
@@ -751,8 +774,13 @@ int PadControls_Target(void) {
         if (abs(dx) > PadTargetRange || abs(dy) > PadTargetRange) continue;
         const int distance = dx * dx + dy * dy;
         if (best < 0 || distance < bestDistance) { best = i; bestDistance = distance; }
+        if ((bestClear < 0 || distance < bestClearDistance)
+            && Path_IsLineClear(hero->PositionX, hero->PositionY, c->PositionX, c->PositionY)) {
+            bestClear = i; bestClearDistance = distance;
+        }
     }
-    return s_padTarget = best;
+    s_padStall = 0;
+    return s_padTarget = bestClear >= 0 ? bestClear : best;
 }
 
 // IDA: Player_InputTick
