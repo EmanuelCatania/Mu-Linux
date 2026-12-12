@@ -740,6 +740,9 @@ static void ParticleSpawn_Type1433(int& iVar7, char*& pcVar11)
 }
 
 // IDA: Particle_Spawn (0x00475220)
+// Primer slot del pool de partículas que puede estar libre (ver Particle_Spawn).
+int g_ParticleFreeHint = 0;
+
 int __cdecl Particle_Spawn(int param_1, float *param_2, float *param_3, float *param_4,
                          int param_5, float param_6, intptr_t param_7)
 {
@@ -771,14 +774,20 @@ int __cdecl Particle_Spawn(int param_1, float *param_2, float *param_3, float *p
     // ── scan pool for free slot ────────────────────────────────────────────────
     // Pool de kParticlePoolSize slots: se itera por índice, no por el end-bound absoluto
     // 0x7b1166f del binario.
-    iVar6 = 0;
-    pcVar11 = reinterpret_cast<char*>(Particles);
-    while (*pcVar11 != '\0') {
+    // DESVIACION (rendimiento): se busca desde el primer slot que podía estar
+    // libre en este tick, no desde cero.  Los slots se liberan en MoveParticles,
+    // que reinicia la marca; entre dos ticks todo lo que queda por debajo está
+    // ocupado.  Con el pool lleno, cada llamada recorría los 6000 slots: en un
+    // combate con muchos monstruos era el ~20% del tiempo del cliente web.
+    iVar6 = g_ParticleFreeHint;
+    pcVar11 = reinterpret_cast<char*>(Particles) + iVar6 * 0x70;
+    while (iVar6 < kParticlePoolSize && *pcVar11 != '\0') {
         pcVar11 = pcVar11 + 0x70;
         iVar6 = iVar6 + 1;
-        if (iVar6 >= kParticlePoolSize)
-            return 0;
     }
+    g_ParticleFreeHint = iVar6 < kParticlePoolSize ? iVar6 + 1 : kParticlePoolSize;
+    if (iVar6 >= kParticlePoolSize)
+        return 0;
 
     RenderFxSnapshots_New(pcVar11);
 
