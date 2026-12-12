@@ -150,12 +150,24 @@ public:
             else if (FD_ISSET(Native(), &writes)) state = State::Connected;
         }
         if (state == State::Connected && ready > 0 && FD_ISSET(Native(), &reads)) {
-            char byte;
-            const int available = static_cast<int>(recv(Native(), &byte, 1, MSG_PEEK));
-            if (available > 0 && (mask & 1)) sink(1, 0);
-            else if (available == 0) closing = true;
-            else if (available < 0 && Error() != SocketWouldBlock) { Fail(Error()); closing = true; }
-            if (generation != stamp) return;
+            // Se lee hasta vaciar lo que llegó, con tope por pasada. En la web
+            // cada recv() entrega un solo mensaje del WebSocket (un trozo del
+            // server), así que con una lectura por cuadro el cliente se atrasaba
+            // segundos cuando el server mandaba más trozos que cuadros por segundo.
+            constexpr int kMaxReadsPerPoll = 32;
+            for (int reads_done = 0; reads_done < kMaxReadsPerPoll; ++reads_done) {
+                char byte;
+                const int available = static_cast<int>(recv(Native(), &byte, 1, MSG_PEEK));
+                if (available > 0 && (mask & 1)) {
+                    sink(1, 0);
+                    if (generation != stamp) return;
+                    if (state != State::Connected) break;
+                    continue;
+                }
+                if (available == 0) closing = true;
+                else if (available < 0 && Error() != SocketWouldBlock) { Fail(Error()); closing = true; }
+                break;
+            }
         }
         // Orden del dispatcher original: READ, WRITE y CLOSE. No agrupar eventos:
         // READ puede abrir otro socket durante un redirect o reentrar en OpenWorld.
