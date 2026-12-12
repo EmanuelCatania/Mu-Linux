@@ -422,7 +422,7 @@ static bool HUD_IsAnyRightPanelOpen(void)
 }
 
 // DESVIACION (MU 5.2 NewUIHotKey.cpp, DLL Controller.cpp): Espacio levanta el
-// primer item visible a menos de 300 unidades del héroe.  Como en el 5.2, se
+// item visible más cercano a menos de 300 unidades del héroe.  Como en el 5.2, se
 // pide directo (g_bAutoGetItem) en vez de caminar hasta él; el DLL no lo hace
 // y sólo funcionaba con el item al lado.
 extern bool g_bAutoGetItem;
@@ -432,12 +432,18 @@ static void HUD_PickUpNearestItem(void)
     if ((int)MouseX >= GetScreenWidth() || (int)MouseY >= 429) return;
     const float heroX = *(const float*)(Hero + 16);
     const float heroY = *(const float*)(Hero + 20);
+    int nearest = -1; float nearestDistance = 300.0f * 300.0f;
     for (int i = 0; i < 1000; ++i) {
         const BYTE* item = &Items[0] + (size_t)i * GROUND_ITEM_STRIDE;
         if (!item[72] || !AsObject(item + 72)->Visible) continue;                   // vivo y visible
         const float dx = *(const float*)(item + 88) - heroX;
         const float dy = *(const float*)(item + 92) - heroY;
-        if (dx * dx + dy * dy >= 300.0f * 300.0f) continue;
+        const float distance = dx * dx + dy * dy;
+        if (distance < nearestDistance) { nearest = i; nearestDistance = distance; }
+    }
+    if (nearest >= 0) {
+        const int i = nearest;
+        const BYTE* item = &Items[0] + (size_t)i * GROUND_ITEM_STRIDE;
         *(unsigned char*)&((CHARACTER*)(uintptr_t)(Hero))->MovementType = 1;                     // MOVEMENT_GET
         ItemKey = (DWORD)i;
         TargetX = (DWORD)(int)(*(const float*)(item + 88) / 100.0f);

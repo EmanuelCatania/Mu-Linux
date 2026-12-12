@@ -48,10 +48,10 @@
 
   /* Controles táctiles (celular y tablet): una capa sobre el canvas que pasa
      los toques al juego como mouse, y botones para las teclas. */
-  #touch, #joy, #ring, #hud, #tbar, #padtoggle, #skillpick, #social, #toast, #rotate { display: none; }
+  #touch, #joy, #loot, #ring, #hud, #tbar, #padtoggle, #skillpick, #social, #toast, #rotate { display: none; }
   body.touch:not(.menu) #touch { display: block; position: fixed; inset: 0; z-index: 1; touch-action: none;
                                  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  #joy, #ring, #hud, #tbar, #padtoggle, #skillpick, #social, #toast { position: fixed; z-index: 2; touch-action: none;
+  #joy, #loot, #ring, #hud, #tbar, #padtoggle, #skillpick, #social, #toast { position: fixed; z-index: 2; touch-action: none;
                                  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* Con un panel del juego abierto (inventario, personaje, mapas) el anillo
      no se muestra: los paneles van de ese lado. */
@@ -60,6 +60,12 @@
   body.touch.ingame:not(.menu) #joy { display: block; left: 3vh; bottom: 8vh; width: 36vh; height: 36vh;
                                background: url(touch/joy-base.png) center / contain no-repeat; opacity: .8; }
   #joy.on { background-image: url(touch/joy-active.png); opacity: 1; }
+  /* Items del piso, debajo del joystick: un toque levanta el más cercano;
+     sostenerlo deja a la vista (o esconde) los nombres, como Alt en la PC. */
+  body.touch.ingame:not(.menu) #loot { display: block; left: 16.5vh; bottom: .5vh; width: 9vh; height: 7vh; padding: 0;
+          font-size: 0; border: 0; background: url(touch/button.png) center / 100% 100% no-repeat; opacity: .8; }
+  #loot.on { filter: brightness(1.7); opacity: 1; }
+  #loot:active { filter: brightness(1.4); }
   #joy i { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%;
            background: url(touch/joy-knob.png) center / contain no-repeat; pointer-events: none; }
   /* Anillo: el centro lanza el skill elegido; alrededor, cinco skills a
@@ -171,6 +177,7 @@
 </defs></svg>
 <div id="touch"></div>
 <div id="joy"><i></i></div>
+<button id="loot" data-icon="Inventory" title="Levantar el item más cercano; sostener: nombres de los items"></button>
 <div id="ring">
   <button id="cast" style="left:56%;top:56%" title="Lanzar el skill elegido al monstruo más cercano"></button>
   <button data-slot="0" style="left:26.5%;top:85%"></button>
@@ -769,9 +776,10 @@ function startTouchControls() {
   const canvas = document.getElementById('canvas');
   const layer = document.getElementById('touch');
   const textin = document.getElementById('textin');
-  const KEYCODES = { Enter: 13, Escape: 27, Backspace: 8, Tab: 9 };
+  const KEYCODES = { Enter: 13, Escape: 27, Backspace: 8, Tab: 9, Space: 32, AltLeft: 18 };
+  const KEYNAMES = { Space: ' ', AltLeft: 'Alt' };
   const keyCodeOf = (code) => KEYCODES[code] || code.charCodeAt(code.length - 1);
-  const keyNameOf = (code) => KEYCODES[code] ? code : code.slice(-1).toLowerCase();
+  const keyNameOf = (code) => KEYNAMES[code] || (KEYCODES[code] ? code : code.slice(-1).toLowerCase());
   // Las propiedades viejas (keyCode, which, charCode) no se pueden pasar en
   // todos los navegadores al crear el evento: se pisan en la instancia.
   const keyEvent = (type, code, charCode) => {
@@ -834,7 +842,7 @@ function startTouchControls() {
   layer.addEventListener('touchcancel', release, { passive: false });
 
   // Botones: el apretón no saca el foco (si no, se cierra el teclado del chat).
-  const controls = '#ring button, #hud button, #tbar button, #padtoggle, #joy, #skillpick, #social';
+  const controls = '#ring button, #hud button, #tbar button, #padtoggle, #joy, #loot, #skillpick, #social';
   for (const element of document.querySelectorAll(controls))
     element.addEventListener('pointerdown', (e) => e.preventDefault());
   // Sostener: `down` al apoyar el dedo, `up` al levantarlo (o si se va del botón).
@@ -855,6 +863,19 @@ function startTouchControls() {
   for (const button of document.querySelectorAll('[data-key]')) {
     const code = button.dataset.key;
     hold(button, () => keyEvent('keydown', code), () => keyEvent('keyup', code));
+  }
+  // Items del piso: toque corto = Espacio (levanta el más cercano); sostenido
+  // = Alt (alterna los nombres; el botón queda encendido mientras se ven).
+  {
+    const loot = document.getElementById('loot');
+    let lootTimer = 0;
+    loot.addEventListener('pointerdown', (e) => {
+      try { loot.setPointerCapture(e.pointerId); } catch (_) {}
+      clearTimeout(lootTimer);
+      lootTimer = setTimeout(() => { lootTimer = 0; tapKey('AltLeft'); loot.classList.toggle('on'); }, 450);
+    });
+    loot.addEventListener('pointerup', () => { if (lootTimer) { clearTimeout(lootTimer); lootTimer = 0; tapKey('Space'); } });
+    loot.addEventListener('pointercancel', () => { clearTimeout(lootTimer); lootTimer = 0; });
   }
   // Los tres puntos despliegan o pliegan la barra de arriba.
   document.getElementById('padtoggle').addEventListener('pointerdown', () => {
