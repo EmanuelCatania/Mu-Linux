@@ -61,9 +61,10 @@
                                background: url(touch/joy-base.png) center / contain no-repeat; opacity: .8; }
   #joy.on { background-image: url(touch/joy-active.png); opacity: 1; }
   /* Items del piso, debajo del joystick: un toque levanta el más cercano;
-     sostenerlo deja a la vista (o esconde) los nombres, como Alt en la PC. */
-  body.touch.ingame:not(.menu) #loot { display: block; left: 16.5vh; bottom: .5vh; width: 9vh; height: 7vh; padding: 0;
-          font-size: 0; border: 0; background: url(touch/button.png) center / 100% 100% no-repeat; opacity: .8; }
+     sostenerlo deja a la vista (o esconde) los nombres, como Alt en la PC.
+     La imagen es la mano del botón de comprar de la tienda (Interface/Buy_01). */
+  body.touch.ingame:not(.menu) #loot { display: block; left: 17vh; bottom: 0; width: 8vh; height: 8vh; padding: 0;
+          font-size: 0; border: 0; background: url(touch/loot.png) center / 100% 100% no-repeat; opacity: .85; }
   #loot.on { filter: brightness(1.7); opacity: 1; }
   #loot:active { filter: brightness(1.4); }
   #joy i { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%;
@@ -177,7 +178,7 @@
 </defs></svg>
 <div id="touch"></div>
 <div id="joy"><i></i></div>
-<button id="loot" data-icon="Inventory" title="Levantar el item más cercano; sostener: nombres de los items"></button>
+<button id="loot" title="Levantar el item más cercano; sostener: nombres de los items"></button>
 <div id="ring">
   <button id="cast" style="left:56%;top:56%" title="Lanzar el skill elegido al monstruo más cercano"></button>
   <button data-slot="0" style="left:26.5%;top:85%"></button>
