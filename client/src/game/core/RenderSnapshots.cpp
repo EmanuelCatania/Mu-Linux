@@ -53,6 +53,8 @@ Track characters[401], parts[401][11], items[1000], points[100];
 std::unordered_map<const void*,Track> objects;
 std::vector<const void*> movingObjects;
 std::uint64_t characterGeneration[401] = {}, itemGeneration[1000] = {}, pointGeneration[100] = {};
+// El slot estaba libre y sus pistas muertas en la última captura (ver Capture).
+bool characterIdle[401] = {}, itemIdle[1000] = {}, pointIdle[100] = {};
 int scene = -1, world = -1;
 RenderCameraPair camera;
 bool cameraPublished=false, cameraLive=false;
@@ -202,9 +204,12 @@ void Capture(bool begin) {
     // se preguntaba SceneObjects::Contains por cada uno (otra búsqueda en el
     // hash por objeto y por captura, ~4% del cuadro en el celular).
     const std::uint64_t stamp = ++captureStamp;
-    for (const void *node:SceneObjects::LiveNodes()) {
+    // Generations() tiene las mismas claves que LiveNodes() y ya trae la
+    // generación: se recorre ése y se ahorra una búsqueda en el hash por objeto.
+    for (const auto& entry:SceneObjects::Generations()) {
+        const void *node=entry.first;
         Sample sample=ObjectSample(*(const OBJECT *)node);
-        sample.owner=(std::uintptr_t)node; sample.generation=SceneObjects::Generation(node);
+        sample.owner=(std::uintptr_t)node; sample.generation=entry.second;
         Track& track=objects[node];
         track.stamp=stamp;
         if (begin) { Begin(track,sample,sameScene); continue; }
@@ -215,22 +220,37 @@ void Capture(bool begin) {
         if (it->second.stamp!=stamp) it=objects.erase(it);
         else ++it;
     }
+    // Un slot libre cuyas pistas ya quedaron muertas no cambia nada: Begin y End
+    // saldrían por StillDead.  Se salta sin armar las 12 muestras del personaje
+    // (son ~6000 slots, dos veces por tick, y casi todos están libres).
     for (int slot = 0; slot < 401; ++slot) {
+        const CHARACTER* live = Character(slot);
+        if (characterIdle[slot] && !(live && live->Object.Live)) continue;
         const Sample character = CharacterSample(slot);
+        bool idle = StillDead(characters[slot], character);
         if (begin) Begin(characters[slot], character, sameScene);
         else End(characters[slot], character, sameScene);
         for (int part = 0; part < 11; ++part) {
-            if (begin) Begin(parts[slot][part], PartSample(slot, part, character), sameScene);
-            else End(parts[slot][part], PartSample(slot, part, character), sameScene);
+            const Sample sample = PartSample(slot, part, character);
+            idle = idle && StillDead(parts[slot][part], sample);
+            if (begin) Begin(parts[slot][part], sample, sameScene);
+            else End(parts[slot][part], sample, sameScene);
         }
+        characterIdle[slot] = idle;
     }
     for (int slot = 0; slot < 1000; ++slot) {
-        if (begin) Begin(items[slot], ItemSample(slot), sameScene);
-        else End(items[slot], ItemSample(slot), sameScene);
+        if (itemIdle[slot] && !((const OBJECT*)(Items + slot * GROUND_ITEM_STRIDE + 72))->Live) continue;
+        const Sample sample = ItemSample(slot);
+        itemIdle[slot] = StillDead(items[slot], sample);
+        if (begin) Begin(items[slot], sample, sameScene);
+        else End(items[slot], sample, sameScene);
     }
     for (int slot = 0; slot < 100; ++slot) {
-        if (begin) Begin(points[slot], PointSample(slot), sameScene);
-        else End(points[slot], PointSample(slot), sameScene);
+        if (pointIdle[slot] && !DAT_07c80110[slot].Active) continue;
+        const Sample sample = PointSample(slot);
+        pointIdle[slot] = StillDead(points[slot], sample);
+        if (begin) Begin(points[slot], sample, sameScene);
+        else End(points[slot], sample, sameScene);
     }
     scene = SceneFlag; world = gMapManager.GetCurrentMap();
 }

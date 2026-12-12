@@ -742,6 +742,7 @@ static ParticleStep MoveParticles_FireSub11(float& fVar15, int& iVar9)
 
 void __stdcall MoveParticles(void)
 {
+    g_ParticleFreeHint = 0;   // acá se liberan slots: Particle_Spawn vuelve a buscar desde el principio
     float fVar15, fVar19, fVar3;
     float10 fVar11, fVar12;
     int iVar4, iVar5, iVar6, iVar9;
