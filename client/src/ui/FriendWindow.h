@@ -1,5 +1,6 @@
 #pragma once
 #include <windows.h>
+#include "ui/Cover.h"
 
 // 0.98: amigos y correo (tecla F y el botón de la barra).  Webzen los agregó
 // con la 0.97.26 (el mensajero y las cartas); la ventana copia la de la 5.2
@@ -16,6 +17,8 @@ namespace FriendWindow {
 void Toggle();
 void Close();
 bool IsOpen();
+// Suma los rectángulos de sus ventanas abiertas (ui/Cover.h).
+void Covers(std::vector<Ui::Cover::Area>& out);
 
 // El mouse está sobre alguna de las ventanas (o arrastrando): no es un click
 // al mundo.

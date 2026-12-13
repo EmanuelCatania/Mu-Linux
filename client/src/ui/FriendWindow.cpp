@@ -9,6 +9,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "assets/text/ClientText.h"
 #include "render/Gfx.h"
+#include "ui/Cover.h"
 #include "render/text/TextCore.h"
 #include "net/Network.h"
 #include "net/NetText.h"
@@ -237,38 +238,9 @@ void Clamp(Window& win)
 // El fondo de las ventanas es translúcido y las fotos se dibujan en otro pase
 // (3D), así que lo de atrás no queda tapado solo: cada ventana se dibuja
 // recortada a lo que las de adelante dejan ver.
-struct Rect { int x, y, w, h; };
-
-// `from` menos `cut`: hasta cuatro franjas.
-void Subtract(std::vector<Rect>& out, const Rect& from, const Rect& cut)
-{
-    const int x0 = (std::max)(from.x, cut.x), y0 = (std::max)(from.y, cut.y);
-    const int x1 = (std::min)(from.x + from.w, cut.x + cut.w), y1 = (std::min)(from.y + from.h, cut.y + cut.h);
-    if (x0 >= x1 || y0 >= y1) { out.push_back(from); return; }
-    if (y0 > from.y) out.push_back({ from.x, from.y, from.w, y0 - from.y });
-    if (y1 < from.y + from.h) out.push_back({ from.x, y1, from.w, from.y + from.h - y1 });
-    if (x0 > from.x) out.push_back({ from.x, y0, x0 - from.x, y1 - y0 });
-    if (x1 < from.x + from.w) out.push_back({ x1, y0, from.x + from.w - x1, y1 - y0 });
-}
-
-std::vector<Rect> Visible(const Rect& rect, const std::vector<Rect>& covers)
-{
-    std::vector<Rect> pieces{ rect }, next;
-    for (const Rect& cover : covers) {
-        next.clear();
-        for (const Rect& piece : pieces) Subtract(next, piece, cover);
-        pieces.swap(next);
-    }
-    return pieces;
-}
-
-void ClipUi(const Rect& r)
-{
-    const int screenH = (int)gWindow.GetHeight();
-    const int left = gWindow.PixelFromUiX(r.x), right = gWindow.PixelFromUiX(r.x + r.w);
-    const int top = screenH * r.y / 480, bottom = screenH * (r.y + r.h) / 480;
-    Gfx::Clip(left, screenH - bottom, right - left, bottom - top);
-}
+using Rect = Ui::Cover::Area;
+using Ui::Cover::Visible;
+void ClipUi(const Rect& r) { Ui::Cover::Clip(r); }
 
 bool WindowContains(const Window& win) { return win.open && Inside(win.x, win.y, win.w, win.h); }
 
@@ -1710,6 +1682,16 @@ std::vector<Rect> Covers(int id)
         covers.push_back({ r.x, r.y, r.w, r.h });
     }
     return covers;
+}
+
+void Covers(std::vector<Ui::Cover::Area>& out)
+{
+    if (!Hero) return;
+    for (const Window& win : s_Win) if (win.open) out.push_back({ win.x, win.y, win.w, win.h });
+    if (!s_Popups.empty()) {
+        const PopupRect r = PopupGeometry(s_Popups.front());
+        out.push_back({ r.x, r.y, r.w, r.h });
+    }
 }
 
 void Render()

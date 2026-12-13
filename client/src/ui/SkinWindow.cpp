@@ -537,6 +537,7 @@ void Pose(int model, float* angle, float bodyHeight, BYTE action = 0, float fram
 }  // namespace
 
 bool IsOpen() { return s_Open && Hero; }
+void Covers(std::vector<Ui::Cover::Area>& out) { if (IsOpen()) out.push_back({ s_X, s_Y, Width, Height }); }
 bool HasTextFocus() { return IsOpen() && s_Focus; }
 
 bool Contains(int x, int y)
