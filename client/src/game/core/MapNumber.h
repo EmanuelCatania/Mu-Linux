@@ -21,6 +21,7 @@ enum eMapNumber
     MAP_BLOOD_CASTLE4 = 14,
     MAP_BLOOD_CASTLE5 = 15,
     MAP_BLOOD_CASTLE6 = 16,
+    MAP_DUEL_ARENA    = 17,
 };
 
 // Los seis niveles de Blood Castle comparten World12 y Object12.

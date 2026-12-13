@@ -17,9 +17,9 @@ CDuel gDuel;
 
 namespace
 {
-	// Los dos puntos opuestos del anillo de la arena (Data/Terrain/Terrain18.att).
-	const short SpawnX[2] = { 150, 162 };
-	const short SpawnY[2] = { 134, 109 };
+	// Arriba de dos plataformas opuestas de la arena (Data/Terrain/Terrain18.att).
+	const short SpawnX[2] = { 153, 157 };
+	const short SpawnY[2] = { 103, 140 };
 
 	// Gate de Lorencia al que vuelven al terminar.
 	constexpr int HomeGate = 17;
