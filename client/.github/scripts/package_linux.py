@@ -15,22 +15,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--version", help="por defecto, el tag de la Release o ClientVersion de src/app/config/ServerConfig.h")
+    parser.add_argument("--version", help="por defecto, el tag de la Release o MU_RELEASE de src/app/config/Release.h")
     parser.add_argument("--arch", choices=("x64", "x86"), default="x86")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[2]
     if args.version is None and os.environ.get("GITHUB_REF_TYPE") == "tag":
-        # En el CI de un tag, la versión publicada es la del tag: ClientVersion
-        # es la del protocolo y no cambia en las Releases que no lo tocan
-        # (0.97.41 sigue hablando 0.97.40 con el server).
+        # En el CI de un tag, la versión publicada es la del tag.
         args.version = os.environ.get("GITHUB_REF_NAME")
     if args.version is None:
-        # Fuera de un tag, la versión que el cliente le manda al server: así el
-        # nombre del paquete no queda atrasado respecto del protocolo.
-        config = (repo / "src/app/config/ServerConfig.h").read_text(encoding="utf-8")
-        found = re.search(r'ClientVersion\[\]\s*=\s*"([^"]+)"', config)
+        # Fuera de un tag, la versión con la que se compila el ejecutable
+        # (MU_RELEASE).  No ClientVersion: ésa es la que el server compara en
+        # el login y no cambia con cada Release (vale 0.97.40 desde la 0.97.40),
+        # así que el paquete de la 0.97.54 salía con nombre 0.97.40.
+        release = (repo / "src/app/config/Release.h").read_text(encoding="utf-8")
+        found = re.search(r'^#define\s+MU_RELEASE\s+"([^"]+)"', release, re.M)
         if not found:
-            parser.error("No se encontró ClientVersion en src/app/config/ServerConfig.h")
+            parser.error("No se encontró MU_RELEASE en src/app/config/Release.h")
         args.version = found[1]
     if not re.fullmatch(r"[A-Za-z0-9._-]+", args.version):
         parser.error("Versión inválida")
