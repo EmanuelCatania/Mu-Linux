@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "Message.h"
+#include "Monster.h"
 #include "Notice.h"
 #include "ObjectManager.h"
 #include "Protocol.h"
@@ -530,6 +531,12 @@ void CDuel::EnterArena(Room& room)
 		player.lastAward = 0;
 		player.lastX = SpawnX[n];
 		player.lastY = SpawnY[n];
+
+		// La invocación no entra a la sala: quedaría sin dueño a la vista.
+		if (OBJECT_RANGE(lpObj->SummonIndex) != 0)
+		{
+			gObjSummonKill(player.index);
+		}
 
 		lpObj->DuelRoom = room.id;
 

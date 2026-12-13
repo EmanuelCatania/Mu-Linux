@@ -18,6 +18,7 @@ const itemRows = require('./lib/item-rows');
 const itemExtras = require('./lib/item-extras');
 const noticeLimits = require('./lib/notices');
 const accountPassword = require('./lib/account-password');
+const accountSecurity = require('./lib/account-security');
 const spawns = require('./lib/spawns');
 const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
@@ -989,6 +990,9 @@ async function ensureSchema() {
       console.error('No se pudo agrandar MEMB_INFO.memb__pwd; las contraseñas siguen en MD5:', err.message);
     }
 
+    // Contraseña secundaria de la cuenta (la misma tabla que crea el JoinServer).
+    await accountSecurity.ensureTable(conn);
+
     await conn.query(`
       CREATE TABLE IF NOT EXISTS web_public_ip (
         account_id VARCHAR(10) NOT NULL,
@@ -1235,6 +1239,8 @@ app.get('/register', (req, res) => {
 
 app.post('/register', authLimiter, async (req, res) => {
   const { account, password, confirm, email, name } = req.body;
+  const protection = ['password', 'app'].includes(req.body.protection) ? req.body.protection : 'none';
+  const secondary = String(req.body.secondary || '');
 
   if (!account || !password || !confirm || !email) {
     return res.render('register', { error: 'Completa todos los campos.', page: 'register', pageTitle: 'MuLinux - Registro' });
@@ -1246,6 +1252,10 @@ app.post('/register', authLimiter, async (req, res) => {
 
   if (password.length < 6 || password !== confirm) {
     return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: 'MuLinux - Registro' });
+  }
+
+  if (protection === 'password' && !accountSecurity.validSecondary(secondary)) {
+    return res.render('register', { error: 'La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.', page: 'register', pageTitle: 'MuLinux - Registro' });
   }
 
   const turnstileToken = req.body['cf-turnstile-response'];
@@ -1284,9 +1294,18 @@ app.post('/register', authLimiter, async (req, res) => {
       [account]
     );
 
+    // Fila de seguridad: la secundaria elegida, o ninguna.  Con "app" la
+    // cuenta nace sin protección y se activa al confirmar el primer código.
+    if (protection === 'password') await accountSecurity.setPassword(conn, account, secondary, req.ip);
+    else await accountSecurity.save(conn, account, accountSecurity.MODE_NONE, '', req.ip);
+
     await rememberAccountSource(conn, account, sourceFromRequest(req), true);
 
     await conn.commit();
+    if (protection === 'app') {
+      req.session.user = { id: account };
+      return res.redirect('/account/security/app');
+    }
     return res.redirect(res.locals.next ? '/login?next=play' : '/login');
   } catch (err) {
     await conn.rollback();
@@ -1339,8 +1358,66 @@ app.post('/login', authLimiter, async (req, res) => {
     // A missing source must not block the login.
   }
 
+  // Con app autenticadora falta el código antes de abrir la sesión.
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_APP) {
+    req.session.pendingLogin = { id: accountId, next: res.locals.next, at: Date.now() };
+    return res.render('login_code', { error: null, page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
+  }
+
   req.session.user = { id: account };
   return res.redirect(res.locals.next ? '/jugar/' : '/account');
+});
+
+app.post('/login/code', authLimiter, async (req, res) => {
+  const pending = req.session.pendingLogin;
+  const pageTitle = `${res.locals.appName} - ${res.locals.t('Ingresar')}`;
+  if (!pending || Date.now() - Number(pending.at || 0) > 5 * 60 * 1000) {
+    delete req.session.pendingLogin;
+    return res.redirect('/login');
+  }
+  const result = await accountSecurity.check(pool, pending.id, String(req.body.code || ''));
+  if (result !== 'ok') {
+    const error = result === 'locked' ? 'Demasiados intentos. Probá de nuevo en unos minutos.' : 'Código incorrecto.';
+    return res.render('login_code', { error, page: 'login', pageTitle });
+  }
+  delete req.session.pendingLogin;
+  req.session.user = { id: pending.id };
+  return res.redirect(pending.next ? '/jugar/' : '/account');
+});
+
+// Recuperar la contraseña con la secundaria (o el código de la app).
+app.get('/recover', (req, res) => {
+  res.render('recover', { error: null, page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Recuperar contraseña')}` });
+});
+
+app.post('/recover', authLimiter, async (req, res) => {
+  const account = String(req.body.account || '');
+  const secondary = String(req.body.secondary || '');
+  const password = String(req.body.password || '');
+  const confirm = String(req.body.confirm || '');
+  const pageTitle = `${res.locals.appName} - ${res.locals.t('Recuperar contraseña')}`;
+  const fail = (error) => res.render('recover', { error, page: 'login', pageTitle });
+
+  if (!/^[a-zA-Z0-9]{1,10}$/.test(account) || !secondary || !password) return fail('Completa todos los campos.');
+  if (password.length < 6 || password.length > 10 || password !== confirm) {
+    return fail('La contrasena debe tener entre 6 y 10 caracteres y coincidir.');
+  }
+  if (!(await verifyTurnstile(req.body['cf-turnstile-response'], req.ip))) return fail('Captcha invalido. Intenta nuevamente.');
+
+  const [rows] = await pool.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
+  // La misma respuesta si la cuenta no existe o no tiene secundaria: no se
+  // puede usar para averiguar cuentas.
+  const generic = 'No se pudo recuperar la contraseña: revisá la cuenta y la secundaria.';
+  if (rows.length === 0) return fail(generic);
+  const accountId = rows[0].memb___id;
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
+  const result = await accountSecurity.check(pool, accountId, secondary);
+  if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (result !== 'ok') return fail(generic);
+
+  const storedPassword = await accountPassword.make(password, passwordColumnWide);
+  await pool.query(`UPDATE MEMB_INFO SET memb__pwd = ${storedPassword.sql} WHERE memb___id = ?`, [storedPassword.value, accountId]);
+  return res.render('login', { error: null, notice: 'Contraseña cambiada. Ya podés ingresar.', page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
 });
 
 // Jugar en el navegador.  Con sesión va directo al juego; sin sesión pregunta
@@ -1388,6 +1465,7 @@ app.get('/account', requireUser, async (req, res) => {
   const error = req.query.err ? { type: 'danger', text: decodeURIComponent(String(req.query.err)) } : null;
   res.render('account', {
     account: rows[0],
+    securityMode: await accountSecurity.getMode(pool, req.session.user.id),
     characters,
     notice,
     error,
@@ -1415,6 +1493,11 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   const accountId = req.session.user.id;
   if (!(await checkAccountPassword(pool, accountId, current))) return fail('La contrasena actual es incorrecta.');
 
+  // Con secundaria, cambiar la contraseña también la pide.
+  const secondaryResult = await accountSecurity.check(pool, accountId, String(req.body.secondary || ''));
+  if (secondaryResult === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (secondaryResult !== 'ok') return fail('La contraseña secundaria o el código es incorrecto.');
+
   const storedPassword = await accountPassword.make(password, passwordColumnWide);
   const [result] = await pool.query(
     `UPDATE MEMB_INFO SET memb__pwd = ${storedPassword.sql} WHERE memb___id = ?`,
@@ -1422,6 +1505,72 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   );
   if (!result || result.affectedRows === 0) return fail('No se pudo cambiar la contrasena.');
   return res.redirect(`/account?ok=${encodeURIComponent('Contrasena actualizada.')}`);
+});
+
+// --- Protección de la cuenta: contraseña secundaria o app autenticadora ----
+
+// Para cambiar la protección hacen falta la contraseña de la cuenta y, si ya
+// hay una secundaria, también esa.  Devuelve el mensaje de error o null.
+async function authorizeSecurityChange(req) {
+  const accountId = req.session.user.id;
+  if (!(await checkAccountPassword(pool, accountId, String(req.body.current || '')))) return 'La contrasena actual es incorrecta.';
+  const result = await accountSecurity.check(pool, accountId, String(req.body.existing || ''));
+  if (result === 'locked') return 'Demasiados intentos. Probá de nuevo en unos minutos.';
+  if (result !== 'ok') return 'La contraseña secundaria o el código es incorrecto.';
+  return null;
+}
+
+function groupSecret(secret) {
+  return String(secret).replace(/(.{4})/g, '$1 ').trim();
+}
+
+app.get('/account/security/app', requireUser, async (req, res) => {
+  // El secreto se guarda en la sesión hasta que se confirma con un código.
+  if (!req.session.totpSetup || req.query.new) req.session.totpSetup = { secret: accountSecurity.newSecret() };
+  const secret = req.session.totpSetup.secret;
+  const url = accountSecurity.otpauthUrl(req.session.user.id, secret, res.locals.appName);
+  res.render('security_app', {
+    error: req.query.err ? decodeURIComponent(String(req.query.err)) : null,
+    qr: accountSecurity.qrSvg(url),
+    secret: groupSecret(secret),
+    securityMode: await accountSecurity.getMode(pool, req.session.user.id),
+    page: 'account',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('App autenticadora')}`
+  });
+});
+
+app.post('/account/security/app', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account/security/app?err=${encodeURIComponent(message)}`);
+  const setup = req.session.totpSetup;
+  if (!setup) return res.redirect('/account/security/app');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  if (!accountSecurity.verifyCode(setup.secret, String(req.body.code || ''), Math.floor(Date.now() / 1000))) {
+    return fail('Código incorrecto.');
+  }
+  await accountSecurity.setApp(pool, req.session.user.id, setup.secret, req.ip);
+  delete req.session.totpSetup;
+  return res.redirect(`/account?ok=${encodeURIComponent('App autenticadora activada.')}`);
+});
+
+app.post('/account/security/password', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const secondary = String(req.body.secondary || '');
+  if (!accountSecurity.validSecondary(secondary) || secondary !== String(req.body.confirm || '')) {
+    return fail('La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.');
+  }
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await accountSecurity.setPassword(pool, req.session.user.id, secondary, req.ip);
+  return res.redirect(`/account?ok=${encodeURIComponent('Contraseña secundaria guardada.')}`);
+});
+
+app.post('/account/security/remove', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await accountSecurity.clear(pool, req.session.user.id);
+  return res.redirect(`/account?ok=${encodeURIComponent('Protección quitada.')}`);
 });
 
 async function ensureAccountOffline(accountId) {

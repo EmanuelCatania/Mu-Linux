@@ -18,6 +18,8 @@
 #include "net/MuEmu.h"
 #include "platform/PlatformHeaders.h"
 #include <string.h>
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 
 extern "C" int __cdecl GetScreenWidth(void);
@@ -106,6 +108,8 @@ static void MouseOnWindow_Update(void)
     if (EmoteMenu::Contains(mx, my)) { MouseOnWindow = 1; return; }
     // DESVIACION 0.97.51: la ventana de skins flota sobre el mundo.
     if (SkinWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+    if (AccountWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+    if (DuelWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
     // Con la interfaz táctil la barra no se dibuja: ahí abajo hay mundo.
@@ -476,7 +480,7 @@ static void HUD_HotkeyTick(void)
     int kF10 = PressKey(VK_F10);
     int kF11 = PressKey(VK_F11);
     // Escribiendo un código en la ventana de skins, las letras no son atajos.
-    if (SkinWindow::HasTextFocus()) return;
+    if (SkinWindow::HasTextFocus() || AccountWindow::HasTextFocus()) return;
 
     if (GuildInputEnable != '\0') return;  // g_ChatMode
     if (InputEnable != '\0') return;  // g_TextMode (login / dialog text)

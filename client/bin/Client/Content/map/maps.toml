@@ -136,6 +136,10 @@ object_folder = 12
 load_from = 11   # las mismas cargas que Blood Castle 1
 mini_map = "full"
 
+[map.17]   # Arena de duelos (0.97.55): sólo se entra por un duelo
+auto_attack = false
+mini_map = "none"
+
 [map.0.objects]   # Lorencia
 0 = "Tree01"
 1 = "Tree02"

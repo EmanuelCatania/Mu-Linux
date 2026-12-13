@@ -390,6 +390,12 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 				CheckSelfDefense = false;
 			}
 
+			// En un duelo los golpes no dejan defensa propia para después.
+			if (lpTarget->DuelRoom != 0)
+			{
+				CheckSelfDefense = false;
+			}
+
 			if (CheckSelfDefense != false)
 			{
 				gObjCheckSelfDefense(lpObj, lpTarget->Index);

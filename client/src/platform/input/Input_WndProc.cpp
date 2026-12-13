@@ -17,6 +17,7 @@
 // handler de Enter en WndProc cuando InputEnable=1 y el buffer no está vacío.
 extern "C" void Chat_SendChatLine(const char* text);
 #include "ui/ChatHistory.h"
+#include "ui/AccountWindow.h"
 void ChatListBox_AddWheel(int notches);
 
 // Chat_TryAssignMacro -- "/1 texto" guarda una macro en la tecla 1.
@@ -173,6 +174,8 @@ void Input_OnEvent(const Platform::InputEvent& event)
     case Platform::InputEventType::Text:          // 0x102
     {
         // DESVIACION 0.97.51: el campo del código de la ventana de skins.
+        // DESVIACION 0.97.55: la ventana de cuenta y de la contraseña secundaria.
+        if (AccountWindow::OnChar((int)event.character)) break;
         if (SkinWindow::OnChar((int)event.character)) break;
         // Diagnóstico: confirma que WM_CHAR está llegando a la ventana y loguea
         // el estado de los flags del subsistema de input, para poder distinguir

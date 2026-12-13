@@ -9,6 +9,7 @@
 #include <cctype>
 #include <filesystem>
 #include <vector>
+#include "assets/text/ClientText.h"
 
 CMapManager gMapManager;
 
@@ -98,6 +99,9 @@ const char* CMapManager::GetName(int map) const
 {
     const MapInfo* info = Get(map);
     if (info && !info->name.empty()) return info->name.c_str();
+
+    // DESVIACION 0.97.55: la arena de duelos no está en el Text.bmd del 0.97k.
+    if (map == 17) return gClientText.Get(ClientTextId::MapDuelArena);
 
     if (map >= 11 && map <= 16) return GlobalText[56];   // Blood Castle
     if (map == 10)              return GlobalText[55];   // Icarus

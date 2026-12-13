@@ -110,3 +110,7 @@ struct SDHP_RANKING_DUEL_SAVE
 };
 
 #pragma pack(pop)
+
+// El cliente tiene el espejo de estos dos (client/src/net/Protocol).
+static_assert(sizeof(PMSG_DUEL_RECV) == 8, "F3:C1");
+static_assert(sizeof(PMSG_DUEL_SEND) == 52, "F3:C1");

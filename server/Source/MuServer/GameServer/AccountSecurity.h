@@ -48,6 +48,12 @@ struct PMSG_SECURITY_STATE_SEND
 
 #pragma pack(pop)
 
+// El cliente tiene el espejo de estos cuatro (client/src/net/Protocol).
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 46, "F1:10");
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_SEND) == 39, "F1:10");
+static_assert(sizeof(PMSG_SECURITY_VERIFY_RECV) == 14, "F3:C0");
+static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");
+
 // El alta en modo app va en dos pasos: el server manda el secreto y el cliente
 // lo confirma con un código de la app.
 constexpr BYTE CLIENT_OP_CONFIRM_APP = 6;
