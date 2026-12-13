@@ -202,6 +202,7 @@ set(MU_SOURCES
     src/ui/PersonalShopWindow.cpp
     src/ui/CommandWindow.cpp
     src/ui/AccountWindow.cpp
+    src/ui/GameSkin.cpp
     src/ui/DuelWindow.cpp
     src/ui/QrCode.cpp
     src/ui/CharMenu_Build.cpp

@@ -236,504 +236,504 @@
 124	"Excelente"
 //SkinNormal
 125	"Normal"
-//QuestRingOfGlory
-126	"Anillo de Gloria"
-//QuestDarkStone
-127	"Piedra Oscura"
-//SkillDamage
-128	"Daño del skill: %d~%d"
-//FriendTitle
-129	"Amigos"
-//FriendTabMail
-130	"Correo"
-//FriendTabMailUnread
-131	"Correo (%d)"
-//FriendOffline
-132	"Desconectado"
-//FriendServer
-133	"Server %d"
-//FriendEmpty
-134	"Sin amigos todavía"
-//FriendMailEmpty
-135	"Sin cartas"
-//FriendRequests
-136	"Pedidos de amistad"
-//FriendAccept
-137	"Aceptar"
-//FriendReject
-138	"Rechazar"
-//FriendNameHint
-139	"Nombre del personaje:"
-//FriendAdd
-140	"Agregar"
-//FriendDelete
-141	"Borrar"
-//FriendWrite
-142	"Escribir"
-//FriendTo
-143	"Para:"
-//FriendSubject
-144	"Asunto:"
-//FriendSend
-145	"Enviar (%d zen)"
-//FriendCancel
-146	"Cancelar"
-//FriendReply
-147	"Responder"
-//FriendBack
-148	"Volver"
-//FriendFrom
-149	"De: %s"
-//FriendResultNotFound
-150	"No existe ese personaje"
-//FriendResultAdded
-151	"%s ahora es tu amigo"
-//FriendResultSent
-152	"Pedido de amistad enviado a %s"
-//FriendResultFull
-153	"Tu lista de amigos está llena"
-//FriendResultAlready
-154	"%s ya es tu amigo"
-//FriendResultSelf
-155	"No podés agregarte a vos mismo"
-//FriendResultPending
-156	"Ya hay un pedido pendiente con %s"
-//FriendResultRejected
-157	"%s rechazó tu pedido de amistad"
-//FriendIncoming
-158	"%s quiere ser tu amigo (F)"
-//FriendRemoved
-159	"%s ya no está en tus amigos"
-//FriendOnline
-160	"%s se conectó"
-//FriendWentOffline
-161	"%s se desconectó"
-//MailSent
-162	"Carta enviada"
-//MailFailed
-163	"No se pudo enviar la carta"
-//MailNotFound
-164	"No existe el destinatario"
-//MailNoMoney
-165	"No tenés zen suficiente para la carta"
-//MailSelf
-166	"No podés mandarte una carta"
-//MailNew
-167	"Carta nueva de %s (F)"
-//MailDeleted
-168	"Carta borrada"
-//FriendMyFriend
-169	"Mis amigos"
-//FriendTabList
-170	"Amigos"
-//FriendColName
-171	"Nombre"
-//FriendColServer
-172	"Server"
-//FriendChat
-173	"Chat"
-//FriendAddFriend
-174	"Agregar"
-//FriendDeleteFriend
-175	"Borrar"
-//FriendAddPrompt
-176	"Escribí el nombre del amigo que querés agregar"
-//FriendDeletePrompt
-177	"¿Seguro que querés borrar a este amigo?"
-//FriendRequestPrompt
-178	"%s quiere ser tu amigo. ¿Aceptás?"
-//FriendQuestion
-179	"Pregunta"
-//FriendYes
-180	"Sí"
-//FriendNo
-181	"No"
-//FriendOk
-182	"OK"
-//MailColSender
-183	"Remitente"
-//MailColDate
-184	"Fecha"
-//MailColTitle
-185	"Título"
-//MailRead
-186	"Leer"
-//MailWriteTitle
-187	"Escribir carta (cuesta %d zen)"
-//MailReadTitle
-188	"Carta: %s"
-//MailHeader
-189	"De: %s (%s)"
-//MailReceiver
-190	"Para:"
-//MailTitleField
-191	"Título:"
-//MailSendButton
-192	"Enviar"
-//MailClose
-193	"Cerrar"
-//MailPrevAction
-194	"< Pose"
-//MailNextAction
-195	"Pose >"
-//MailPrevious
-196	"Anterior"
-//MailNext
-197	"Siguiente"
-//MailNeedReceiver
-198	"Escribí a quién va la carta."
-//MailNeedTitle
-199	"Escribí el título."
-//MailNeedBody
-200	"Escribí el mensaje."
-//MailDiscardPrompt
-201	"¿Dejás de escribir esta carta?"
-//MailDeletePrompt
-202	"¿Seguro que querés borrar la carta?"
-//MailSelectPrompt
-203	"Elegí la carta que querés borrar"
-//MailReplyTitle
-204	"Re: %s"
-//PhotoHelpZoom
-205	"Rueda: acercar y alejar"
-//PhotoHelpRotate
-206	"Clic izquierdo: girar"
-//PhotoHelpReset
-207	"Clic derecho: como estaba"
-//FriendButtonTip
-208	"Amigos (F)"
-//MailGift
-209	"Regalo: %s"
-//MailGiftZen
-210	"%s zen"
-//MailGiftReceive
-211	"Recibir"
-//MailGiftReceived
-212	"Recibido"
-//MailGiftOk
-213	"Recibiste el regalo."
-//MailGiftNoSpace
-214	"No hay lugar en el inventario."
-//MailGiftTooMuchZen
-215	"Pasarías el tope de zen."
-//MailGiftBusy
-216	"Cerrá las otras ventanas primero."
-//MailGiftFailed
-217	"El regalo ya no está."
-//MailDeleteGiftPrompt
-218	"La carta tiene un regalo sin recibir. ¿La borrás igual?"
-//PShopTitle
-219	"Tienda personal"
-//PShopPreparing
-220	"En preparación"
-//PShopOpened
-221	"Abierta"
-//PShopTitlePlaceholder
-222	"Escribí el nombre de la tienda"
-//PShopOpenButton
-223	"Abrir"
-//PShopApplyButton
-224	"Aplicar"
-//PShopCloseButton
-225	"Cerrar"
-//PShopWarning
-226	"¡Atención!"
-//PShopWarnOwn1
-227	"Revisá bien el precio de venta"
-//PShopWarnView1
-228	"Revisá bien el precio del ítem"
-//PShopWarn2
-229	"antes de confirmar."
-//PShopWarn3
-230	"En la tienda personal,"
-//PShopWarnOwn4
-231	"los ítems vendidos"
-//PShopWarnView4
-232	"los ítems comprados"
-//PShopWarnOwn5
-233	"no se pueden recuperar."
-//PShopWarnView5
-234	"no se pueden devolver."
-//PShopZenOnly1
-235	"Todo el comercio de ítems"
-//PShopZenOnly2
-236	"se hace sólo con zen."
-//PShopBuyPrompt
-237	"¿Querés comprar el ítem?"
-//PShopNoPrice
-238	"Clic derecho para fijar el precio"
-//PShopSellPrice
-239	"Precio de venta: %s zen"
-//PShopNotReady
-240	"La tienda no tiene nombre o hay ítems sin precio."
-//PShopNotOpen
-241	"La tienda no está abierta."
-//PShopCantOpen
-242	"Ahora no podés abrir la tienda."
-//PShopSold
-243	"El ítem se vendió a %s."
-//PShopLevel
-244	"Disponible desde el nivel %d."
-//PShopButtonOpen
-245	"Abrir tienda personal (S)"
-//PShopButtonClose
-246	"Cerrar tienda personal (S)"
-//PShopOwnerClosed
-247	"El otro jugador cerró la tienda."
-//PShopEnterTitle
-248	"Escribí el nombre de la tienda."
-//PShopEnterPrice
-249	"Escribí el precio de venta."
-//PShopInvalidTitle
-250	"Nombre de tienda inválido."
-//PShopOpenPrompt
-251	"¿Querés abrir la tienda?"
-//PShopPriceConfirm
-252	"¿Lo dejás a este precio?"
-//PShopSignPrefix
-253	"[Tienda] "
-//PShopInventoryFull
-254	"El inventario está lleno."
-//PShopNoZen
-255	"No tenés suficiente zen."
-//PShopZen
-256	"Zen"
-//PShopPriceFailed
-257	"No se pudo fijar el precio."
-//PShopBusy
-258	"Otro jugador está comprando. Probá de nuevo."
-//PShopItemGone
-259	"Ese ítem ya no está a la venta."
-//PShopBuyHelp
-260	"Seleccioná un jugador con tienda y escribí /buy"
-//PShopPriceTooHigh
-261	"El precio máximo es %s zen."
-//CmdTitle
-262	"Ventana de comandos"
-//CmdTrade
-263	"Comerciar"
-//CmdBuy
-264	"Comprar"
-//CmdParty
-265	"Party"
-//CmdWhisper
-266	"Susurrar"
-//CmdGuild
-267	"Guild"
-//CmdAddFriend
-268	"Agregar amigo"
-//CmdFollow
-269	"Seguir"
-//CmdDuel
-270	"Duelo"
-//CmdClose
-271	"Cerrar (D)"
-//CmdHint
-272	"Elegí un comando y hacé clic derecho sobre un jugador."
-//CmdTooFar
-273	"El jugador está demasiado lejos."
-//CmdNoTradeShop
-274	"No podés comerciar con un jugador que tiene la tienda abierta."
-//CmdDuelUnavailable
-275	"Los duelos todavía no están disponibles."
-//CmdFollowing
-276	"Siguiendo a %s. Hacé clic para dejar de seguir."
-//CcCountClose
-277	"Cerrando la puerta de Chaos Castle (en %d segundos)"
-//CcCountStart
-278	"Chaos Castle empieza (en %d segundos)"
-//CcCountEnd
-279	"Chaos Castle termina en %d segundos"
-//CcCountShut
-280	"Chaos Castle se cierra en %d segundos"
-//CcOpenNow
-281	"Chaos Castle está abierto."
-//CcEntered
-282	"Adentro: %d / %d. ¿Querés entrar?"
-//CcOpensIn
-283	"Chaos Castle abre en %d h %d min."
-//CcEnterAnyway
-284	"¿Querés intentar entrar?"
-//CcErrRequirements
-285	"Dejá el party, la guerra, el duelo o la tienda para entrar."
-//CcErrClosed
-286	"Chaos Castle está cerrado."
-//CcErrFull
-287	"Chaos Castle está lleno."
-//CcErrZen
-288	"No tenés zen suficiente para entrar."
-//CcErrPk
-289	"Los asesinos no pueden entrar a Chaos Castle."
-//CcErrOther
-290	"No podés entrar a Chaos Castle (%d)."
-//CcRemaining
-291	"Quedan: %d"
-//CcResultWin
-292	"¡Ganaste Chaos Castle!"
-//CcResultLose
-293	"Chaos Castle terminó."
-//CcResultExp
-294	"Experiencia: %u"
-//CcResultMonsters
-295	"Monstruos muertos: %u"
-//CcResultPlayers
-296	"Jugadores muertos: %u"
-//CcTooltipHeader
-297	"Nivel de Chaos Castle    Nivel mín.    Costo"
-//CcTooltipEnter
-298	"Clic derecho para entrar."
 //AccRegister
-299	"Registrar"
+126	"Registrar"
 //AccLostPassword
-300	"Olvidé la clave"
+127	"Olvidé la clave"
 //AccChangePassword
-301	"Cambiar clave"
+128	"Cambiar clave"
 //AccNewAccount
-302	"Cuenta nueva"
+129	"Cuenta nueva"
 //AccAccount
-303	"Cuenta"
+130	"Cuenta"
 //AccPassword
-304	"Contraseña"
+131	"Contraseña"
 //AccPasswordAgain
-305	"Repetir contraseña"
+132	"Repetir contraseña"
 //AccCurrentPassword
-306	"Contraseña actual"
+133	"Contraseña actual"
 //AccNewPassword
-307	"Contraseña nueva"
+134	"Contraseña nueva"
 //AccNewPasswordAgain
-308	"Repetir contraseña nueva"
+135	"Repetir contraseña nueva"
 //AccProtection
-309	"Protección"
+136	"Protección"
 //AccNone
-310	"Ninguna"
+137	"Ninguna"
 //AccApp
-311	"App"
+138	"App"
 //AccSecondary
-312	"Contraseña secundaria (4 a 10)"
+139	"Contraseña secundaria (4 a 10)"
 //AccSecondaryOrCode
-313	"Secundaria o código de la app"
+140	"Secundaria o código de la app"
 //AccAuthenticator
-314	"Autenticador"
+141	"Autenticador"
 //AccScan
-315	"Escanealo con una app autenticadora"
+142	"Escanealo con una app autenticadora"
 //AccAppCode
-316	"Código de la app (6 dígitos)"
+143	"Código de la app (6 dígitos)"
 //AccOk
-317	"OK"
+144	"OK"
 //AccCancel
-318	"Cancelar"
+145	"Cancelar"
 //AccBack
-319	"Volver"
+146	"Volver"
 //AccWait
-320	"Esperá un momento..."
+147	"Esperá un momento..."
 //AccCreated
-321	"Cuenta creada. Ya podés entrar."
+148	"Cuenta creada. Ya podés entrar."
 //AccPasswordChanged
-322	"Contraseña cambiada."
+149	"Contraseña cambiada."
 //AccErrExists
-323	"Esa cuenta ya existe"
+150	"Esa cuenta ya existe"
 //AccErrSyntax
-324	"Revisá los campos: sólo letras y números"
+151	"Revisá los campos: sólo letras y números"
 //AccErrIpLimit
-325	"Demasiadas cuentas creadas desde acá hoy"
+152	"Demasiadas cuentas creadas desde acá hoy"
 //AccErrSecondary
-326	"Secundaria o código incorrecto"
+153	"Secundaria o código incorrecto"
 //AccErrPassword
-327	"Cuenta o contraseña incorrecta"
+154	"Cuenta o contraseña incorrecta"
 //AccErrNoSecondary
-328	"Esa cuenta no tiene secundaria"
+155	"Esa cuenta no tiene secundaria"
 //AccErrNoAccount
-329	"Esa cuenta no existe"
+156	"Esa cuenta no existe"
 //AccErrTries
-330	"Demasiados intentos. Probá más tarde."
+157	"Demasiados intentos. Probá más tarde."
 //AccErrDisabled
-331	"Este server no acepta altas desde el juego"
+158	"Este server no acepta altas desde el juego"
 //AccErrGeneric
-332	"No se pudo completar el pedido"
+159	"No se pudo completar el pedido"
 //AccErrMismatch
-333	"Las contraseñas no coinciden"
+160	"Las contraseñas no coinciden"
 //AccErrLength
-334	"Cuenta de 4 a 10, contraseña de 6 a 10"
+161	"Cuenta de 4 a 10, contraseña de 6 a 10"
 //AccErrSecondaryLength
-335	"La secundaria lleva de 4 a 10 caracteres"
+162	"La secundaria lleva de 4 a 10 caracteres"
 //SecTitle
-336	"Contraseña secundaria"
+163	"Contraseña secundaria"
 //SecPrompt
-337	"Escribila para desbloquear esta acción"
+164	"Escribila para desbloquear esta acción"
 //SecUnlocked
-338	"Desbloqueado hasta que salgas"
+165	"Desbloqueado hasta que salgas"
 //DuelTitle
-339	"Duelo"
+166	"Duelo"
 //DuelRequest
-340	"%s te reta a un duelo"
+167	"%s te reta a un duelo"
 //DuelAccept
-341	"Aceptar"
+168	"Aceptar"
 //DuelDecline
-342	"Rechazar"
+169	"Rechazar"
 //DuelChoose
-343	"Elegí el modo"
+170	"Elegí el modo"
 //DuelBet
-344	"Apuesta"
+171	"Apuesta"
 //DuelPoints
-345	"Puntos"
+172	"Puntos"
 //DuelPractice
-346	"Práctica"
+173	"Práctica"
 //DuelBetHelp
-347	"Apuesta: cada uno deja ítems o zen; gana todo"
+174	"Apuesta: cada uno deja ítems o zen; gana todo"
 //DuelPointsHelp
-348	"Puntos: el ganador suma 2 puntos de ranking"
+175	"Puntos: el ganador suma 2 puntos de ranking"
 //DuelPracticeHelp
-349	"Práctica: no se gana ni se pierde nada"
+176	"Práctica: no se gana ni se pierde nada"
 //DuelRuleHelp
-350	"Distinto = Puntos; si uno elige Práctica, Práctica"
+177	"Distinto = Puntos; si uno elige Práctica, Práctica"
 //DuelWaiting
-351	"Esperando a %s..."
+178	"Esperando a %s..."
 //DuelModeIs
-352	"Modo: %s"
+179	"Modo: %s"
 //DuelBetHint
-353	"Dejá tu apuesta y dale OK"
+180	"Dejá tu apuesta y dale OK"
 //DuelPrepTime
-354	"Preparación: %s"
+181	"Preparación: %s"
 //DuelStartsIn
-355	"El duelo empieza en %d"
+182	"El duelo empieza en %d"
 //DuelFight
-356	"¡A pelear!"
+183	"¡A pelear!"
 //DuelWon
-357	"Ganaste el duelo"
+184	"Ganaste el duelo"
 //DuelLost
-358	"Perdiste el duelo"
+185	"Perdiste el duelo"
 //DuelCancelIdle
-359	"Duelo cancelado: sin actividad"
+186	"Duelo cancelado: sin actividad"
 //DuelCancelDisconnect
-360	"Duelo cancelado: se cortó la conexión"
+187	"Duelo cancelado: se cortó la conexión"
 //DuelCancelTimeout
-361	"Duelo cancelado: se acabó el tiempo"
+188	"Duelo cancelado: se acabó el tiempo"
 //DuelCancelLeft
-362	"Duelo cancelado: un jugador se fue"
+189	"Duelo cancelado: un jugador se fue"
 //DuelCancelBet
-363	"Duelo cancelado: la apuesta no se completó"
+190	"Duelo cancelado: la apuesta no se completó"
 //DuelDeclined
-364	"No aceptaron el duelo"
+191	"No aceptaron el duelo"
 //DuelErrLevel
-365	"Necesitás nivel %d para un duelo"
+192	"Necesitás nivel %d para un duelo"
 //DuelErrTargetLevel
-366	"Ese jugador no llega a nivel %d"
+193	"Ese jugador no llega a nivel %d"
 //DuelErrBusy
-367	"Ahora no podés retar a duelo"
+194	"Ahora no podés retar a duelo"
 //DuelErrTargetBusy
-368	"Ese jugador está ocupado"
+195	"Ese jugador está ocupado"
 //DuelErrPlace
-369	"Acá no se puede retar a duelo"
+196	"Acá no se puede retar a duelo"
 //DuelErrNoTarget
-370	"Apuntá a un jugador y escribí /duel"
+197	"Apuntá a un jugador y escribí /duel"
 //DuelErrStake
-371	"Los dos tienen que apostar algo"
+198	"Los dos tienen que apostar algo"
 //DuelErrSpace
-372	"A alguno no le entra la apuesta del otro"
+199	"A alguno no le entra la apuesta del otro"
 //DuelRequestSent
-373	"Reto enviado"
+200	"Reto enviado"
 //DuelLeave
-374	"Abandonar"
+201	"Abandonar"
 //MapDuelArena
-375	"Arena de duelos"
+202	"Arena de duelos"
+//QuestRingOfGlory
+203	"Anillo de Gloria"
+//QuestDarkStone
+204	"Piedra Oscura"
+//SkillDamage
+205	"Daño del skill: %d~%d"
+//FriendTitle
+206	"Amigos"
+//FriendTabMail
+207	"Correo"
+//FriendTabMailUnread
+208	"Correo (%d)"
+//FriendOffline
+209	"Desconectado"
+//FriendServer
+210	"Server %d"
+//FriendEmpty
+211	"Sin amigos todavía"
+//FriendMailEmpty
+212	"Sin cartas"
+//FriendRequests
+213	"Pedidos de amistad"
+//FriendAccept
+214	"Aceptar"
+//FriendReject
+215	"Rechazar"
+//FriendNameHint
+216	"Nombre del personaje:"
+//FriendAdd
+217	"Agregar"
+//FriendDelete
+218	"Borrar"
+//FriendWrite
+219	"Escribir"
+//FriendTo
+220	"Para:"
+//FriendSubject
+221	"Asunto:"
+//FriendSend
+222	"Enviar (%d zen)"
+//FriendCancel
+223	"Cancelar"
+//FriendReply
+224	"Responder"
+//FriendBack
+225	"Volver"
+//FriendFrom
+226	"De: %s"
+//FriendResultNotFound
+227	"No existe ese personaje"
+//FriendResultAdded
+228	"%s ahora es tu amigo"
+//FriendResultSent
+229	"Pedido de amistad enviado a %s"
+//FriendResultFull
+230	"Tu lista de amigos está llena"
+//FriendResultAlready
+231	"%s ya es tu amigo"
+//FriendResultSelf
+232	"No podés agregarte a vos mismo"
+//FriendResultPending
+233	"Ya hay un pedido pendiente con %s"
+//FriendResultRejected
+234	"%s rechazó tu pedido de amistad"
+//FriendIncoming
+235	"%s quiere ser tu amigo (F)"
+//FriendRemoved
+236	"%s ya no está en tus amigos"
+//FriendOnline
+237	"%s se conectó"
+//FriendWentOffline
+238	"%s se desconectó"
+//MailSent
+239	"Carta enviada"
+//MailFailed
+240	"No se pudo enviar la carta"
+//MailNotFound
+241	"No existe el destinatario"
+//MailNoMoney
+242	"No tenés zen suficiente para la carta"
+//MailSelf
+243	"No podés mandarte una carta"
+//MailNew
+244	"Carta nueva de %s (F)"
+//MailDeleted
+245	"Carta borrada"
+//FriendMyFriend
+246	"Mis amigos"
+//FriendTabList
+247	"Amigos"
+//FriendColName
+248	"Nombre"
+//FriendColServer
+249	"Server"
+//FriendChat
+250	"Chat"
+//FriendAddFriend
+251	"Agregar"
+//FriendDeleteFriend
+252	"Borrar"
+//FriendAddPrompt
+253	"Escribí el nombre del amigo que querés agregar"
+//FriendDeletePrompt
+254	"¿Seguro que querés borrar a este amigo?"
+//FriendRequestPrompt
+255	"%s quiere ser tu amigo. ¿Aceptás?"
+//FriendQuestion
+256	"Pregunta"
+//FriendYes
+257	"Sí"
+//FriendNo
+258	"No"
+//FriendOk
+259	"OK"
+//MailColSender
+260	"Remitente"
+//MailColDate
+261	"Fecha"
+//MailColTitle
+262	"Título"
+//MailRead
+263	"Leer"
+//MailWriteTitle
+264	"Escribir carta (cuesta %d zen)"
+//MailReadTitle
+265	"Carta: %s"
+//MailHeader
+266	"De: %s (%s)"
+//MailReceiver
+267	"Para:"
+//MailTitleField
+268	"Título:"
+//MailSendButton
+269	"Enviar"
+//MailClose
+270	"Cerrar"
+//MailPrevAction
+271	"< Pose"
+//MailNextAction
+272	"Pose >"
+//MailPrevious
+273	"Anterior"
+//MailNext
+274	"Siguiente"
+//MailNeedReceiver
+275	"Escribí a quién va la carta."
+//MailNeedTitle
+276	"Escribí el título."
+//MailNeedBody
+277	"Escribí el mensaje."
+//MailDiscardPrompt
+278	"¿Dejás de escribir esta carta?"
+//MailDeletePrompt
+279	"¿Seguro que querés borrar la carta?"
+//MailSelectPrompt
+280	"Elegí la carta que querés borrar"
+//MailReplyTitle
+281	"Re: %s"
+//PhotoHelpZoom
+282	"Rueda: acercar y alejar"
+//PhotoHelpRotate
+283	"Clic izquierdo: girar"
+//PhotoHelpReset
+284	"Clic derecho: como estaba"
+//FriendButtonTip
+285	"Amigos (F)"
+//MailGift
+286	"Regalo: %s"
+//MailGiftZen
+287	"%s zen"
+//MailGiftReceive
+288	"Recibir"
+//MailGiftReceived
+289	"Recibido"
+//MailGiftOk
+290	"Recibiste el regalo."
+//MailGiftNoSpace
+291	"No hay lugar en el inventario."
+//MailGiftTooMuchZen
+292	"Pasarías el tope de zen."
+//MailGiftBusy
+293	"Cerrá las otras ventanas primero."
+//MailGiftFailed
+294	"El regalo ya no está."
+//MailDeleteGiftPrompt
+295	"La carta tiene un regalo sin recibir. ¿La borrás igual?"
+//PShopTitle
+296	"Tienda personal"
+//PShopPreparing
+297	"En preparación"
+//PShopOpened
+298	"Abierta"
+//PShopTitlePlaceholder
+299	"Escribí el nombre de la tienda"
+//PShopOpenButton
+300	"Abrir"
+//PShopApplyButton
+301	"Aplicar"
+//PShopCloseButton
+302	"Cerrar"
+//PShopWarning
+303	"¡Atención!"
+//PShopWarnOwn1
+304	"Revisá bien el precio de venta"
+//PShopWarnView1
+305	"Revisá bien el precio del ítem"
+//PShopWarn2
+306	"antes de confirmar."
+//PShopWarn3
+307	"En la tienda personal,"
+//PShopWarnOwn4
+308	"los ítems vendidos"
+//PShopWarnView4
+309	"los ítems comprados"
+//PShopWarnOwn5
+310	"no se pueden recuperar."
+//PShopWarnView5
+311	"no se pueden devolver."
+//PShopZenOnly1
+312	"Todo el comercio de ítems"
+//PShopZenOnly2
+313	"se hace sólo con zen."
+//PShopBuyPrompt
+314	"¿Querés comprar el ítem?"
+//PShopNoPrice
+315	"Clic derecho para fijar el precio"
+//PShopSellPrice
+316	"Precio de venta: %s zen"
+//PShopNotReady
+317	"La tienda no tiene nombre o hay ítems sin precio."
+//PShopNotOpen
+318	"La tienda no está abierta."
+//PShopCantOpen
+319	"Ahora no podés abrir la tienda."
+//PShopSold
+320	"El ítem se vendió a %s."
+//PShopLevel
+321	"Disponible desde el nivel %d."
+//PShopButtonOpen
+322	"Abrir tienda personal (S)"
+//PShopButtonClose
+323	"Cerrar tienda personal (S)"
+//PShopOwnerClosed
+324	"El otro jugador cerró la tienda."
+//PShopEnterTitle
+325	"Escribí el nombre de la tienda."
+//PShopEnterPrice
+326	"Escribí el precio de venta."
+//PShopInvalidTitle
+327	"Nombre de tienda inválido."
+//PShopOpenPrompt
+328	"¿Querés abrir la tienda?"
+//PShopPriceConfirm
+329	"¿Lo dejás a este precio?"
+//PShopSignPrefix
+330	"[Tienda] "
+//PShopInventoryFull
+331	"El inventario está lleno."
+//PShopNoZen
+332	"No tenés suficiente zen."
+//PShopZen
+333	"Zen"
+//PShopPriceFailed
+334	"No se pudo fijar el precio."
+//PShopBusy
+335	"Otro jugador está comprando. Probá de nuevo."
+//PShopItemGone
+336	"Ese ítem ya no está a la venta."
+//PShopBuyHelp
+337	"Seleccioná un jugador con tienda y escribí /buy"
+//PShopPriceTooHigh
+338	"El precio máximo es %s zen."
+//CmdTitle
+339	"Ventana de comandos"
+//CmdTrade
+340	"Comerciar"
+//CmdBuy
+341	"Comprar"
+//CmdParty
+342	"Party"
+//CmdWhisper
+343	"Susurrar"
+//CmdGuild
+344	"Guild"
+//CmdAddFriend
+345	"Agregar amigo"
+//CmdFollow
+346	"Seguir"
+//CmdDuel
+347	"Duelo"
+//CmdClose
+348	"Cerrar (D)"
+//CmdHint
+349	"Elegí un comando y hacé clic derecho sobre un jugador."
+//CmdTooFar
+350	"El jugador está demasiado lejos."
+//CmdNoTradeShop
+351	"No podés comerciar con un jugador que tiene la tienda abierta."
+//CmdDuelUnavailable
+352	"Los duelos todavía no están disponibles."
+//CmdFollowing
+353	"Siguiendo a %s. Hacé clic para dejar de seguir."
+//CcCountClose
+354	"Cerrando la puerta de Chaos Castle (en %d segundos)"
+//CcCountStart
+355	"Chaos Castle empieza (en %d segundos)"
+//CcCountEnd
+356	"Chaos Castle termina en %d segundos"
+//CcCountShut
+357	"Chaos Castle se cierra en %d segundos"
+//CcOpenNow
+358	"Chaos Castle está abierto."
+//CcEntered
+359	"Adentro: %d / %d. ¿Querés entrar?"
+//CcOpensIn
+360	"Chaos Castle abre en %d h %d min."
+//CcEnterAnyway
+361	"¿Querés intentar entrar?"
+//CcErrRequirements
+362	"Dejá el party, la guerra, el duelo o la tienda para entrar."
+//CcErrClosed
+363	"Chaos Castle está cerrado."
+//CcErrFull
+364	"Chaos Castle está lleno."
+//CcErrZen
+365	"No tenés zen suficiente para entrar."
+//CcErrPk
+366	"Los asesinos no pueden entrar a Chaos Castle."
+//CcErrOther
+367	"No podés entrar a Chaos Castle (%d)."
+//CcRemaining
+368	"Quedan: %d"
+//CcResultWin
+369	"¡Ganaste Chaos Castle!"
+//CcResultLose
+370	"Chaos Castle terminó."
+//CcResultExp
+371	"Experiencia: %u"
+//CcResultMonsters
+372	"Monstruos muertos: %u"
+//CcResultPlayers
+373	"Jugadores muertos: %u"
+//CcTooltipHeader
+374	"Nivel de Chaos Castle    Nivel mín.    Costo"
+//CcTooltipEnter
+375	"Clic derecho para entrar."
 end

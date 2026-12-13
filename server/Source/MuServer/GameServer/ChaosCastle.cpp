@@ -400,7 +400,7 @@ void CChaosCastle::ProcState_EMPTY(CHAOS_CASTLE_LEVEL* lpLevel)
 
 			if (lpLevel->Level == 0)
 			{
-				gNotice.GCNoticeSendToAll(0, 114, (lpLevel->MinutesLeft + 1));
+				gNotice.GCNoticeSendToAll(0, 116, (lpLevel->MinutesLeft + 1));
 			}
 		}
 
@@ -414,10 +414,10 @@ void CChaosCastle::ProcState_EMPTY(CHAOS_CASTLE_LEVEL* lpLevel)
 	{
 		if (lpLevel->Level == 0)
 		{
-			gNotice.GCNoticeSendToAll(0, 115);
+			gNotice.GCNoticeSendToAll(0, 117);
 		}
 
-		this->NoticeSendToAll(lpLevel, 1, 116, (lpLevel->Level + 1), this->m_NotifyTime);
+		this->NoticeSendToAll(lpLevel, 1, 118, (lpLevel->Level + 1), this->m_NotifyTime);
 
 		this->SetState(lpLevel, CC_STATE_STAND);
 	}
@@ -431,7 +431,7 @@ void CChaosCastle::ProcState_STAND(CHAOS_CASTLE_LEVEL* lpLevel)
 	{
 		LogAdd(LOG_EVENT, "[Chaos Castle] (%d) Not enough users", (lpLevel->Level + 1));
 
-		this->NoticeSendToAll(lpLevel, 0, 119);
+		this->NoticeSendToAll(lpLevel, 0, 121);
 
 		this->SetState(lpLevel, CC_STATE_EMPTY);
 
@@ -442,7 +442,7 @@ void CChaosCastle::ProcState_STAND(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	if (lpLevel->RemainTime <= 0)
 	{
-		this->NoticeSendToAll(lpLevel, 0, 117);
+		this->NoticeSendToAll(lpLevel, 0, 119);
 
 		this->SetState(lpLevel, CC_STATE_START);
 	}
@@ -473,7 +473,7 @@ void CChaosCastle::ProcState_START(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	if (this->GetUserCount(lpLevel) <= 1 && this->GetMonsterCount(lpLevel) == 0)
 	{
-		this->NoticeSendToAll(lpLevel, 0, 118);
+		this->NoticeSendToAll(lpLevel, 0, 120);
 
 		this->SetState(lpLevel, CC_STATE_CLEAN);
 
@@ -484,7 +484,7 @@ void CChaosCastle::ProcState_START(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	if (lpLevel->RemainTime <= 0)
 	{
-		this->NoticeSendToAll(lpLevel, 0, 118);
+		this->NoticeSendToAll(lpLevel, 0, 120);
 
 		this->SetState(lpLevel, CC_STATE_CLEAN);
 	}
@@ -671,7 +671,7 @@ void CChaosCastle::SetState_CLEAN(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	if (OBJECT_RANGE(lpLevel->WinnerIndex) != 0)
 	{
-		this->NoticeSendToAll(lpLevel, 0, 123, gObj[lpLevel->WinnerIndex].Name);
+		this->NoticeSendToAll(lpLevel, 0, 125, gObj[lpLevel->WinnerIndex].Name);
 
 		LogAdd(LOG_EVENT, "[Chaos Castle] (%d) Ganador: %s", (lpLevel->Level + 1), gObj[lpLevel->WinnerIndex].Name);
 	}
@@ -1060,7 +1060,7 @@ void CChaosCastle::GiveUserRewardMoney(CHAOS_CASTLE_LEVEL* lpLevel)
 
 	GCMoneySend(WinnerIndex, gObj[WinnerIndex].Money);
 
-	this->NoticeSendToAll(lpLevel, 1, 122, gObj[WinnerIndex].Name, (int)Money);
+	this->NoticeSendToAll(lpLevel, 1, 124, gObj[WinnerIndex].Name, (int)Money);
 
 	LogAdd(LOG_EVENT, "[Chaos Castle] (%d) Pozo de %u zen para %s", (lpLevel->Level + 1), Money, gObj[WinnerIndex].Name);
 }
@@ -1833,7 +1833,7 @@ void CChaosCastle::CGChaosCastleEnterRecv(PMSG_CHAOS_CASTLE_ENTER_RECV* lpMsg, i
 
 	if (CC_LEVEL_RANGE(level) == 0)
 	{
-		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(120, lpObj->Lang));
+		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(122, lpObj->Lang));
 
 		this->GCEnterResultSend(aIndex, CC_ENTER_DENIED);
 
@@ -1853,7 +1853,7 @@ void CChaosCastle::CGChaosCastleEnterRecv(PMSG_CHAOS_CASTLE_ENTER_RECV* lpMsg, i
 
 	if (lpObj->Inventory[8].IsItem() != 0 && (helper == GET_ITEM(13, 2) || helper == GET_ITEM(13, 3)))
 	{
-		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(121, lpObj->Lang));
+		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(123, lpObj->Lang));
 
 		this->GCEnterResultSend(aIndex, CC_ENTER_DENIED);
 
@@ -1862,7 +1862,7 @@ void CChaosCastle::CGChaosCastleEnterRecv(PMSG_CHAOS_CASTLE_ENTER_RECV* lpMsg, i
 
 	if (lpObj->Change != -1)
 	{
-		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(121, lpObj->Lang));
+		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(123, lpObj->Lang));
 
 		this->GCEnterResultSend(aIndex, CC_ENTER_DENIED);
 
@@ -2005,7 +2005,7 @@ void CChaosCastle::GCChaosCastleRemainTimeSend(int aIndex)
 
 	if (gServerInfo.m_ChaosCastleEvent == 0 || CC_LEVEL_RANGE(level) == 0)
 	{
-		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(120, lpObj->Lang));
+		gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(122, lpObj->Lang));
 
 		return;
 	}

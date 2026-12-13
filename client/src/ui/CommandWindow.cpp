@@ -10,6 +10,7 @@
 #include "ui/PanelAnchor.h"
 #include "ui/UIState.h"
 #include "ui/FriendWindow.h"
+#include "ui/DuelWindow.h"
 #include "ui/PersonalShopWindow.h"
 #include "game/item/PersonalShop.h"
 #include "game/entity/EntityTypes.h"
@@ -61,7 +62,8 @@ bool Inside(int x, int y, int w, int h)
 
 void Notice(const char* text, int type = 2) { UIChatLogWindow_AddText("", text, type); }
 
-bool Enabled(int command) { return command != Duel; }
+// Todos los comandos están disponibles (el duelo llegó con la 0.97.55).
+bool Enabled(int) { return true; }
 
 CHARACTER* Character(int index)
 {
@@ -128,6 +130,9 @@ void Run(CHARACTER* c)
         break;
     case AddFriend:
         FriendWindow::RequestFriend(name);
+        break;
+    case Duel:
+        DuelWindow::Request(key);
         break;
     case Follow: {
         s_FollowKey = (int)key;

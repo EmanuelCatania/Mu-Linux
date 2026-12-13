@@ -17,9 +17,9 @@ CDuel gDuel;
 
 namespace
 {
-	// Los dos puntos opuestos del anillo de la arena (Data/Terrain/Terrain18.att).
-	const short SpawnX[2] = { 150, 162 };
-	const short SpawnY[2] = { 134, 109 };
+	// Arriba de dos plataformas opuestas de la arena (Data/Terrain/Terrain18.att).
+	const short SpawnX[2] = { 153, 157 };
+	const short SpawnY[2] = { 103, 140 };
 
 	// Gate de Lorencia al que vuelven al terminar.
 	constexpr int HomeGate = 17;
@@ -625,11 +625,11 @@ void CDuel::Finish(Room& room, int winner, BYTE reason)
 	{
 		this->PayStake(room, winner);
 
-		gNotice.GCNoticeSendToAll(0, 124, won.name, lost.name);
+		gNotice.GCNoticeSendToAll(0, 114, won.name, lost.name);
 	}
 	else
 	{
-		gNotice.GCNoticeSendToAll(0, 125, won.name, lost.name, Duel::RankingScore);
+		gNotice.GCNoticeSendToAll(0, 115, won.name, lost.name, Duel::RankingScore);
 	}
 
 	// Los puntos de ranking son del modo por puntos; la apuesta sólo cuenta

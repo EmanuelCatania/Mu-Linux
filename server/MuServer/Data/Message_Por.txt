@@ -188,23 +188,23 @@
 113	"'%s' derrotou '%s' (%d/%d)"
 
 //----------------------------------------------------------------------------------------------------
-// Chaos Castle (0.98)
-//----------------------------------------------------------------------------------------------------
-114	"Chaos Castle fechará em %d minuto(s)"
-115	"Chaos Castle fechou."
-116	"Chaos Castle %d começará em %d minuto(s)"
-117	"Chaos Castle começou!"
-118	"Chaos Castle concluído"
-119	"Não há guerreiros suficientes para começar o Chaos Castle!"
-120	"Você não é forte o suficiente para entrar no Chaos Castle"
-121	"Você não pode entrar com anéis de transformação ou montado em um pet!"
-122	"'%s' ganhou %d zen"
-123	"'%s' venceu o Chaos Castle"
-
-//----------------------------------------------------------------------------------------------------
 // Duelos
 //----------------------------------------------------------------------------------------------------
-124	"'%s' venceu '%s' em um duelo com aposta"
-125	"'%s' venceu '%s' em um duelo e ganhou %d pontos"
-end
+114	"'%s' venceu '%s' em um duelo com aposta"
+115	"'%s' venceu '%s' em um duelo e ganhou %d pontos"
 
+//----------------------------------------------------------------------------------------------------
+// Chaos Castle (0.98)
+//----------------------------------------------------------------------------------------------------
+116	"Chaos Castle fechará em %d minuto(s)"
+117	"Chaos Castle fechou."
+118	"Chaos Castle %d começará em %d minuto(s)"
+119	"Chaos Castle começou!"
+120	"Chaos Castle concluído"
+121	"Não há guerreiros suficientes para começar o Chaos Castle!"
+122	"Você não é forte o suficiente para entrar no Chaos Castle"
+123	"Você não pode entrar com anéis de transformação ou montado em um pet!"
+124	"'%s' ganhou %d zen"
+125	"'%s' venceu o Chaos Castle"
+
+end

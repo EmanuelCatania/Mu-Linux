@@ -36,12 +36,15 @@
 //   calls FUN_004afb00() to process the pending click action.
 
 #include "stdafx.h"
+#include <algorithm>
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
 #include "render/BufferedDraw.h"
 #include "render/WaterProfiles.h"
 #include "platform/ITimer.h"
 #include "platform/IInput.h"
+#include "game/core/MapManager.h"
+#include "game/core/MapNumber.h"
 #include "globals.h"
 #include "functions.h"
 #include "platform/PlatformHeaders.h"
@@ -264,6 +267,17 @@ int __cdecl RenderTerrainTile(int iparam_1, int iparam_2, int param_3, int param
                 }
             }
             if (!s_CastleTile[TerrainIndex1 & 0xFFFF]) return 0;
+        }
+        // Arena de duelos: las gradas y las plataformas son objetos y el
+        // terreno sube por debajo para que se pueda caminar arriba.  El tile
+        // que queda a caballo del muro se dibuja plano a la altura del piso,
+        // así no asoma una rampa delante del muro.
+        if (gMapManager.GetCurrentMap() == MAP_DUEL_ARENA) {
+            float* corner[4] = { (float*)&DAT_07feb260, &_DAT_07feb26c, &_DAT_07feb278, &_DAT_07feb284 };
+            float low = *corner[0], high = *corner[0];
+            for (float* height : corner) { low = (std::min)(low, *height); high = (std::max)(high, *height); }
+            if (high - low > 110.0f)
+                for (float* height : corner) *height = low;
         }
         if (((unsigned char)TerrainWall[TerrainIndex1] & 8) != 8)
             RenderTerrainFace(param_1, param_2, param_3, param_4, param_5);   // RenderTerrainFace(xf,yf,xi,yi,lodf)

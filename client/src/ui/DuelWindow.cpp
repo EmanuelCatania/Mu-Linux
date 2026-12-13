@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ui/DuelWindow.h"
+#include "ui/GameSkin.h"
 #include "ui/AccountWindow.h"
 #include "ui/PanelAnchor.h"
 #include "ui/UIState.h"
@@ -76,12 +77,7 @@ void Rect(float x, float y, float w, float h, float r, float g, float b, float a
 
 void Button(const Ui::Rect& r, const char* text)
 {
-    const bool hover = r.Contains((int)MouseX, (int)MouseY);
-    Rect((float)r.x, (float)r.y, (float)r.width, (float)r.height, 0.55f, 0.47f, 0.25f, 0.9f);
-    const float shade = hover ? 0.26f : 0.14f;
-    Rect((float)(r.x + 1), (float)(r.y + 1), (float)(r.width - 2), (float)(r.height - 2), shade, shade * 0.9f, shade * 0.7f, 1.0f);
-    m_dwTextColor = hover ? 0xFF00FFFFu : 0xFFFFFFFFu;
-    Centered(r.x, r.y + (r.height - 12) / 2, text, r.width);
+    Ui::Skin::Button(r, text);
 }
 
 void Chat(const char* text) { UIChatLogWindow_AddText("", text, 1); }
@@ -248,9 +244,14 @@ bool TryChatCommand(const char* text)
         Chat(ClientTextId::DuelErrNoTarget);
         return true;
     }
-    Send(Proto::DUEL_OP_REQUEST, 0, *(const WORD*)&((const CHARACTER*)(uintptr_t)entity)->Key);
-    Chat(ClientTextId::DuelRequestSent);
+    Request(*(const WORD*)&((const CHARACTER*)(uintptr_t)entity)->Key);
     return true;
+}
+
+void Request(unsigned key)
+{
+    Send(Proto::DUEL_OP_REQUEST, 0, key);
+    Chat(ClientTextId::DuelRequestSent);
 }
 
 bool IsFighting() { return s_Phase == Phase::Fight; }
@@ -294,11 +295,9 @@ void Render()
 
     if (HasPanel()) {
         const Ui::Rect p = Panel();
-        Rect((float)p.x - 1, (float)p.y - 1, (float)Width + 2, (float)p.height + 2, 0.55f, 0.47f, 0.25f, 0.95f);
-        Rect((float)p.x, (float)p.y, (float)Width, (float)p.height, 0.05f, 0.05f, 0.06f, 0.92f);
-        Rect((float)p.x, (float)p.y, (float)Width, (float)TitleHeight, 0.20f, 0.16f, 0.08f, 1.0f);
-        m_dwTextColor = 0xFF9CE0FFu;
-        Centered(p.x, p.y + 5, Text(ClientTextId::DuelTitle), Width);
+        Ui::Skin::Panel(p.x, p.y, Width, p.height);
+        m_dwTextColor = Ui::Skin::TitleColor;
+        Centered(p.x, p.y + 6, Text(ClientTextId::DuelTitle), Width);
 
         if (s_Phase == Phase::Requested) {
             m_dwTextColor = 0xFFFFFFFFu;
@@ -342,7 +341,7 @@ void Render()
 
     // Con la apuesta abierta: qué hacer y cuánto queda.
     if (s_Phase == Phase::Bet) {
-        Rect(200.0f, 4.0f, 240.0f, 34.0f, 0.0f, 0.0f, 0.0f, 0.6f);
+        Ui::Skin::Box(200, 2, 240, 38);
         m_dwTextColor = 0xFF80FFFFu;
         Centered(200, 8, Text(ClientTextId::DuelBetHint), 240);
         m_dwTextColor = SecondsLeft() < 30 ? 0xFF4040FFu : 0xFFFFFFFFu;
@@ -352,7 +351,7 @@ void Render()
 
     // En la arena: el marcador.
     if (s_Phase == Phase::Countdown || s_Phase == Phase::Fight) {
-        Rect(200.0f, 4.0f, 240.0f, 36.0f, 0.0f, 0.0f, 0.0f, 0.6f);
+        Ui::Skin::Box(200, 2, 240, 40);
         m_dwTextColor = 0xFFB4B4B4u;
         Platform::TextFormatSecure(line, "%s  -  %d", Text(ModeText(s_Mode)), Proto::DUEL_WIN_SCORE);
         Centered(200, 7, line, 240);
