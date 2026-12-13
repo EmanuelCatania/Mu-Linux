@@ -570,17 +570,24 @@ bool OnChar(int character)
     return true;
 }
 
-// Corta con el GameServer y vuelve a la lista de servers, como al salir del
-// juego con "Elegir servidor" (Recv_LogOut, sub 2).
+// Corta con el GameServer y vuelve a la lista de servers.  La escena del login
+// sigue siendo la misma (no se rearma: volvería a crear los barcos); sólo se
+// repone el estado de la lista y, con ConnectServer, se la vuelve a pedir.
 static void BackToServerList()
 {
     CWsctlc_Close(reinterpret_cast<uintptr_t>(SocketClient));
+    CurrentProtocolState = 0;
     LoginSubState = 0;
     DAT_083a7c18 = 0;
-    CurrentProtocolState = 0;
-    EnableSocket = 0;
-    InitLogIn = 0;
-    InitGame();
+    DAT_005616a4 = 0x1e0;              // el panel de la cuenta, fuera de pantalla
+    ServerSelectHi = (DWORD)-1;
+    ServerSelectLo = (DWORD)-1;
+    DAT_083a7c44 = 0;
+    ServerListCount = 0;
+    if (gNetwork.HasConnectServer()) {
+        gNetwork.BeginConnectServerSession();
+        CreateSocket(szServerIpAddress, (unsigned)g_ServerPort);
+    }
 }
 
 void RenderLoginButtons(int dialogY)
