@@ -1,4 +1,5 @@
 #pragma once
+#include "ui/Cover.h"
 
 // DESVIACION 0.97.51: la ventana de skins (tecla K).
 // Flotante y movible por su barra de título, como la de amigos/correo de la
@@ -10,6 +11,8 @@ namespace SkinWindow {
 void Toggle();
 void Close();
 bool IsOpen();
+// Suma su rectángulo si está abierta (ui/Cover.h).
+void Covers(std::vector<Ui::Cover::Area>& out);
 
 // El mouse está sobre la ventana (o arrastrándola): no es un click al mundo.
 bool Contains(int x, int y);

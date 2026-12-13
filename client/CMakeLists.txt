@@ -198,6 +198,7 @@ set(MU_SOURCES
     src/ui/SkinWindow.cpp
     src/ui/AccountWindow.cpp
     src/ui/GameSkin.cpp
+    src/ui/Cover.cpp
     src/ui/DuelWindow.cpp
     src/ui/QrCode.cpp
     src/ui/CharMenu_Build.cpp
