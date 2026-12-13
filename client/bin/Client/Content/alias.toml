@@ -43,6 +43,9 @@
 # 0.98: Chaos Castle 1..6 comparte una carpeta, igual que Blood Castle (World19/Object19).
 "World19" = "map/18-ChaosCastle/terrain"
 "Object19" = "map/18-ChaosCastle/objects"
+# 0.97.55: arena de duelos (mapa 17).
+"World18" = "map/17-DuelArena/terrain"
+"Object18" = "map/17-DuelArena/objects"
 
 # Interfaz: login y seleccion de personaje, HUD y ventanas; sonidos.
 "Logo" = "ui/login"

@@ -42,6 +42,8 @@
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 
 // Inventory grid base — used by section 11 (Q/W/E quick-use sound feedback).
@@ -247,6 +249,8 @@ extern "C" void Chat_SendChatLine(const char* text)
 
 
     if (Chat_TrySendTradeRequest(text)) return;
+    // DESVIACION 0.97.55: /duel reta al jugador apuntado o nombrado.
+    if (DuelWindow::TryChatCommand(text)) return;
     if (Chat_TrySendGuildRequest(text)) return;
 #if MU_VERSION >= MU_VERSION_098
     if (Chat_TryPersonalShopCommand(text)) return;
@@ -623,7 +627,7 @@ void __cdecl Chat_InputTick(void)
             //       if (GetAsyncKeyState(48) >> 8)         sub_4B0E80(0);
             //   }
             // DESVIACION 0.97.51: tampoco escribiendo un código en la ventana de skins.
-            if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus()
+            if ((InputEnable == 0) && (TabInputEnable == 0) && !SkinWindow::HasTextFocus() && !AccountWindow::HasTextFocus()
 #if MU_VERSION >= MU_VERSION_098
                 && !FriendWindow::HasTextFocus()
                 && !PersonalShopWindow::HasTextFocus()
@@ -836,6 +840,7 @@ void __cdecl Chat_InputTick(void)
     if (FriendWindow::HasTextFocus()) return;
     if (PersonalShopWindow::HasTextFocus()) return;
 #endif
+    if (AccountWindow::HasTextFocus()) return;
 
     // ── 9. 'B' key — toggle body rendering / battle mode ────────────────────
     // HashTable ops are obfuscation noise around the real toggle.

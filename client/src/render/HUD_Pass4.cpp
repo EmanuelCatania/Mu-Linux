@@ -36,6 +36,8 @@
 #include "functions.h"
 #include "ui/EventTimer.h"
 #include "game/core/ChaosCastle.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 extern "C" {
     void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY);
@@ -427,6 +429,11 @@ void Render_QuickButtons_(void)
     PersonalShopWindow::RenderDialog();
     CommandWindow::RenderCursor();
 #endif
+    // DESVIACION 0.97.55: carteles, contador y marcador del duelo.
+    DuelWindow::Render();
+    // DESVIACION 0.97.55: el pedido de la contraseña secundaria.  Va después
+    // del duelo: elegir "apuesta" lo abre y tiene que quedar encima.
+    AccountWindow::Render();
 
     // Render del panel de quest.  IDA sub_4F5820 L38:
     // `sub_403F30((_BYTE *)g_csQuest);` entre RenderGoldenArcherWindow y

@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "CustomPet.h"
 #include "User.h"
+#include "Duel.h"
+#include "AccountSecurity.h"
 #include "Attack.h"
 #include "BattleSoccerManager.h"
 #include "BloodCastle.h"
@@ -127,6 +129,8 @@ void gObjEventRunProc()
 	gBonusManager.MainProc();
 
 	gDevilSquare.MainProc();
+
+	gDuel.MainProc();
 
 	gInvasionManager.MainProc();
 
@@ -996,6 +1000,10 @@ short gObjAdd(SOCKET socket, char* IpAddress, int aIndex)
 
 	lpObj->Connected = OBJECT_CONNECTED;
 
+	gAccountSecurity.Reset(aIndex);
+
+	lpObj->DuelRoom = 0;
+
 	lpObj->LoginMessageSend = 0;
 
 	lpObj->LoginMessageCount = 0;
@@ -1044,6 +1052,8 @@ short gObjDel(int aIndex)
 	{
 		return -1;
 	}
+
+	gDuel.OnUserLeave(aIndex);
 
 	if (MAP_RANGE(lpObj->Map) != 0)
 	{
@@ -1943,6 +1953,11 @@ void gObjPlayerKiller(LPOBJ lpObj, LPOBJ lpTarget)
 #endif
 
 	if (gMapManager.GetMapNonOutlaw(lpObj->Map) != 0)
+	{
+		return;
+	}
+
+	if (lpTarget->DuelRoom != 0)
 	{
 		return;
 	}

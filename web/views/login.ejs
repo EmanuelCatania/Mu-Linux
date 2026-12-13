@@ -6,6 +6,9 @@
       <div class="col-12 col-lg-5">
         <div class="bg-white border p-4 shadow-sm rounded-3">
           <h3 class="fw-bold mb-3 text-center"><%= t("Ingresar") %></h3>
+          <% if (typeof notice !== 'undefined' && notice) { %>
+            <div class="alert alert-success"><%= t(notice) %></div>
+          <% } %>
           <% if (error) { %>
             <div class="alert alert-danger"><%= t(error) %></div>
           <% } %>
@@ -21,6 +24,8 @@
           </form>
           <div class="text-center mt-3">
             <a href="/register<%= next ? '?next=' + next : '' %>"><%= t("Crear cuenta") %></a>
+            <span class="text-muted mx-1">·</span>
+            <a href="/recover"><%= t("Olvidé mi contraseña") %></a>
           </div>
         </div>
       </div>

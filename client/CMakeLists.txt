@@ -201,6 +201,9 @@ set(MU_SOURCES
     src/ui/FriendWindow.cpp
     src/ui/PersonalShopWindow.cpp
     src/ui/CommandWindow.cpp
+    src/ui/AccountWindow.cpp
+    src/ui/DuelWindow.cpp
+    src/ui/QrCode.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp

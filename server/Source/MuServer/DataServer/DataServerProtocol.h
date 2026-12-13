@@ -399,3 +399,8 @@ void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
 // columna y rellena con slots vacíos lo guardado antes.
 void DataServerMigrateInventory();
 #endif
+struct SDHP_RANKING_DUEL_SAVE;
+
+void RankingDuelCreateTable();
+
+void GDRankingDuelSaveRecv(SDHP_RANKING_DUEL_SAVE* lpMsg);

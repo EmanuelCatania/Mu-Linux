@@ -582,4 +582,158 @@
 297	"Nível do Chaos Castle    Nível mín.    Custo"
 //CcTooltipEnter
 298	"Clique direito para entrar."
+//AccRegister
+299	"Registrar"
+//AccLostPassword
+300	"Esqueci a senha"
+//AccChangePassword
+301	"Mudar senha"
+//AccNewAccount
+302	"Conta nova"
+//AccAccount
+303	"Conta"
+//AccPassword
+304	"Senha"
+//AccPasswordAgain
+305	"Repetir senha"
+//AccCurrentPassword
+306	"Senha atual"
+//AccNewPassword
+307	"Senha nova"
+//AccNewPasswordAgain
+308	"Repetir senha nova"
+//AccProtection
+309	"Proteção"
+//AccNone
+310	"Nenhuma"
+//AccApp
+311	"App"
+//AccSecondary
+312	"Senha secundária (4 a 10)"
+//AccSecondaryOrCode
+313	"Secundária ou código do app"
+//AccAuthenticator
+314	"Autenticador"
+//AccScan
+315	"Escaneie com um app autenticador"
+//AccAppCode
+316	"Código do app (6 dígitos)"
+//AccOk
+317	"OK"
+//AccCancel
+318	"Cancelar"
+//AccBack
+319	"Voltar"
+//AccWait
+320	"Aguarde..."
+//AccCreated
+321	"Conta criada. Já pode entrar."
+//AccPasswordChanged
+322	"Senha alterada."
+//AccErrExists
+323	"Essa conta já existe"
+//AccErrSyntax
+324	"Confira os campos: só letras e números"
+//AccErrIpLimit
+325	"Muitas contas criadas daqui hoje"
+//AccErrSecondary
+326	"Secundária ou código incorreto"
+//AccErrPassword
+327	"Conta ou senha incorreta"
+//AccErrNoSecondary
+328	"Essa conta não tem secundária"
+//AccErrNoAccount
+329	"Essa conta não existe"
+//AccErrTries
+330	"Muitas tentativas. Tente mais tarde."
+//AccErrDisabled
+331	"Este servidor não aceita contas pelo jogo"
+//AccErrGeneric
+332	"Não foi possível concluir o pedido"
+//AccErrMismatch
+333	"As senhas não coincidem"
+//AccErrLength
+334	"Conta de 4 a 10, senha de 6 a 10"
+//AccErrSecondaryLength
+335	"A secundária tem de 4 a 10 caracteres"
+//SecTitle
+336	"Senha secundária"
+//SecPrompt
+337	"Digite para liberar esta ação"
+//SecUnlocked
+338	"Liberado até você sair"
+//DuelTitle
+339	"Duelo"
+//DuelRequest
+340	"%s desafia você para um duelo"
+//DuelAccept
+341	"Aceitar"
+//DuelDecline
+342	"Recusar"
+//DuelChoose
+343	"Escolha o modo"
+//DuelBet
+344	"Aposta"
+//DuelPoints
+345	"Pontos"
+//DuelPractice
+346	"Prática"
+//DuelBetHelp
+347	"Aposta: cada um deixa itens ou zen; leva tudo"
+//DuelPointsHelp
+348	"Pontos: o vencedor ganha 2 pontos de ranking"
+//DuelPracticeHelp
+349	"Prática: nada se ganha nem se perde"
+//DuelRuleHelp
+350	"Diferente = Pontos; com uma Prática, Prática"
+//DuelWaiting
+351	"Esperando %s..."
+//DuelModeIs
+352	"Modo: %s"
+//DuelBetHint
+353	"Coloque sua aposta e aperte OK"
+//DuelPrepTime
+354	"Preparação: %s"
+//DuelStartsIn
+355	"O duelo começa em %d"
+//DuelFight
+356	"Lutem!"
+//DuelWon
+357	"Você venceu o duelo"
+//DuelLost
+358	"Você perdeu o duelo"
+//DuelCancelIdle
+359	"Duelo cancelado: sem atividade"
+//DuelCancelDisconnect
+360	"Duelo cancelado: conexão perdida"
+//DuelCancelTimeout
+361	"Duelo cancelado: o tempo acabou"
+//DuelCancelLeft
+362	"Duelo cancelado: um jogador saiu"
+//DuelCancelBet
+363	"Duelo cancelado: a aposta não foi concluída"
+//DuelDeclined
+364	"O duelo foi recusado"
+//DuelErrLevel
+365	"Você precisa de nível %d para duelar"
+//DuelErrTargetLevel
+366	"Esse jogador não tem nível %d"
+//DuelErrBusy
+367	"Você não pode duelar agora"
+//DuelErrTargetBusy
+368	"Esse jogador está ocupado"
+//DuelErrPlace
+369	"Não é possível duelar aqui"
+//DuelErrNoTarget
+370	"Aponte para um jogador e digite /duel"
+//DuelErrStake
+371	"Os dois precisam apostar algo"
+//DuelErrSpace
+372	"Alguém não tem espaço para a aposta"
+//DuelRequestSent
+373	"Desafio enviado"
+//DuelLeave
+374	"Abandonar"
+//MapDuelArena
+375	"Arena de duelos"
 end

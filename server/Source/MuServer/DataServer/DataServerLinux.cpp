@@ -7,6 +7,7 @@
 #include "MuServerInfo.h"
 #include "Friend.h"
 #include "../Common/MuVersion.h"
+#include "DataServerProtocol.h"
 #include "MiniDump.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
@@ -84,6 +85,7 @@ int main()
 			// Amigos y correo (0.98): sus tablas y las cartas vencidas.
 			gFriend.Init("./DataServer.ini");
 #endif
+			RankingDuelCreateTable();
 
 			if (gSocketManager.Start(DS_TCP_Port) == false)
 			{

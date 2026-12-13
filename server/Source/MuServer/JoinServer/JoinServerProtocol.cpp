@@ -12,6 +12,7 @@
 #include <cstring>
 #include <ctime>
 #include "../Common/PasswordHash.h"
+#include "AccountSecurity.h"
 
 // Contraseñas con bcrypt (Fase 5). Lo que ya está guardado como hash se
 // verifica con bcrypt; lo viejo (texto o MD5, según MD5Encryption) se verifica
@@ -226,6 +227,16 @@ void JoinServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 
 			break;
 		}
+
+		case 0x10:
+		{
+			if (size >= (int)sizeof(SDHP_ACCOUNT_SECURITY_RECV))
+			{
+				GJAccountSecurityRecv((SDHP_ACCOUNT_SECURITY_RECV*)lpMsg, index);
+			}
+
+			break;
+		}
 	}
 }
 
@@ -256,6 +267,8 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
 	TextField::Copy(pMsg.account, lpMsg->account);
 
 	pMsg.result = 1;
+
+	pMsg.SecurityMode = 0;
 
 	if (CheckTextSyntax(lpMsg->account, sizeof(lpMsg->account)) == false)
 	{
@@ -486,6 +499,8 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
 
 	gQueryManager.Close();
 
+	pMsg.SecurityMode = (BYTE)AccountSecurityGetMode(lpMsg->account);
+
 #ifndef MYSQL
 	gQueryManager.ExecQuery("EXEC WZ_CONNECT_MEMB '%s','%s','%s'", lpMsg->account, gServerManager[index].m_ServerName, lpMsg->IpAddress);
 #else
@@ -659,4 +674,91 @@ void GJAccountCountRecv(SDHP_COUNT_ONLINE_USER_RECV* lpMsg, int index)
 	pMsg.count = (int)gAccountManager.GetAccountCount();
 
 	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
+}
+// --- Contraseña de la cuenta, para AccountSecurity.cpp ----------------------
+
+// La contraseña escrita coincide con la guardada (hash bcrypt, MD5 o texto,
+// según cómo esté la fila).  *exists dice si la cuenta existe.  No acepta la
+// contraseña global ni los pases de la web: es para cambiar la contraseña.
+bool AccountPasswordCheck(const char* account, const char* password, bool* exists)
+{
+	*exists = false;
+
+#ifdef MYSQL
+	if (gQueryManager.ExecResultQuery("SELECT memb__pwd FROM MEMB_INFO WHERE memb___id='%s'", account) == false || gQueryManager.Fetch() == false)
+	{
+		gQueryManager.Close();
+
+		return false;
+	}
+
+	*exists = true;
+
+	BYTE stored[PasswordHash::HashLength + 4] = { 0 };
+
+	gQueryManager.GetAsBinary("memb__pwd", stored, sizeof(stored) - 1);
+
+	gQueryManager.Close();
+
+	if (PasswordHash::IsHash(stored, sizeof(stored)) != false)
+	{
+		return PasswordHash::Check(password, (const char*)stored);
+	}
+
+	if (MD5Encryption == 0)
+	{
+		return strcmp(password, (const char*)stored) == 0;
+	}
+
+	MD5 MD5Hash;
+
+	return (MD5Encryption == 1)
+	    ? MD5Hash.MD5_CheckValue((char*)password, (char*)stored, MakeAccountKey((char*)account))
+	    : MD5Hash.MD5_CheckValue((char*)password, (char*)stored);
+#else
+	return false;
+#endif
+}
+
+// Lo que se guarda en memb__pwd para una contraseña nueva: el hash bcrypt, o
+// el texto si el server todavía no migró a hashes y usa contraseñas en claro.
+// `out` necesita PasswordHash::HashLength + 1 bytes.
+bool AccountPasswordEncode(const char* password, char* out, int outSize)
+{
+	if (PasswordHashEnabled != 0 && PasswordColumnWide != false)
+	{
+		return PasswordHash::Make(password, PasswordHashCost, out, outSize);
+	}
+
+	if (MD5Encryption == 0 && (int)strlen(password) < outSize)
+	{
+		strcpy_s(out, outSize, password);
+
+		return true;
+	}
+
+	LogAdd(LOG_RED, "[AccountSecurity] Passwords cannot be written: enable PasswordHash and run Migrate-password-hash.sql");
+
+	return false;
+}
+
+bool AccountPasswordStore(const char* account, const char* password)
+{
+#ifdef MYSQL
+	char stored[PasswordHash::HashLength + 1] = { 0 };
+
+	if (AccountPasswordEncode(password, stored, sizeof(stored)) == false)
+	{
+		return false;
+	}
+
+	// Quien llama ya validó que la contraseña no tiene comillas ni barras.
+	const bool done = gQueryManager.ExecUpdateQuery("UPDATE MEMB_INFO SET memb__pwd = '%s' WHERE memb___id = '%s'", stored, account);
+
+	gQueryManager.Close();
+
+	return done;
+#else
+	return false;
+#endif
 }

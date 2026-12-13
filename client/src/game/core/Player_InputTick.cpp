@@ -21,6 +21,8 @@
 #include "net/MuEmu.h"
 #include "platform/PlatformHeaders.h"
 #include <string.h>
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 
 extern "C" int __cdecl GetScreenWidth(void);
@@ -114,6 +116,8 @@ static void MouseOnWindow_Update(void)
     if (PersonalShopWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
     if (CommandWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 #endif
+    if (AccountWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+    if (DuelWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
     // Con la interfaz táctil la barra no se dibuja: ahí abajo hay mundo.
@@ -497,6 +501,7 @@ static void HUD_HotkeyTick(void)
     if (FriendWindow::HasTextFocus()) return;
     if (PersonalShopWindow::HasTextFocus()) return;
 #endif
+    if (AccountWindow::HasTextFocus()) return;
 
     if (GuildInputEnable != '\0') return;  // g_ChatMode
     if (InputEnable != '\0') return;  // g_TextMode (login / dialog text)

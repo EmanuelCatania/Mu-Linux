@@ -582,4 +582,158 @@
 297	"Chaos Castle Level    Min. Level    Cost"
 //CcTooltipEnter
 298	"Right click to enter."
+//AccRegister
+299	"Register"
+//AccLostPassword
+300	"Lost password"
+//AccChangePassword
+301	"Change password"
+//AccNewAccount
+302	"New account"
+//AccAccount
+303	"Account"
+//AccPassword
+304	"Password"
+//AccPasswordAgain
+305	"Password again"
+//AccCurrentPassword
+306	"Current password"
+//AccNewPassword
+307	"New password"
+//AccNewPasswordAgain
+308	"New password again"
+//AccProtection
+309	"Protection"
+//AccNone
+310	"None"
+//AccApp
+311	"App"
+//AccSecondary
+312	"Secondary password (4 to 10)"
+//AccSecondaryOrCode
+313	"Secondary password or app code"
+//AccAuthenticator
+314	"Authenticator"
+//AccScan
+315	"Scan it with an authenticator app"
+//AccAppCode
+316	"The app's code (6 digits)"
+//AccOk
+317	"OK"
+//AccCancel
+318	"Cancel"
+//AccBack
+319	"Back"
+//AccWait
+320	"Please wait..."
+//AccCreated
+321	"Account created. You can log in now."
+//AccPasswordChanged
+322	"Password changed."
+//AccErrExists
+323	"That account already exists"
+//AccErrSyntax
+324	"Check the fields: letters and numbers only"
+//AccErrIpLimit
+325	"Too many accounts created from here today"
+//AccErrSecondary
+326	"Wrong secondary password or code"
+//AccErrPassword
+327	"Wrong account or password"
+//AccErrNoSecondary
+328	"That account has no secondary password"
+//AccErrNoAccount
+329	"That account does not exist"
+//AccErrTries
+330	"Too many attempts. Try again later."
+//AccErrDisabled
+331	"This server takes no new accounts in game"
+//AccErrGeneric
+332	"Could not complete the request"
+//AccErrMismatch
+333	"The passwords do not match"
+//AccErrLength
+334	"Account 4-10, password 6-10 characters"
+//AccErrSecondaryLength
+335	"The secondary needs 4 to 10 characters"
+//SecTitle
+336	"Secondary password"
+//SecPrompt
+337	"Enter it to unlock this action"
+//SecUnlocked
+338	"Unlocked until you log out"
+//DuelTitle
+339	"Duel"
+//DuelRequest
+340	"%s challenges you to a duel"
+//DuelAccept
+341	"Accept"
+//DuelDecline
+342	"Decline"
+//DuelChoose
+343	"Choose the mode"
+//DuelBet
+344	"Bet"
+//DuelPoints
+345	"Points"
+//DuelPractice
+346	"Practice"
+//DuelBetHelp
+347	"Bet: each stakes items or zen; winner takes all"
+//DuelPointsHelp
+348	"Points: the winner earns 2 ranking points"
+//DuelPracticeHelp
+349	"Practice: nothing is won or lost"
+//DuelRuleHelp
+350	"Different picks = Points; any Practice = Practice"
+//DuelWaiting
+351	"Waiting for %s..."
+//DuelModeIs
+352	"Mode: %s"
+//DuelBetHint
+353	"Place your bet and press OK"
+//DuelPrepTime
+354	"Preparation: %s"
+//DuelStartsIn
+355	"The duel starts in %d"
+//DuelFight
+356	"Fight!"
+//DuelWon
+357	"You won the duel"
+//DuelLost
+358	"You lost the duel"
+//DuelCancelIdle
+359	"Duel cancelled: no activity"
+//DuelCancelDisconnect
+360	"Duel cancelled: connection lost"
+//DuelCancelTimeout
+361	"Duel cancelled: time is over"
+//DuelCancelLeft
+362	"Duel cancelled: a player left"
+//DuelCancelBet
+363	"Duel cancelled: the bet was not completed"
+//DuelDeclined
+364	"The duel was declined"
+//DuelErrLevel
+365	"You need level %d to duel"
+//DuelErrTargetLevel
+366	"That player is below level %d"
+//DuelErrBusy
+367	"You cannot duel right now"
+//DuelErrTargetBusy
+368	"That player is busy"
+//DuelErrPlace
+369	"You cannot duel here"
+//DuelErrNoTarget
+370	"Point at a player and type /duel"
+//DuelErrStake
+371	"Both players must bet something"
+//DuelErrSpace
+372	"Someone has no room for the other's bet"
+//DuelRequestSent
+373	"Duel request sent"
+//DuelLeave
+374	"Leave"
+//MapDuelArena
+375	"Duel Arena"
 end

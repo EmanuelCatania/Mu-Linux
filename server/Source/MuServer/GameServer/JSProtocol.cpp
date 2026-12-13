@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ContentCatalog.h"
 #include "JSProtocol.h"
+#include "AccountSecurity.h"
 #include "CommandManager.h"
 #include "DSProtocol.h"
 #include "GameMain.h"
@@ -47,6 +48,16 @@ void JoinServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 		case 0x07:
 		{
 			gCommandManager.JGCommandOnlinesRecv((SDHP_COUNT_ONLINE_USER_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x10:
+		{
+			if (size >= (int)sizeof(SDHP_ACCOUNT_SECURITY_SEND))
+			{
+				gAccountSecurity.JGAccountSecurityRecv((SDHP_ACCOUNT_SECURITY_SEND*)lpMsg);
+			}
 
 			break;
 		}
@@ -138,6 +149,8 @@ void JGConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg)
 	TextField::Copy(gObj[lpMsg->index].Account, lpMsg->account);
 
 	TextField::Copy(gObj[lpMsg->index].PersonalCode, lpMsg->PersonalCode);
+
+	gAccountSecurity.OnLogin(lpMsg->index, lpMsg->SecurityMode);
 
 	gObj[lpMsg->index].AccountLevel = lpMsg->AccountLevel;
 

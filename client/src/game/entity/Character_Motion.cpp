@@ -33,6 +33,7 @@ void Terrain_BeginBufferedPass();
 #include "globals.h"
 #include "functions.h"
 #include "net/Net.h"
+#include "ui/DuelWindow.h"
 
 // El rango de guild pide C1 plano (Encrypt=0).
 extern "C" void GuildCreator_CloseFromResult(void);
@@ -1430,6 +1431,7 @@ void __cdecl MoveCharacter(intptr_t p1)
             else if ((EnableGuildWar && AsCharacter(selSlot)->GuildTeam == 2)
                   || (!EnableGuildWar && AsCharacter(selSlot)->PK >= 6u)
                   || gUserSettings.GetPvPWithoutControl()   // DESVIACION (DLL, 0x0044B532)
+                  || DuelWindow::IsFighting()               // DESVIACION 0.97.55: el rival del duelo
                   || ((unsigned short)Platform::GetInput().KeyState(17) >> 8))
             {
                 AsObject(o)->PKKey = *(short *)&AsCharacter(selSlot)->Key;

@@ -63,6 +63,7 @@
 #include "scenes/v097/Scene_Login.h"
 #include "scenes/v097/Scene_Login_ServerSelect.h"
 #include <cmath>
+#include "ui/AccountWindow.h"
 
 
 // Scene_Login @ 0x00521630
@@ -197,6 +198,10 @@ uint Scene_Login(void)
         gFont.MeasureText(gFont.GetTextDC(), (LPCSTR)GlobalText[453], iVar2, ptVar10);
         UI_RenderText(0x13f - ((uint)(tStack_74.cx * 0x280) / gWindow.GetWidth() >> 1),
                      iVar3 + 0xb9, (LPCSTR)GlobalText[453], (LPSIZE)0x0, '\0', 0);
+
+        // DESVIACION 0.97.55: los tres botones que el panel trae sin uso crean
+        // una cuenta, recuperan la contraseña y la cambian (ui/AccountWindow).
+        AccountWindow::RenderLoginButtons(iVar3);
     }
 
     // ── Version strings (bottom of screen) ───────────────────────────────────
@@ -341,6 +346,7 @@ uint Scene_Login(void)
     }
 
     // ── Final subsystems (nombres corregidos desde IDA) ──────────────────────
+    AccountWindow::Render();
     RenderErrorMessage();    // RenderErrorMessage
     Scene_MapTick();    // Scene_MapTick
     UI_RenderNotices();    // RenderNotices

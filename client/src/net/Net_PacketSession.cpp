@@ -13,6 +13,8 @@
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 
 // IDA: ClearInventory (0x004CBDF0).  El nombre viejo del port
@@ -83,6 +85,9 @@ void UpdateWindowsMouse(void)
   // 0.98: la ventana de comandos y el seguir.
   CommandWindow::UpdateMouse();
 #endif
+  // DESVIACION 0.97.55: el pedido de la contraseña secundaria.
+  AccountWindow::UpdateMouse();
+  DuelWindow::UpdateMouse();
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;
   }

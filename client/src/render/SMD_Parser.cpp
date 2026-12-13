@@ -31,6 +31,7 @@
 #include "functions.h"
 #include "net/Net.h"
 #include "game/party/Party.h"
+#include "ui/DuelWindow.h"
 
 extern void __cdecl operator_delete(void* ptr);
 
@@ -856,6 +857,7 @@ unsigned int __cdecl CheckAttack(void) {
     if (!EnableGuildWar) {
         return targetPkLevel >= 6 ||
                ((gUserSettings.GetPvPWithoutControl() ||   // DESVIACION (DLL, 0x0048322F)
+                 DuelWindow::IsFighting() ||                // DESVIACION 0.97.55: el rival del duelo
                  ((unsigned short)Platform::GetInput().KeyState(VK_CONTROL) >> 8) == 0x80) &&
                 target != (BYTE*)(uintptr_t)Hero);
     }

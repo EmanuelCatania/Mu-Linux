@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Attack.h"
+#include "Duel.h"
 #include "BattleSoccerManager.h"
 #include "CustomSafeZone.h"
 #include "CustomWing.h"
@@ -407,7 +408,8 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 				CheckSelfDefense = false;
 			}
 
-			if (CC_MAP_RANGE(lpObj->Map) != 0)
+			// En un duelo los golpes no dejan defensa propia para después.
+			if (CC_MAP_RANGE(lpObj->Map) != 0 || lpTarget->DuelRoom != 0)
 			{
 				CheckSelfDefense = false;
 			}
@@ -800,6 +802,13 @@ bool CAttack::CheckPlayerTarget(LPOBJ lpObj, LPOBJ lpTarget)
 	if (lpTarget->Authority == 32)
 	{
 		return false;
+	}
+
+	// En la arena sólo se atacan los dos del mismo duelo, y recién cuando
+	// termina la cuenta regresiva.
+	if (lpObj->Map == MAP_DUEL_ARENA || lpObj->DuelRoom != 0 || lpTarget->DuelRoom != 0)
+	{
+		return gDuel.CanAttack(lpObj, lpTarget);
 	}
 
 	if (gParty.IsMember(lpObj->PartyNumber, lpTarget->Index) != false)

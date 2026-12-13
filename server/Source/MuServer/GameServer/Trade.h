@@ -118,6 +118,8 @@ public:
 
 	void GCTradeRequestSend(int aIndex, char* name);
 
+	bool OpenDirect(int aIndex, int bIndex);
+
 	void GCTradeResponseSend(int aIndex, BYTE response, char* name, int level, int GuildNumber);
 
 	void GCTradeItemDelSend(int aIndex, BYTE slot);

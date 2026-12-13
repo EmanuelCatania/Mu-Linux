@@ -2,6 +2,7 @@
 #include "AllowableIpList.h"
 #include "MiniDump.h"
 #include "JoinServerProtocol.h"
+#include "AccountSecurity.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
 #include "SocketManager.h"
@@ -83,6 +84,7 @@ int main()
 				else
 				{
 					PasswordHashSetup("./JoinServer.ini");
+					AccountSecuritySetup("./JoinServer.ini");
 				}
 			}
 		}

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Guild.h"
+#include "AccountSecurity.h"
 #include "GuildManager.h"
 #include "BattleSoccerManager.h"
 #include "GameMain.h"
@@ -220,6 +221,13 @@ void CGuild::CGGuildDeleteRecv(PMSG_GUILD_DELETE_RECV* lpMsg, int aIndex)
 	}
 
 	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		this->GCGuildDeleteSend(aIndex, 0);
+
+		return;
+	}
 
 	if (lpObj->GuildNumber == 0)
 	{

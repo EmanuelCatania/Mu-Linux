@@ -177,6 +177,11 @@ auto_attack = false
 ambient = [24]
 load_from = 18   # las mismas cargas que Chaos Castle 1
 
+[map.17]   # Arena de duelos (0.97.55): sólo se entra por un duelo
+music = "DuelArena.mp3"
+auto_attack = false
+mini_map = "none"
+
 [map.0.objects]   # Lorencia
 0 = "Tree01"
 1 = "Tree02"

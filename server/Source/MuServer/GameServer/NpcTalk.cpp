@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "NpcTalk.h"
+#include "AccountSecurity.h"
 #include "BloodCastle.h"
 #include "ChaosBox.h"
 #include "CustomNpcMove.h"
@@ -202,6 +203,12 @@ void CNpcTalk::NpcChaosGoblin(LPOBJ lpNpc, LPOBJ lpObj)
 
 void CNpcTalk::NpcWarehouse(LPOBJ lpNpc, LPOBJ lpObj)
 {
+	// El baúl pide la secundaria antes de abrirse.
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		return;
+	}
+
 	lpObj->Interface.use = 1;
 	lpObj->Interface.type = INTERFACE_WAREHOUSE;
 	lpObj->Interface.state = 0;

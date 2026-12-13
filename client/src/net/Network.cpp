@@ -31,6 +31,8 @@
 #include "game/item/ChaosMixRates.h"
 #include "game/item/ItemOptionTable.h"
 #include "game/item/Item_ServerValue.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 extern "C" void DbgLogPublic(const char* msg);
 
@@ -44,6 +46,8 @@ void CNetwork::ResetCharacterData()
 #if MU_VERSION >= MU_VERSION_098
     FriendWindow::Reset();
 #endif
+    AccountWindow::Reset();
+    DuelWindow::Reset();
     gHeroVitals.Reset();
     gHealthBar.Clear();
     gChaosMixRates.Reset();

@@ -28,6 +28,7 @@
 #include "net/NetChannel.h"
 #include "net/Network.h"
 #endif
+#include "ui/AccountWindow.h"
 
 // IDA: FUN_00433A80 ReceiveGGAuth. Pertenece al flujo de protocolo/autenticación,
 // no a Party: un 0x73 sin cifrar solicita la respuesta cifrada F1/03/00/F1,
@@ -398,6 +399,10 @@ void NetRecv_F1(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0x02:
             NetLog("NET:  → F1/02 LogOut sub=%02X", Msg[4]);
             Recv_LogOut(Msg);
+            break;
+        // DESVIACION 0.97.55: resultado de un alta, cambio o recuperación.
+        case 0x10:
+            AccountWindow::OnAccountResult((const unsigned char*)Msg, Size);
             break;
 #ifdef MU_GUARD
         case GuardProto::GameStatusSub:

@@ -200,4 +200,10 @@
 121	"You can not enter with transformation rings or mounted on pets!"
 122	"'%s' won %d zen"
 123	"'%s' won the Chaos Castle"
+
+//----------------------------------------------------------------------------------------------------
+// Duelos
+//----------------------------------------------------------------------------------------------------
+124	"'%s' beat '%s' in a duel with a bet"
+125	"'%s' beat '%s' in a duel and earned %d points"
 end

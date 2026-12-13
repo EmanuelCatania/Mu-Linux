@@ -200,5 +200,11 @@
 121	"Você não pode entrar com anéis de transformação ou montado em um pet!"
 122	"'%s' ganhou %d zen"
 123	"'%s' venceu o Chaos Castle"
+
+//----------------------------------------------------------------------------------------------------
+// Duelos
+//----------------------------------------------------------------------------------------------------
+124	"'%s' venceu '%s' em um duelo com aposta"
+125	"'%s' venceu '%s' em um duelo e ganhou %d pontos"
 end
 

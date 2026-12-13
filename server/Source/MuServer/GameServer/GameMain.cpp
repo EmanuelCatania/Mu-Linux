@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GameMain.h"
+#include "Duel.h"
 #include "BattleSoccerManager.h"
 #include "DSProtocol.h"
 #include "GuardLink.h"
@@ -27,6 +28,8 @@ void GameMainInit(HWND hwnd)
 	}
 
 	gObjInit();
+
+	gDuel.Init();
 
 	InitHackCheck();
 
