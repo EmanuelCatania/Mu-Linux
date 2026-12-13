@@ -396,3 +396,5 @@ void DGGlobalWhisperEchoRecv(SDHP_GLOBAL_WHISPER_ECHO_RECV* lpMsg);
 void GDRankingBloodCastleSaveSend(int aIndex, DWORD Score);
 
 void GDRankingDevilSquareSaveSend(int aIndex, DWORD Score);
+
+void GDRankingDuelSaveSend(const char* name, bool won, DWORD score);

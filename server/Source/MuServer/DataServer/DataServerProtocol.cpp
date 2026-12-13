@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "DataServerProtocol.h"
+#include "../Common/DuelProtocol.h"
 #include "BadSyntax.h"
 #include "CharacterManager.h"
 #include "CommandManager.h"
@@ -264,6 +265,16 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 				case 0x01:
 				{
 					GDRankingDevilSquareSaveRecv((SDHP_RANKING_SAVE_RECV*)lpMsg);
+
+					break;
+				}
+
+				case 0x02:
+				{
+					if (size >= (int)sizeof(SDHP_RANKING_DUEL_SAVE))
+					{
+						GDRankingDuelSaveRecv((SDHP_RANKING_DUEL_SAVE*)lpMsg);
+					}
 
 					break;
 				}
@@ -1377,5 +1388,42 @@ void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg)
 		gQueryManager.Close();
 	}
 
+#endif
+}
+
+// Ranking de duelos.  Sólo MySQL, que es la base de todos los builds.
+void RankingDuelCreateTable()
+{
+#ifdef MYSQL
+	gQueryManager.ExecUpdateQuery("CREATE TABLE IF NOT EXISTS `RankingDuel` ("
+	                              "`Name` VARCHAR(40) NOT NULL,"
+	                              "`Score` INT UNSIGNED NOT NULL DEFAULT 0,"
+	                              "`Wins` INT UNSIGNED NOT NULL DEFAULT 0,"
+	                              "`Losses` INT UNSIGNED NOT NULL DEFAULT 0,"
+	                              "PRIMARY KEY (`Name`)"
+	                              ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+	gQueryManager.Close();
+#endif
+}
+
+void GDRankingDuelSaveRecv(SDHP_RANKING_DUEL_SAVE* lpMsg)
+{
+#ifdef MYSQL
+	lpMsg->name[sizeof(lpMsg->name) - 1] = 0;
+
+	gQueryManager.PrepareQuery("INSERT INTO RankingDuel (Name, Score, Wins, Losses) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE Score = Score + VALUES(Score), Wins = Wins + VALUES(Wins), Losses = Losses + VALUES(Losses)");
+
+	gQueryManager.SetAsString(1, lpMsg->name, sizeof(lpMsg->name));
+
+	gQueryManager.SetAsInteger(2, (int)lpMsg->score);
+
+	gQueryManager.SetAsInteger(3, (lpMsg->won != 0) ? 1 : 0);
+
+	gQueryManager.SetAsInteger(4, (lpMsg->won != 0) ? 0 : 1);
+
+	gQueryManager.ExecPreparedUpdateQuery();
+
+	gQueryManager.Close();
 #endif
 }

@@ -3,6 +3,7 @@
 #include "BadSyntax.h"
 #include "GuildManager.h"
 #include "Skin.h"
+#include "DataServerProtocol.h"
 #include "MiniDump.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
@@ -67,6 +68,8 @@ int main()
 
 			// Skins (0.97.51): sus tablas, si la base todavía no las tiene.
 			gSkin.CreateTables();
+
+			RankingDuelCreateTable();
 
 			if (gSocketManager.Start(DS_TCP_Port) == false)
 			{

@@ -1,0 +1,16 @@
+# Arena de duelos (mapa 17): reglas del mapa.  Las claves están explicadas en
+# Maps/06-Arena/Map.toml.
+#
+# Acá sólo se entra por un duelo (/duel): cada duelo tiene su sala y los de
+# otra sala no se ven.  No hay zona segura, y matar al rival no cuenta como PK.
+
+name = "Duel Arena"
+pk = "no_outlaws"
+view_range = 15
+experience_rate = 0
+item_drop_rate = 0
+exc_item_drop_rate = 0
+dead_gate = 17
+respawn_in_place = false
+flying_dragons = false
+music = "*"

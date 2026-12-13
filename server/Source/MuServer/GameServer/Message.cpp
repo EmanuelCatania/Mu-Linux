@@ -89,6 +89,8 @@ static const char* BuiltInMessage(int index, int lang)
 
 	static const Entry entries[] = {
 		{ 113, { "'%s' defeated '%s' (%d/%d)", "'%s' derrot\xC3\xB3 a '%s' (%d/%d)", "'%s' derrotou '%s' (%d/%d)" } },
+		{ 114, { "'%s' beat '%s' in a duel with a bet", "'%s' le gan\xC3\xB3 a '%s' un duelo con apuesta", "'%s' venceu '%s' em um duelo com aposta" } },
+		{ 115, { "'%s' beat '%s' in a duel and earned %d points", "'%s' le gan\xC3\xB3 un duelo a '%s' y sum\xC3\xB3 %d puntos", "'%s' venceu '%s' em um duelo e ganhou %d pontos" } },
 	};
 
 	for (const Entry& entry : entries)

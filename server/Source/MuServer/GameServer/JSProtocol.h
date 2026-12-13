@@ -16,6 +16,7 @@ struct SDHP_CONNECT_ACCOUNT_RECV
 	BYTE BlockCode;
 	WORD AccountLevel;
 	char AccountExpireDate[20];
+	BYTE SecurityMode; // AccountSecurity::Mode
 };
 
 struct SDHP_DISCONNECT_ACCOUNT_RECV

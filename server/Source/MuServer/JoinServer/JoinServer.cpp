@@ -4,6 +4,7 @@
 #include "AccountManager.h"
 #include "AllowableIpList.h"
 #include "JoinServerProtocol.h"
+#include "AccountSecurity.h"
 #include "MiniDump.h"
 #include "QueryManager.h"
 #include "ServerDisplayer.h"
@@ -119,6 +120,7 @@ int main()
 				else
 				{
 					PasswordHashSetup(".\\JoinServer.ini");
+					AccountSecuritySetup(".\\JoinServer.ini");
 
 					SetTimer(hWnd, TIMER_1000, 1000, 0);
 				}

@@ -186,5 +186,7 @@
 111	"Você atingiu o zen máximo."
 112	"Você não tem zen suficiente."
 113	"'%s' derrotou '%s' (%d/%d)"
+114	"'%s' venceu '%s' em um duelo com aposta"
+115	"'%s' venceu '%s' em um duelo e ganhou %d pontos"
 end
 

@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "ItemManager.h"
+#include "Duel.h"
+#include "AccountSecurity.h"
 #include "BloodCastle.h"
 #include "ChaosBox.h"
 #include "DSProtocol.h"
@@ -2752,6 +2754,13 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	if (gAccountSecurity.Allow(lpObj) == false || gDuel.IsLocked(aIndex) != false)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
 	if (lpObj->Interface.use != 0 && lpObj->Interface.type != INTERFACE_SHOP)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
@@ -3418,6 +3427,13 @@ void CItemManager::CGItemSellRecv(PMSG_ITEM_SELL_RECV* lpMsg, int aIndex)
 	pMsg.money = 0;
 
 	if (lpObj->Interface.use == 0 || lpObj->Interface.type != INTERFACE_SHOP)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	if (gAccountSecurity.Allow(lpObj) == false || gDuel.IsLocked(aIndex) != false)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 

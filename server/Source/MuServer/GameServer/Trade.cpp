@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "Trade.h"
+#include "Duel.h"
+#include "AccountSecurity.h"
 #include "DSProtocol.h"
 #include "Log.h"
 #include "Map.h"
@@ -116,6 +118,21 @@ void CTrade::CGTradeRequestRecv(PMSG_TRADE_REQUEST_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		this->GCTradeResponseSend(aIndex, 0, lpTarget->Name, 0, 0);
+
+		return;
+	}
+
+	// En un duelo, en cualquier etapa, no se comercia.
+	if (gDuel.IsDueling(aIndex) != false || gDuel.IsDueling(bIndex) != false)
+	{
+		this->GCTradeResponseSend(aIndex, 0, lpTarget->Name, 0, 0);
+
+		return;
+	}
+
 	if (lpTarget->DieRegen != 0 || lpObj->DieRegen != 0)
 	{
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(22, lpObj->Lang));
@@ -207,6 +224,11 @@ void CTrade::CGTradeResponseRecv(PMSG_TRADE_RESPONSE_RECV* lpMsg, int aIndex)
 	}
 
 	if (lpMsg->response == 0)
+	{
+		goto CLEAR_JUMP;
+	}
+
+	if (gAccountSecurity.Allow(lpObj) == false)
 	{
 		goto CLEAR_JUMP;
 	}
@@ -381,6 +403,13 @@ void CTrade::CGTradeOkButtonRecv(PMSG_TRADE_OK_BUTTON_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	// La apuesta de un duelo usa esta misma ventana, pero nada cambia de manos
+	// hasta que la pelea termina (Duel.cpp).
+	if (gDuel.OnBetConfirmed(aIndex, bIndex) != false)
+	{
+		return;
+	}
+
 	// Al pedir y al aceptar se exigen 2 tiles; si al confirmar ya no están cerca
 	// (o están en otro mapa) el trade se cancela. Se tolera un tile más por si
 	// alguno fue empujado mientras tanto.
@@ -523,6 +552,72 @@ void CTrade::CGTradeCancelButtonRecv(int aIndex)
 	this->ResetTrade(bIndex);
 
 	this->GCTradeResultSend(bIndex, 0);
+
+	gDuel.OnBetCancelled(aIndex);
+}
+
+// Abre la ventana de trade entre dos jugadores sin el pedido ni la respuesta:
+// la usa el duelo para la apuesta.
+bool CTrade::OpenDirect(int aIndex, int bIndex)
+{
+	if (gObjIsConnectedGP(aIndex) == 0 || gObjIsConnectedGP(bIndex) == 0)
+	{
+		return false;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	LPOBJ lpTarget = &gObj[bIndex];
+
+	if (lpObj->Interface.use != 0 || lpTarget->Interface.use != 0 || lpObj->DieRegen != 0 || lpTarget->DieRegen != 0)
+	{
+		return false;
+	}
+
+	gObjFixInventoryPointer(aIndex);
+
+	gObjFixInventoryPointer(bIndex);
+
+	if (lpObj->Transaction == 1 || lpTarget->Transaction == 1)
+	{
+		return false;
+	}
+
+	if (gObjInventoryTransaction(aIndex) == 0)
+	{
+		return false;
+	}
+
+	if (gObjInventoryTransaction(bIndex) == 0)
+	{
+		gObjInventoryCommit(aIndex);
+
+		return false;
+	}
+
+	this->ClearTrade(lpObj);
+
+	lpObj->Interface.use = 1;
+	lpObj->Interface.type = INTERFACE_TRADE;
+	lpObj->Interface.state = 1;
+	lpObj->TargetNumber = bIndex;
+	lpObj->TradeOk = 0;
+	lpObj->TradeMoney = 0;
+
+	this->GCTradeResponseSend(aIndex, 1, lpTarget->Name, lpTarget->Level, lpTarget->GuildNumber);
+
+	this->ClearTrade(lpTarget);
+
+	lpTarget->Interface.use = 1;
+	lpTarget->Interface.type = INTERFACE_TRADE;
+	lpTarget->Interface.state = 1;
+	lpTarget->TargetNumber = aIndex;
+	lpTarget->TradeOk = 0;
+	lpTarget->TradeMoney = 0;
+
+	this->GCTradeResponseSend(bIndex, 1, lpObj->Name, lpObj->Level, lpObj->GuildNumber);
+
+	return true;
 }
 
 void CTrade::GCTradeRequestSend(int aIndex, char* name)

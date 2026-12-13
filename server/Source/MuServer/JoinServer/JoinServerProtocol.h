@@ -6,6 +6,10 @@
 // de conectar la base.
 void PasswordHashSetup(const char* path);
 
+bool AccountPasswordCheck(const char* account, const char* password, bool* exists);
+bool AccountPasswordEncode(const char* password, char* out, int outSize);
+bool AccountPasswordStore(const char* account, const char* password);
+
 //**********************************************//
 //********** JoinServer -> ConnectServer *******//
 //**********************************************//
@@ -89,6 +93,7 @@ struct SDHP_CONNECT_ACCOUNT_SEND
 	BYTE BlockCode;
 	WORD AccountLevel;
 	char AccountExpireDate[20];
+	BYTE SecurityMode; // AccountSecurity::Mode
 };
 
 struct SDHP_DISCONNECT_ACCOUNT_SEND

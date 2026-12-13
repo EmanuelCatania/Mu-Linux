@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "CommandManager.h"
+#include "Duel.h"
 #include "BonusManager.h"
 #include "DSProtocol.h"
 #include "GameMain.h"
@@ -313,7 +314,7 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 		return false;
 	}
 
-	if (lpObj->Interface.type == INTERFACE_TRADE || lpObj->Interface.type == INTERFACE_SHOP || lpObj->Interface.type == INTERFACE_WAREHOUSE || lpObj->Interface.type == INTERFACE_CHAOS_BOX)
+	if (lpObj->Interface.type == INTERFACE_TRADE || lpObj->Interface.type == INTERFACE_SHOP || lpObj->Interface.type == INTERFACE_WAREHOUSE || lpObj->Interface.type == INTERFACE_CHAOS_BOX || gDuel.IsLocked(lpObj->Index) != false)
 	{
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(64, lpObj->Lang));
 

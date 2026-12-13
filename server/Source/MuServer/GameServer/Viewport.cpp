@@ -228,7 +228,7 @@ void CViewport::DestroyViewportPlayer1(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
+		if (lpObj->DuelRoom != lpTarget->DuelRoom || this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
 		{
 			lpObj->VpPlayer[n].state = VIEWPORT_DESTROY;
 
@@ -271,7 +271,7 @@ void CViewport::DestroyViewportPlayer2(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
+		if (lpObj->DuelRoom != lpTarget->DuelRoom || this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
 		{
 			lpObj->VpPlayer2[n].state = VIEWPORT_NONE;
 
@@ -328,7 +328,7 @@ void CViewport::DestroyViewportMonster1(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
+		if (lpObj->DuelRoom != lpTarget->DuelRoom || this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
 		{
 			lpObj->VpPlayer[n].state = VIEWPORT_DESTROY;
 
@@ -371,7 +371,7 @@ void CViewport::DestroyViewportMonster2(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
+		if (lpObj->DuelRoom != lpTarget->DuelRoom || this->CheckViewportObjectPosition(aIndex, lpTarget->Map, lpTarget->X, lpTarget->Y, gMapManager.GetMapViewRange(lpObj->Map)) == 0)
 		{
 			lpObj->VpPlayer2[n].state = VIEWPORT_NONE;
 
@@ -451,7 +451,7 @@ void CViewport::CreateViewportPlayer(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, gObj[n].Map, gObj[n].X, gObj[n].Y, gMapManager.GetMapViewRange(lpObj->Map)) != 0)
+		if (lpObj->DuelRoom == gObj[n].DuelRoom && this->CheckViewportObjectPosition(aIndex, gObj[n].Map, gObj[n].X, gObj[n].Y, gMapManager.GetMapViewRange(lpObj->Map)) != 0)
 		{
 			this->AddViewportObject1(aIndex, n, gObj[n].Type);
 
@@ -481,7 +481,7 @@ void CViewport::CreateViewportMonster(int aIndex)
 			continue;
 		}
 
-		if (this->CheckViewportObjectPosition(aIndex, gObj[n].Map, gObj[n].X, gObj[n].Y, gMapManager.GetMapViewRange(lpObj->Map)) != 0)
+		if (lpObj->DuelRoom == gObj[n].DuelRoom && this->CheckViewportObjectPosition(aIndex, gObj[n].Map, gObj[n].X, gObj[n].Y, gMapManager.GetMapViewRange(lpObj->Map)) != 0)
 		{
 			this->AddViewportObject1(aIndex, n, gObj[n].Type);
 

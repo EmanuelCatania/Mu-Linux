@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "DSProtocol.h"
+#include "../Common/DuelProtocol.h"
 #include "BloodCastle.h"
 #include "ChaosBox.h"
 #include "CommandManager.h"
@@ -1335,6 +1336,25 @@ void GDRankingDevilSquareSaveSend(int aIndex, DWORD Score)
 	TextField::Copy(pMsg.name, lpObj->Name);
 
 	pMsg.score = Score;
+
+	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+// Resultado de un duelo para el ranking (Duel.cpp): el ganador suma puntos y
+// una victoria; el perdedor, una derrota.
+void GDRankingDuelSaveSend(const char* name, bool won, DWORD score)
+{
+	SDHP_RANKING_DUEL_SAVE pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0x06, 0x02, sizeof(pMsg));
+
+	TextField::CopyString(pMsg.name, name);
+
+	pMsg.won = (won != false) ? 1 : 0;
+
+	pMsg.score = score;
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
 }
