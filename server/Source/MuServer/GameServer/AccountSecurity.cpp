@@ -13,6 +13,9 @@ namespace
 	// Pedidos de alta, cambio o recuperación que acepta una conexión antes de
 	// cortarla: alcanza para equivocarse varias veces y no para probar claves.
 	constexpr int MaxOpsPerConnection = 12;
+	// Latidos que se aceptan por conexión (uno cada 10 segundos): un cuarto de
+	// hora con la ventana abierta, y después corta como cualquier otra.
+	constexpr int MaxKeepAlives = 90;
 	constexpr int MaxAppTries = 5;
 	constexpr DWORD PromptIntervalMs = 1500;
 	constexpr DWORD VerifyIntervalMs = 1000;
@@ -173,10 +176,24 @@ void CAccountSecurity::CGAccountSecurityRecv(PMSG_ACCOUNT_SECURITY_RECV* lpMsg, 
 
 	State& state = Get(aIndex);
 
+	if (lpMsg->op == CLIENT_OP_KEEP_ALIVE)
+	{
+		if (state.keepAlives < MaxKeepAlives)
+		{
+			state.keepAlives++;
+
+			lpObj->ConnectTickCount = GetTickCount();
+		}
+
+		return;
+	}
+
 	if (state.waiting != false)
 	{
 		return;
 	}
+
+	lpObj->ConnectTickCount = GetTickCount();
 
 	if (++state.ops > MaxOpsPerConnection)
 	{

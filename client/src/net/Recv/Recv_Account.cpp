@@ -27,8 +27,8 @@
 #include "guard/GuardProtocol.h"
 #include "net/NetChannel.h"
 #include "net/Network.h"
-#include "ui/AccountWindow.h"
 #endif
+#include "ui/AccountWindow.h"
 
 // IDA: FUN_00433A80 ReceiveGGAuth. Pertenece al flujo de protocolo/autenticación,
 // no a Party: un 0x73 sin cifrar solicita la respuesta cifrada F1/03/00/F1,

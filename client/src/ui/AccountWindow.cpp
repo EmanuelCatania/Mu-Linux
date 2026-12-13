@@ -8,6 +8,7 @@
 #include "net/Protocol/GameServerProtocol.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
+#include "platform/ITimer.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
 #include "globals.h"
@@ -68,6 +69,10 @@ std::string s_Secret;
 unsigned s_QrTexture = 0;
 bool s_QrReady = false;
 int s_PromptMode = 1;                  // modo de la secundaria de la cuenta (1 contraseña, 2 app)
+DWORD s_LastKeepAlive = 0;
+
+// El server corta a los 30 segundos una conexión que no entró con una cuenta.
+constexpr DWORD KeepAliveMs = 10000;
 
 bool Inside(int x, int y, int w, int h)
 {
@@ -279,6 +284,8 @@ void SendAccount(BYTE op, BYTE mode, const std::string& account, const std::stri
     BYTE pkt[sizeof(out)];
     memcpy(pkt, &out, sizeof(out));
     gNetwork.Send(pkt, sizeof(pkt));
+    s_LastKeepAlive = Platform::GetTimer().Ticks();
+    if (op == Proto::ACCOUNT_OP_KEEP_ALIVE) return;
     s_Waiting = true;
     SetStatus(ClientTextId::AccWait, true);
 }
@@ -531,12 +538,15 @@ bool UpdateLogin(int dialogY, bool connected)
             MouseLButtonPush = 0;
             PlayBuffer(25, 0, 0);
             Open(i == 0 ? Mode::Register : (i == 1 ? Mode::Lost : Mode::Change), false);
+            s_LastKeepAlive = 0;   // el primer latido sale ya
             return true;
         }
         return false;
     }
     // Se cortó la conexión con la ventana abierta: no hay a quién mandarle nada.
     if (!connected) { Close(); return false; }
+    if (Platform::GetTimer().Ticks() - s_LastKeepAlive >= KeepAliveMs)
+        SendAccount(Proto::ACCOUNT_OP_KEEP_ALIVE, 0, "", "", "", "");
     if (push) {
         const Layout l = MakeLayout();
         if (Ui::Rect{l.x, l.y, Width, l.height}.Contains((int)MouseX, (int)MouseY)) Click(l);

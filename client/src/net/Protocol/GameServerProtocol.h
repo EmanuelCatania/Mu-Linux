@@ -1138,6 +1138,7 @@ static_assert(offsetof(PMSG_CATALOG_END_SEND, hash) == 8, "F3:EA hash");
 
 // ── Contraseña secundaria y cuentas desde el cliente (0.97.55) ───────────────
 // Server: GameServer/AccountSecurity.h y Common/AccountSecurityProtocol.h.
+constexpr std::uint8_t ACCOUNT_OP_KEEP_ALIVE = 0;    // la ventana sigue abierta: que no corte la conexión
 constexpr std::uint8_t ACCOUNT_OP_REGISTER = 1;
 constexpr std::uint8_t ACCOUNT_OP_LOST_PASSWORD = 3;
 constexpr std::uint8_t ACCOUNT_OP_CHANGE_PASSWORD = 4;

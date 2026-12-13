@@ -58,6 +58,11 @@ static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");
 // lo confirma con un código de la app.
 constexpr BYTE CLIENT_OP_CONFIRM_APP = 6;
 
+// Latido de la ventana de cuenta del cliente: el server corta a los 30 segundos
+// una conexión que todavía no entró, y completar un alta (o escanear el QR)
+// lleva más.  No tiene respuesta.
+constexpr BYTE CLIENT_OP_KEEP_ALIVE = 0;
+
 enum SECURITY_STATE : BYTE
 {
 	SECURITY_STATE_REQUIRED = 0, // la acción se rechazó: hay que escribir la secundaria
@@ -95,6 +100,7 @@ private:
 		bool unlocked = false;
 		bool waiting = false;      // hay un pedido en el JoinServer
 		BYTE ops = 0;              // pedidos de esta conexión antes del login
+		BYTE keepAlives = 0;       // latidos de la ventana de cuenta
 		DWORD lastPrompt = 0;
 		DWORD lastVerify = 0;
 		// Alta en modo app a medio hacer.
