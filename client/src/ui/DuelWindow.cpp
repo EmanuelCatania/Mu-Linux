@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ui/DuelWindow.h"
+#include "ui/AccountWindow.h"
 #include "ui/PanelAnchor.h"
 #include "ui/UIState.h"
 #include "assets/text/ClientText.h"
@@ -272,6 +273,8 @@ void Reset()
 void UpdateMouse()
 {
     if (!HasPanel()) return;
+    // El pedido de la secundaria se dibuja encima y se atiende primero.
+    if (AccountWindow::IsOpen()) return;
     // El pedido vence solo: el server ya lo dio por rechazado.
     if (s_Phase == Phase::Requested && SecondsLeft() == 0) { s_Phase = Phase::None; return; }
     if (!Panel().Contains((int)MouseX, (int)MouseY)) return;

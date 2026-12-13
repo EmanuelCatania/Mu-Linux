@@ -401,10 +401,11 @@ void Render_QuickButtons_(void)
     RenderGoldenArcherWindow();
     // DESVIACION 0.97.51: la ventana de skins (a la izquierda).
     SkinWindow::Render();
-    // DESVIACION 0.97.55: el pedido de la contraseña secundaria.
-    AccountWindow::Render();
     // DESVIACION 0.97.55: carteles, contador y marcador del duelo.
     DuelWindow::Render();
+    // DESVIACION 0.97.55: el pedido de la contraseña secundaria.  Va después
+    // del duelo: elegir "apuesta" lo abre y tiene que quedar encima.
+    AccountWindow::Render();
 
     // Render del panel de quest.  IDA sub_4F5820 L38:
     // `sub_403F30((_BYTE *)g_csQuest);` entre RenderGoldenArcherWindow y
