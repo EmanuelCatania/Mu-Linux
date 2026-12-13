@@ -214,7 +214,7 @@ void DeviasDoor(std::uintptr_t o)
     const short type = *(WORD *)(o + 2);
     const double dy = *(float *)(Hero + 20) - *(float *)(o + 56);
     const double dx = *(float *)(Hero + 16) - *(float *)(o + 52);
-    const long double distance = sqrt(dy * dy + dx * dx);
+    const double distance = sqrt(dy * dy + dx * dx);
     const float ob = (float)distance;
     if (distance >= 200.0) {
         *(float *)(o + 36) = TurnAngle2(*(float *)(o + 36), *(float *)(o + 48), 10.0);
@@ -272,7 +272,7 @@ void AtlansBubbles(std::uintptr_t o)
 // Tarkan 4 — brillo que late, con su luz sobre el terreno.
 void TarkanPulseLamp(std::uintptr_t o)
 {
-    const long double v = sin(WorldTime * 0.0020000001) * 0.34999999 + 0.64999998;
+    const double v = sin(WorldTime * 0.0020000001) * 0.34999999 + 0.64999998;
     *(float *)(o + 104) = (float)v;
     TerrainGlow(o, (float)v, (float)v, (float)v, 3);
 }
@@ -281,7 +281,7 @@ void TarkanPulseLamp(std::uintptr_t o)
 void TarkanTorch(std::uintptr_t o)
 {
     const double t = *(float *)(o + 36) * 100.0 + WorldTime;
-    const long double v = sin(t * 0.0020000001) * 0.34999999 + 0.64999998;
+    const double v = sin(t * 0.0020000001) * 0.34999999 + 0.64999998;
     *(float *)(o + 104) = (float)v;
     TerrainGlow(o, (float)v, (float)(v * 0.60000002), (float)(v * 0.2), 3);
 }
@@ -289,7 +289,7 @@ void TarkanTorch(std::uintptr_t o)
 // Tarkan 0x3D/0x41/0x42 — luz que late, de alcance 2 (LABEL_123).
 void TarkanSmallGlow(std::uintptr_t o)
 {
-    const long double v = sin(WorldTime * 0.0020000001) * 0.34999999 + 0.64999998;
+    const double v = sin(WorldTime * 0.0020000001) * 0.34999999 + 0.64999998;
     float light[3] = { (float)v, (float)(v * 0.60000002), (float)(v * 0.2) };
     AddTerrainLight(*(float *)(o + 16), *(float *)(o + 20), light, 2, PrimaryTerrainLight[0]);
 }

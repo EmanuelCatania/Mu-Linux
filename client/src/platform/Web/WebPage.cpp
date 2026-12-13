@@ -88,6 +88,9 @@ EM_JS(void, mu_page_set_fullscreen, (int on), { if (window.muSetFullscreen) wind
 
 extern "C" int __cdecl sub_482E40(int a1);
 extern "C" int __cdecl GetScreenWidth(void);   // cantidad del ítem rápido Q / W / E
+// Fuera del namespace: está definida global en render/HUD_Pass2.cpp (dentro
+// del namespace anónimo el enlazador buscaba otro símbolo).
+double HUD_ExperienceProgress();
 
 // Ingreso con la sesión del sitio.  Le avisa a la página si está a la vista el
 // cuadro de usuario y contraseña (Module.muLoginDialog); la página pide un pase
@@ -143,17 +146,9 @@ void PushHud() {
     // (en el campo "chat"): la página ofrece ahí la cuenta guardada.
     if (!inGame) { mu_page_hud(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, nullptr, nullptr, 0, 0, 0, 0); return; }
     const CHARACTER* hero = AsCharacter(Hero);
-    // Misma cuenta que RenderExperience (0x4BF990): lo ganado dentro del nivel.
+    // Misma cuenta que la barra de RenderExperience: lo ganado dentro del nivel.
     const int level = *(const unsigned short*)(attribute + 0xE);
-    double prior = 0;
-    if (level > 1) {
-        const double l = level - 1;
-        prior = 10.0 * l * l * (l + 9);
-        if (l > 255) prior += 1000.0 * (level - 256) * (level - 256) * (level - 256 + 9);
-    }
-    const double need = *(const int*)(attribute + 52) - prior, have = *(const int*)(attribute + 16) - prior;
-    double exp = need > 0 ? have / need : 0;
-    exp = exp < 0 ? 0 : exp > 1 ? 1 : exp;
+    const double exp = HUD_ExperienceProgress();
     char name[12] = {};
     memcpy(name, hero->ID, sizeof(hero->ID) < 11 ? sizeof(hero->ID) : 11);
     mu_page_hud(1, (InputEnable || TabInputEnable) ? 1 : 0,

@@ -11,4 +11,6 @@
 constexpr int kEffectPoolSize   = 1000;   // IDA: 200
 constexpr int kJointPoolSize    = 2000;   // IDA: 500
 constexpr int kParticlePoolSize = 6000;   // IDA: 3000
+// Marca de búsqueda de Particle_Spawn; MoveParticles la reinicia en cada tick.
+extern int g_ParticleFreeHint;
 constexpr int kSpritePoolSize   = 3000;   // IDA: 1002

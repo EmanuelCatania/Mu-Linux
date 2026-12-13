@@ -9,6 +9,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "render/Camera3D.h"
 #include "ui/MiniMap.h"
+#include "game/core/AutoWalk.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
 #include "globals.h"
@@ -421,7 +422,7 @@ static bool HUD_IsAnyRightPanelOpen(void)
 }
 
 // DESVIACION (MU 5.2 NewUIHotKey.cpp, DLL Controller.cpp): Espacio levanta el
-// primer item visible a menos de 300 unidades del héroe.  Como en el 5.2, se
+// item visible más cercano a menos de 300 unidades del héroe.  Como en el 5.2, se
 // pide directo (g_bAutoGetItem) en vez de caminar hasta él; el DLL no lo hace
 // y sólo funcionaba con el item al lado.
 extern bool g_bAutoGetItem;
@@ -431,12 +432,18 @@ static void HUD_PickUpNearestItem(void)
     if ((int)MouseX >= GetScreenWidth() || (int)MouseY >= 429) return;
     const float heroX = *(const float*)(Hero + 16);
     const float heroY = *(const float*)(Hero + 20);
+    int nearest = -1; float nearestDistance = 300.0f * 300.0f;
     for (int i = 0; i < 1000; ++i) {
         const BYTE* item = &Items[0] + (size_t)i * GROUND_ITEM_STRIDE;
         if (!item[72] || !AsObject(item + 72)->Visible) continue;                   // vivo y visible
         const float dx = *(const float*)(item + 88) - heroX;
         const float dy = *(const float*)(item + 92) - heroY;
-        if (dx * dx + dy * dy >= 300.0f * 300.0f) continue;
+        const float distance = dx * dx + dy * dy;
+        if (distance < nearestDistance) { nearest = i; nearestDistance = distance; }
+    }
+    if (nearest >= 0) {
+        const int i = nearest;
+        const BYTE* item = &Items[0] + (size_t)i * GROUND_ITEM_STRIDE;
         *(unsigned char*)&((CHARACTER*)(uintptr_t)(Hero))->MovementType = 1;                     // MOVEMENT_GET
         ItemKey = (DWORD)i;
         TargetX = (DWORD)(int)(*(const float*)(item + 88) / 100.0f);
@@ -624,6 +631,14 @@ Platform::PadState s_pad;
 bool s_padLeft = false, s_padRight = false;
 int  s_padTarget = -1;
 int  s_padWalkWait = 0;
+// Un objetivo que no se puede atacar (fuera de alcance y sin camino, o detrás
+// de una pared) no puede quedar elegido: con el mouse se clickea otro monstruo,
+// con el mando no hay cómo.  Si el héroe pasa un rato quieto con el botón
+// sostenido, ese objetivo se descarta por unos segundos y se elige el siguiente.
+int   s_padStall = 0;
+DWORD s_padSkipUntil[400] = {};
+constexpr int   PadStallTicks = 25;      // 1 s de lógica
+constexpr DWORD PadSkipMs = 4000;
 bool s_cursorHidden = false; DWORD s_cursorX = 0, s_cursorY = 0;
 constexpr int PadTargetRange = 10;   // casillas
 
@@ -631,6 +646,7 @@ bool Pad_TargetValid(int index) {
     if (index < 0 || index >= 400 || !Hero) return false;
     const CHARACTER* c = AsCharacter(CharactersClient + index * CHARACTER_STRIDE);
     if (!c->Object.Live || c->Object.Kind != 2 || c->Dead || !c->Object.Visible) return false;
+    if ((int)(s_padSkipUntil[index] - Platform::GetTimer().Ticks()) > 0) return false;
     const CHARACTER* hero = AsCharacter(Hero);
     return abs(c->PositionX - hero->PositionX) <= PadTargetRange + 2
         && abs(c->PositionY - hero->PositionY) <= PadTargetRange + 2;
@@ -655,6 +671,19 @@ void Pad_Apply() {
         }
         // Sin ningún skill aprendido, el botón de skill es el golpe básico.
         if (s_pad.skill && skills[-1] == 0) { s_pad.skill = false; s_pad.attack = true; }
+    }
+    if (!s_pad.attack && !s_pad.skill) {
+        // Cada apretón vuelve a elegir el monstruo más cercano.
+        s_padTarget = -1; s_padStall = 0;
+    } else if (Hero && s_padTarget >= 0) {
+        // Parado (acciones 1..12) y sin caminar: no está lanzando ni yendo.
+        const CHARACTER* hero = AsCharacter(Hero);
+        const BYTE action = hero->Object.CurrentAction;
+        if (hero->Movement != 0 || action < 1 || action > 12) s_padStall = 0;
+        else if (++s_padStall >= PadStallTicks) {
+            s_padSkipUntil[s_padTarget] = Platform::GetTimer().Ticks() + PadSkipMs;
+            s_padTarget = -1; s_padStall = 0;
+        }
     }
     if (s_pad.attack || s_pad.skill) {
         // El cursor va al héroe: así un panel o un botón bajo el cursor real
@@ -742,7 +771,8 @@ int PadControls_Target(void) {
     if (!PadControls_ActionHeld() || !Hero) { s_padTarget = -1; return -1; }
     if (Pad_TargetValid(s_padTarget)) return s_padTarget;
     const CHARACTER* hero = AsCharacter(Hero);
-    int best = -1, bestDistance = 0;
+    // El más cercano con línea de tiro; si no hay ninguno, el más cercano.
+    int best = -1, bestDistance = 0, bestClear = -1, bestClearDistance = 0;
     for (int i = 0; i < 400; ++i) {
         if (!Pad_TargetValid(i)) continue;
         const CHARACTER* c = AsCharacter(CharactersClient + i * CHARACTER_STRIDE);
@@ -750,8 +780,13 @@ int PadControls_Target(void) {
         if (abs(dx) > PadTargetRange || abs(dy) > PadTargetRange) continue;
         const int distance = dx * dx + dy * dy;
         if (best < 0 || distance < bestDistance) { best = i; bestDistance = distance; }
+        if ((bestClear < 0 || distance < bestClearDistance)
+            && Path_IsLineClear(hero->PositionX, hero->PositionY, c->PositionX, c->PositionY)) {
+            bestClear = i; bestClearDistance = distance;
+        }
     }
-    return s_padTarget = best;
+    s_padStall = 0;
+    return s_padTarget = bestClear >= 0 ? bestClear : best;
 }
 
 // IDA: Player_InputTick
@@ -964,6 +999,18 @@ void __cdecl Player_ProcessInput(void)
         }
     }
 
+    // DESVIACION 0.97.54: la caminata del doble click en el mapa.  Un click al
+    // mundo, un skill o el joystick la cancelan; el doble click no pasa por
+    // MouseLButtonPush (SDL lo manda como LeftDoubleClick), así que no se cancela
+    // a sí misma.
+    if (gAutoWalk.IsActive()) {
+        const bool padMove = s_pad.moveX * s_pad.moveX + s_pad.moveY * s_pad.moveY >= 0.09f;
+        if ((MouseLButtonPush == 1 && !MouseOnWindow) || MouseRButtonPush || padMove ||
+            s_pad.attack || s_pad.skill)
+            gAutoWalk.Cancel();
+        else
+            gAutoWalk.Tick();
+    }
     Pad_Walk((unsigned char*)Hero);
 
     // ── obsolete inline mini-attack disabled below ──────────────────────────

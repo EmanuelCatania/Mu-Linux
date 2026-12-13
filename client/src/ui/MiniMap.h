@@ -7,6 +7,9 @@
 // NPCs y puertas, más los botones de zoom y transparencia.  La imagen no es un
 // asset: se arma con TerrainWall cada vez que cambia el mapa.  El modo de
 // minimapa en una esquina no se porta porque ningún mapa lo usa.
+//
+// DESVIACION 0.97.54: doble click sobre una casilla caminable del mapa y el
+// héroe camina solo hasta ahí (game/core/AutoWalk.h).
 
 #include "platform/PlatformHeaders.h"
 
@@ -27,6 +30,8 @@ private:
     void RenderBackground() const;
     void RenderMarkers() const;
     void RenderGates() const;
+    void RenderWalkTarget() const;
+    void WalkOnDoubleClick();
     void RenderButton(bool left) const;
     void ChangeZoom();
     void ChangeAlpha();

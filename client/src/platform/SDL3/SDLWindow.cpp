@@ -11,6 +11,9 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten/html5.h>
+#endif
 namespace Platform {
 namespace {
 // El texto del cliente es UTF-8 (Fase 4), igual que lo que recibe SDL.
@@ -135,6 +138,15 @@ public:
         if (!window) { SDL_QuitSubSystem(SDL_INIT_VIDEO); return false; }
         if (SDL_Surface* icon = LoadWindowIcon()) { SDL_SetWindowIcon(window, icon); SDL_DestroySurface(icon); }
         InstallSDLInput();
+#ifdef __EMSCRIPTEN__
+        // Navegador: la pantalla completa es de la página (documentElement), no
+        // de SDL.  SDL escuchaba fullscreenchange y se marcaba en pantalla
+        // completa; al ocultarse la pestaña (cambiar de app en el celular) lo
+        // guardaba y al volver la pedía de nuevo sobre el canvas solo, que
+        // tapaba todo el DOM: barra, joystick y botones desaparecían.  Sin su
+        // callback SDL nunca se cree en pantalla completa.
+        emscripten_set_fullscreenchange_callback(EMSCRIPTEN_EVENT_TARGET_DOCUMENT, nullptr, 0, nullptr);
+#endif
         ChangeMode(settings);
         SDL_HideCursor();
         // El texto queda siempre activo (lo usa todo el juego); el teclado en

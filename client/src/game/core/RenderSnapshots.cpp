@@ -46,11 +46,15 @@ struct Sample {
 struct Track {
     Sample previous, current;
     bool published = false, continuous = false;
+    std::uint64_t stamp = 0;   // última captura en que el objeto estaba vivo
 };
+std::uint64_t captureStamp = 0;
 Track characters[401], parts[401][11], items[1000], points[100];
 std::unordered_map<const void*,Track> objects;
 std::vector<const void*> movingObjects;
 std::uint64_t characterGeneration[401] = {}, itemGeneration[1000] = {}, pointGeneration[100] = {};
+// El slot estaba libre y sus pistas muertas en la última captura (ver Capture).
+bool characterIdle[401] = {}, itemIdle[1000] = {}, pointIdle[100] = {};
 int scene = -1, world = -1;
 RenderCameraPair camera;
 bool cameraPublished=false, cameraLive=false;
@@ -93,11 +97,19 @@ bool TeleportStable(int state) { return state != 1 && state != 2; }
 bool Same(const Sample& a, const Sample& b) {
     return SameIdentity(a, b) && a.teleport == b.teleport && TeleportStable(b.teleport);
 }
+// Un slot vacío que sigue vacío: el contenido de una muestra muerta no se lee
+// nunca (Read y Same exigen live), así que no hace falta copiarla.  Son la
+// mayoría de los ~6000 slots y se recorren dos veces por tick.
+bool StillDead(const Track& track, const Sample& sample) {
+    return !sample.live && track.published && !track.previous.live && !track.current.live;
+}
 void Begin(Track& track, const Sample& sample, bool sameScene) {
+    if (StillDead(track, sample)) { track.continuous = false; return; }
     track.continuous = sameScene && track.published && Same(track.current, sample);
     track.previous = sample;
 }
 void End(Track& track, const Sample& sample, bool sameScene) {
+    if (StillDead(track, sample)) { track.continuous = false; return; }
     track.continuous = track.continuous && sameScene && Same(track.previous, sample);
     track.current = sample;
     track.published = true;
@@ -146,8 +158,10 @@ PART_t* Part(CHARACTER& c, int part) {
     if (part == 9) return &c.Helper;
     return &c.Flag;
 }
-Sample PartSample(int slot, int index) {
-    Sample sample = CharacterSample(slot);
+// character: la muestra del personaje (CharacterSample), que Capture arma una
+// sola vez por slot en lugar de una por pieza.
+Sample PartSample(int slot, int index, const Sample& character_sample) {
+    Sample sample = character_sample;
     CHARACTER* character = Character(slot);
     if (!character || !sample.live) return sample;
     const PART_t& part = *Part(*character, index);
@@ -185,34 +199,58 @@ void Capture(bool begin) {
     const bool sameScene = scene == SceneFlag && world == gMapManager.GetCurrentMap();
     CaptureCamera(begin,sameScene);
     if (!sameScene) objects.clear();
-    for (auto it=objects.begin();it!=objects.end();) {
-        if (!SceneObjects::Contains(it->first)) it=objects.erase(it);
-        else ++it;
-    }
     if (!begin) movingObjects.clear();
-    for (const void *node:SceneObjects::LiveNodes()) {
+    // Los que ya no están en LiveNodes se borran después, por el sello: antes
+    // se preguntaba SceneObjects::Contains por cada uno (otra búsqueda en el
+    // hash por objeto y por captura, ~4% del cuadro en el celular).
+    const std::uint64_t stamp = ++captureStamp;
+    // Generations() tiene las mismas claves que LiveNodes() y ya trae la
+    // generación: se recorre ése y se ahorra una búsqueda en el hash por objeto.
+    for (const auto& entry:SceneObjects::Generations()) {
+        const void *node=entry.first;
         Sample sample=ObjectSample(*(const OBJECT *)node);
-        sample.owner=(std::uintptr_t)node; sample.generation=SceneObjects::Generation(node);
+        sample.owner=(std::uintptr_t)node; sample.generation=entry.second;
         Track& track=objects[node];
+        track.stamp=stamp;
         if (begin) { Begin(track,sample,sameScene); continue; }
         End(track,sample,sameScene);
         if (!track.continuous || !SamePose(track.previous.pose,track.current.pose)) movingObjects.push_back(node);
     }
+    for (auto it=objects.begin();it!=objects.end();) {
+        if (it->second.stamp!=stamp) it=objects.erase(it);
+        else ++it;
+    }
+    // Un slot libre cuyas pistas ya quedaron muertas no cambia nada: Begin y End
+    // saldrían por StillDead.  Se salta sin armar las 12 muestras del personaje
+    // (son ~6000 slots, dos veces por tick, y casi todos están libres).
     for (int slot = 0; slot < 401; ++slot) {
-        if (begin) Begin(characters[slot], CharacterSample(slot), sameScene);
-        else End(characters[slot], CharacterSample(slot), sameScene);
+        const CHARACTER* live = Character(slot);
+        if (characterIdle[slot] && !(live && live->Object.Live)) continue;
+        const Sample character = CharacterSample(slot);
+        bool idle = StillDead(characters[slot], character);
+        if (begin) Begin(characters[slot], character, sameScene);
+        else End(characters[slot], character, sameScene);
         for (int part = 0; part < 11; ++part) {
-            if (begin) Begin(parts[slot][part], PartSample(slot, part), sameScene);
-            else End(parts[slot][part], PartSample(slot, part), sameScene);
+            const Sample sample = PartSample(slot, part, character);
+            idle = idle && StillDead(parts[slot][part], sample);
+            if (begin) Begin(parts[slot][part], sample, sameScene);
+            else End(parts[slot][part], sample, sameScene);
         }
+        characterIdle[slot] = idle;
     }
     for (int slot = 0; slot < 1000; ++slot) {
-        if (begin) Begin(items[slot], ItemSample(slot), sameScene);
-        else End(items[slot], ItemSample(slot), sameScene);
+        if (itemIdle[slot] && !((const OBJECT*)(Items + slot * GROUND_ITEM_STRIDE + 72))->Live) continue;
+        const Sample sample = ItemSample(slot);
+        itemIdle[slot] = StillDead(items[slot], sample);
+        if (begin) Begin(items[slot], sample, sameScene);
+        else End(items[slot], sample, sameScene);
     }
     for (int slot = 0; slot < 100; ++slot) {
-        if (begin) Begin(points[slot], PointSample(slot), sameScene);
-        else End(points[slot], PointSample(slot), sameScene);
+        if (pointIdle[slot] && !DAT_07c80110[slot].Active) continue;
+        const Sample sample = PointSample(slot);
+        pointIdle[slot] = StillDead(points[slot], sample);
+        if (begin) Begin(points[slot], sample, sameScene);
+        else End(points[slot], sample, sameScene);
     }
     scene = SceneFlag; world = gMapManager.GetCurrentMap();
 }
@@ -288,7 +326,7 @@ bool RenderSnapshots_Character(int slot, float maximum, RenderPosePair& out) {
     return true;
 }
 bool RenderSnapshots_Part(int slot, int part, float maximum, RenderPosePair& out) {
-    if (slot < 0 || slot >= 401 || part < 0 || part >= 11 || !Read(parts[slot][part], PartSample(slot, part), out))
+    if (slot < 0 || slot >= 401 || part < 0 || part >= 11 || !Read(parts[slot][part], PartSample(slot, part, CharacterSample(slot)), out))
         return false;
     RenderPosePair owner;
     if (!RenderSnapshots_Character(slot, maximum, owner)) return false;

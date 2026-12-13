@@ -11,6 +11,7 @@
 #include "app/core/Font.h"
 #include "app/core/Window.h"
 #include "game/core/MapManager.h"
+#include "game/core/AutoWalk.h"
 #include "assets/text/ClientText.h"
 #include <math.h>
 
@@ -129,6 +130,23 @@ void PointRotate(float ix, float iy, float iw, float ih, float rotateLocal,
     m_dwBackColor = back;
 }
 
+// La inversa de PointRotate: de la posición del mouse (layout de 640x480) a la
+// casilla del terreno que el mapa dibuja ahí.
+void ScreenToTile(const View& v, float& gx, float& gy)
+{
+    const float W = (float)gWindow.GetWidth(), H = (float)gWindow.GetHeight();
+    const float width = ToX(MaxSize), height = ToY(MaxSize);
+    const float x = ToX(CenterX), y = height - ToY(CenterY);
+    const float px = (float)(int)MouseX * W / 640.0f - W / 2.0f;
+    const float py = (480.0f - (float)(int)MouseY) * H / 480.0f - H / 2.0f;
+    float qx, qy;
+    Rotate(px, py, -Rotation, qx, qy);
+    const float ix = qx + width - x, iy = qy + height - y;
+    const float tx = ix * 640.0f / W, ty = (height - iy) * 480.0f / H;
+    gx = (tx / (MaxSize * v.scale) + v.offsetX) * 256.0f;
+    gy = 256.0f - (ty / (MaxSize * v.scale) + v.offsetY) * 256.0f;
+}
+
 int CenterTextY(const char* text, int centerY)
 {
     SIZE size = {};
@@ -152,6 +170,7 @@ void CMiniMap::Toggle()
     gEventTimer.Close();
     gMoveList.Close();
     m_Open = !m_Open;
+    DAT_083a4299 = 0;   // un doble click viejo no tiene que caminar al abrir
     PlayBuffer(25, 0, 0);
 }
 
@@ -184,7 +203,24 @@ void CMiniMap::UpdateMouse()
         return true;
     };
     if (button(ButtonOrigin(true), ButtonOrigin(true) + 75, &CMiniMap::ChangeZoom)) return;
-    button(ButtonOrigin(false), ButtonOrigin(false), &CMiniMap::ChangeAlpha);
+    if (button(ButtonOrigin(false), ButtonOrigin(false), &CMiniMap::ChangeAlpha)) return;
+    WalkOnDoubleClick();
+}
+
+// DESVIACION 0.97.54: doble click en el mapa = caminar solo hasta ese punto
+// (game/core/AutoWalk).  Sólo dentro de lo que el mapa muestra y sobre una
+// casilla caminable; la barra de abajo no cuenta.
+void CMiniMap::WalkOnDoubleClick()
+{
+    if (!DAT_083a4299) return;
+    DAT_083a4299 = 0;
+    if ((int)MouseY >= 430 || MouseOnWindow) return;
+    const View v = CurrentView(m_Zoom);
+    float gx, gy;
+    ScreenToTile(v, gx, gy);
+    if (gx < 0.0f || gy < 0.0f || gx >= 256.0f || gy >= 256.0f) return;
+    if (fabsf(gx - v.charX) > v.range || fabsf(gy - v.charY) > v.range) return;
+    if (gAutoWalk.Start((int)gx, (int)gy)) PlayBuffer(25, 0, 0);
 }
 
 // DLL LoadMiniMapImage + PaintBorder: cada tile caminable es un bloque de 2x2
@@ -305,6 +341,21 @@ void CMiniMap::RenderGates() const
     }
 }
 
+// Destino de la caminata del doble click, en rojo.
+void CMiniMap::RenderWalkTarget() const
+{
+    if (!gAutoWalk.IsActive()) return;
+    const View v = CurrentView(m_Zoom);
+    const float gx = gAutoWalk.TargetX() + 0.5f, gy = gAutoWalk.TargetY() + 0.5f;
+    if (fabsf(gx - v.charX) > v.range || fabsf(gy - v.charY) > v.range) return;
+    const float tx = (gx / 256.0f - v.offsetX) * (MaxSize * v.scale);
+    const float ty = ((256.0f - gy) / 256.0f - v.offsetY) * (MaxSize * v.scale);
+    EnableAlphaTest(true);
+    GL_BindTextureSlot(PointTexture);
+    BufferedDraw::Color4f(1.0f, 0.2f, 0.2f, 1.0f);
+    PointRotate(tx, ty, v.scale * 10.0f, v.scale * 10.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, nullptr);
+}
+
 // DLL RenderFullMapZoom / RenderFullMapAlpha: placa 0xF5 (espejada a la
 // derecha), botón 0x120/0x121 y el valor en rojo.  Opacos con el mouse encima.
 void CMiniMap::RenderButton(bool left) const
@@ -351,6 +402,7 @@ void CMiniMap::Render()
     RenderBackground();
     RenderMarkers();
     RenderGates();
+    RenderWalkTarget();
     GL_ResetState();
     BufferedDraw::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
     RenderButton(true);

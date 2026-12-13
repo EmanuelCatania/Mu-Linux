@@ -42,9 +42,11 @@ struct PMSG_BLOOD_CASTLE_REQ_LEVELS_SEND
 	int m_BloodCastleRequiredLevel[MAX_BC_LEVEL][4];
 };
 
+// El pack va afuera del struct: adentro lo respeta MSVC pero GCC no, y en
+// Linux los contadores salían en +48 en vez de +45 (donde los lee el cliente).
+#pragma pack(push, 1)
 struct PMSG_BLOOD_CASTLE_SCORE_SEND
 {
-#pragma pack(1)
 	PBMSG_HEAD header; // C1:93
 	BYTE type;
 	BYTE flag;
@@ -54,8 +56,8 @@ struct PMSG_BLOOD_CASTLE_SCORE_SEND
 	DWORD Score;
 	DWORD RewardExperience;
 	DWORD RewardMoney;
-#pragma pack()
 };
+#pragma pack(pop)
 
 struct PMSG_BLOOD_CASTLE_ENTER_SEND
 {
