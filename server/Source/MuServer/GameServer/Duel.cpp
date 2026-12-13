@@ -632,7 +632,9 @@ void CDuel::Finish(Room& room, int winner, BYTE reason)
 		gNotice.GCNoticeSendToAll(0, 115, won.name, lost.name, Duel::RankingScore);
 	}
 
-	GDRankingDuelSaveSend(won.name, true, Duel::RankingScore);
+	// Los puntos de ranking son del modo por puntos; la apuesta sólo cuenta
+	// la victoria.
+	GDRankingDuelSaveSend(won.name, true, (room.mode == Duel::ModePoints) ? Duel::RankingScore : 0);
 
 	GDRankingDuelSaveSend(lost.name, false, 0);
 }

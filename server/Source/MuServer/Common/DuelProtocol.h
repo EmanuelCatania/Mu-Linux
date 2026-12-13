@@ -76,7 +76,7 @@ namespace Duel
 	constexpr int RequestSeconds = 30;
 	constexpr int PrepSeconds = 300;
 	constexpr int CountdownSeconds = 5;
-	constexpr int IdleSeconds = 60;
+	constexpr int IdleSeconds = 120;
 	constexpr int DoubleKillMs = 3000;
 }
 
