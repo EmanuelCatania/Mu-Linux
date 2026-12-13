@@ -2,6 +2,7 @@
 #include "ui/AccountWindow.h"
 #include "ui/QrCode.h"
 #include "ui/PanelAnchor.h"
+#include "ui/GameSkin.h"
 #include "ui/UIState.h"
 #include "assets/text/ClientText.h"
 #include "net/Network.h"
@@ -34,9 +35,17 @@ struct Field {
 };
 
 // Coordenadas lógicas (640x480).
-constexpr int Width = 220;
+// Dentro del juego la ventana es la caja de mensajes; en el login, la ventana
+// de cuenta nueva del cliente original (Logo/0New_Account01/02.tga).
+constexpr int GameWidth = 220;
+constexpr int LoginWidth = 256, LoginHeight = 333;
+constexpr int TexHoverFlat = 0xD;      // 0On_Botton    70x19
+constexpr int TexHoverStone = 0xE;     // 0On_Botton2   70x20
+constexpr int TexTextBox = 0xF;        // 0Text_Box    124x16
+constexpr int TexWindowTop = 0x10;     // 0New_Account01 256x256
+constexpr int TexWindowBottom = 0x11;  // 0New_Account02 256x77 en 256x128
 constexpr int TitleHeight = 20;
-constexpr int FieldX = 20, FieldWidth = Width - 2 * FieldX, FieldHeight = 16;
+constexpr int FieldHeight = 18;
 constexpr int FieldStep = 36;          // etiqueta + campo
 constexpr int ButtonWidth = 70, ButtonHeight = 19;
 constexpr int QrPixels = 124;          // lado del QR en pantalla, con su borde blanco
@@ -59,6 +68,12 @@ constexpr int HoverTexture = 0xD;      // el resaltado del botón de entrar
 Mode s_Mode = Mode::Closed;
 bool s_InGame = false;                 // abierta por el pedido del server, no desde el login
 std::vector<Field> s_Fields;
+
+bool LoginSkin() { return !s_InGame; }
+int W() { return LoginSkin() ? LoginWidth : GameWidth; }
+int FX() { return LoginSkin() ? 18 : 20; }
+int FW() { return W() - 2 * FX(); }
+
 int s_Focus = 0;
 int s_Protection = 0;                  // 0 ninguna, 1 contraseña, 2 app (sólo en el alta)
 bool s_Waiting = false;
@@ -202,7 +217,7 @@ struct Layout {
 Layout MakeLayout()
 {
     Layout l{};
-    int at = TitleHeight + 10;
+    int at = LoginSkin() ? 38 : TitleHeight + 10;
     l.qrY = -1;
     l.protectionY = -1;
     if (s_Mode == Mode::App) {
@@ -225,8 +240,14 @@ Layout MakeLayout()
     l.statusY = at;
     l.buttonsY = at + 18;
     l.height = l.buttonsY + ButtonHeight + 10;
-    l.x = (640 - Width) / 2;
+    if (LoginSkin()) {                       // la ventana es fija y los botones vienen en la textura
+        l.statusY = 280;
+        l.buttonsY = 256 + 45;
+        l.height = LoginHeight;
+    }
+    l.x = (640 - W()) / 2;
     l.y = (std::max)(4, (480 - l.height) / 2);
+    if (LoginSkin()) l.y = 480 - LoginHeight;   // tapa el panel del login, que queda debajo
     return l;
 }
 
@@ -239,15 +260,20 @@ int FieldY(const Layout& l, int index)
 
 Ui::Rect ProtectionButton(const Layout& l, int index)
 {
-    const int w = (FieldWidth - 8) / 3;
-    return { l.x + FieldX + index * (w + 4), l.y + l.protectionY + 13, w, 18 };
+    if (LoginSkin()) return { l.x + (W() - 3 * 70 - 2 * 5) / 2 + index * 75, l.y + l.protectionY + 13, 70, 19 };
+    const int w = (FW() - 8) / 3;
+    return { l.x + FX() + index * (w + 4), l.y + l.protectionY + 13, w, 18 };
 }
 
 Ui::Rect ActionButton(const Layout& l, int index)   // 0 cancelar/volver, 1 aceptar
 {
-    if (s_Mode == Mode::Done) return { l.x + (Width - ButtonWidth) / 2, l.y + l.buttonsY, ButtonWidth, ButtonHeight };
+    if (LoginSkin()) {
+        if (s_Mode == Mode::Done) index = 1;
+        return { l.x + 43 + index * 100, l.y + l.buttonsY, 70, 20 };
+    }
+    if (s_Mode == Mode::Done) return { l.x + (W() - ButtonWidth) / 2, l.y + l.buttonsY, ButtonWidth, ButtonHeight };
     const int gap = 16;
-    const int left = l.x + (Width - 2 * ButtonWidth - gap) / 2;
+    const int left = l.x + (W() - 2 * ButtonWidth - gap) / 2;
     return { left + index * (ButtonWidth + gap), l.y + l.buttonsY, ButtonWidth, ButtonHeight };
 }
 
@@ -425,19 +451,47 @@ ClientTextId ResultText(BYTE result)
 
 void Button(const Ui::Rect& r, const char* text, bool selected = false)
 {
+    if (!LoginSkin()) { Ui::Skin::Button(r, text, selected); return; }
     const bool hover = r.Contains((int)MouseX, (int)MouseY);
-    Rect((float)r.x, (float)r.y, (float)r.width, (float)r.height, 0.55f, 0.47f, 0.25f, 0.9f);
-    const float shade = selected ? 0.32f : (hover ? 0.24f : 0.14f);
-    Rect((float)(r.x + 1), (float)(r.y + 1), (float)(r.width - 2), (float)(r.height - 2), shade, shade * 0.9f, shade * 0.7f, 1.0f);
-    m_dwTextColor = (selected || hover) ? 0xFF00FFFFu : 0xFFFFFFFFu;
-    Centered(r.x, r.y + (r.height - 12) / 2, text, r.width);
+    EnableAlphaTest(true);
+    if (r.height == 20) {
+        // Los de piedra vienen dibujados en la ventana: sólo el resaltado.
+        Gfx::Color3f(1.0f, 1.0f, 1.0f);
+        if (hover) GL_DrawTexture(TexHoverStone, (float)r.x, (float)r.y, 70.0f, 20.0f, 0.0f, 0.0f, 0.546875f, 0.625f, 1, 1);
+    } else {
+        const float shade = (selected || hover) ? 1.0f : 0.55f;
+        Gfx::Color3f(shade, shade, shade);
+        GL_DrawTexture(TexHoverFlat, (float)r.x, (float)r.y, 70.0f, 19.0f, 0.0f, 0.0f, 0.546875f, 0.59375f, 1, 1);
+        Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    }
+    m_dwTextColor = selected ? 0xFF00FFFFu : (hover ? 0xFFA0FFFFu : 0xFFD2E6FFu);
+    Centered(r.x, r.y + 5, text, r.width);
+}
+
+void Frame(const Layout& l)
+{
+    if (!LoginSkin()) { Ui::Skin::Panel(l.x, l.y, W(), l.height); return; }
+    EnableAlphaTest(true);
+    Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    GL_DrawTexture(TexWindowTop, (float)l.x, (float)l.y, 256.0f, 256.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    GL_DrawTexture(TexWindowBottom, (float)l.x, (float)(l.y + 256), 256.0f, 77.0f, 0.0f, 0.0f, 1.0f, 77.0f / 128.0f, 1, 1);
+}
+
+void FieldBox(int x, int y, bool focus)
+{
+    if (!LoginSkin()) { Ui::Skin::Field(x, y, FW(), FieldHeight, focus); return; }
+    EnableAlphaTest(true);
+    const float shade = focus ? 1.0f : 0.75f;
+    Gfx::Color3f(shade, shade, shade);
+    GL_DrawTexture(TexTextBox, (float)x, (float)y, (float)FW(), (float)FieldHeight, 0.0f, 0.0f, 124.0f / 128.0f, 1.0f, 1, 1);
+    Gfx::Color3f(1.0f, 1.0f, 1.0f);
 }
 
 // Un click dentro de la ventana.
 void Click(const Layout& l)
 {
     for (int i = 0; i < (int)s_Fields.size(); i++) {
-        if (Inside(l.x + FieldX, FieldY(l, i) + 12, FieldWidth, FieldHeight)) { s_Focus = i; return; }
+        if (Inside(l.x + FX(), FieldY(l, i) + 12, FW(), FieldHeight)) { s_Focus = i; return; }
     }
     if (s_Mode == Mode::Register && !s_Waiting) {
         for (int i = 0; i < 3; i++) {
@@ -483,7 +537,7 @@ bool Contains(int x, int y)
 {
     if (!IsOpen()) return false;
     const Layout l = MakeLayout();
-    return Ui::Rect{l.x, l.y, Width, l.height}.Contains(x, y);
+    return Ui::Rect{l.x, l.y, W(), l.height}.Contains(x, y);
 }
 
 bool OnChar(int character)
@@ -549,7 +603,7 @@ bool UpdateLogin(int dialogY, bool connected)
         SendAccount(Proto::ACCOUNT_OP_KEEP_ALIVE, 0, "", "", "", "");
     if (push) {
         const Layout l = MakeLayout();
-        if (Ui::Rect{l.x, l.y, Width, l.height}.Contains((int)MouseX, (int)MouseY)) Click(l);
+        if (Ui::Rect{l.x, l.y, W(), l.height}.Contains((int)MouseX, (int)MouseY)) Click(l);
     }
     // El login no ve ni el click ni el Enter mientras la ventana está abierta.
     MouseLButtonPush = 0;
@@ -562,7 +616,7 @@ void UpdateMouse()
     if (!IsOpen() || !s_InGame) return;
     const bool push = MouseLButtonPush != 0;
     const Layout l = MakeLayout();
-    if (!Ui::Rect{l.x, l.y, Width, l.height}.Contains((int)MouseX, (int)MouseY)) return;
+    if (!Ui::Rect{l.x, l.y, W(), l.height}.Contains((int)MouseX, (int)MouseY)) return;
     UIState::CaptureMouseForUI();
     MouseLButtonPush = 0;
     MouseLButtonPop = 0;
@@ -579,24 +633,22 @@ void Render()
     m_dwBackColor = 0;
 
     // El marco.
-    Rect((float)x - 1, (float)y - 1, (float)Width + 2, (float)l.height + 2, 0.55f, 0.47f, 0.25f, 0.95f);
-    Rect((float)x, (float)y, (float)Width, (float)l.height, 0.05f, 0.05f, 0.06f, 0.95f);
-    Rect((float)x, (float)y, (float)Width, (float)TitleHeight, 0.20f, 0.16f, 0.08f, 1.0f);
-    m_dwTextColor = 0xFF9CE0FFu;
-    Centered(x, y + 5, Text(Title()), Width);
+    Frame(l);
+    m_dwTextColor = Ui::Skin::TitleColor;
+    Centered(x, y + (LoginSkin() ? 9 : 6), Text(Title()), W());
 
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
 
     if (s_Mode == Mode::Prompt) {
         m_dwTextColor = 0xFFC8C8C8u;
-        Centered(x, y + TitleHeight + 8, Text(ClientTextId::SecPrompt), Width);
+        Centered(x, y + TitleHeight + 8, Text(ClientTextId::SecPrompt), W());
     }
 
     if (s_Mode == Mode::App) {
         m_dwTextColor = 0xFFFFFFFFu;
-        Centered(x, y + TitleHeight + 8, Text(ClientTextId::AccScan), Width);
+        Centered(x, y + TitleHeight + 8, Text(ClientTextId::AccScan), W());
         if (!s_QrReady && !s_Secret.empty()) BuildQr();
-        const int qx = x + (Width - QrPixels) / 2, qy = y + l.qrY;
+        const int qx = x + (W() - QrPixels) / 2, qy = y + l.qrY;
         Rect((float)qx, (float)qy, (float)QrPixels, (float)QrPixels, 1.0f, 1.0f, 1.0f, 1.0f);
         if (s_QrReady) {
             const float used = (float)(QrCode::Size + 2 * QrBorder) / 64.0f;
@@ -611,13 +663,13 @@ void Render()
             out.push_back(s_Secret[i]);
         }
         m_dwTextColor = 0xFFFFFFFFu;
-        Centered(x, qy + QrPixels + 5, line[0].c_str(), Width);
-        Centered(x, qy + QrPixels + 17, line[1].c_str(), Width);
+        Centered(x, qy + QrPixels + 5, line[0].c_str(), W());
+        Centered(x, qy + QrPixels + 17, line[1].c_str(), W());
     }
 
     if (s_Mode == Mode::Done) {
         m_dwTextColor = 0xFF80FF80u;
-        Centered(x, y + l.fieldsY + 6, s_Status != ClientTextId::Count ? Text(s_Status) : "", Width);
+        Centered(x, y + l.fieldsY + 6, s_Status != ClientTextId::Count ? Text(s_Status) : "", W());
     }
 
     // Los campos.
@@ -626,20 +678,18 @@ void Render()
         const int fy = FieldY(l, i);
         const bool focus = i == s_Focus;
         m_dwTextColor = 0xFFD2E6FFu;
-        LeftText(x + FieldX, fy, Text(field.label));
-        Rect((float)(x + FieldX), (float)(fy + 12), (float)FieldWidth, (float)FieldHeight,
-             focus ? 0.6f : 0.35f, focus ? 0.5f : 0.35f, focus ? 0.2f : 0.35f, 0.9f);
-        Rect((float)(x + FieldX + 1), (float)(fy + 13), (float)(FieldWidth - 2), (float)(FieldHeight - 2), 0.0f, 0.0f, 0.0f, 1.0f);
+        LeftText(x + FX(), fy, Text(field.label));
+        FieldBox(x + FX(), fy + 12, focus);
         std::string shown = Hidden(field.kind) ? std::string(field.text.size(), '*') : field.text;
         if (focus && !s_Waiting && ((int)(WorldTime / 500.0) & 1) == 0) shown += "_";
         m_dwTextColor = 0xFFFFFFFFu;
-        LeftText(x + FieldX + 4, fy + 15, shown.c_str());
+        LeftText(x + FX() + 5, fy + 16, shown.c_str());
     }
 
     // Protección de la cuenta nueva.
     if (s_Mode == Mode::Register) {
         m_dwTextColor = 0xFFD2E6FFu;
-        LeftText(x + FieldX, y + l.protectionY, Text(ClientTextId::AccProtection));
+        LeftText(x + FX(), y + l.protectionY, Text(ClientTextId::AccProtection));
         static const ClientTextId kText[3] = { ClientTextId::AccNone, ClientTextId::AccPassword, ClientTextId::AccApp };
         for (int i = 0; i < 3; i++) Button(ProtectionButton(l, i), Text(kText[i]), s_Protection == i);
     }
@@ -647,7 +697,7 @@ void Render()
     // El estado del pedido.
     if (s_Mode != Mode::Done && s_Status != ClientTextId::Count) {
         m_dwTextColor = s_StatusOk ? 0xFF80FF80u : 0xFF5050FFu;
-        Centered(x, y + l.statusY, Text(s_Status), Width);
+        Centered(x, y + l.statusY, Text(s_Status), W());
     }
 
     if (s_Mode == Mode::Done) {

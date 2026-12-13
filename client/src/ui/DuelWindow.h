@@ -10,6 +10,8 @@ namespace DuelWindow {
 
 // "/duel" o "/duel nombre".  true si el texto era el comando.
 bool TryChatCommand(const char* text);
+// Reta al personaje de esa key (lo mismo que /duel).
+void Request(unsigned key);
 
 // Peleando en la arena: el rival se ataca sin Ctrl.
 bool IsFighting();
