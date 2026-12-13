@@ -55,6 +55,11 @@ void SkillFx098_OnNovaCount(int key, int count);
 // 0x19 con el skill 59: el combo del Dark Knight.
 void SkillFx098_OnCombo(BYTE* caster);
 
+// 0x17 con el skill que mató (byte 5) y el que lo lanzó (bytes 6-7): el Nova y
+// el combo empujan al muerto lejos del atacante, y el Nova además lo deja
+// soltando luces azules (5.2 ReceiveDie + DeadCharacter).
+void SkillFx098_OnDie(BYTE* entity, int skill, const BYTE* killer);
+
 // 0x19 con el skill 77: el Infinity Arrow de la elfa.
 void SkillFx098_OnInfinityArrow(BYTE* caster);
 int SkillFx098_NovaCount(const BYTE* entity);

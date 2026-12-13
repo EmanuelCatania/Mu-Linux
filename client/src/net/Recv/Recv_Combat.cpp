@@ -838,6 +838,25 @@ void NetRecv_17(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: Chaos Castle (5.2 FallingStartCharacter): cae si muere sin piso.
     ChaosCastle_OnDie(AsCharacter(entity));
+    // 0.98: el server manda además el skill que mató (byte 5) y la key del
+    // que lo lanzó (bytes 6-7): PMSG_USER_DIE_SEND.  El Nova y el combo
+    // empujan al muerto (5.2 ReceiveDie).
+    if (Size >= 8) {
+        const WORD killerId = (WORD)((Msg[6] << 8) | Msg[7]);
+        BYTE* killer = nullptr;
+        if (killerId == g_HeroKey && Hero) {
+            killer = (BYTE*)Hero;
+        } else if (basePtr) {
+            for (int slot = 0; slot < 400; ++slot) {
+                BYTE* candidate = basePtr + slot * CHARACTER_STRIDE;
+                if (candidate[0] && AsCharacter(candidate)->Key == killerId) {
+                    killer = candidate;
+                    break;
+                }
+            }
+        }
+        if (AsObject(entity)->ActionStart == 0) SkillFx098_OnDie(entity, Msg[5], killer);
+    }
 #endif
 
     const int entitySlot = basePtr ? (int)((entity - basePtr) / CHARACTER_STRIDE) : -1;

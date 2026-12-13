@@ -120,6 +120,29 @@ IcePiece s_Ice[kMaxIce];
 Spark s_Sparks[kMaxSparks];
 NovaRing s_Rings[8];
 Force s_Forces[kMaxForces];
+
+// Muerte por Nova o combo (5.2 m_byDieType): el empujón dura 15 frames y las
+// luces del Nova 30.
+struct DeathPush {
+    BYTE frames;        // 0 = inactivo
+    bool nova;
+    float speed;        // 5.2 Direction[1]: 40..54, baja Velocity por frame
+    float brake;        // 5.2 Velocity: 1.0..1.4, +1 por frame
+    float dir[2];       // unitario, del atacante al muerto
+};
+DeathPush s_Deaths[kMaxEntities];
+
+// Luz que queda donde nació y se apaga sola (5.2 CreateParticle BITMAP_LIGHT
+// subtipo 5: quieta, luz x0.9 y escala x0.95 por frame).
+struct Glow {
+    bool active;
+    float pos[3];
+    float scale;
+    float light[3];
+};
+constexpr int kMaxGlows = 4000;
+Glow s_Glows[kMaxGlows];
+int s_GlowNext = 0;
 ComboFx s_Combos[16];
 InfinityFx s_Infinity[32];
 BYTE s_NovaCount[kMaxEntities];
@@ -140,6 +163,28 @@ void Sprite(int type, const float* pos, float scale, float r, float g, float b, 
     float p[3] = { pos[0], pos[1], pos[2] };
     float light[3] = { r, g, b };
     CreateSprite((unsigned short)type, p, scale, light, 0, angle, flag);
+}
+
+void AddGlow(const float* pos, float scale, float r, float g, float b)
+{
+    // Anillo: si se llena, pisa la más vieja (la más apagada).
+    Glow& glow = s_Glows[s_GlowNext];
+    s_GlowNext = (s_GlowNext + 1) % kMaxGlows;
+    glow.active = true;
+    glow.pos[0] = pos[0]; glow.pos[1] = pos[1]; glow.pos[2] = pos[2];
+    glow.scale = scale;
+    glow.light[0] = r; glow.light[1] = g; glow.light[2] = b;
+}
+
+void TickGlows()
+{
+    for (Glow& glow : s_Glows) {
+        if (!glow.active) continue;
+        Sprite(BITMAP_LIGHT, glow.pos, glow.scale, glow.light[0], glow.light[1], glow.light[2]);
+        glow.scale *= 0.95f;
+        glow.light[0] *= 0.9f; glow.light[1] *= 0.9f; glow.light[2] *= 0.9f;
+        if (glow.light[2] < 0.12f) glow.active = false;
+    }
 }
 
 void Particle(int type, const float* pos, float r, float g, float b, int subtype, float scale)
@@ -488,6 +533,8 @@ void TickNova()
             continue;
         }
         EmitRing(r.center, r.emitLeft <= 1);
+        // DESVIACION: el estallido también ilumina (ver la carga).
+        AddLight098(r.center, 0.5f, 0.5f, 1.0f, 6);
         if (--r.emitLeft <= 0) r.active = false;
     }
     for (Spark& s : s_Sparks) {
@@ -501,12 +548,15 @@ void TickNova()
         Sprite(BITMAP_LIGHT, s.pos, scale,
                0.3f * s.light, 0.3f * s.light, 1.0f * s.light, (float)(rand() % 360));
         if (s.tail) {
-            // La cinta de 5 tramos, con sprites hacia atrás sobre lo recorrido.
-            for (int k = 1; k <= 3; ++k) {
-                const float back = s.velocity * 0.45f * (float)k;
-                const float fade = s.light * (1.0f - (float)k * 0.25f);
+            // La cinta ancha (5.2: Scale 60, 5 tramos = lo recorrido en los
+            // últimos 5 frames), con sprites hacia atrás sobre esa distancia.
+            const float length = 5.0f * s.velocity - 50.0f;
+            constexpr int kSteps = 8;
+            for (int k = 1; k <= kSteps; ++k) {
+                const float back = length * (float)k / (float)kSteps;
+                const float fade = s.light * (1.0f - (float)k / (float)(kSteps + 1));
                 const float p[3] = { s.pos[0] - s.dir[0] * back, s.pos[1] - s.dir[1] * back, s.pos[2] - s.dir[2] * back };
-                Sprite(BITMAP_LIGHT, p, scale * (1.0f - (float)k * 0.2f), 0.3f * fade, 0.3f * fade, 1.0f * fade);
+                Sprite(BITMAP_LIGHT, p, scale * 0.6f, 0.3f * fade, 0.3f * fade, 1.0f * fade);
             }
         }
         s.velocity += 5.0f;
@@ -537,6 +587,48 @@ void EmitForce(const float* center)
     }
 }
 
+void TickDeaths()
+{
+    const BYTE* base = (const BYTE*)(uintptr_t)CharactersClient;
+    for (int i = 0; base && i < kMaxEntities; ++i) {
+        DeathPush& d = s_Deaths[i];
+        if (d.frames == 0) continue;
+        BYTE* entity = (BYTE*)base + (size_t)i * CHARACTER_STRIDE;
+        OBJECT& object = *AsObject(entity);
+        if (!object.Live || AsCharacter(entity)->Dead == 0) { d.frames = 0; continue; }
+        // 5.2 DeadCharacter: Dead < 15 -> Direction[1] -= Velocity; Velocity += 1.
+        if (d.frames > 15 && d.speed > 0.0f) {
+            d.speed -= d.brake;
+            d.brake += 1.0f;
+            if (d.speed > 0.0f) {
+                object.Position[0] += d.dir[0] * d.speed;
+                object.Position[1] += d.dir[1] * d.speed;
+            }
+        }
+        // 5.2: Dead <= 30 y Nova -> 10 luces azules por frame en huesos al azar.
+        if (d.nova && object.BoneMatrices) {
+            void* model = (void*)(uintptr_t)(Models + object.Type * BMD_STRIDE);
+            const int boneCount = AsModel(model)->NumBones;
+            const float* bones = (const float*)object.BoneMatrices;
+            for (int n = 0; n < 10 && boneCount > 0; ++n) {
+                const int bone = rand() % (boneCount < 32 ? boneCount : 32);
+                // La posición del hueso se arma a mano (columna de traslación
+                // de su matriz por la escala, más la posición de la entidad).  BMD_TransformPosition
+                // con traslación usa el origen que quedó en el modelo, que es
+                // compartido por todas las entidades del mismo tipo: fuera del
+                // render ese origen es el del último que se dibujó, y las luces
+                // de todos los muertos caían sobre uno solo.
+                const float* matrix = bones + 12 * bone;
+                const float position[3] = { object.Scale * matrix[3] + object.Position[0],
+                                            object.Scale * matrix[7] + object.Position[1],
+                                            object.Scale * matrix[11] + object.Position[2] };
+                AddGlow(position, 0.5f + (float)(rand() % 100) / 50.0f, 0.3f, 0.3f, 1.0f);
+            }
+        }
+        --d.frames;
+    }
+}
+
 void TickForces()
 {
     // Emite para cada personaje que está cargando o soltando el Nova.
@@ -548,21 +640,43 @@ void TickForces()
         const int action = (BYTE)object.CurrentAction;
         if (action != PLAYER_SKILL_HELL_BEGIN && action != PLAYER_SKILL_HELL_START) continue;
         EmitForce(object.Position);
+        // DESVIACION: luz sobre el piso que crece con la carga.  La 5.2 no la
+        // pide (allá el piso se aclara sólo por los sprites que se suman), pero
+        // así la carga entra también en la iluminación dinámica.
+        const int count = s_NovaCount[i];
+        const float power = 0.3f + 0.07f * (float)count;
+        AddLight098(object.Position, 0.3f * power, 0.3f * power, 1.0f * power, 2 + count / 3);
     }
     for (Force& f : s_Forces) {
         if (!f.active) continue;
         --f.life;
-        // Cabeza y tres tramos de cola sobre la recta de origen a destino.
-        for (int k = 0; k <= 3; ++k) {
-            float t = 1.0f - ((float)f.life + (float)k * 0.6f) / 17.0f;
-            if (t < 0.0f) continue;
-            const float fade = 1.0f - (float)k * 0.25f;
-            const float p[3] = { f.start[0] + (f.target[0] - f.start[0]) * t,
-                                 f.start[1] + (f.target[1] - f.start[1]) * t,
-                                 f.start[2] + (f.target[2] - f.start[2]) * t };
-            Sprite(BITMAP_LIGHT, p, 1.2f * fade, 0.5f * fade, 0.5f * fade, f.blue * fade);
+        // 5.2 MoveJoint BITMAP_JOINT_HEALING 8: arranca quieto y acelera 4 por
+        // frame (recorre 2n(n+1) en n frames), en línea recta al pecho; en los
+        // últimos 6 frames la luz cae a /1.8.
+        const float dx = f.target[0] - f.start[0], dy = f.target[1] - f.start[1], dz = f.target[2] - f.start[2];
+        const float total = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const int n = 17 - f.life;
+        auto travelled = [total](int frames) {
+            if (frames <= 0) return 0.0f;
+            const float d = 2.0f * (float)frames * (float)(frames + 1);
+            return d < total ? d : total;
+        };
+        const float head = travelled(n);
+        const float tail = travelled(n - 3);          // 5.2: MaxTails = 3
+        float light = 1.0f;
+        for (int k = f.life; k < 5; ++k) light /= 1.8f;
+        if (total > 0.0f) {
+            // La cabeza (5.2: CreateSprite BITMAP_LIGHT de escala 1) y la cinta
+            // fina (Scale 10) como sprites chicos sobre los tres tramos de cola.
+            const float hp[3] = { f.start[0] + dx * head / total, f.start[1] + dy * head / total, f.start[2] + dz * head / total };
+            Sprite(BITMAP_LIGHT, hp, 1.0f, 0.5f * light, 0.5f * light, f.blue * light);
+            for (float d = head - 10.0f; d > tail; d -= 10.0f) {
+                const float fade = light * (d - tail) / (head - tail);
+                const float p[3] = { f.start[0] + dx * d / total, f.start[1] + dy * d / total, f.start[2] + dz * d / total };
+                Sprite(BITMAP_LIGHT, p, 0.3f, 0.5f * fade, 0.5f * fade, f.blue * fade);
+            }
         }
-        if (f.life <= 0) f.active = false;
+        if (f.life <= 0 || head >= total) f.active = false;
     }
 }
 
@@ -602,6 +716,30 @@ void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY)
     }
     // Los demás jugadores animan el casteo (5.2 ReceiveMagicContinue: SetPlayerMagic).
     if (caster != (BYTE*)Hero) SetPlayerMagic(AsCharacter(caster));
+}
+
+void SkillFx098_OnDie(BYTE* entity, int skill, const BYTE* killer)
+{
+    const int slot = EntitySlot(entity);
+    if (slot < 0) return;
+    s_Deaths[slot].frames = 0;
+    if (skill != SKILL098_NOVA && skill != SKILL098_COMBO) return;
+    if (!killer || killer == entity) return;
+    OBJECT& object = *AsObject(entity);
+    const OBJECT& from = *AsObject(killer);
+    const float dx = object.Position[0] - from.Position[0];
+    const float dy = object.Position[1] - from.Position[1];
+    const float length = std::sqrt(dx * dx + dy * dy);
+    if (length < 1.0f) return;
+    DeathPush& d = s_Deaths[slot];
+    d.frames = 30;
+    d.nova = (skill == SKILL098_NOVA);
+    d.speed = (float)(rand() % 15) + 40.0f;
+    d.brake = (float)(rand() % 5 + 10) * 0.1f;
+    d.dir[0] = dx / length;
+    d.dir[1] = dy / length;
+    // 5.2: el muerto queda mirando al que lo mató.
+    object.Angle[2] = CreateAngle(object.Position[0], object.Position[1], from.Position[0], from.Position[1]);
 }
 
 void SkillFx098_OnNovaPacket(BYTE* caster, int skill)
@@ -690,6 +828,8 @@ void SkillFx098_Tick()
     TickIce();
     TickNova();
     TickForces();
+    TickDeaths();
+    TickGlows();
     TickCombos();
     TickInfinity();
 }
@@ -703,20 +843,24 @@ void SkillFx098_RenderCharacter(BYTE* entity)
     if (object.Type != 390) return;
     const int action = (BYTE)object.CurrentAction;
     if (action != PLAYER_SKILL_HELL_BEGIN && action != PLAYER_SKILL_HELL_START) return;
-    if ((*(DWORD*)(entity + 120) & 4) == 0 || !object.BoneMatrices) return;
+    if (!object.BoneMatrices) return;
     void* model = (void*)(uintptr_t)(Models + object.Type * BMD_STRIDE);
     const int boneCount = AsModel(model)->NumBones;
     const float* bones = (const float*)object.BoneMatrices;
     const int count = SkillFx098_NovaCount(entity);
-    const int copies = count + 1 > 4 ? 4 : count + 1;
+    // 5.2: nivel + 1 partículas por hueso (BITMAP_LIGHT subtipo 6), que viven 2
+    // frames y nacen con escala al azar entre la mitad y el total.  Como se
+    // suman, el brillo del cuerpo crece con cada nivel de carga hasta estallar.
+    // Acá son sprites de un frame: van el doble para igualar las que hay vivas.
+    const int copies = 2 * (count + 1);
+    const float glow = 1.3f + (float)count * 0.08f;
     float offset[3] = { 0.0f, 0.0f, 0.0f };
     for (int bone = 0; bone < 40 && bone < boneCount; bone += 2) {
         float position[3];
         BMD_TransformPosition(model, (float*)(bones + 12 * bone), offset, position, 1);
         for (int j = 0; j < copies; ++j)
-            Sprite(BITMAP_LIGHT, position, 1.3f + (float)count * 0.08f, 0.3f, 0.3f, 1.0f, (float)(rand() % 360));
+            Sprite(BITMAP_LIGHT, position, glow * (float)(rand() % 50 + 50) * 0.01f, 0.3f, 0.3f, 1.0f, (float)(rand() % 360));
     }
-    AddLight098(object.Position, 0.2f, 0.2f, 0.6f, 2);
 }
 
 void SkillFx098_Clear()
@@ -730,6 +874,8 @@ void SkillFx098_Clear()
     for (Spark& s : s_Sparks) s.active = false;
     for (NovaRing& r : s_Rings) r.active = false;
     for (Force& f : s_Forces) f.active = false;
+    for (DeathPush& d : s_Deaths) d.frames = 0;
+    for (Glow& glow : s_Glows) glow.active = false;
     for (ComboFx& f : s_Combos) {
         if (f.active) KillModel(f.model, MODEL_COMBO);
         f.active = false;

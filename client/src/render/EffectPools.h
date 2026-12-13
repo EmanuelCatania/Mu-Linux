@@ -13,4 +13,4 @@ constexpr int kJointPoolSize    = 2000;   // IDA: 500
 constexpr int kParticlePoolSize = 6000;   // IDA: 3000
 // Marca de búsqueda de Particle_Spawn; MoveParticles la reinicia en cada tick.
 extern int g_ParticleFreeHint;
-constexpr int kSpritePoolSize   = 3000;   // IDA: 1002
+constexpr int kSpritePoolSize   = 8000;   // IDA: 1002.  El Nova de la 0.98 a carga completa pasa de 3000
