@@ -16,6 +16,7 @@
 
 #if MU_VERSION >= MU_VERSION_098
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -26,8 +27,10 @@ namespace {
 constexpr int kMaxMeteors = 16;
 constexpr int kMaxIce = 40;
 constexpr int kMaxPending = 16;
-constexpr int kMaxSparks = 512;
+constexpr int kMaxSparks = 1024;
+constexpr int kMaxForces = 96;
 constexpr int kMaxEntities = 400;
+constexpr int MODEL_STONE1_098 = 197;         // Stone01.bmd; el 198 es Stone02.bmd
 constexpr int kEffectLifetimeOffset = 0x60;   // DWORD
 constexpr int kEffectBlendMeshOffset = 0x64;  // int con signo
 
@@ -70,6 +73,17 @@ struct Spark {
     float dir[3];
     float velocity;
     float light;
+    bool tail;          // 5.2: una de cada cinco chispas lleva cinta (PKKey == 0)
+};
+
+// Nova cargando: energía que converge sobre el personaje (5.2 CreateForce:
+// BITMAP_JOINT_HEALING subtipo 8, 17 frames, 3 tramos de cola).
+struct Force {
+    bool active;
+    int life;
+    float start[3];
+    float target[3];
+    float blue;
 };
 
 // Combo del Dark Knight (5.2 MODEL_COMBO subtipo 0): 20 frames que crece y se apaga.
@@ -95,6 +109,7 @@ struct InfinityFx {
 // Anillo pendiente: emite durante tantos frames como nivel de carga (5.2 MODEL_CIRCLE 1).
 struct NovaRing {
     bool active;
+    int delay;          // frames hasta que estalla (5.2: AttackTime 1 -> 15)
     int emitLeft;
     float center[3];
 };
@@ -104,6 +119,7 @@ Meteor s_Meteors[kMaxMeteors];
 IcePiece s_Ice[kMaxIce];
 Spark s_Sparks[kMaxSparks];
 NovaRing s_Rings[8];
+Force s_Forces[kMaxForces];
 ComboFx s_Combos[16];
 InfinityFx s_Infinity[32];
 BYTE s_NovaCount[kMaxEntities];
@@ -274,6 +290,33 @@ void DecayImpact(const float* pos)
         float p[3] = { pos[0] + (float)(rand() % 160 - 80), pos[1] + (float)(rand() % 160 - 80), pos[2] };
         Particle(BITMAP_SMOKE, p, 0.1f, 0.5f, 0.1f, 11, (float)(rand() % 32 + 80) * 0.025f);
     }
+    // La onda que se abre en el piso: MODEL_SKILL_INFERNO subtipo 2, que el
+    // 0.97k ya crea y mueve (12 frames, crece 0.04 por frame y se apaga).  La
+    // 5.2 la pide con luz (0, 0.5, 0) y escala 30/100.
+    {
+        int free = -1;
+        for (int i = 0; i < kEffectPoolSize; ++i) {
+            if (*(char*)&Effects[i] == 0) { free = i; break; }
+        }
+        float p[3] = { pos[0], pos[1], pos[2] };
+        float angle[3] = { 0.0f, 0.0f, 0.0f };
+        float light[3] = { 0.0f, 0.5f, 0.0f };
+        CreateEffect(MODEL_SKILL_INFERNO, p, angle, light, (float*)(uintptr_t)2, nullptr, nullptr, nullptr, 0);
+        if (free >= 0) {
+            OBJECT* wave = &Effects[free];
+            if (*(char*)wave != 0 && wave->Type == MODEL_SKILL_INFERNO) {
+                wave->Light[0] = 0.0f; wave->Light[1] = 0.5f; wave->Light[2] = 0.0f;
+                wave->Scale = 0.3f;
+            }
+        }
+    }
+    // Seis piedras que saltan (5.2: MODEL_STONE1 + rand() % 2, teñidas de verde).
+    for (int j = 0; j < 6; ++j) {
+        float p[3] = { pos[0], pos[1], pos[2] };
+        float angle[3] = { 0.0f, 0.0f, 0.0f };
+        float light[3] = { 0.1f, 0.5f, 0.1f };
+        CreateEffect(MODEL_STONE1_098 + rand() % 2, p, angle, light, nullptr, nullptr, nullptr, nullptr, 0);
+    }
     Particle(BITMAP_EXPLOTION, pos, 0.0f, 0.5f, 0.0f, 0, 1.0f);
     AddLight098(pos, 0.1f, 0.6f, 0.1f, 4);
     PlayBuffer(SOUND098_DECAY2, nullptr, 0);
@@ -290,8 +333,24 @@ void TickMeteors()
         Sprite(BITMAP_LIGHT, m.pos, 3.0f, 0.5f, 0.5f, 1.0f);
         Sprite(BITMAP_SHINY + 1, m.pos, 3.0f, 1.0f, 1.0f, 1.0f, (float)(rand() % 360), 1);
         Sprite(BITMAP_SHINY + 1, m.pos, 4.0f * m.scale * 0.6f, 0.8f, 0.5f, 0.1f, (float)(rand() % 360));
-        // La estela (5.2: joint de humo con textura Flare).
-        Particle(BITMAP_SMOKE, m.pos, 0.3f, 0.5f, 0.3f, 0, 1.0f);
+        // La estela.  En la 5.2 es un joint de humo con textura Flare: una cinta
+        // de 20 tramos (los últimos 20 frames del recorrido) que sigue al
+        // meteoro, de luz blanca, que con esa textura se ve dorada.  Acá no hay
+        // cinta, así que se arma con sprites de un frame hacia atrás sobre la
+        // trayectoria: larga y fina, más ancha y brillante junto a la cabeza.
+        const float speed = std::sqrt(m.dir[0] * m.dir[0] + m.dir[1] * m.dir[1] + m.dir[2] * m.dir[2]);
+        if (speed > 0.0f) {
+            constexpr float kStep = 30.0f;
+            constexpr int kMaxTrail = 60;
+            const int frames = (std::min)(40 - m.life + 1, 20);      // tramos ya recorridos
+            const int count = (std::min)((int)((float)frames * speed / kStep), kMaxTrail);
+            for (int k = 1; k <= count; ++k) {
+                const float fade = 1.0f - (float)k / (float)(count + 1);
+                const float back = kStep * (float)k / speed;
+                const float p[3] = { m.pos[0] - m.dir[0] * back, m.pos[1] - m.dir[1] * back, m.pos[2] - m.dir[2] * back };
+                Sprite(BITMAP_LIGHT, p, 0.6f + 1.6f * fade, 1.0f * fade, 0.8f * fade, 0.25f * fade);
+            }
+        }
         const float ground = RequestTerrainHeight(m.pos[0], m.pos[1]);
         if (m.pos[2] < ground || --m.life <= 0) {
             float hit[3] = { m.pos[0], m.pos[1], ground };
@@ -385,27 +444,35 @@ void TickIce()
 }
 
 // ── Nova ─────────────────────────────────────────────────────────────────────
-void EmitRing(const float* center)
+void EmitSpark(const float* center, float yawDegrees, float velocity)
 {
-    // 5.2 MoveEffect MODEL_CIRCLE 1: 36 joints de espíritu hacia afuera por frame.
-    // Acá van 18 chispas por frame (cada 20 grados) para no llenar los sprites.
-    for (int i = 0; i < 18; ++i) {
-        for (Spark& s : s_Sparks) {
-            if (s.active) continue;
-            const float yaw = (float)(i * 20 + rand() % 10) * 3.14159265f / 180.0f;
-            const float pitch = 10.0f * 3.14159265f / 180.0f;
-            s.active = true;
-            s.life = 20;
-            s.velocity = 50.0f;
-            s.light = 1.0f;
-            s.pos[0] = center[0];
-            s.pos[1] = center[1];
-            s.pos[2] = center[2];
-            s.dir[0] = std::cos(yaw) * std::cos(pitch);
-            s.dir[1] = std::sin(yaw) * std::cos(pitch);
-            s.dir[2] = std::sin(pitch);
-            break;
-        }
+    for (Spark& s : s_Sparks) {
+        if (s.active) continue;
+        const float yaw = yawDegrees * 3.14159265f / 180.0f;
+        const float pitch = 10.0f * 3.14159265f / 180.0f;
+        s.active = true;
+        s.life = 20;
+        s.velocity = velocity;
+        s.light = 1.0f;
+        s.tail = velocity >= 50.0f && rand() % 5 == 0;
+        s.pos[0] = center[0];
+        s.pos[1] = center[1];
+        s.pos[2] = center[2];
+        s.dir[0] = std::cos(yaw) * std::cos(pitch);
+        s.dir[1] = std::sin(yaw) * std::cos(pitch);
+        s.dir[2] = std::sin(pitch);
+        return;
+    }
+}
+
+void EmitRing(const float* center, bool last)
+{
+    // 5.2 MoveEffect MODEL_CIRCLE 1: 36 joints de espíritu (subtipo 6) hacia
+    // afuera por frame, y en el último frame de emisión otros 36 lentos
+    // (subtipo 7, Velocity 10) que quedan como anillo interior.
+    for (int i = 0; i < 36; ++i) {
+        EmitSpark(center, (float)(i * (10 + rand() % 10)), 50.0f);
+        if (last) EmitSpark(center, (float)(i * 10), 10.0f);
     }
 }
 
@@ -413,20 +480,89 @@ void TickNova()
 {
     for (NovaRing& r : s_Rings) {
         if (!r.active) continue;
-        EmitRing(r.center);
+        if (r.delay > 0) {
+            if (--r.delay == 0) {
+                Sound_StopBuffer(SOUND098_NOVA1);
+                PlayBuffer(SOUND098_NOVA2, nullptr, 0);
+            }
+            continue;
+        }
+        EmitRing(r.center, r.emitLeft <= 1);
         if (--r.emitLeft <= 0) r.active = false;
     }
     for (Spark& s : s_Sparks) {
         if (!s.active) continue;
-        // 5.2 MoveJoint BITMAP_JOINT_SPIRIT 6: Velocity += 5 y un sprite que crece.
+        // 5.2 MoveJoint BITMAP_JOINT_SPIRIT 6/7: Velocity += 5 y un sprite que crece.
         s.pos[0] += s.dir[0] * s.velocity;
         s.pos[1] += s.dir[1] * s.velocity;
         s.pos[2] += s.dir[2] * s.velocity;
-        s.velocity += 5.0f;
         if (s.life < 10) s.light /= 1.2f;
-        Sprite(BITMAP_LIGHT, s.pos, 4.0f + (float)(20 - s.life) / 5.0f,
+        const float scale = 4.0f + (float)(20 - s.life) / 5.0f;
+        Sprite(BITMAP_LIGHT, s.pos, scale,
                0.3f * s.light, 0.3f * s.light, 1.0f * s.light, (float)(rand() % 360));
+        if (s.tail) {
+            // La cinta de 5 tramos, con sprites hacia atrás sobre lo recorrido.
+            for (int k = 1; k <= 3; ++k) {
+                const float back = s.velocity * 0.45f * (float)k;
+                const float fade = s.light * (1.0f - (float)k * 0.25f);
+                const float p[3] = { s.pos[0] - s.dir[0] * back, s.pos[1] - s.dir[1] * back, s.pos[2] - s.dir[2] * back };
+                Sprite(BITMAP_LIGHT, p, scale * (1.0f - (float)k * 0.2f), 0.3f * fade, 0.3f * fade, 1.0f * fade);
+            }
+        }
+        s.velocity += 5.0f;
         if (--s.life <= 0) s.active = false;
+    }
+}
+
+// 5.2 CreateForce: tres haces por frame que nacen a 500 de distancia, en una
+// dirección al azar del hemisferio de arriba, y llegan al pecho en 17 frames.
+void EmitForce(const float* center)
+{
+    for (int n = 0; n < 3; ++n) {
+        for (Force& f : s_Forces) {
+            if (f.active) continue;
+            const float pitch = (float)(rand() % 90) * 3.14159265f / 180.0f;
+            const float yaw = (float)(rand() % 360) * 3.14159265f / 180.0f;
+            f.active = true;
+            f.life = 17;
+            f.blue = (float)(rand() % 128) / 255.0f + 0.5f;
+            f.start[0] = center[0] + std::cos(yaw) * std::cos(pitch) * 500.0f;
+            f.start[1] = center[1] + std::sin(yaw) * std::cos(pitch) * 500.0f;
+            f.start[2] = center[2] + std::sin(pitch) * 500.0f + 120.0f;
+            f.target[0] = center[0];
+            f.target[1] = center[1];
+            f.target[2] = center[2] + 100.0f;
+            break;
+        }
+    }
+}
+
+void TickForces()
+{
+    // Emite para cada personaje que está cargando o soltando el Nova.
+    const BYTE* base = (const BYTE*)(uintptr_t)CharactersClient;
+    for (int i = 0; base && i < kMaxEntities; ++i) {
+        const BYTE* entity = base + (size_t)i * CHARACTER_STRIDE;
+        const OBJECT& object = *AsObject(entity);
+        if (!object.Live || object.Type != 390) continue;
+        const int action = (BYTE)object.CurrentAction;
+        if (action != PLAYER_SKILL_HELL_BEGIN && action != PLAYER_SKILL_HELL_START) continue;
+        EmitForce(object.Position);
+    }
+    for (Force& f : s_Forces) {
+        if (!f.active) continue;
+        --f.life;
+        // Cabeza y tres tramos de cola sobre la recta de origen a destino.
+        for (int k = 0; k <= 3; ++k) {
+            float t = 1.0f - ((float)f.life + (float)k * 0.6f) / 17.0f;
+            if (t < 0.0f) continue;
+            const float fade = 1.0f - (float)k * 0.25f;
+            const float p[3] = { f.start[0] + (f.target[0] - f.start[0]) * t,
+                                 f.start[1] + (f.target[1] - f.start[1]) * t,
+                                 f.start[2] + (f.target[2] - f.start[2]) * t };
+            Sprite(BITMAP_LIGHT, p, 1.2f * fade, 0.5f * fade, 0.5f * fade, f.blue * fade);
+        }
+        if (f.life <= 0) f.active = false;
     }
 }
 
@@ -437,14 +573,15 @@ void ReleaseNova(BYTE* caster)
     for (NovaRing& r : s_Rings) {
         if (r.active) continue;
         r.active = true;
-        r.emitLeft = count > 0 ? count : 1;
+        // 5.2: el anillo nace cuando la animación de soltar llega al golpe
+        // (AttackTime 15) y emite mientras LifeTime > 44 - nivel: nivel + 1 frames.
+        r.delay = 14;
+        r.emitLeft = count + 1;
         r.center[0] = AsObject(caster)->Position[0];
         r.center[1] = AsObject(caster)->Position[1];
         r.center[2] = AsObject(caster)->Position[2] + 100.0f;
         break;
     }
-    Sound_StopBuffer(SOUND098_NOVA1);
-    PlayBuffer(SOUND098_NOVA2, nullptr, 0);
 }
 
 } // namespace
@@ -552,6 +689,7 @@ void SkillFx098_Tick()
     TickMeteors();
     TickIce();
     TickNova();
+    TickForces();
     TickCombos();
     TickInfinity();
 }
@@ -591,6 +729,7 @@ void SkillFx098_Clear()
     for (Meteor& m : s_Meteors) m.active = false;
     for (Spark& s : s_Sparks) s.active = false;
     for (NovaRing& r : s_Rings) r.active = false;
+    for (Force& f : s_Forces) f.active = false;
     for (ComboFx& f : s_Combos) {
         if (f.active) KillModel(f.model, MODEL_COMBO);
         f.active = false;
