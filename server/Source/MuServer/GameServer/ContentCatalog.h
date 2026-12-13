@@ -178,8 +178,9 @@ struct CATALOG_PET
 
 // Textos traducidos (0.97.40): Data/Text/<Eng|Spn|Por>/*.txt.  El server
 // manda sólo los del idioma que pidió el cliente con el F1:04; lo que no esté
-// traducido sigue saliendo de los .bmd del cliente (o del Name de E7/E8 para
-// los items y monstruos agregados).
+// traducido sale del Name de E7/E8 (items y monstruos) o, para los skills, del
+// nombre de Skill.txt que el server agrega en esta misma sección.  Desde la
+// 0.97.53 el cliente no tiene item.bmd ni skill.bmd.
 #define CATALOG_TEXT_ITEM    1
 #define CATALOG_TEXT_MONSTER 2
 #define CATALOG_TEXT_SKILL   3

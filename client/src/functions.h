@@ -14,8 +14,8 @@ struct CHARACTER;
 struct PART_t;
 struct ITEM_ATTRIBUTE;
 struct ITEM;
-// float10 = Ghidra name for x87 80-bit extended float; MSVC uses long double (64-bit) as closest match
-typedef long double float10;
+// float10 = x87 80-bit de Ghidra; double en todas las plataformas (ver types.h).
+typedef double float10;
 // functions.h — Prototypes for all FUN_ (unresolved) functions.
 //
 // Nombres del port que NO coinciden con el de IDA (el resto ya se renombro

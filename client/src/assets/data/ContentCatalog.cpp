@@ -1112,7 +1112,7 @@ void CContentCatalog::ReceiveEnd(const BYTE* msg, int size)
     const int items = SectionComplete(s_PendingItems) ? (int)(s_PendingItems.records.size() / s_PendingItems.recordSize) : -1;
     const int monsters = SectionComplete(s_PendingMonsters) ? (int)(s_PendingMonsters.records.size() / s_PendingMonsters.recordSize) : -1;
     if (items != end.itemCount || monsters != end.monsterCount || !SectionComplete(s_PendingFog)) {
-        // 0.97.50: con item.bmd el cliente no coincide con el server (items y
+        // 0.97.50: sin el catálogo el cliente no coincide con el server (items y
         // monstruos agregados, requisitos, precios): no se entra al juego.  Si
         // faltó algo de la caché, el F3/F6 ya la borró y el próximo login la
         // pide entera.

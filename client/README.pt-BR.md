@@ -36,6 +36,40 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
 | Navegador | WebGPU | Em beta (`/jugar` do site) |
 
+### Novidades da 0.97.54
+
+- **Barra de experiência:** usa a curva do server e volta a 0 ao subir de
+  nível.
+- **Limite de nível alto:** com o limite em 1000 não aparecem mais quadrados
+  brancos nas esferas, na barra de AG e nos botões. A experiência é mostrada
+  sem sinal.
+- **Mapa (Tab):** clique duplo numa área caminhável e o personagem anda
+  sozinho até lá.
+
+**Compatibilidade: cliente 0.97.54 ↔ [server 0.97.53 ou 0.97.54](../README.pt-BR.md).**
+O protocolo continua na versão 15.
+
+### Novidades da 0.97.53
+
+- **Sem `item.bmd` nem `skill.bmd`:** os nomes e dados de itens e skills vêm só
+  do catálogo que o server envia.
+- **Cliente web:** a aba em segundo plano não desconecta mais nem acelera o jogo
+  ao voltar.
+- Correções: um fechamento ao carregar skins enquanto chegavam pacotes.
+
+**Compatibilidade: cliente 0.97.53 ↔ [server 0.97.53](../README.pt-BR.md).** O
+protocolo continua na versão 15, mas o cliente precisa de um server 0.97.53
+para os nomes de skills e itens.
+
+### Novidades da 0.97.52
+
+- **Resoluções do monitor:** o cliente desktop e o launcher só oferecem as que o
+  monitor tem; se a salva não existir, ao iniciar é usada a maior que cabe. O
+  cliente web continua oferecendo todas.
+
+**Compatibilidade: cliente 0.97.52 ↔ [servidor 0.97.52](../README.pt-BR.md).**
+O protocolo continua na versão 15: também entra num servidor 0.97.51.
+
 ### Novidades da 0.97.51
 
 - **Skins:** janela K com sets, asas, pets e armas, prévia giratória e desbloqueio

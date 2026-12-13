@@ -64,6 +64,14 @@ bool LoadSigned(const std::string& dir, const std::uint8_t publicKey[kKeySize], 
 	       ParseManifest(text, m, &why);
 }
 
+// Sin verificar la firma: sólo para no retroceder la secuencia cuando lo que hay
+// publicado quedó firmado con otra clave (ServerIdentity.key rotada o regenerada).
+bool LoadUnverified(const std::string& dir, Manifest& m)
+{
+	std::string text, why;
+	return ReadWholeFile(JoinPath(dir, "manifest.json"), text) && ParseManifest(text, m, &why);
+}
+
 // Las carpetas de history/, de la secuencia más alta a la más baja.
 std::vector<std::pair<std::uint64_t, std::string>> HistoryDirs(const std::string& history)
 {
@@ -242,7 +250,38 @@ bool PublishPatches(const PublishOptions& o, bool* published, std::string* error
 	}
 
 	// ── Versión nueva ─────────────────────────────────────────────────────
-	const std::uint64_t sequence = haveCurrent ? current.sequence + 1 : 1;
+	// Si lo publicado no verifica con la clave actual (se rotó o se regeneró
+	// ServerIdentity.key), se vuelve a publicar todo firmado con la nueva.  La
+	// secuencia sigue desde la más alta que haya en disco: los launchers no
+	// aceptan una menor a la que ya vieron.
+	std::uint64_t lastSequence = haveCurrent ? current.sequence : 0;
+	const auto hist = HistoryDirs(history);
+	std::vector<std::string> prevDirs;
+	bool otherKey = false;
+	{
+		Manifest old;
+		if (!haveCurrent && LoadUnverified(out, old))
+		{
+			otherKey = true;
+			lastSequence = std::max(lastSequence, old.sequence);
+		}
+	}
+	for (const auto& h : hist)
+	{
+		Manifest old;
+		if (LoadSigned(h.second, publicKey, old))
+		{
+			if (prevDirs.size() < kHistory) prevDirs.push_back(h.second);
+			continue;
+		}
+		otherKey = true;
+		lastSequence = std::max(lastSequence, h.first);
+		if (LoadUnverified(h.second, old)) lastSequence = std::max(lastSequence, old.sequence);
+	}
+	if (otherKey)
+		Say(o.log, "AVISO: lo publicado antes está firmado con otra clave (¿se cambió ServerIdentity.key?): "
+		           "se vuelve a publicar todo con la clave actual");
+	const std::uint64_t sequence = lastSequence + 1;
 	BuildOptions b;
 	b.channel = o.channel;
 	b.version = "1.0." + std::to_string(sequence);
@@ -258,9 +297,8 @@ bool PublishPatches(const PublishOptions& o, bool* published, std::string* error
 	b.level = o.level;
 	b.threads = o.threads;
 	b.log = o.log;
-	const auto hist = HistoryDirs(history);
-	for (std::size_t i = 0; i < hist.size() && i < kHistory; ++i)
-		b.prev.push_back(PrevSource{ hist[i].second, "", out });
+	for (const std::string& dir : prevDirs)
+		b.prev.push_back(PrevSource{ dir, "", out });
 	fs::remove_all(P(fresh), ec);
 	if (!BuildPatch(b, error))
 	{

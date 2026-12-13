@@ -76,6 +76,90 @@ zero com volumes novos. Para atualizar:
    `DataServer.ini` funciona sem a seção `[Friend]` (30 dias).
 5. **Cliente:** distribua o cliente 0.98 pelo launcher ou manualmente.
 
+## Novidades da 0.97.54
+
+- **Barra de experiência:** usa a curva de experiência do server. Volta a 0 ao
+  subir de nível em vez de ficar travada em 9.
+- **Limite de nível alto:** com `MaxCharacterLevel` em 1000 não aparecem mais
+  quadrados brancos nas esferas de vida e mana, na barra de AG e nos botões,
+  nem no cliente desktop nem no web. A experiência é mostrada sem sinal depois
+  do nível ~800.
+- **Mapa (Tab):** clique duplo numa área caminhável e o personagem anda
+  sozinho até lá. Um clique no mundo, uma skill ou trocar de mapa cancelam.
+- **Blood Castle:** o server no Linux monta corretamente o pacote com o
+  resultado do evento.
+
+**Compatibilidade:** o protocolo continua na versão 15. Cliente e server
+0.97.54 são compatíveis com os 0.97.53.
+
+### Como atualizar a partir da 0.97.53
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.54`, e
+   `docker compose up -d`. Não há dados, tabelas nem arquivos de compose novos.
+2. **Cliente:** distribua o cliente 0.97.54 pelo launcher ou manualmente.
+
+**Pterodactyl:** selecione `0.97.54` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.53.
+
+## Novidades da 0.97.53
+
+- **Sem `item.bmd` nem `skill.bmd`:** o cliente pega os nomes e dados de itens
+  e skills só do catálogo que o server envia (`Item.txt` e `Skill.txt`). O que
+  se muda no server aparece no cliente sem mexer em arquivos do cliente. Corrige
+  os tooltips vazios de itens adicionados e o dano de skills que não batia com o
+  do server.
+- **Editor web:** os editores de shops e de inventário listam todos os itens do
+  `Item.txt` do server, incluindo os adicionados. Os que não têm imagem aparecem
+  com um "(?)" do tamanho real do item.
+- **Cliente web:** deixar a aba em segundo plano não desconecta mais nem acelera
+  o jogo ao voltar.
+- Correções: um fechamento do cliente ao carregar skins enquanto chegavam
+  pacotes do server.
+
+**Compatibilidade:** o protocolo continua na versão 15, mas **o cliente 0.97.53
+precisa de um server 0.97.53**: os nomes das skills e os nomes longos dos itens
+vanilla agora chegam no catálogo. Um server 0.97.53 aceita clientes 0.97.52.
+
+### Como atualizar a partir da 0.97.52
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.53`, e
+   `docker compose up -d`. Não há dados, tabelas nem arquivos de compose novos.
+   Atualize o server **antes** dos clientes.
+2. **Cliente:** distribua o cliente 0.97.53 pelo launcher ou à mão. Se sobrarem
+   `item.bmd` ou `skill.bmd` em `Content/`, eles não são mais usados.
+
+**Pterodactyl:** selecione `0.97.53` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.52.
+
+## Novidades da 0.97.52
+
+- **Logs do servidor ao vivo** no painel web (*Editor do servidor > Logs do
+  servidor*): GameServer, ConnectServer, JoinServer e DataServer, com filtro e
+  acompanhamento. Inclui um console para pedir recargas (`common`, `shop`,
+  `all`...) sem entrar no contêiner.
+- **Resoluções do monitor:** o cliente desktop e o launcher só oferecem as
+  resoluções que o monitor tem. Se a salva não existir, ao iniciar é usada a
+  maior que cabe. Evita a tela cortada e o mouse que não chega à borda de baixo.
+- **Guia de problemas frequentes** ([docs/problemas-frecuentes.md](docs/problemas-frecuentes.md),
+  em espanhol, e no [site](https://mu-linux.com/pt-br/docs/problemas-frequentes/)),
+  mais um guia do [Docker Desktop no Windows](https://mu-linux.com/pt-br/docs/docker-desktop/).
+  O servidor avisa ao iniciar se `PUBLIC_IP` estiver vazio.
+- Correções: salvar o **CFG geral** pelo painel não o recarregava.
+
+**Compatibilidade:** o protocolo continua na versão 15. Clientes e servidores
+0.97.51 e 0.97.52 se misturam sem problemas.
+
+### Como atualizar a partir da 0.97.51
+
+1. **Arquivos de compose:** pegue os desta versão (`docker-compose.images.yml`
+   ou `docker-compose.editor.yml`): o editor agora monta o volume de logs.
+2. **Imagens:** `pull`, ou as imagens com tag `0.97.52`, e
+   `docker compose up -d`. Não há dados nem tabelas novas.
+3. **Cliente:** distribua o cliente 0.97.52 pelo launcher ou à mão.
+
+**Pterodactyl:** selecione `0.97.52` em `MU_RELEASE_TAG` e substitua os
+binários como na 0.97.51.
+
 ## Novidades da 0.97.51
 
 - **Skins.** Mudam a aparência do personagem, não seus atributos. São escolhidas

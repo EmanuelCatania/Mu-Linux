@@ -38,10 +38,10 @@ void __cdecl Camera_SetupFrustum(float param_1, float *param_2)
     // Step 1 — FOV half-extents ───────────────────────────────────────────────
     // near_w = tan(FOV * PI/180) * (near_clip * viewscale) * screen_ratio + tile_scale
     // near_h = near_w * aspect_ratio
-    long double fov_tan = tanl((long double)Ff(CameraFOV) * (long double)0.008726646f);
-    long double near_w  = fov_tan * (long double)(Ff(CameraViewFar) * 0.9f) *
-                          (long double)param_1 + (long double)100.0f;
-    long double near_h  = near_w * (long double)0.75f;
+    double fov_tan = tan((double)Ff(CameraFOV) * (double)0.008726646f);
+    double near_w  = fov_tan * (double)(Ff(CameraViewFar) * 0.9f) *
+                          (double)param_1 + (double)100.0f;
+    double near_h  = near_w * (double)0.75f;
     // DESVIACION (in-game): la pirámide del binario es más angosta que la
     // vista real: usa tan(FOV/2) como semiancho sin el aspecto 4:3 y el alto
     // en 0.75 de eso.  Con el FOV de 35 alcanzaba; con 50 cortaba objetos y
@@ -49,11 +49,11 @@ void __cdecl Camera_SetupFrustum(float param_1, float *param_2)
     // (gluPerspective: semialto tan(FOV/2), semiancho * W/H de la ventana,
     // que en pantallas anchas no es 4:3).
     if (SceneFlag == 5 || gWindow.IsWide()) {
-        const long double depth = (long double)(Ff(CameraViewFar) * 0.9f);
-        near_h = fov_tan * depth + (long double)100.0f;
-        const long double aspect = (gWindow.GetHeight() > 0)
-            ? (long double)gWindow.GetRealWidth() / (long double)gWindow.GetHeight() : (4.0L / 3.0L);
-        near_w = fov_tan * depth * (long double)param_1 * aspect + (long double)100.0f;
+        const double depth = (double)(Ff(CameraViewFar) * 0.9f);
+        near_h = fov_tan * depth + (double)100.0f;
+        const double aspect = (gWindow.GetHeight() > 0)
+            ? (double)gWindow.GetRealWidth() / (double)gWindow.GetHeight() : (4.0 / 3.0);
+        near_w = fov_tan * depth * (double)param_1 * aspect + (double)100.0f;
     }
     // En selección y login anchos se usa también el semialto de la proyección:
     // ensanchar sólo near_w conserva un frustum demasiado bajo y recorta terreno.

@@ -380,8 +380,13 @@
       const img = document.createElement('img');
       img.src = `/assets/items/${item.section}/${item.index}.jpg`;
       img.alt = item.def?.name || 'Item';
+      // Sin imagen (agregados y custom): un "(?)" que ocupa el tamaño real del item.
       img.onerror = () => {
-        img.src = '/assets/inventory/unknownItem.jpg';
+        const unknown = document.createElement('span');
+        unknown.className = 'item-unknown';
+        unknown.textContent = '(?)';
+        unknown.title = img.alt;
+        img.replaceWith(unknown);
       };
       el.appendChild(img);
       grid.appendChild(el);
@@ -400,8 +405,13 @@
         const img = document.createElement('img');
         img.src = `/assets/items/${item.section}/${item.index}.jpg`;
         img.alt = item.def?.name || 'Item';
+        // Sin imagen (agregados y custom): un "(?)" que ocupa el tamaño real del item.
         img.onerror = () => {
-          img.src = '/assets/inventory/unknownItem.jpg';
+          const unknown = document.createElement('span');
+          unknown.className = 'item-unknown';
+          unknown.textContent = '(?)';
+          unknown.title = img.alt;
+          img.replaceWith(unknown);
         };
         el.appendChild(img);
         slotEl.appendChild(el);

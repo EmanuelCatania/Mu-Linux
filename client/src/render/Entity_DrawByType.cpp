@@ -477,8 +477,8 @@ LAB_substate4_done:
     if (sType == 0x138 && AsObject(param_1)->SubType == 1) {
         // Wave-bobbing object (water lily etc.)
         BMD__BeginRender();
-        float wave = (float)(fsin((long double)WorldTime * (long double)0.002f)
-                     * (long double)0.01f + (long double)1.0f);
+        float wave = (float)(fsin((double)WorldTime * (double)0.002f)
+                     * (double)0.01f + (double)1.0f);
         BMD__RenderMesh(model, 0.0f,        0x42,
                      AsObject(param_1)->Alpha, 0, wave,
                      AsObject(param_1)->BlendMeshTexCoordU,  AsObject(param_1)->BlendMeshTexCoordV, 0x56c);
@@ -741,8 +741,8 @@ LAB_postprocess:
     // ── Type 0x133: wave-bobbing shadow ───────────────────────────────────────
     if (AsObject(param_1)->Type == 0x133) {
         BMD__BeginRender();
-        float wave2 = (float)(fsin((long double)WorldTime * (long double)0.002f)
-                      * (long double)0.3f + (long double)0.5f);
+        float wave2 = (float)(fsin((double)WorldTime * (double)0.002f)
+                      * (double)0.3f + (double)0.5f);
         int texFrame = *(short *)((intptr_t)((BMD*)(uintptr_t)(model))->IndexTexture + 0xc);   // IDA: (std::int16_t) de la malla 0
         BMD__RenderMesh(model, 0.0f, 2,
                      AsObject(param_1)->Alpha, 0, wave2,

@@ -76,6 +76,88 @@ start from scratch with new volumes. To upgrade:
    `DataServer.ini` works without the `[Friend]` section (30 days).
 5. **Client:** distribute the 0.98 client through the launcher or by hand.
 
+## What's new in 0.97.54
+
+- **Experience bar:** uses the server's experience curve. It goes back to 0 on
+  level up instead of staying stuck at 9.
+- **High level cap:** with `MaxCharacterLevel` at 1000 there are no more white
+  squares on the life and mana orbs, the AG bar and the buttons, in either the
+  desktop or the web client. Experience is shown unsigned past level ~800.
+- **Map (Tab):** double-click a walkable spot and the character walks there on
+  its own. A click on the world, a skill or a map change cancels it.
+- **Blood Castle:** the Linux server builds the event result packet correctly.
+
+**Compatibility:** the protocol stays at version 15. The 0.97.54 client and
+server are compatible with 0.97.53 ones.
+
+### How to update from 0.97.53
+
+1. **Images:** `pull`, or the images tagged `0.97.54`, and
+   `docker compose up -d`. There is no new data, tables or compose files.
+2. **Client:** distribute the 0.97.54 client through the launcher or by hand.
+
+**Pterodactyl:** select `0.97.54` in `MU_RELEASE_TAG` and replace the binaries
+as in 0.97.53.
+
+## What's new in 0.97.53
+
+- **No more `item.bmd` or `skill.bmd`:** the client takes item and skill names
+  and data only from the catalog the server sends (`Item.txt` and `Skill.txt`).
+  Changes made on the server show up in the client without touching client
+  files. Fixes empty tooltips on added items and skill damage that did not match
+  the server's.
+- **Web editor:** the shop and inventory editors list every item in the
+  server's `Item.txt`, added ones included. Items without an image are shown as
+  a "(?)" of the item's real size.
+- **Web client:** leaving the tab in the background no longer disconnects or
+  speeds up the game when you come back.
+- Fixes: a client crash when skins loaded while server packets were arriving.
+
+**Compatibility:** the protocol stays at version 15, but **the 0.97.53 client
+needs a 0.97.53 server**: skill names and the long names of vanilla items now
+arrive in the catalog. A 0.97.53 server accepts 0.97.52 clients.
+
+### How to update from 0.97.52
+
+1. **Images:** `pull`, or the images tagged `0.97.53`, and
+   `docker compose up -d`. There is no new data, tables or compose files.
+   Update the server **before** the clients.
+2. **Client:** distribute the 0.97.53 client through the launcher or by hand. If
+   `item.bmd` or `skill.bmd` remain in `Content/`, they are no longer used.
+
+**Pterodactyl:** select `0.97.53` in `MU_RELEASE_TAG` and replace the binaries
+as in 0.97.52.
+
+## What's new in 0.97.52
+
+- **Live server logs** in the web panel (*Server editor > Server logs*):
+  GameServer, ConnectServer, JoinServer and DataServer, with a filter and
+  follow mode. It includes a console to request reloads (`common`, `shop`,
+  `all`...) without entering the container.
+- **Monitor resolutions:** the desktop client and the launcher only offer the
+  resolutions the monitor has. If the saved one is missing, the largest one that
+  fits is used on startup. This avoids a cut-off screen and a mouse that cannot
+  reach the bottom edge.
+- **Troubleshooting guide** ([docs/problemas-frecuentes.md](docs/problemas-frecuentes.md),
+  in Spanish, and on the [site](https://mu-linux.com/en/docs/troubleshooting/)),
+  plus a [Docker Desktop on Windows](https://mu-linux.com/en/docs/docker-desktop/)
+  guide. The server warns on startup when `PUBLIC_IP` is empty.
+- Fixes: saving the **general CFG** from the panel did not reload it.
+
+**Compatibility:** the protocol stays at version 15. 0.97.51 and 0.97.52
+clients and servers mix without problems.
+
+### How to update from 0.97.51
+
+1. **Compose files:** get this version's (`docker-compose.images.yml` or
+   `docker-compose.editor.yml`): the editor now mounts the log volume.
+2. **Images:** `pull`, or the images tagged `0.97.52`, and
+   `docker compose up -d`. There is no new data or tables.
+3. **Client:** distribute the 0.97.52 client through the launcher or by hand.
+
+**Pterodactyl:** select `0.97.52` in `MU_RELEASE_TAG` and replace the binaries
+as in 0.97.51.
+
 ## What's new in 0.97.51
 
 - **Skins.** They change how a character looks, not its stats. Pick them in the

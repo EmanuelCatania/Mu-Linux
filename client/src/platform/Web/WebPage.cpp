@@ -20,15 +20,41 @@ EM_JS(int, mu_page_height, (), { return (document.documentElement.clientHeight |
 // monitor con escala.
 EM_JS(double, mu_page_pixel_ratio, (), { return window.devicePixelRatio || 1; });
 // Con la pestaña oculta el navegador no da cuadros: el tope de 100 ms deja
-// correr la red y la lógica (si no, el server corta por inactividad).
+// correr la red y la lógica (si no, el server corta por inactividad).  Ese
+// setTimeout del hilo principal no alcanza: Chrome lo baja a uno por segundo
+// con la pestaña oculta y, pasados 5 minutos, a uno por minuto; el keep-alive
+// salía cada minuto y el server corta a los 60 s.  Un Web Worker no sufre ese
+// recorte, así que su aviso cada 100 ms despierta el loop igual.  Se dejan
+// los tres (cuadro, worker y setTimeout): si el worker no se pudo crear,
+// queda el comportamiento de antes.
 // minMs: con un límite de FPS más bajo que el refresco del monitor se dejan
 // pasar cuadros del navegador hasta cumplirlo (2 ms de margen: los cuadros
 // no llegan exactos).
 EM_ASYNC_JS(void, mu_wait_frame, (double minMs), {
+    if (Module.muTickWorker === undefined) {
+        Module.muTickWorker = null;
+        try {
+            const src = 'onmessage=(e)=>{setTimeout(()=>postMessage(e.data),100);};';
+            Module.muTickWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        } catch (e) {}
+    }
     const wait = () => new Promise((resolve) => {
-        let frame = 0, timer = 0;
-        frame = requestAnimationFrame(() => { clearTimeout(timer); resolve(); });
-        timer = setTimeout(() => { cancelAnimationFrame(frame); resolve(); }, 100);
+        let frame = 0, timer = 0, done = false;
+        const id = (Module.muTickId = ((Module.muTickId || 0) + 1) | 0);
+        const finish = () => {
+            if (done) return;
+            done = true;
+            cancelAnimationFrame(frame);
+            clearTimeout(timer);
+            resolve();
+        };
+        frame = requestAnimationFrame(finish);
+        timer = setTimeout(finish, 100);
+        const worker = Module.muTickWorker;
+        if (worker) {
+            worker.onmessage = (e) => { if (e.data === id) finish(); };
+            worker.postMessage(id);
+        }
     });
     // El próximo cuadro se agenda desde el anterior, no desde ahora: así el
     // promedio da el límite aunque no sea divisor del refresco (60 en 144 Hz).
@@ -62,6 +88,9 @@ EM_JS(void, mu_page_set_fullscreen, (int on), { if (window.muSetFullscreen) wind
 
 extern "C" int __cdecl sub_482E40(int a1);
 extern "C" int __cdecl GetScreenWidth(void);   // cantidad del ítem rápido Q / W / E
+// Fuera del namespace: está definida global en render/HUD_Pass2.cpp (dentro
+// del namespace anónimo el enlazador buscaba otro símbolo).
+double HUD_ExperienceProgress();
 
 // Ingreso con la sesión del sitio.  Le avisa a la página si está a la vista el
 // cuadro de usuario y contraseña (Module.muLoginDialog); la página pide un pase
@@ -117,17 +146,9 @@ void PushHud() {
     // (en el campo "chat"): la página ofrece ahí la cuenta guardada.
     if (!inGame) { mu_page_hud(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, nullptr, nullptr, 0, 0, 0, 0); return; }
     const CHARACTER* hero = AsCharacter(Hero);
-    // Misma cuenta que RenderExperience (0x4BF990): lo ganado dentro del nivel.
+    // Misma cuenta que la barra de RenderExperience: lo ganado dentro del nivel.
     const int level = *(const unsigned short*)(attribute + 0xE);
-    double prior = 0;
-    if (level > 1) {
-        const double l = level - 1;
-        prior = 10.0 * l * l * (l + 9);
-        if (l > 255) prior += 1000.0 * (level - 256) * (level - 256) * (level - 256 + 9);
-    }
-    const double need = *(const int*)(attribute + 52) - prior, have = *(const int*)(attribute + 16) - prior;
-    double exp = need > 0 ? have / need : 0;
-    exp = exp < 0 ? 0 : exp > 1 ? 1 : exp;
+    const double exp = HUD_ExperienceProgress();
     char name[12] = {};
     memcpy(name, hero->ID, sizeof(hero->ID) < 11 ? sizeof(hero->ID) : 11);
     mu_page_hud(1, (InputEnable || TabInputEnable) ? 1 : 0,

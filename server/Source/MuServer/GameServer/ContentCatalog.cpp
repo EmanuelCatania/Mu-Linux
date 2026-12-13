@@ -1177,6 +1177,38 @@ void CContentCatalog::Build()
 			}
 		}
 
+		// El nombre de cada skill (el de Skill.txt), salvo que el idioma ya lo
+		// traduzca.  Desde la 0.97.53 es la única fuente del nombre: el cliente
+		// ya no tiene skill.bmd y el registro de F3:F4 no lleva el nombre.
+		for (const std::pair<const int, SKILL_INFO>& it : gSkillManager.GetAll())
+		{
+			const SKILL_INFO& info = it.second;
+
+			if (info.Index < 0 || info.Index > 0xFFFF)
+			{
+				continue;
+			}
+
+			bool translated = false;
+
+			for (const CATALOG_TEXT& text : this->m_Texts[lang])
+			{
+				if ((text.Table & ~CATALOG_TEXT_CONTINUED) == CATALOG_TEXT_SKILL && text.Index == info.Index)
+				{
+					translated = true;
+
+					break;
+				}
+			}
+
+			const std::string display = TextName::ToDisplay(info.Name, strnlen(info.Name, sizeof(info.Name)));
+
+			if (!translated && !display.empty())
+			{
+				AppendCatalogText(texts, CATALOG_TEXT_SKILL, 0, (WORD)info.Index, display);
+			}
+		}
+
 		if (!texts.empty())
 		{
 			this->BuildSection(0xF0, (const BYTE*)&texts[0], sizeof(CATALOG_TEXT), (int)texts.size(), this->m_TextPackets[lang]);

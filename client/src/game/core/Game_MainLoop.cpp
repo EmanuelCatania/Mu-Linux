@@ -100,6 +100,13 @@ void __cdecl Game_MainLoop(HDC param_1)
     // comenzar sólo al dibujar sumaba ese trabajo a la espera y ralentizaba SIM.
     const CFrameLimiter::StartTime renderStart = gFrameLimiter.Start();
     TimeRemain += gFrameLimiter.Advance(renderStart);
+    // DESVIACION: tope a la deuda de simulación.  Si el loop estuvo frenado
+    // mucho tiempo (la pestaña del cliente web oculta, que el navegador
+    // despierta poco; o una ventana arrastrada), ponerse al día de a cinco
+    // pasos por cuadro corría el juego en cámara rápida durante minutos y el
+    // server cortaba.  El original no recupera nada: un paso por cuadro.  Se
+    // conserva hasta un segundo (25 pasos) y el resto se descarta.
+    if (TimeRemain > 1000) TimeRemain = 1000;
     RenderProfile::Frame profile(SceneFlag==5,gMapManager.GetCurrentMap());
     if(RenderProfile::active)RenderProfile::Configuration(gWindow.GetRealWidth(),gWindow.GetHeight(),gUserSettings.GetFpsLimit(),gUserSettings.GetVSync(),gUserSettings.GetRenderDecoupled(),TerrainDraw::Requested(),TerrainDraw::Composition(),Materials::Enabled(),true);
     int    shiftHeld;

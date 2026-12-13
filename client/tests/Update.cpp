@@ -1066,6 +1066,57 @@ void TestPublish(const std::string& dir)
 	k.Wipe();
 }
 
+// La clave del server cambió después de publicar (rotación o ServerIdentity.key
+// regenerada): lo publicado ya no verifica.  Se vuelve a publicar con la clave
+// nueva, sin retroceder la secuencia.
+void TestPublishKeyChange(const std::string& dir)
+{
+	std::string err;
+	KeyPair k1, k2;
+	Require(GenerateKey(k1) && GenerateKey(k2), "clave cambiada: claves");
+	const std::string key = JoinPath(dir, "IdentidadCambiada.key");
+	const std::string patches = JoinPath(dir, "PatchesClave");
+	const std::string out = JoinPath(patches, "published");
+	Write(JoinPath(patches, "19112026-1/main.exe"), FakeExe("0.97.50"));
+	Write(JoinPath(patches, "19112026-1/Content/a.ozj"), Random(20000, 71));
+
+	MuPatch::PublishOptions o;
+	o.patches = patches;
+	o.channel = "miserver/overlay";
+	o.keyPath = key;
+	o.level = 3;
+	o.threads = 2;
+	bool published = false;
+	Require(SaveKeyFile(key, k1), "clave cambiada: guardar la 1");
+	Require(MuPatch::PublishPatches(o, &published, &err) && published, ("clave cambiada: publish 1: " + err).c_str());
+	Write(JoinPath(patches, "20112026-1/Content/b.ozj"), Random(3000, 72));
+	Require(MuPatch::PublishPatches(o, &published, &err) && published, ("clave cambiada: publish 2: " + err).c_str());
+
+	// Mismo contenido, otra clave: igual hay que publicar, porque lo de antes
+	// no lo puede verificar nadie que tenga la clave nueva.
+	Require(SaveKeyFile(key, k2), "clave cambiada: guardar la 2");
+	Require(MuPatch::PublishPatches(o, &published, &err) && published, ("clave cambiada: publish con la clave nueva: " + err).c_str());
+	MuPatch::VerifyOptions v;
+	std::memcpy(v.publicKey, k2.publicKey, kKeySize);
+	v.in = out;
+	Require(MuPatch::VerifyPatch(v, &err), ("clave cambiada: verify con la nueva: " + err).c_str());
+	Manifest m;
+	std::string text;
+	Require(ReadWholeFile(JoinPath(out, "manifest.json"), text) && ParseManifest(text, m, &err), "clave cambiada: manifiesto");
+	Require(m.sequence == 3 && m.files.size() == 3, "clave cambiada: la secuencia sigue (3) y están todos los archivos");
+
+	// Ya con la clave nueva, sin cambios no se republica, y un parche más
+	// arma deltas contra la versión nueva.
+	Require(MuPatch::PublishPatches(o, &published, &err) && !published, "clave cambiada: sin cambios");
+	Write(JoinPath(patches, "21112026-1/Content/c.ozj"), Random(3000, 73));
+	Require(MuPatch::PublishPatches(o, &published, &err) && published, ("clave cambiada: publish 4: " + err).c_str());
+	Require(MuPatch::VerifyPatch(v, &err), ("clave cambiada: verify 4: " + err).c_str());
+	Require(ReadWholeFile(JoinPath(out, "manifest.json"), text) && ParseManifest(text, m, &err) && m.sequence == 4,
+	        "clave cambiada: secuencia 4");
+	k1.Wipe();
+	k2.Wipe();
+}
+
 void TestAnnounce(const std::string& dir)
 {
 	std::string host;
@@ -1158,6 +1209,7 @@ int main()
 	TestChannelFetch(d);
 	TestDeflate(d);
 	TestPublish(d);
+	TestPublishKeyChange(d);
 	TestAnnounce(d);
 
 	std::error_code ec;

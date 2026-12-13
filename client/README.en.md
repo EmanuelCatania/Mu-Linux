@@ -37,6 +37,38 @@ music.
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
 | Browser | WebGPU | Beta (the site's `/jugar`) |
 
+### What's new in 0.97.54
+
+- **Experience bar:** uses the server's curve and goes back to 0 on level up.
+- **High level cap:** with the cap at 1000 there are no more white squares on
+  the orbs, the AG bar and the buttons. Experience is shown unsigned.
+- **Map (Tab):** double-click a walkable spot and the character walks there on
+  its own.
+
+**Compatibility: client 0.97.54 ↔ [server 0.97.53 or 0.97.54](../README.en.md).**
+The protocol stays at version 15.
+
+### What's new in 0.97.53
+
+- **No more `item.bmd` or `skill.bmd`:** item and skill names and data come only
+  from the catalog the server sends.
+- **Web client:** a background tab no longer disconnects or speeds up the game
+  when you come back.
+- Fixes: a crash when skins loaded while packets were arriving.
+
+**Compatibility: client 0.97.53 ↔ [server 0.97.53](../README.en.md).** The
+protocol stays at version 15, but the client needs a 0.97.53 server for skill
+and item names.
+
+### What's new in 0.97.52
+
+- **Monitor resolutions:** the desktop client and the launcher only offer the
+  ones the monitor has; if the saved one is missing, the largest one that fits
+  is used on startup. The web client still offers all of them.
+
+**Compatibility: client 0.97.52 ↔ [server 0.97.52](../README.en.md).** The
+protocol stays at version 15: it also connects to a 0.97.51 server.
+
 ### What's new in 0.97.51
 
 - **Skins:** K window with sets, wings, pets and weapons, a rotating preview and
