@@ -55,14 +55,17 @@ constexpr int QrBorder = 4;            // módulos de borde blanco
 // relativos a la esquina del panel: a la izquierda del de entrar, y los dos
 // de la fila de abajo.
 constexpr int PanelX = 195;
-constexpr Ui::Rect LoginButton[3] = {
+constexpr int LoginButtons = 4;
+constexpr Ui::Rect LoginButton[LoginButtons] = {
     { PanelX + 52, 95, 70, 19 },       // crear cuenta
     { PanelX + 52, 118, 70, 19 },      // recuperar la contraseña
     { PanelX + 129, 118, 70, 19 },     // cambiar la contraseña
+    { PanelX + 91, 141, 70, 19 },      // volver a la lista de servers
 };
 constexpr ClientTextId LoginButtonText[3] = {
     ClientTextId::AccRegister, ClientTextId::AccLostPassword, ClientTextId::AccChangePassword
 };
+constexpr int ServerListText = 382;    // GlobalText: "Elegir servidor"
 constexpr int HoverTexture = 0xD;      // el resaltado del botón de entrar
 
 Mode s_Mode = Mode::Closed;
@@ -567,16 +570,29 @@ bool OnChar(int character)
     return true;
 }
 
+// Corta con el GameServer y vuelve a la lista de servers, como al salir del
+// juego con "Elegir servidor" (Recv_LogOut, sub 2).
+static void BackToServerList()
+{
+    CWsctlc_Close(reinterpret_cast<uintptr_t>(SocketClient));
+    LoginSubState = 0;
+    DAT_083a7c18 = 0;
+    CurrentProtocolState = 0;
+    EnableSocket = 0;
+    InitLogIn = 0;
+    InitGame();
+}
+
 void RenderLoginButtons(int dialogY)
 {
     const DWORD color = m_dwTextColor;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < LoginButtons; i++) {
         const Ui::Rect r{ LoginButton[i].x, dialogY + LoginButton[i].y, LoginButton[i].width, LoginButton[i].height };
         const bool hover = !IsOpen() && r.Contains((int)MouseX, (int)MouseY);
         if (hover)
             GL_DrawTexture(HoverTexture, (float)r.x, (float)r.y, 70.0f, 19.0f, 0.0f, 0.0f, 0.546875f, 0.59375f, 1, 1);
         m_dwTextColor = hover ? 0xFF00FFFFu : 0xFFD2E6FFu;
-        Centered(r.x, r.y + 5, Text(LoginButtonText[i]), r.width);
+        Centered(r.x, r.y + 5, i < 3 ? Text(LoginButtonText[i]) : GlobalText[ServerListText], r.width);
     }
     m_dwTextColor = color;
 }
@@ -586,11 +602,12 @@ bool UpdateLogin(int dialogY, bool connected)
     const bool push = MouseLButtonPush != 0;
     if (!IsOpen()) {
         if (!push || !connected) return false;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < LoginButtons; i++) {
             const Ui::Rect r{ LoginButton[i].x, dialogY + LoginButton[i].y, LoginButton[i].width, LoginButton[i].height };
             if (!r.Contains((int)MouseX, (int)MouseY)) continue;
             MouseLButtonPush = 0;
             PlayBuffer(25, 0, 0);
+            if (i == 3) { BackToServerList(); return true; }
             Open(i == 0 ? Mode::Register : (i == 1 ? Mode::Lost : Mode::Change), false);
             s_LastKeepAlive = 0;   // el primer latido sale ya
             return true;
