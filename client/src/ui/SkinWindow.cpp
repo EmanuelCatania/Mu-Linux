@@ -9,6 +9,7 @@
 #include "assets/data/ContentCatalog.h"
 #include "assets/text/ClientText.h"
 #include "render/Gfx.h"
+#include "render/RenderState.h"
 #include "render/MaterialVisuals.h"
 #include "platform/Text.h"
 #include "app/core/Font.h"
@@ -758,11 +759,16 @@ void RenderCharacter(const Skins::PreviewPiece* pieces, int boxX, int boxY, int 
         Gfx::MatrixMode(Gfx::Matrix::ModelView);
     };
     setView(left, top, right - left, bottom - top, fovBox);
+    // En WebGPU el viewport solo no recorta: si quien llama no puso un recorte
+    // (la foto de las cartas pone el de lo que queda a la vista), va el recuadro.
+    const bool ownClip = RenderState::Get().clip[2] == 0;
+    if (ownClip) Gfx::Clip(left, screenH - bottom, right - left, bottom - top);
     struct Restore {
         float fov;
         std::function<void(int, int, int, int, float)> set;
-        ~Restore() { set(0, 0, (int)gWindow.GetRealWidth(), (int)gWindow.GetHeight(), fov); }
-    } restore{ fovFull, setView };
+        bool clip;
+        ~Restore() { if (clip) Gfx::NoClip(); set(0, 0, (int)gWindow.GetRealWidth(), (int)gWindow.GetHeight(), fov); }
+    } restore{ fovFull, setView, ownClip };
 
     float target[3];
     // Los pies a la altura `anchorY`.  Con el viewport del recuadro, la

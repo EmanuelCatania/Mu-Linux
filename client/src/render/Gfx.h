@@ -62,6 +62,10 @@ void GetMatrix(Matrix which, float out[16]);
 
 // Marco
 void Viewport(int x, int y, int width, int height);
+// Recorte de lo que se dibuje desde acá (píxeles, origen abajo como el
+// viewport).  En WebGPU el viewport solo no recorta.
+void Clip(int x, int y, int width, int height);
+void NoClip();
 void ClearColor(float r, float g, float b, float a);
 void Clear(unsigned clearMask);
 void Flush();

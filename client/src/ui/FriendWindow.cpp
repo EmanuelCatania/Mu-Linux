@@ -233,6 +233,43 @@ void Clamp(Window& win)
     win.y = (std::max)(0, (std::min)(win.y, 480 - 48 - win.h));
 }
 
+// ── Superposición ───────────────────────────────────────────────────────────
+// El fondo de las ventanas es translúcido y las fotos se dibujan en otro pase
+// (3D), así que lo de atrás no queda tapado solo: cada ventana se dibuja
+// recortada a lo que las de adelante dejan ver.
+struct Rect { int x, y, w, h; };
+
+// `from` menos `cut`: hasta cuatro franjas.
+void Subtract(std::vector<Rect>& out, const Rect& from, const Rect& cut)
+{
+    const int x0 = (std::max)(from.x, cut.x), y0 = (std::max)(from.y, cut.y);
+    const int x1 = (std::min)(from.x + from.w, cut.x + cut.w), y1 = (std::min)(from.y + from.h, cut.y + cut.h);
+    if (x0 >= x1 || y0 >= y1) { out.push_back(from); return; }
+    if (y0 > from.y) out.push_back({ from.x, from.y, from.w, y0 - from.y });
+    if (y1 < from.y + from.h) out.push_back({ from.x, y1, from.w, from.y + from.h - y1 });
+    if (x0 > from.x) out.push_back({ from.x, y0, x0 - from.x, y1 - y0 });
+    if (x1 < from.x + from.w) out.push_back({ x1, y0, from.x + from.w - x1, y1 - y0 });
+}
+
+std::vector<Rect> Visible(const Rect& rect, const std::vector<Rect>& covers)
+{
+    std::vector<Rect> pieces{ rect }, next;
+    for (const Rect& cover : covers) {
+        next.clear();
+        for (const Rect& piece : pieces) Subtract(next, piece, cover);
+        pieces.swap(next);
+    }
+    return pieces;
+}
+
+void ClipUi(const Rect& r)
+{
+    const int screenH = (int)gWindow.GetHeight();
+    const int left = gWindow.PixelFromUiX(r.x), right = gWindow.PixelFromUiX(r.x + r.w);
+    const int top = screenH * r.y / 480, bottom = screenH * (r.y + r.h) / 480;
+    Gfx::Clip(left, screenH - bottom, right - left, bottom - top);
+}
+
 bool WindowContains(const Window& win) { return win.open && Inside(win.x, win.y, win.w, win.h); }
 
 void Raise(int id)
@@ -648,14 +685,19 @@ void PhotoDrag(Photo& photo)
     photo.dragX = (int)MouseX;
 }
 
-void RenderPhoto3D(Photo& photo)
+void RenderPhoto3D(Photo& photo, const std::vector<Rect>& covers)
 {
     if (!photo.shown || !photo.valid) return;
     TickPhoto(photo);
+    const std::vector<Rect> pieces = Visible({ photo.x, photo.y, PhotoWidth, PhotoHeight }, covers);
     // Con alas, los gestos van con el arma en la espalda (SafeZone de la 5.2).
     const bool onBack = photo.pieces[Skins::kPreviewWing].model >= 0 && !kPoses[photo.pose].loop;
-    SkinWindow::RenderCharacter(photo.pieces, photo.x, photo.y, PhotoWidth, PhotoHeight, photo.angle,
-                                PhotoScale * photo.zoom, PoseAction(photo, photo.pose), photo.frame, onBack, PhotoFeet, photo.cls);
+    for (const Rect& piece : pieces) {
+        ClipUi(piece);
+        SkinWindow::RenderCharacter(photo.pieces, photo.x, photo.y, PhotoWidth, PhotoHeight, photo.angle,
+                                    PhotoScale * photo.zoom, PoseAction(photo, photo.pose), photo.frame, onBack, PhotoFeet, photo.cls);
+    }
+    Gfx::NoClip();
 }
 
 // ── Campos de texto ─────────────────────────────────────────────────────────
@@ -1653,6 +1695,23 @@ void UpdateMouse()
     }
 }
 
+// Lo que tapa a la ventana `id`: las de adelante y la ventanita de pregunta.
+std::vector<Rect> Covers(int id)
+{
+    std::vector<Rect> covers;
+    bool above = false;
+    for (int i = 0; i < WinCount; ++i) {
+        const Window& win = s_Win[s_Order[i]];
+        if (above && win.open) covers.push_back({ win.x, win.y, win.w, win.h });
+        if (s_Order[i] == id) above = true;
+    }
+    if (!s_Popups.empty()) {
+        const PopupRect r = PopupGeometry(s_Popups.front());
+        covers.push_back({ r.x, r.y, r.w, r.h });
+    }
+    return covers;
+}
+
 void Render()
 {
     if (!Hero) return;
@@ -1671,12 +1730,17 @@ void Render()
         if (!win.open) continue;
         Clamp(win);
         char title[160];
-        DrawWindow(win, WindowTitle(id, title, sizeof(title)), id == top);
-        switch (id) {
-        case WinMain: RenderMain(win); break;
-        case WinWrite: RenderWrite(win); break;
-        default: RenderRead(win); break;
+        WindowTitle(id, title, sizeof(title));
+        for (const Rect& piece : Visible({ win.x, win.y, win.w, win.h }, Covers(id))) {
+            ClipUi(piece);
+            DrawWindow(win, title, id == top);
+            switch (id) {
+            case WinMain: RenderMain(win); break;
+            case WinWrite: RenderWrite(win); break;
+            default: RenderRead(win); break;
+            }
         }
+        Gfx::NoClip();
     }
     RenderPopup();
     gFont.SelectFont(gFont.GetTextDC(), font);
@@ -1688,8 +1752,8 @@ void Render()
 void Render3D()
 {
     if (!Hero) return;
-    if (s_Win[WinWrite].open) RenderPhoto3D(s_WritePhoto);
-    if (s_Win[WinRead].open) RenderPhoto3D(s_ReadPhoto);
+    if (s_Win[WinWrite].open) RenderPhoto3D(s_WritePhoto, Covers(WinWrite));
+    if (s_Win[WinRead].open) RenderPhoto3D(s_ReadPhoto, Covers(WinRead));
 }
 
 bool RenderBar()

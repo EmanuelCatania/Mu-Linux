@@ -29,6 +29,8 @@ struct Fixed {
     // glRasterPos guarda también el color actual en el momento de fijarla.
     float raster[4]{0,0,0,1},rasterColor[4]{1,1,1,1};bool rasterValid=true;
     int viewport[4]{};
+    // Recorte en píxeles con el origen abajo, como el viewport; ancho 0 = sin recorte.
+    int clip[4]{};
 };
 
 const Fixed& Get();
