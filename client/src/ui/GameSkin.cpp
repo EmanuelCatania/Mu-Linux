@@ -13,8 +13,8 @@ namespace {
 
 constexpr int TexBox = 240;        // Message_box   213x64 en 256x64
 constexpr int TexLevelBox = 245;   // Level_box      75x21 en 128x32
-constexpr int TexTop = 251;        // Message_box1  213x40 en 256x64
-constexpr int TexBottom = 252;     // Message_box2  213x5  en 256x8
+constexpr int TexBody = 251;       // Message_box1  213x40 en 256x64 (los costados)
+constexpr int TexEdge = 252;       // Message_box2  213x5  en 256x8  (el borde)
 constexpr float BoxU = 213.0f / 256.0f;
 
 int s_TexButton = -1;              // text_button    56x24 en 64x32
@@ -45,14 +45,16 @@ void Glow()
 
 void Panel(int x, int y, int width, int height)
 {
-    constexpr int Top = 40, Bottom = 5, Skip = 8;    // Skip: el borde de arriba, que no se repite
+    // Como los carteles del juego (RenderErrorMessage): el borde (252) arriba
+    // y abajo, y el cuerpo (251, sólo los costados) repetido en el medio.
+    constexpr int Body = 40, Edge = 5;
     White();
-    GL_DrawTexture(TexTop, (float)x, (float)y, (float)width, (float)Top, 0.0f, 0.0f, BoxU, Top / 64.0f, 1, 1);
-    for (int py = y + Top; py < y + height - Bottom; py += Top - Skip) {
-        const int h = (std::min)(Top - Skip, y + height - Bottom - py);
-        GL_DrawTexture(TexTop, (float)x, (float)py, (float)width, (float)h, 0.0f, Skip / 64.0f, BoxU, h / 64.0f, 1, 1);
+    GL_DrawTexture(TexEdge, (float)x, (float)y, (float)width, (float)Edge, 0.0f, 0.0f, BoxU, Edge / 8.0f, 1, 1);
+    for (int py = y + Edge; py < y + height - Edge; py += Body) {
+        const int h = (std::min)(Body, y + height - Edge - py);
+        GL_DrawTexture(TexBody, (float)x, (float)py, (float)width, (float)h, 0.0f, 0.0f, BoxU, h / 64.0f, 1, 1);
     }
-    GL_DrawTexture(TexBottom, (float)x, (float)(y + height - Bottom), (float)width, (float)Bottom, 0.0f, 0.0f, BoxU, Bottom / 8.0f, 1, 1);
+    GL_DrawTexture(TexEdge, (float)x, (float)(y + height - Edge), (float)width, (float)Edge, 0.0f, 0.0f, BoxU, Edge / 8.0f, 1, 1);
 }
 
 void Box(int x, int y, int width, int height)

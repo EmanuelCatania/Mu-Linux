@@ -789,24 +789,6 @@ void Equipment_Tick(intptr_t entity, int highlighted)
             RenderWing(param_1, puVar13);
         }
 
-        // Wings / shield bone (slot 0xae == 0x331)
-        if (*(short *)((int*)&AsCharacter((char *)param_1)->Helper.Type) == 0x331) {
-            *(BYTE *)((int*)&AsCharacter((char *)param_1)->Helper.LinkBone) = 0x22;
-            ((CHARACTER*)(uintptr_t)param_1)->Helper.PlaySpeed = 0.5f; // 0.5f
-            RenderLinkObject(20.0f, 0.0f, 0.0f, (intptr_t)param_1, (intptr_t)((int*)&AsCharacter((char *)param_1)->Helper.Type),
-                         0x331,
-                         *(char *)&((CHARACTER*)(uintptr_t)(param_1))->Helper.Level,
-                         local_74, '\0', '\x01', 0);
-            // Trail spawn at transformed bone position
-            float fOff[3] = { 20.0f, 0.0f, 15.0f };
-            float fWorldPos[3];
-            BMD_TransformPosition((void *)(Models + (int)*(short *)((intptr_t)puVar13 + 2) * BMD_STRIDE),
-                         (float *)((intptr_t)AsCharacter(puVar13)->Helper.LinkBone * 0x30 + (intptr_t)AsObject(puVar13)->BoneMatrices),
-                         fOff, fWorldPos, '\x01');
-            float fColor2[3] = { fVar32 * 0.5f, 0.0f, 0.0f };
-            Equipment_AddSprite(0x47e, fWorldPos, 1.5f, fColor2, (intptr_t)puVar13, 0, 0);
-        }
-
         // ── Helper render (IDA 1267-1288) ──────────────────────────────────
         // Pet helper (Type 817) attached at bone 34 of player.
         Render_PlayerHelper((intptr_t)param_1, (intptr_t)puVar13);
