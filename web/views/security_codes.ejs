@@ -9,7 +9,7 @@
           <% if (notice) { %>
             <div class="alert alert-success"><%= t(notice) %></div>
           <% } %>
-          <p class="text-muted small text-center"><%= t("Guardalos en un lugar seguro: no se vuelven a mostrar. Cada uno sirve una sola vez, en lugar de la contraseña secundaria o del código de la app, para entrar a la web, cambiar o quitar la protección y recuperar la contraseña.") %></p>
+          <p class="text-muted small text-center"><%= t("Guardalos en un lugar seguro: no se vuelven a mostrar. Si perdés el teléfono o te olvidás la secundaria, con uno de estos códigos y tu contraseña se quita la protección de la cuenta. Cada uno sirve una sola vez.") %></p>
           <div class="row row-cols-2 g-2 font-monospace text-center user-select-all mb-3">
             <% codes.forEach(function(code) { %>
               <div class="col"><div class="border rounded-2 py-2"><%= code %></div></div>

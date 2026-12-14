@@ -38,6 +38,47 @@
         </div>
 
         <div class="bg-white border p-4 shadow-sm rounded-3 mt-4">
+          <h4 class="fw-bold mb-2 text-center">Email</h4>
+          <% if (!mailEnabled) { %>
+            <p class="text-muted small text-center mb-0"><%= t("Este server no manda mails: el email no se puede confirmar.") %></p>
+          <% } else { %>
+            <p class="text-center mb-2">
+              <% if (verifiedEmail) { %>
+                <span class="badge text-bg-success"><%= t("Confirmado") %></span> <%= verifiedEmail %>
+              <% } else { %>
+                <span class="badge text-bg-secondary"><%= t("Sin confirmar") %></span>
+              <% } %>
+            </p>
+            <p class="text-muted small text-center"><%= t("Con el email confirmado, quitar la protección con un código de respaldo pide además un código que te llega por mail.") %></p>
+            <% if (pendingEmail) { %>
+              <form method="post" action="/account/email/verify" class="mb-3">
+                <label class="form-label" for="email-code"><%= t("Código enviado a") %> <%= pendingEmail %></label>
+                <div class="input-group">
+                  <input id="email-code" class="form-control" type="text" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+                  <button class="btn btn-primary" type="submit"><%= t("Confirmar") %></button>
+                </div>
+              </form>
+            <% } %>
+            <form method="post" action="/account/email">
+              <div class="row g-2">
+                <div class="col-12">
+                  <input class="form-control" type="email" name="email" required maxlength="50" autocomplete="email" placeholder="<%= t(verifiedEmail ? "Email nuevo" : "Email") %>">
+                </div>
+                <div class="col-12 <%= securityMode ? 'col-md-6' : '' %>">
+                  <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                </div>
+                <% if (securityMode) { %>
+                  <div class="col-12 col-md-6">
+                    <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
+                  </div>
+                <% } %>
+              </div>
+              <button class="btn btn-outline-primary w-100 mt-3" type="submit"><%= t("Enviar código") %></button>
+            </form>
+          <% } %>
+        </div>
+
+        <div class="bg-white border p-4 shadow-sm rounded-3 mt-4">
           <h4 class="fw-bold mb-2 text-center"><%= t("Cambiar contraseña") %></h4>
           <p class="text-muted small text-center"><%= t("Entre 6 y 10 caracteres. El cliente admite hasta 10.") %></p>
           <form method="post" action="/account/password">
@@ -79,7 +120,7 @@
                 </div>
                 <% if (securityMode) { %>
                   <div class="col-12 col-md-6">
-                    <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria, código o respaldo") %>">
+                    <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
                   </div>
                 <% } %>
               </div>
@@ -170,7 +211,7 @@
               </div>
               <% if (securityMode) { %>
                 <div class="col-12 col-md-6">
-                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria, código o respaldo") %>">
+                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
                 </div>
               <% } %>
             </div>
@@ -182,14 +223,14 @@
           <% if (securityMode) { %>
             <hr>
             <h5 class="fw-bold text-center"><%= t("Códigos de respaldo") %></h5>
-            <p class="text-muted small text-center"><%= t("Sirven en lugar de la protección si perdés el teléfono o te olvidás la secundaria. Cada uno vale una sola vez.") %> <%= t("Te quedan") %>: <strong><%= backupCodes %></strong></p>
+            <p class="text-muted small text-center"><%= t("Si perdés el teléfono o te olvidás la secundaria, con uno de estos códigos y tu contraseña se quita la protección. Cada uno vale una sola vez.") %> <a href="/recover/protection"><%= t("Perdí el teléfono") %></a>. <%= t("Te quedan") %>: <strong><%= backupCodes %></strong></p>
             <form method="post" action="/account/security/codes">
               <div class="row g-2">
                 <div class="col-12 col-md-6">
                   <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <div class="col-12 col-md-6">
-                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria, código o respaldo") %>">
+                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
                 </div>
               </div>
               <button class="btn btn-outline-primary w-100 mt-3" type="submit"><%= t("Generar códigos nuevos") %></button>
@@ -203,7 +244,7 @@
                   <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <div class="col-12 col-md-6">
-                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria, código o respaldo") %>">
+                  <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
                 </div>
               </div>
               <button class="btn btn-outline-danger w-100 mt-3" type="submit"><%= t("Quitar la protección") %></button>

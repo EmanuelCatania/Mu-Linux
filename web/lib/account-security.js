@@ -411,9 +411,11 @@ async function clear(db, account) {
 // --- Códigos de respaldo ----------------------------------------------------
 //
 // Para quien pierde el teléfono o se olvida la secundaria: ocho códigos de un
-// solo uso que valen en la web en lugar de la protección (ingresar, cambiarla,
-// quitarla, recuperar la contraseña).  Dentro del juego no se aceptan.  Se
-// guarda sólo su hash; el código es aleatorio y largo, no hace falta bcrypt.
+// solo uso.  Sirven para una sola cosa, quitar la protección de la cuenta
+// (/recover/protection), junto con la contraseña y, si la cuenta tiene el email
+// verificado, un código que se manda ahí.  No reemplazan a la protección en
+// ningún otro lado, ni en la web ni en el juego.  Se guarda sólo su hash; el
+// código es aleatorio y largo, no hace falta bcrypt.
 
 const BACKUP_COUNT = 8;
 const BACKUP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -430,13 +432,6 @@ function newBackupCode() {
 function normalizeBackup(input) {
   const text = String(input || '').toUpperCase().replace(/[\s-]/g, '');
   return /^[A-HJ-NP-Z2-9]{10}$/.test(text) ? text : '';
-}
-
-// Una secundaria tiene hasta 10 caracteres y un código de la app 6: lo que
-// trae guión o es más largo es un código de respaldo.
-function looksLikeBackup(input) {
-  const text = String(input || '').trim();
-  return text.length > 10 || (text.includes('-') && normalizeBackup(text) !== '');
 }
 
 function hashBackup(account, code) {
@@ -475,10 +470,19 @@ async function useBackup(db, account, input) {
   return 'ok';
 }
 
-// La protección de la cuenta o, en su lugar, un código de respaldo.
-async function checkAny(db, account, input) {
-  if (looksLikeBackup(input) && (await getMode(db, account)) !== MODE_NONE) return useBackup(db, account, input);
-  return check(db, account, input);
+// Lo mismo que useBackup pero sin gastarlo: 'ok', 'wrong' o 'locked'.  Para
+// los pasos previos a quitar la protección.
+async function hasBackup(db, account, input) {
+  if (isLocked(account)) return 'locked';
+  const code = normalizeBackup(input);
+  let found = false;
+  if (code) {
+    const [rows] = await db.query('SELECT 1 FROM MEMB_SECURITY_BACKUP WHERE memb___id = ? AND code_hash = ? LIMIT 1', [account, hashBackup(account, code)]);
+    found = rows.length > 0;
+  }
+  if (!found) { noteFailure(account); return 'wrong'; }
+  noteSuccess(account);
+  return 'ok';
 }
 
 module.exports = {
@@ -486,5 +490,5 @@ module.exports = {
   encodeSecret, decodeSecret, newSecret, codeAt, verifyCode, otpauthUrl,
   qrMatrix, qrSvg, validSecondary,
   isLocked, ensureTable, load, getMode, check, save, setPassword, setApp, clear,
-  BACKUP_COUNT, newBackupCode, normalizeBackup, looksLikeBackup, newBackupCodes, backupCount, useBackup, checkAny
+  BACKUP_COUNT, newBackupCode, normalizeBackup, newBackupCodes, backupCount, useBackup, hasBackup
 };

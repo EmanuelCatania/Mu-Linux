@@ -57,13 +57,11 @@ test('QR: tamaño por versión y patrones fijos', () => {
   assert.match(security.qrSvg(url), /^<svg [^>]*viewBox="0 0 41 41"/);
 });
 
-test('códigos de respaldo: forma y diferencia con la secundaria', () => {
+test('códigos de respaldo: forma', () => {
   const code = security.newBackupCode();
   assert.match(code, /^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);
   assert.strictEqual(security.normalizeBackup(code.toLowerCase()), code.replace('-', ''));
   assert.strictEqual(security.normalizeBackup('12345'), '');
-  assert.strictEqual(security.looksLikeBackup(code), true);
-  assert.strictEqual(security.looksLikeBackup(code.replace('-', ' ')), true);
-  assert.strictEqual(security.looksLikeBackup('123456'), false);        // código de la app
-  assert.strictEqual(security.looksLikeBackup('mi-clave'), false);      // una secundaria con guión
+  assert.strictEqual(security.normalizeBackup(code.replace('-', ' ')), code.replace('-', ''));
+  assert.strictEqual(security.normalizeBackup('mi-clave'), '');
 });
