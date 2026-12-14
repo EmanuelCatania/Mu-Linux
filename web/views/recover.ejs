@@ -6,7 +6,7 @@
       <div class="col-12 col-lg-5">
         <div class="bg-white border p-4 shadow-sm rounded-3">
           <h3 class="fw-bold mb-3 text-center"><%= t("Recuperar contraseña") %></h3>
-          <p class="text-muted small text-center"><%= t("Hace falta la contraseña secundaria de la cuenta, el código de la app autenticadora o un código de respaldo.") %></p>
+          <p class="text-muted small text-center"><%= t("Hace falta la contraseña secundaria de la cuenta, o el código de la app autenticadora.") %></p>
           <% if (error) { %>
             <div class="alert alert-danger"><%= t(error) %></div>
           <% } %>
@@ -15,7 +15,7 @@
               <input type="text" class="form-control" name="account" maxlength="10" placeholder="<%= t("Usuario") %>" required>
             </div>
             <div class="mb-3">
-              <input type="password" class="form-control" name="secondary" maxlength="12" autocomplete="off" placeholder="<%= t("Secundaria, código de la app o código de respaldo") %>" required>
+              <input type="password" class="form-control" name="secondary" maxlength="12" autocomplete="off" placeholder="<%= t("Contraseña secundaria o código de la app") %>" required>
             </div>
             <div class="mb-3">
               <input type="password" class="form-control" name="password" minlength="6" maxlength="10" autocomplete="new-password" placeholder="<%= t("Nueva contraseña") %>" required>

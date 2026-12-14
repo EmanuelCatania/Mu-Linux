@@ -20,6 +20,8 @@ const noticeLimits = require('./lib/notices');
 const accountPassword = require('./lib/account-password');
 const accountSecurity = require('./lib/account-security');
 const characterStats = require('./lib/character-stats');
+const emailCodes = require('./lib/email-codes');
+const mailer = require('./lib/mailer');
 const spawns = require('./lib/spawns');
 const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
@@ -1001,6 +1003,7 @@ async function ensureSchema() {
 
     // Contraseña secundaria de la cuenta (la misma tabla que crea el JoinServer).
     await accountSecurity.ensureTable(conn);
+    await emailCodes.ensureTables(conn);
 
     await conn.query(`
       CREATE TABLE IF NOT EXISTS web_public_ip (
@@ -1403,7 +1406,7 @@ app.post('/login/code', authLimiter, async (req, res) => {
     delete req.session.pendingLogin;
     return res.redirect('/login');
   }
-  const result = await accountSecurity.checkAny(pool, pending.id, String(req.body.code || ''));
+  const result = await accountSecurity.check(pool, pending.id, String(req.body.code || ''));
   if (result !== 'ok') {
     const error = result === 'locked' ? 'Demasiados intentos. Probá de nuevo en unos minutos.' : 'Código incorrecto.';
     return res.render('login_code', { error, page: 'login', pageTitle });
@@ -1439,7 +1442,7 @@ app.post('/recover', authLimiter, async (req, res) => {
   if (rows.length === 0) return fail(generic);
   const accountId = rows[0].memb___id;
   if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
-  const result = await accountSecurity.checkAny(pool, accountId, secondary);
+  const result = await accountSecurity.check(pool, accountId, secondary);
   if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
   if (result !== 'ok') return fail(generic);
 
@@ -1497,6 +1500,9 @@ app.get('/account', requireUser, async (req, res) => {
     account: rows[0],
     securityMode,
     backupCodes: securityMode ? await accountSecurity.backupCount(pool, req.session.user.id) : 0,
+    mailEnabled: mailer.configured(),
+    verifiedEmail: await emailCodes.verifiedEmail(pool, req.session.user.id),
+    pendingEmail: (await emailCodes.pending(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL))?.email || '',
     warehouseLocked: Number(warehouseRows[0]?.pw) > 0,
     characters,
     notice,
@@ -1526,7 +1532,7 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   if (!(await checkAccountPassword(pool, accountId, current))) return fail('La contrasena actual es incorrecta.');
 
   // Con secundaria, cambiar la contraseña también la pide.
-  const secondaryResult = await accountSecurity.checkAny(pool, accountId, String(req.body.secondary || ''));
+  const secondaryResult = await accountSecurity.check(pool, accountId, String(req.body.secondary || ''));
   if (secondaryResult === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
   if (secondaryResult !== 'ok') return fail('La contraseña secundaria o el código es incorrecto.');
 
@@ -1546,7 +1552,7 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
 async function authorizeSecurityChange(req) {
   const accountId = req.session.user.id;
   if (!(await checkAccountPassword(pool, accountId, String(req.body.current || '')))) return 'La contrasena actual es incorrecta.';
-  const result = await accountSecurity.checkAny(pool, accountId, String(req.body.existing || ''));
+  const result = await accountSecurity.check(pool, accountId, String(req.body.existing || ''));
   if (result === 'locked') return 'Demasiados intentos. Probá de nuevo en unos minutos.';
   if (result !== 'ok') return 'La contraseña secundaria o el código es incorrecto.';
   return null;
@@ -1603,6 +1609,121 @@ app.post('/account/security/remove', requireUser, authLimiter, async (req, res) 
   if (denied) return fail(denied);
   await accountSecurity.clear(pool, req.session.user.id);
   return res.redirect(`/account?ok=${encodeURIComponent('Protección quitada.')}`);
+});
+
+// --- Email de la cuenta ------------------------------------------------------
+//
+// Se verifica con un código que se manda a esa dirección.  Con el email
+// verificado, quitar la protección con un código de respaldo pide además un
+// código que llega ahí.
+
+async function sendEmailCode(res, to, code, purposeText) {
+  const t = res.locals.t;
+  await mailer.send({
+    to,
+    subject: `${res.locals.appName} - ${t('Código de verificación')}`,
+    text: `${t(purposeText)}\n\n${t('Tu código')}: ${code}\n\n${t('Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.')}\n`
+  });
+}
+
+app.post('/account/email', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if (!mailer.configured()) return fail('El envío de mails no está configurado en este server.');
+  const email = String(req.body.email || '').trim();
+  if (!emailCodes.validEmail(email)) return fail('El email no es valido.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  const code = await emailCodes.issue(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL, email);
+  if (!code) return fail('Esperá un minuto antes de pedir otro código.');
+  try {
+    await sendEmailCode(res, email, code, 'Usá este código para confirmar el email de tu cuenta.');
+  } catch (err) {
+    console.warn('[mail] No se pudo enviar:', err.message);
+    return fail('No se pudo enviar el mail. Probá de nuevo más tarde.');
+  }
+  return res.redirect(`/account?ok=${encodeURIComponent('Te mandamos un código al email. Escribilo para confirmarlo.')}`);
+});
+
+app.post('/account/email/verify', requireUser, authLimiter, async (req, res) => {
+  const done = await emailCodes.redeem(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL, String(req.body.code || ''));
+  if (!done) return res.redirect(`/account?err=${encodeURIComponent('Código incorrecto o vencido.')}`);
+  await emailCodes.setVerified(pool, req.session.user.id, done.email);
+  return res.redirect(`/account?ok=${encodeURIComponent('Email confirmado.')}`);
+});
+
+// --- Perdí el teléfono (o me olvidé la secundaria) --------------------------
+//
+// Quita la protección de la cuenta con la contraseña y un código de respaldo.
+// Si la cuenta tiene el email verificado y hay mail, además con un código que
+// se manda ahí.  El código de respaldo se gasta recién al final.
+
+function recoverProtectionPage(res, values) {
+  return res.render('recover_protection', {
+    error: null, step: 'start', sentTo: '', page: 'login',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('Perdí el teléfono')}`,
+    ...values
+  });
+}
+
+app.get('/recover/protection', (req, res) => {
+  delete req.session.pendingUnlock;
+  return recoverProtectionPage(res, {});
+});
+
+async function finishUnlock(req, res, accountId, backup) {
+  // Otro pedido pudo gastar el código de respaldo mientras tanto.
+  if ((await accountSecurity.useBackup(pool, accountId, backup)) !== 'ok') {
+    return recoverProtectionPage(res, { error: 'No se pudo quitar la protección: revisá los datos.' });
+  }
+  await accountSecurity.clear(pool, accountId);
+  delete req.session.pendingUnlock;
+  return res.render('login', { error: null, notice: 'Protección quitada. Ingresá y activá una nueva.', page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
+}
+
+app.post('/recover/protection', authLimiter, async (req, res) => {
+  const account = String(req.body.account || '');
+  const backup = String(req.body.backup || '');
+  const fail = (error) => recoverProtectionPage(res, { error });
+  if (!/^[a-zA-Z0-9]{1,10}$/.test(account) || !req.body.password || !backup) return fail('Completa todos los campos.');
+  if (!(await verifyTurnstile(req.body['cf-turnstile-response'], req.ip))) return fail('Captcha invalido. Intenta nuevamente.');
+
+  // La misma respuesta para cualquier dato equivocado.
+  const generic = 'No se pudo quitar la protección: revisá los datos.';
+  const accountId = await checkAccountPassword(pool, account, String(req.body.password));
+  if (!accountId) return fail(generic);
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
+  const result = await accountSecurity.hasBackup(pool, accountId, backup);
+  if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (result !== 'ok') return fail(generic);
+
+  const email = mailer.configured() ? await emailCodes.verifiedEmail(pool, accountId) : '';
+  if (!email) return finishUnlock(req, res, accountId, backup);
+
+  const code = await emailCodes.issue(pool, accountId, emailCodes.PURPOSE_UNLOCK, email);
+  if (code) {
+    try {
+      await sendEmailCode(res, email, code, 'Alguien pidió quitar la protección de tu cuenta con un código de respaldo. Usá este código para confirmarlo.');
+    } catch (err) {
+      console.warn('[mail] No se pudo enviar:', err.message);
+      return fail('No se pudo enviar el mail. Probá de nuevo más tarde.');
+    }
+  }
+  req.session.pendingUnlock = { id: accountId, backup, at: Date.now() };
+  return recoverProtectionPage(res, { step: 'code', sentTo: emailCodes.maskEmail(email) });
+});
+
+app.post('/recover/protection/code', authLimiter, async (req, res) => {
+  const pending = req.session.pendingUnlock;
+  if (!pending || Date.now() - Number(pending.at || 0) > emailCodes.TTL_MS) {
+    delete req.session.pendingUnlock;
+    return res.redirect('/recover/protection');
+  }
+  const done = await emailCodes.redeem(pool, pending.id, emailCodes.PURPOSE_UNLOCK, String(req.body.code || ''));
+  if (!done) {
+    const email = await emailCodes.verifiedEmail(pool, pending.id);
+    return recoverProtectionPage(res, { step: 'code', sentTo: emailCodes.maskEmail(email), error: 'Código incorrecto o vencido.' });
+  }
+  return finishUnlock(req, res, pending.id, pending.backup);
 });
 
 // Los códigos de respaldo se muestran una sola vez: quedan en la sesión hasta
