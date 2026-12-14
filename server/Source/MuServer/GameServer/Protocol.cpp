@@ -1869,6 +1869,9 @@ void CGCharacterDeleteRecv(PMSG_CHARACTER_DELETE_RECV* lpMsg, int aIndex)
 
 	if (gAccountSecurity.Allow(lpObj) == false)
 	{
+		// 4: falta la contraseña secundaria.  El 0 es "tiene guild" en el cliente.
+		pMsg.result = 4;
+
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
 		return;

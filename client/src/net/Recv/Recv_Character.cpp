@@ -321,6 +321,12 @@ void Recv_CreateChar(const BYTE* Msg)
 void Recv_DeleteChar(const BYTE* Msg)
 {
     BYTE result = Msg[4];
+    // 4: la cuenta pide antes la contraseña secundaria (llega aparte, F3/C0).
+    // No es un error del borrado: se vuelve a la lista sin cartel.
+    if (result == 4) {
+        CurrentProtocolState = 0x33;
+        return;
+    }
     if (result == 1) {
         CurrentProtocolState = 57;
         NetLog("NET:    F3/02 delete OK");
