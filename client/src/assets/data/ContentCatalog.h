@@ -58,6 +58,7 @@ public:
     void ReceivePets(const BYTE* msg, int size);       // F3/EE
     void ReceiveTooltips(const BYTE* msg, int size);   // F3/EF
     void ReceiveTexts(const BYTE* msg, int size);      // F3/F0
+    void LanguageChanged();                            // el cliente cambió de idioma
     // F3/F3: se aplica apenas llega completa (no espera al F3/EA), porque el
     // server la vuelve a mandar sola cuando recarga las gates.
     void ReceiveGates(const BYTE* msg, int size);

@@ -912,11 +912,6 @@ int CContentCatalog::GetGateLevel(int index, int fallback) const
     return s_GateLevel[index];
 }
 
-void CContentCatalog::ReceiveTexts(const BYTE* msg, int size)
-{
-    if (!ReadSection(s_PendingTexts, msg, size)) Log("ContentCatalog: F0 descartado (size=%d)", size);
-}
-
 namespace {
 char* SkillName(char* table, int index) { return table + index * 0x28; }
 
@@ -1139,6 +1134,75 @@ void CContentCatalog::Clear()
     m_HasFog = false;
 }
 
+namespace {
+// Tooltips del catálogo, con la traducción de cada línea si el server la mandó.
+void BuildTooltips()
+{
+    // Tooltips: sección opcional.
+    s_Tooltips.clear();
+    const int tooltipSize = s_PendingTooltips.recordSize;
+    if (SectionComplete(s_PendingTooltips) && tooltipSize > 0) {
+        for (size_t off = 0; off + tooltipSize <= s_PendingTooltips.records.size(); off += tooltipSize) {
+            Proto::CATALOG_TOOLTIP line = {};
+            memcpy(&line, &s_PendingTooltips.records[off], (std::min)((int)sizeof(line), tooltipSize));
+            // 0.97.40: el server manda el tooltip en UTF-8; sólo se sanea.
+            char text[sizeof(line.Text)];
+            NetText::FromServer(text, sizeof(text), line.Text, sizeof(line.Text));
+            memcpy(line.Text, text, sizeof(line.Text));
+            if (line.Item < ITEM_MAX_EX && line.Color <= 8) {
+                std::vector<Proto::CATALOG_TOOLTIP>& lines = s_Tooltips[line.Item];
+                // La traducción de esta línea (por su número dentro del item), si el server la mandó.
+                const std::map<int, std::string>::const_iterator translated =
+                    s_TooltipTexts.find(line.Item * TOOLTIP_TEXT_LINES + (int)lines.size());
+                if (translated != s_TooltipTexts.end()) {
+                    memset(line.Text, 0, sizeof(line.Text));
+                    memcpy(line.Text, translated->second.c_str(), (std::min)(translated->second.size(), sizeof(line.Text) - 1));
+                }
+                lines.push_back(line);
+            }
+        }
+    }
+}
+
+// Los nombres del Item.txt del server, antes de volver a aplicar una traducción.
+void RestoreItemNames(ITEM_ATTRIBUTE* attr)
+{
+    const int itemSize = s_PendingItems.recordSize;
+    if (!SectionComplete(s_PendingItems) || itemSize <= 0) return;
+    for (size_t off = 0; off + itemSize <= s_PendingItems.records.size(); off += itemSize) {
+        Proto::CATALOG_ITEM row = {};
+        memcpy(&row, &s_PendingItems.records[off], (std::min)((int)sizeof(row), itemSize));
+        if (row.Index >= ITEM_MAX_EX) continue;
+        memset(attr[row.Index].Name, 0, sizeof(attr[row.Index].Name));
+        NetText::FromServer(attr[row.Index].Name, sizeof(attr[row.Index].Name), row.Name, sizeof(row.Name));
+    }
+}
+} // namespace
+
+// El GlobalText se acaba de leer en otro idioma: las filas guardadas son del
+// idioma anterior y no hay que reponerlas.  Los textos del server tampoco
+// valen: hasta que llegue su reenvío se ven los propios del cliente.
+void CContentCatalog::LanguageChanged()
+{
+    s_VanillaGlobalText.clear();
+    gClientText.ClearServerTexts();
+}
+
+void CContentCatalog::ReceiveTexts(const BYTE* msg, int size)
+{
+    if (!ReadSection(s_PendingTexts, msg, size)) { Log("ContentCatalog: F0 descartado (size=%d)", size); return; }
+    // Con el catálogo ya publicado es el reenvío por cambio de idioma: se
+    // aplica apenas llega completo, sin esperar un F3/EA.
+    if (!m_Loaded || !SectionComplete(s_PendingTexts)) return;
+    ITEM_ATTRIBUTE* attr = Attributes();
+    if (!attr) return;
+    RestoreItemNames(attr);
+    gClientText.ClearServerTexts();
+    ApplyTexts(attr);
+    s_PendingTexts = PendingSection();
+    BuildTooltips();
+}
+
 void CContentCatalog::Publish()
 {
     ITEM_ATTRIBUTE* attr = Attributes();
@@ -1199,30 +1263,7 @@ void CContentCatalog::Publish()
     ApplyTexts(attr);
     s_PendingTexts = PendingSection();
 
-    // Tooltips: sección opcional.
-    s_Tooltips.clear();
-    const int tooltipSize = s_PendingTooltips.recordSize;
-    if (SectionComplete(s_PendingTooltips) && tooltipSize > 0) {
-        for (size_t off = 0; off + tooltipSize <= s_PendingTooltips.records.size(); off += tooltipSize) {
-            Proto::CATALOG_TOOLTIP line = {};
-            memcpy(&line, &s_PendingTooltips.records[off], (std::min)((int)sizeof(line), tooltipSize));
-            // 0.97.40: el server manda el tooltip en UTF-8; sólo se sanea.
-            char text[sizeof(line.Text)];
-            NetText::FromServer(text, sizeof(text), line.Text, sizeof(line.Text));
-            memcpy(line.Text, text, sizeof(line.Text));
-            if (line.Item < ITEM_MAX_EX && line.Color <= 8) {
-                std::vector<Proto::CATALOG_TOOLTIP>& lines = s_Tooltips[line.Item];
-                // La traducción de esta línea (por su número dentro del item), si el server la mandó.
-                const std::map<int, std::string>::const_iterator translated =
-                    s_TooltipTexts.find(line.Item * TOOLTIP_TEXT_LINES + (int)lines.size());
-                if (translated != s_TooltipTexts.end()) {
-                    memset(line.Text, 0, sizeof(line.Text));
-                    memcpy(line.Text, translated->second.c_str(), (std::min)(translated->second.size(), sizeof(line.Text) - 1));
-                }
-                lines.push_back(line);
-            }
-        }
-    }
+    BuildTooltips();
 
     // Pets: sección opcional, igual que los efectos.
     s_Pets.clear();
