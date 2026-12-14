@@ -189,6 +189,14 @@
         <div class="bg-white border p-4 shadow-sm rounded-3 mt-4">
           <h4 class="fw-bold mb-2 text-center"><%= t("Protección de la cuenta") %></h4>
           <p class="text-muted small text-center"><%= t("La protección se pide dentro del juego antes de comerciar, vender, tirar ítems, abrir el baúl o borrar un personaje, y para cambiar o recuperar la contraseña.") %></p>
+          <% if (removalHoursLeft !== null) { %>
+            <div class="alert alert-danger">
+              <p class="mb-2"><%= t("Hay un pedido para quitar la protección de esta cuenta. Se cumple en") %> <strong><%= removalHoursLeft %></strong> <%= t("horas.") %> <%= t("Si no lo hiciste vos, cancelalo y cambiá la contraseña.") %></p>
+              <form method="post" action="/account/security/removal/cancel">
+                <button class="btn btn-danger btn-sm" type="submit"><%= t("Cancelar el pedido") %></button>
+              </form>
+            </div>
+          <% } %>
           <p class="text-center mb-3">
             <% if (securityMode === 2) { %>
               <span class="badge text-bg-success"><%= t("App autenticadora") %></span>

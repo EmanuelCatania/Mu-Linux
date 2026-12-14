@@ -352,6 +352,14 @@ async function ensureTable(db) {
        PRIMARY KEY (memb___id, code_hash)
      )`
   );
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS MEMB_SECURITY_REMOVAL (
+       memb___id VARCHAR(10) NOT NULL,
+       requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+       due_at DATETIME NOT NULL,
+       PRIMARY KEY (memb___id)
+     )`
+  );
 }
 
 async function load(db, account) {
@@ -382,6 +390,8 @@ async function check(db, account, input) {
   }
   if (!valid) { noteFailure(account); return 'wrong'; }
   noteSuccess(account);
+  // Quien todavía tiene la protección no la perdió: el pedido de quitarla cae.
+  await cancelRemoval(db, account);
   return 'ok';
 }
 
@@ -406,6 +416,50 @@ async function setApp(db, account, secret, ip = '') {
 async function clear(db, account) {
   await db.query("UPDATE MEMB_SECURITY SET mode = 0, secret = '', totp_step = 0 WHERE memb___id = ?", [account]);
   await db.query('DELETE FROM MEMB_SECURITY_BACKUP WHERE memb___id = ?', [account]);
+  await cancelRemoval(db, account);
+}
+
+// --- Quitar la protección con espera ----------------------------------------
+//
+// Sin un código por mail, el pedido de quitar la protección no se cumple en el
+// momento: queda anotado y vence a los días.  Mientras tanto, usar bien la
+// protección (en la web o en el juego) lo cancela, y el dueño de la cuenta lo
+// ve al entrar.  La tabla es la misma que mira el JoinServer.
+
+const REMOVAL_HOURS = 72;
+
+function removalHours(env = process.env) {
+  const hours = Number(env.PROTECTION_REMOVAL_HOURS);
+  return Number.isFinite(hours) && hours >= 0 && hours <= 720 ? hours : REMOVAL_HOURS;
+}
+
+// Segundos que faltan para que se cumpla el pedido, o null si no hay.
+async function pendingRemoval(db, account) {
+  const [rows] = await db.query('SELECT TIMESTAMPDIFF(SECOND, NOW(), due_at) AS seconds FROM MEMB_SECURITY_REMOVAL WHERE memb___id = ? LIMIT 1', [account]);
+  return rows.length === 0 ? null : Math.max(0, Number(rows[0].seconds) || 0);
+}
+
+// Un pedido que ya existe conserva su fecha: repetirlo no la adelanta ni la atrasa.
+async function requestRemoval(db, account, hours = removalHours()) {
+  await db.query(
+    'INSERT IGNORE INTO MEMB_SECURITY_REMOVAL (memb___id, due_at) VALUES (?, DATE_ADD(NOW(), INTERVAL ? SECOND))',
+    [account, Math.round(hours * 3600)]
+  );
+}
+
+async function cancelRemoval(db, account) {
+  await db.query('DELETE FROM MEMB_SECURITY_REMOVAL WHERE memb___id = ?', [account]);
+}
+
+// Cumple los pedidos vencidos.  Devuelve las cuentas que quedaron sin protección.
+async function applyDueRemovals(db) {
+  const [rows] = await db.query('SELECT memb___id FROM MEMB_SECURITY_REMOVAL WHERE due_at <= NOW() LIMIT 200');
+  const done = [];
+  for (const row of rows) {
+    await clear(db, row.memb___id);
+    done.push(String(row.memb___id));
+  }
+  return done;
 }
 
 // --- Códigos de respaldo ----------------------------------------------------
@@ -486,6 +540,7 @@ async function hasBackup(db, account, input) {
 }
 
 module.exports = {
+  removalHours, pendingRemoval, requestRemoval, cancelRemoval, applyDueRemovals,
   MODE_NONE, MODE_PASSWORD, MODE_APP,
   encodeSecret, decodeSecret, newSecret, codeAt, verifyCode, otpauthUrl,
   qrMatrix, qrSvg, validSecondary,
