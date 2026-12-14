@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "AccountSecurity.h"
 #include "CommandManager.h"
 #include "Duel.h"
 #include "BonusManager.h"
@@ -241,6 +242,15 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 	memset(command, 0, sizeof(command));
 
 	this->GetString(message, command, sizeof(command), 0);
+
+	// Fijo, sin Command.txt: tiene que andar en toda cuenta y con un Data/
+	// viejo (es la salida para quien ve el aviso de un pedido que no hizo).
+	if (_stricmp(command, "/2fa") == 0)
+	{
+		gAccountSecurity.CommandUnlock(lpObj);
+
+		return true;
+	}
 
 	COMMAND_LIST CommandData;
 

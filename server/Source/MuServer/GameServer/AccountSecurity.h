@@ -78,7 +78,15 @@ public:
 	void Reset(int aIndex);
 
 	// Cuenta recién validada por el JoinServer.
-	void OnLogin(int aIndex, int mode);
+	void OnLogin(int aIndex, int mode, int removalHours);
+
+	// El personaje entró al mundo: si hay un pedido de quitar la protección
+	// (lo anota la web, con una espera), se le avisa.
+	void OnEnterWorld(LPOBJ lpObj);
+
+	// Comando /2fa: pide la secundaria para desbloquear la sesión, que además
+	// cancela ese pedido.
+	void CommandUnlock(LPOBJ lpObj);
 
 	// true si la acción protegida puede seguir.  Si no, le pide la secundaria
 	// al cliente y quien llama descarta el pedido.
@@ -98,6 +106,7 @@ private:
 	{
 		BYTE mode = 0;
 		bool unlocked = false;
+		WORD removalHours = 0;     // pedido de quitar la protección en curso
 		bool waiting = false;      // hay un pedido en el JoinServer
 		BYTE ops = 0;              // pedidos de esta conexión antes del login
 		BYTE keepAlives = 0;       // latidos de la ventana de cuenta

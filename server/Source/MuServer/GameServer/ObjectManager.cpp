@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "AccountSecurity.h"
 #include "ObjectManager.h"
 #include "Duel.h"
 #include "PacketTrace.h"
@@ -2935,6 +2936,8 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 	GCWeatherSend(lpObj->Index, (gMap[lpObj->Map].GetWeather() / 16));
 
 	GCMainCheckSend(aIndex);
+
+	gAccountSecurity.OnEnterWorld(lpObj);
 
 	lpObj->HPAutoRecuperationTime = GetTickCount();
 

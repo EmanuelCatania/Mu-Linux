@@ -188,5 +188,10 @@
 113	"'%s' derrotó a '%s' (%d/%d)"
 114	"'%s' le ganó a '%s' un duelo con apuesta"
 115	"'%s' le ganó un duelo a '%s' y sumó %d puntos"
+116	"Hay un pedido para quitar la protección de esta cuenta: se cumple en %d horas."
+117	"(Si no fuiste vos, usá el comando /2fa para cancelarlo, y cambiá la contraseña.)"
+118	"Pedido cancelado: la protección de la cuenta sigue activa. Te recomendamos cambiar la contraseña."
+119	"Esta cuenta no tiene protección."
+120	"La sesión ya está desbloqueada."
 end
 

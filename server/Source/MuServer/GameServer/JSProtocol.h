@@ -17,6 +17,7 @@ struct SDHP_CONNECT_ACCOUNT_RECV
 	WORD AccountLevel;
 	char AccountExpireDate[20];
 	BYTE SecurityMode; // AccountSecurity::Mode
+	WORD SecurityRemovalHours; // horas para que se cumpla el pedido de quitar la protección (0 = no hay)
 };
 
 struct SDHP_DISCONNECT_ACCOUNT_RECV

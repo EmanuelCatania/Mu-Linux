@@ -150,7 +150,7 @@ void JGConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg)
 
 	TextField::Copy(gObj[lpMsg->index].PersonalCode, lpMsg->PersonalCode);
 
-	gAccountSecurity.OnLogin(lpMsg->index, lpMsg->SecurityMode);
+	gAccountSecurity.OnLogin(lpMsg->index, lpMsg->SecurityMode, lpMsg->SecurityRemovalHours);
 
 	gObj[lpMsg->index].AccountLevel = lpMsg->AccountLevel;
 

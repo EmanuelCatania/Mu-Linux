@@ -2,6 +2,8 @@
 #include "AccountSecurity.h"
 #include "GameMain.h"
 #include "Log.h"
+#include "Message.h"
+#include "Notice.h"
 #include "Util.h"
 #include "../Common/SecureRandom.h"
 #include <ctime>
@@ -38,7 +40,7 @@ void CAccountSecurity::Reset(int aIndex)
 	Get(aIndex) = State();
 }
 
-void CAccountSecurity::OnLogin(int aIndex, int mode)
+void CAccountSecurity::OnLogin(int aIndex, int mode, int removalHours)
 {
 	if (OBJECT_USER_RANGE(aIndex) == 0)
 	{
@@ -49,8 +51,56 @@ void CAccountSecurity::OnLogin(int aIndex, int mode)
 
 	state.mode = (BYTE)mode;
 	state.unlocked = (mode == AccountSecurity::ModeNone);
+	state.removalHours = (WORD)((mode == AccountSecurity::ModeNone) ? 0 : removalHours);
 	state.pending = false;
 	state.waiting = false;
+}
+
+void CAccountSecurity::OnEnterWorld(LPOBJ lpObj)
+{
+	if (lpObj->Type != OBJECT_USER || OBJECT_USER_RANGE(lpObj->Index) == 0)
+	{
+		return;
+	}
+
+	const State& state = Get(lpObj->Index);
+
+	if (state.removalHours == 0)
+	{
+		return;
+	}
+
+	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(116, lpObj->Lang), (int)state.removalHours);
+
+	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(117, lpObj->Lang));
+}
+
+void CAccountSecurity::CommandUnlock(LPOBJ lpObj)
+{
+	if (lpObj->Type != OBJECT_USER || OBJECT_USER_RANGE(lpObj->Index) == 0)
+	{
+		return;
+	}
+
+	State& state = Get(lpObj->Index);
+
+	if (state.mode == AccountSecurity::ModeNone)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(119, lpObj->Lang));
+
+		return;
+	}
+
+	if (state.unlocked != false)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(120, lpObj->Lang));
+
+		return;
+	}
+
+	state.lastPrompt = GetTickCount();
+
+	this->SendState(lpObj->Index, SECURITY_STATE_REQUIRED);
 }
 
 bool CAccountSecurity::IsLocked(int aIndex) const
@@ -364,6 +414,14 @@ void CAccountSecurity::JGAccountSecurityRecv(SDHP_ACCOUNT_SECURITY_SEND* lpMsg)
 			state.unlocked = true;
 
 			this->SendState(aIndex, SECURITY_STATE_UNLOCKED);
+
+			// El JoinServer ya canceló el pedido al validar la secundaria.
+			if (state.removalHours != 0)
+			{
+				state.removalHours = 0;
+
+				gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(118, lpObj->Lang));
+			}
 		}
 		else
 		{
