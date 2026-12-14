@@ -70,9 +70,9 @@ void CAccountSecurity::OnEnterWorld(LPOBJ lpObj)
 		return;
 	}
 
-	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(116, lpObj->Lang), (int)state.removalHours);
+	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(200, lpObj->Lang), (int)state.removalHours);
 
-	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(117, lpObj->Lang));
+	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(201, lpObj->Lang));
 }
 
 void CAccountSecurity::CommandUnlock(LPOBJ lpObj)
@@ -86,14 +86,14 @@ void CAccountSecurity::CommandUnlock(LPOBJ lpObj)
 
 	if (state.mode == AccountSecurity::ModeNone)
 	{
-		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(119, lpObj->Lang));
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(203, lpObj->Lang));
 
 		return;
 	}
 
 	if (state.unlocked != false)
 	{
-		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(120, lpObj->Lang));
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(204, lpObj->Lang));
 
 		return;
 	}
@@ -420,7 +420,7 @@ void CAccountSecurity::JGAccountSecurityRecv(SDHP_ACCOUNT_SECURITY_SEND* lpMsg)
 			{
 				state.removalHours = 0;
 
-				gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(118, lpObj->Lang));
+				gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(202, lpObj->Lang));
 			}
 		}
 		else
