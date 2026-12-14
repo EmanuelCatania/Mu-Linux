@@ -1975,6 +1975,7 @@ app.get('/rankings', async (req, res) => {
 
   if (selectedType === 'duels') {
     // La tabla la crea el DataServer: si todavía no corrió, no hay ranking.
+    // Su colación puede no ser la de Character: los nombres se comparan en binario.
     let rows = [];
     try {
       [rows] = await pool.query(
@@ -1984,7 +1985,7 @@ app.get('/rankings', async (req, res) => {
                 ms.IP,
                 wp.ip AS SiteIP
          FROM RankingDuel r
-         JOIN \`Character\` c ON c.Name = r.Name
+         JOIN \`Character\` c ON BINARY c.Name = BINARY r.Name
          LEFT JOIN MEMB_STAT ms ON ms.memb___id = c.AccountID
          LEFT JOIN web_public_ip wp ON wp.account_id = c.AccountID
          LEFT JOIN AccountCharacter ac ON ac.Id = c.AccountID
@@ -1992,7 +1993,7 @@ app.get('/rankings', async (req, res) => {
          LIMIT ${Math.min(200, 100 + staff.names.length)}`
       );
     } catch (err) {
-      if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+      if (err.code !== 'ER_NO_SUCH_TABLE') console.warn('[rankings] No se pudo leer el ranking de duelos:', err.message);
     }
     const viewRows = rows.map((row) => {
       const country = countryFor(row.IP, row.SiteIP);
