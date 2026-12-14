@@ -1763,7 +1763,16 @@ void CGSetLangRecv(PMSG_SET_LANG_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	const bool changed = gObj[aIndex].Lang != lpMsg->lang;
+
 	gObj[aIndex].Lang = lpMsg->lang;
+
+	// Antes del login el catálogo todavía no salió y va a ir en este idioma.
+	// Después, el cliente tiene los textos del idioma anterior: se los reenvía.
+	if (changed && gObj[aIndex].Connected >= OBJECT_LOGGED)
+	{
+		gContentCatalog.SendTexts(aIndex);
+	}
 }
 
 void CGSetHwidRecv(PMSG_SET_HWID_RECV* lpMsg, int aIndex)

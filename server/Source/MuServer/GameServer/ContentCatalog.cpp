@@ -1372,6 +1372,26 @@ void CContentCatalog::SendSkills(int aIndex)
 	}
 }
 
+void CContentCatalog::SendTexts(int aIndex)
+{
+	if (!this->m_Built)
+	{
+		this->Build();
+	}
+
+	const int lang = gObj[aIndex].Lang;
+
+	if (lang < 0 || lang >= MAX_LANGUAGE)
+	{
+		return;
+	}
+
+	for (const std::vector<BYTE>& packet : this->m_TextPackets[lang])
+	{
+		DataSend(aIndex, (BYTE*)&packet[0], (DWORD)packet.size());
+	}
+}
+
 void CContentCatalog::Send(int aIndex)
 {
 	if (!this->m_Built)

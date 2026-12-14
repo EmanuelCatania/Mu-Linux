@@ -450,6 +450,10 @@ public:
 
 	void Send(int aIndex);
 
+	// Sólo los textos (F3:F0) del idioma del jugador, a quien ya tiene el
+	// catálogo: se usa cuando cambia de idioma con el juego abierto.
+	void SendTexts(int aIndex);
+
 	// Sólo las gates (F3:F3), a quien ya tiene el resto del catálogo: se usa al
 	// recargar las gates.
 	void SendGates(int aIndex);
