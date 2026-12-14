@@ -536,6 +536,14 @@ void Reset()
 
 bool HasTextFocus() { return IsOpen(); }
 
+bool Area(int& x, int& y, int& width, int& height)
+{
+    if (!IsOpen()) return false;
+    const Layout l = MakeLayout();
+    x = l.x; y = l.y; width = W(); height = l.height;
+    return true;
+}
+
 bool Contains(int x, int y)
 {
     if (!IsOpen()) return false;

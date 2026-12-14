@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "ui/Cover.h"
 #include "ui/SkinWindow.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 #include "render/Gfx.h"
 #include "app/core/Window.h"
 
@@ -46,6 +48,9 @@ std::vector<Area> Floating()
 {
     std::vector<Area> covers;
     SkinWindow::Covers(covers);
+    Area area{};
+    if (AccountWindow::Area(area.x, area.y, area.w, area.h)) covers.push_back(area);
+    if (DuelWindow::Area(area.x, area.y, area.w, area.h)) covers.push_back(area);
     return covers;
 }
 

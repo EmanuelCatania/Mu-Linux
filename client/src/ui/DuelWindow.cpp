@@ -256,6 +256,14 @@ void Request(unsigned key)
 
 bool IsFighting() { return s_Phase == Phase::Fight; }
 
+bool Area(int& x, int& y, int& width, int& height)
+{
+    if (!HasPanel()) return false;
+    const Ui::Rect panel = Panel();
+    x = panel.x; y = panel.y; width = panel.width; height = panel.height;
+    return true;
+}
+
 bool Contains(int x, int y)
 {
     return HasPanel() && Panel().Contains(x, y);

@@ -28,6 +28,8 @@ bool UpdateLogin(int dialogY, bool connected);
 // --- Dentro del juego ---
 void UpdateMouse();
 bool Contains(int x, int y);
+// El rectángulo del cuadro, si está abierto: tapa a los ítems 3D de los paneles.
+bool Area(int& x, int& y, int& width, int& height);
 
 // La ventana tiene el foco del teclado: las letras no van a los atajos.
 bool HasTextFocus();
