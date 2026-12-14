@@ -1499,6 +1499,7 @@ app.get('/account', requireUser, async (req, res) => {
   res.render('account', {
     account: rows[0],
     securityMode,
+    removalHoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, accountId)),
     backupCodes: securityMode ? await accountSecurity.backupCount(pool, req.session.user.id) : 0,
     mailEnabled: mailer.configured(),
     verifiedEmail: await emailCodes.verifiedEmail(pool, req.session.user.id),
@@ -1651,6 +1652,16 @@ app.post('/account/email/verify', requireUser, authLimiter, async (req, res) => 
   return res.redirect(`/account?ok=${encodeURIComponent('Email confirmado.')}`);
 });
 
+app.post('/account/security/removal/cancel', requireUser, async (req, res) => {
+  await accountSecurity.cancelRemoval(pool, req.session.user.id);
+  return res.redirect(`/account?ok=${encodeURIComponent('Pedido cancelado: la protección sigue activa.')}`);
+});
+
+// Los pedidos vencidos se cumplen solos, aunque nadie entre a la web.
+setInterval(() => {
+  accountSecurity.applyDueRemovals(pool).catch((err) => console.warn('[security] No se pudieron cumplir los pedidos vencidos:', err.message));
+}, 60 * 1000).unref();
+
 // --- Perdí el teléfono (o me olvidé la secundaria) --------------------------
 //
 // Quita la protección de la cuenta con la contraseña y un código de respaldo.
@@ -1659,7 +1670,7 @@ app.post('/account/email/verify', requireUser, authLimiter, async (req, res) => 
 
 function recoverProtectionPage(res, values) {
   return res.render('recover_protection', {
-    error: null, step: 'start', sentTo: '', page: 'login',
+    error: null, step: 'start', sentTo: '', hoursLeft: null, waitHours: accountSecurity.removalHours(), page: 'login',
     pageTitle: `${res.locals.appName} - ${res.locals.t('Perdí el teléfono')}`,
     ...values
   });
@@ -1670,13 +1681,22 @@ app.get('/recover/protection', (req, res) => {
   return recoverProtectionPage(res, {});
 });
 
-async function finishUnlock(req, res, accountId, backup) {
+function hoursLeft(seconds) {
+  return seconds === null ? null : Math.max(1, Math.ceil(seconds / 3600));
+}
+
+async function finishUnlock(req, res, accountId, backup, viaEmail) {
   // Otro pedido pudo gastar el código de respaldo mientras tanto.
   if ((await accountSecurity.useBackup(pool, accountId, backup)) !== 'ok') {
     return recoverProtectionPage(res, { error: 'No se pudo quitar la protección: revisá los datos.' });
   }
-  await accountSecurity.clear(pool, accountId);
   delete req.session.pendingUnlock;
+  // Sin el código del mail no se quita en el momento: queda pedido y vence.
+  if (!viaEmail && accountSecurity.removalHours() > 0) {
+    await accountSecurity.requestRemoval(pool, accountId);
+    return recoverProtectionPage(res, { step: 'wait', hoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, accountId)) });
+  }
+  await accountSecurity.clear(pool, accountId);
   return res.render('login', { error: null, notice: 'Protección quitada. Ingresá y activá una nueva.', page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
 }
 
@@ -1697,7 +1717,12 @@ app.post('/recover/protection', authLimiter, async (req, res) => {
   if (result !== 'ok') return fail(generic);
 
   const email = mailer.configured() ? await emailCodes.verifiedEmail(pool, accountId) : '';
-  if (!email) return finishUnlock(req, res, accountId, backup);
+  if (!email) {
+    // Con un pedido en curso no hace falta gastar otro código de respaldo.
+    const waiting = await accountSecurity.pendingRemoval(pool, accountId);
+    if (waiting !== null) return recoverProtectionPage(res, { step: 'wait', hoursLeft: hoursLeft(waiting) });
+    return finishUnlock(req, res, accountId, backup, false);
+  }
 
   const code = await emailCodes.issue(pool, accountId, emailCodes.PURPOSE_UNLOCK, email);
   if (code) {
@@ -1723,7 +1748,7 @@ app.post('/recover/protection/code', authLimiter, async (req, res) => {
     const email = await emailCodes.verifiedEmail(pool, pending.id);
     return recoverProtectionPage(res, { step: 'code', sentTo: emailCodes.maskEmail(email), error: 'Código incorrecto o vencido.' });
   }
-  return finishUnlock(req, res, pending.id, pending.backup);
+  return finishUnlock(req, res, pending.id, pending.backup, true);
 });
 
 // Los códigos de respaldo se muestran una sola vez: quedan en la sesión hasta
@@ -1917,7 +1942,7 @@ app.post('/account/character/:name/reset-stats', requireUser, async (req, res) =
 app.get('/rankings', async (req, res) => {
   const type = String(req.query.type || 'level').toLowerCase();
   let classFilter = String(req.query.class || '');
-  const validTypes = new Set(['level', 'resets', 'gr', 'class', 'guilds']);
+  const validTypes = new Set(['level', 'resets', 'gr', 'class', 'duels', 'guilds']);
   const selectedType = validTypes.has(type) ? type : 'level';
 
   const classOptions = [
@@ -1963,6 +1988,53 @@ app.get('/rankings', async (req, res) => {
         staff: lookupStaff(staff, row.GuildMaster)
       };
     });
+    return res.render('rankings', {
+      type: selectedType,
+      classFilter,
+      classOptions,
+      rows: viewRows,
+      staffRoster,
+      geoEnabled,
+      page: 'rankings',
+      pageTitle: `${res.locals.appName} - ${res.locals.t('Rankings')}`
+    });
+  }
+
+  if (selectedType === 'duels') {
+    // La tabla la crea el DataServer: si todavía no corrió, no hay ranking.
+    let rows = [];
+    try {
+      [rows] = await pool.query(
+        `SELECT r.Name, r.Score, r.Wins, r.Losses, c.Class,
+                COALESCE(ms.ConnectStat, 0) AS ConnectStat,
+                ac.GameIDC,
+                ms.IP,
+                wp.ip AS SiteIP
+         FROM RankingDuel r
+         JOIN \`Character\` c ON c.Name = r.Name
+         LEFT JOIN MEMB_STAT ms ON ms.memb___id = c.AccountID
+         LEFT JOIN web_public_ip wp ON wp.account_id = c.AccountID
+         LEFT JOIN AccountCharacter ac ON ac.Id = c.AccountID
+         ORDER BY r.Score DESC, r.Wins DESC, r.Losses ASC, r.Name ASC
+         LIMIT ${Math.min(200, 100 + staff.names.length)}`
+      );
+    } catch (err) {
+      if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+    }
+    const viewRows = rows.map((row) => {
+      const country = countryFor(row.IP, row.SiteIP);
+      return {
+        ...row,
+        ClassName: getClassName(row.Class),
+        ClassIcon: getClassIcon(row.Class),
+        isOnline: isCharacterPlaying(row.ConnectStat, row.GameIDC, row.Name),
+        countryCode: country.countryCode,
+        countryName: country.countryName,
+        countryFlag: country.flagUrl,
+        isCountryUnknown: country.isUnknown,
+        staff: lookupStaff(staff, row.Name)
+      };
+    }).filter((row) => !row.staff).slice(0, 100);
     return res.render('rankings', {
       type: selectedType,
       classFilter,

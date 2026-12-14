@@ -11,6 +11,7 @@
           <a class="btn btn-sm <%= type === 'resets' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=resets">Resets</a>
           <a class="btn btn-sm <%= type === 'gr' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=gr">Grand Resets</a>
           <a class="btn btn-sm <%= type === 'class' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=class"><%= t("Por Clase") %></a>
+          <a class="btn btn-sm <%= type === 'duels' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=duels"><%= t("Duelos") %></a>
           <a class="btn btn-sm <%= type === 'guilds' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=guilds">Guilds</a>
         </div>
 
@@ -50,9 +51,15 @@
                   <% } %>
                   <th style="width: 85px;" class="text-center"><%= t("Estado") %></th>
                   <th><%= t("Nombre") %></th>
-                  <th class="text-center">GR</th>
-                  <th class="text-center"><%= t("Reset") %></th>
-                  <th class="text-center"><%= t("Nivel") %></th>
+                  <% if (type === 'duels') { %>
+                    <th class="text-center"><%= t("Puntos") %></th>
+                    <th class="text-center"><%= t("Ganados") %></th>
+                    <th class="text-center"><%= t("Perdidos") %></th>
+                  <% } else { %>
+                    <th class="text-center">GR</th>
+                    <th class="text-center"><%= t("Reset") %></th>
+                    <th class="text-center"><%= t("Nivel") %></th>
+                  <% } %>
                   <th class="text-center"><%= t("Clase") %></th>
                 </tr>
               <% } %>
@@ -126,9 +133,15 @@
                         <span><%= row.Name %></span>
                         <%- include('partials/staff_badge', { staff: row.staff }) %>
                       </td>
-                      <td class="text-center"><%= row.GrandResetCount %></td>
-                      <td class="text-center"><%= row.ResetCount %></td>
-                      <td class="text-center"><%= row.cLevel %></td>
+                      <% if (type === 'duels') { %>
+                        <td class="text-center fw-semibold"><%= row.Score %></td>
+                        <td class="text-center"><%= row.Wins %></td>
+                        <td class="text-center"><%= row.Losses %></td>
+                      <% } else { %>
+                        <td class="text-center"><%= row.GrandResetCount %></td>
+                        <td class="text-center"><%= row.ResetCount %></td>
+                        <td class="text-center"><%= row.cLevel %></td>
+                      <% } %>
                       <td class="text-center">
                         <img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>" title="<%= row.ClassName %>" class="class-icon" />
                       </td>

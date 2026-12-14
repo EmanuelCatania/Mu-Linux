@@ -180,6 +180,12 @@ namespace
 	{
 		SecurityRow row;
 
+		// Un pedido de quitar la protección que ya venció se cumple acá, por si
+		// la web (que es la que los anota) no está corriendo.
+		gQueryManager.ExecUpdateQuery("UPDATE MEMB_SECURITY s JOIN MEMB_SECURITY_REMOVAL r ON r.memb___id=s.memb___id SET s.mode=0, s.secret='', s.totp_step=0 WHERE s.memb___id='%s' AND r.due_at<=NOW()", account);
+
+		gQueryManager.Close();
+
 		if (gQueryManager.ExecResultQuery("SELECT mode, secret, totp_step FROM MEMB_SECURITY WHERE memb___id='%s'", account) != false && gQueryManager.Fetch() != false)
 		{
 			row.mode = gQueryManager.GetAsInteger("mode");
@@ -196,7 +202,7 @@ namespace
 
 	// La secundaria escrita coincide con la guardada.  En modo app además se
 	// anota el paso usado, para que el mismo código no sirva dos veces.
-	bool CheckSecondary(const char* account, const SecurityRow& row, const char* secondary)
+	bool CheckSecondaryValue(const char* account, const SecurityRow& row, const char* secondary)
 	{
 		if (row.mode == AccountSecurity::ModePassword)
 		{
@@ -230,6 +236,22 @@ namespace
 		}
 
 		return false;
+	}
+
+	// Quien usa bien la protección no la perdió: el pedido de quitarla (lo
+	// anota la web, con una espera) se cancela.
+	bool CheckSecondary(const char* account, const SecurityRow& row, const char* secondary)
+	{
+		if (CheckSecondaryValue(account, row, secondary) == false)
+		{
+			return false;
+		}
+
+		gQueryManager.ExecUpdateQuery("DELETE FROM MEMB_SECURITY_REMOVAL WHERE memb___id='%s'", account);
+
+		gQueryManager.Close();
+
+		return true;
 	}
 
 	BYTE Register(const SDHP_ACCOUNT_SECURITY_RECV* lpMsg, bool onlyCheck)
@@ -507,6 +529,15 @@ void AccountSecuritySetup(const char* path)
 	                              "created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
 	                              "PRIMARY KEY (memb___id),"
 	                              "KEY IX_MEMB_SECURITY_ip (reg_ip, created_at))");
+
+	gQueryManager.Close();
+
+	// Pedidos de quitar la protección, con su vencimiento (los anota la web).
+	gQueryManager.ExecUpdateQuery("CREATE TABLE IF NOT EXISTS MEMB_SECURITY_REMOVAL ("
+	                              "memb___id VARCHAR(10) NOT NULL,"
+	                              "requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+	                              "due_at DATETIME NOT NULL,"
+	                              "PRIMARY KEY (memb___id))");
 
 	gQueryManager.Close();
 }

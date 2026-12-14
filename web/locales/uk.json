@@ -1209,5 +1209,16 @@
   "Te mandamos un código al email. Escribilo para confirmarlo.": "Ми надіслали код на email. Введіть його для підтвердження.",
   "Tu código": "Ваш код",
   "Usá este código para confirmar el email de tu cuenta.": "Використайте цей код, щоб підтвердити email облікового запису.",
-  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "Діє 10 хвилин. Якщо ви цього не запитували, нічого не робіть: без коду у вашому обліковому записі нічого не зміниться."
+  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "Діє 10 хвилин. Якщо ви цього не запитували, нічого не робіть: без коду у вашому обліковому записі нічого не зміниться.",
+  "Duelos": "Дуелі",
+  "Ganados": "Перемоги",
+  "Perdidos": "Поразки",
+  "Pedido registrado. La protección de la cuenta se quita en": "Запит зареєстровано. Захист облікового запису буде вимкнено через",
+  "horas.": "год.",
+  "Es una espera de seguridad. Si mientras tanto alguien usa la protección, en la web o en el juego, el pedido se cancela solo; también se puede cancelar desde Mi cuenta.": "Це безпекове очікування. Якщо за цей час хтось скористається захистом, на сайті чи в грі, запит скасується автоматично; його також можна скасувати в розділі «Мій обліковий запис».",
+  "Sin el código del mail, la protección no se quita en el momento: hay una espera de seguridad de": "Без коду з пошти захист не вимикається одразу: діє безпекове очікування —",
+  "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "Є запит на вимкнення захисту цього облікового запису. Він набуде чинності через",
+  "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "Якщо це були не ви, скасуйте його та змініть пароль.",
+  "Cancelar el pedido": "Скасувати запит",
+  "Pedido cancelado: la protección sigue activa.": "Запит скасовано: захист залишається увімкненим."
 }

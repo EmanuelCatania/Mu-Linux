@@ -65,3 +65,61 @@ test('códigos de respaldo: forma', () => {
   assert.strictEqual(security.normalizeBackup(code.replace('-', ' ')), code.replace('-', ''));
   assert.strictEqual(security.normalizeBackup('mi-clave'), '');
 });
+
+// Base de mentira: sólo la tabla de pedidos, con el reloj a mano.
+function removalDb() {
+  const state = { now: 0, removals: new Map(), cleared: [] };
+  return {
+    state,
+    async query(sql, params = []) {
+      if (/^INSERT IGNORE INTO MEMB_SECURITY_REMOVAL/.test(sql)) {
+        if (!state.removals.has(params[0])) state.removals.set(params[0], state.now + params[1]);
+        return [{}];
+      }
+      if (/^SELECT TIMESTAMPDIFF/.test(sql)) {
+        return [state.removals.has(params[0]) ? [{ seconds: state.removals.get(params[0]) - state.now }] : []];
+      }
+      if (/^SELECT memb___id FROM MEMB_SECURITY_REMOVAL/.test(sql)) {
+        return [[...state.removals].filter(([, due]) => due <= state.now).map(([id]) => ({ memb___id: id }))];
+      }
+      if (/^DELETE FROM MEMB_SECURITY_REMOVAL/.test(sql)) { state.removals.delete(params[0]); return [{}]; }
+      if (/^UPDATE MEMB_SECURITY SET mode = 0/.test(sql)) { state.cleared.push(params[0]); return [{}]; }
+      if (/^DELETE FROM MEMB_SECURITY_BACKUP/.test(sql)) return [{}];
+      throw new Error(`consulta inesperada: ${sql}`);
+    }
+  };
+}
+
+test('quitar la protección con espera: vence, no se adelanta y se cancela', async () => {
+  const db = removalDb();
+  assert.strictEqual(await security.pendingRemoval(db, 'uno'), null);
+
+  await security.requestRemoval(db, 'uno', 72);
+  assert.strictEqual(await security.pendingRemoval(db, 'uno'), 72 * 3600);
+
+  // Repetir el pedido no mueve la fecha.
+  db.state.now = 3600;
+  await security.requestRemoval(db, 'uno', 1);
+  assert.strictEqual(await security.pendingRemoval(db, 'uno'), 71 * 3600);
+
+  // Antes de tiempo no se cumple nada.
+  assert.deepStrictEqual(await security.applyDueRemovals(db), []);
+  assert.deepStrictEqual(db.state.cleared, []);
+
+  // Otra cuenta lo cancela a mitad de camino.
+  await security.requestRemoval(db, 'dos', 72);
+  await security.cancelRemoval(db, 'dos');
+
+  db.state.now = 72 * 3600;
+  assert.deepStrictEqual(await security.applyDueRemovals(db), ['uno']);
+  assert.deepStrictEqual(db.state.cleared, ['uno']);
+  assert.strictEqual(await security.pendingRemoval(db, 'uno'), null);
+});
+
+test('horas de espera: por defecto 72, configurable, y lo raro vuelve al defecto', () => {
+  assert.strictEqual(security.removalHours({}), 72);
+  assert.strictEqual(security.removalHours({ PROTECTION_REMOVAL_HOURS: '24' }), 24);
+  assert.strictEqual(security.removalHours({ PROTECTION_REMOVAL_HOURS: '0' }), 0);
+  assert.strictEqual(security.removalHours({ PROTECTION_REMOVAL_HOURS: 'abc' }), 72);
+  assert.strictEqual(security.removalHours({ PROTECTION_REMOVAL_HOURS: '-5' }), 72);
+});

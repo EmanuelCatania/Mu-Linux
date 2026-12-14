@@ -1203,5 +1203,16 @@
   "Te mandamos un código al email. Escribilo para confirmarlo.": "Enviamos um código para o email. Digite-o para confirmar.",
   "Tu código": "Seu código",
   "Usá este código para confirmar el email de tu cuenta.": "Use este código para confirmar o email da sua conta.",
-  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "Vence em 10 minutos. Se você não pediu, não faça nada: sem o código nada muda na sua conta."
+  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "Vence em 10 minutos. Se você não pediu, não faça nada: sem o código nada muda na sua conta.",
+  "Duelos": "Duelos",
+  "Ganados": "Vitórias",
+  "Perdidos": "Derrotas",
+  "Pedido registrado. La protección de la cuenta se quita en": "Pedido registrado. A proteção da conta será removida em",
+  "horas.": "horas.",
+  "Es una espera de seguridad. Si mientras tanto alguien usa la protección, en la web o en el juego, el pedido se cancela solo; también se puede cancelar desde Mi cuenta.": "É uma espera de segurança. Se nesse tempo alguém usar a proteção, no site ou no jogo, o pedido é cancelado sozinho; também pode ser cancelado em Minha conta.",
+  "Sin el código del mail, la protección no se quita en el momento: hay una espera de seguridad de": "Sem o código do email, a proteção não é removida na hora: há uma espera de segurança de",
+  "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "Há um pedido para remover a proteção desta conta. Ele se cumpre em",
+  "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "Se não foi você, cancele e troque a senha.",
+  "Cancelar el pedido": "Cancelar o pedido",
+  "Pedido cancelado: la protección sigue activa.": "Pedido cancelado: a proteção continua ativa."
 }

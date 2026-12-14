@@ -1203,5 +1203,16 @@
   "Te mandamos un código al email. Escribilo para confirmarlo.": "We sent a code to the email. Enter it to confirm.",
   "Tu código": "Your code",
   "Usá este código para confirmar el email de tu cuenta.": "Use this code to confirm your account email.",
-  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "It expires in 10 minutes. If you did not ask for it, do nothing: without the code nothing changes in your account."
+  "Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.": "It expires in 10 minutes. If you did not ask for it, do nothing: without the code nothing changes in your account.",
+  "Duelos": "Duels",
+  "Ganados": "Won",
+  "Perdidos": "Lost",
+  "Pedido registrado. La protección de la cuenta se quita en": "Request registered. The account protection will be removed in",
+  "horas.": "hours.",
+  "Es una espera de seguridad. Si mientras tanto alguien usa la protección, en la web o en el juego, el pedido se cancela solo; también se puede cancelar desde Mi cuenta.": "This is a security wait. If someone uses the protection in the meantime, on the website or in the game, the request is cancelled automatically; it can also be cancelled from My account.",
+  "Sin el código del mail, la protección no se quita en el momento: hay una espera de seguridad de": "Without the email code, the protection is not removed right away: there is a security wait of",
+  "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "There is a request to remove the protection of this account. It takes effect in",
+  "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "If it was not you, cancel it and change the password.",
+  "Cancelar el pedido": "Cancel the request",
+  "Pedido cancelado: la protección sigue activa.": "Request cancelled: the protection stays active."
 }
