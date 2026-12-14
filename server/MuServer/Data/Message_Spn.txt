@@ -192,6 +192,11 @@
 //----------------------------------------------------------------------------------------------------
 114	"'%s' le ganó a '%s' un duelo con apuesta"
 115	"'%s' le ganó un duelo a '%s' y sumó %d puntos"
+200	"Hay un pedido para quitar la protección de esta cuenta: se cumple en %d horas."
+201	"(Si no fuiste vos, usá el comando /2fa para cancelarlo, y cambiá la contraseña.)"
+202	"Pedido cancelado: la protección de la cuenta sigue activa. Te recomendamos cambiar la contraseña."
+203	"Esta cuenta no tiene protección."
+204	"La sesión ya está desbloqueada."
 
 //----------------------------------------------------------------------------------------------------
 // Chaos Castle (0.98)

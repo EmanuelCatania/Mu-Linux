@@ -103,6 +103,13 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 123, { "You can not enter with transformation rings or mounted on pets!", "\xC2\xA1No puedes ingresar con anillos de transformaci\xC3\xB3n o montado en una mascota!", "Voc\xC3\xAA n\xC3\xA3o pode entrar com an\xC3\xA9is de transforma\xC3\xA7\xC3\xA3o ou montado em um pet!" } },
 		{ 124, { "'%s' won %d zen", "'%s' gan\xC3\xB3 %d zen", "'%s' ganhou %d zen" } },
 		{ 125, { "'%s' won the Chaos Castle", "'%s' gan\xC3\xB3 el Chaos Castle", "'%s' venceu o Chaos Castle" } },
+		// Protección de la cuenta.  Del 200 en adelante: los números que siguen al
+		// 115 ya los usa la 0.98.
+		{ 200, { "There is a request to remove the protection of this account: it takes effect in %d hours.", "Hay un pedido para quitar la protecci\xC3\xB3" "n de esta cuenta: se cumple en %d horas.", "H\xC3\xA1" " um pedido para remover a prote\xC3\xA7" "\xC3\xA3" "o desta conta: ele se cumpre em %d horas." } },
+		{ 201, { "(If it was not you, type /2fa to cancel it, and change your password.)", "(Si no fuiste vos, us\xC3\xA1" " el comando /2fa para cancelarlo, y cambi\xC3\xA1" " la contrase\xC3\xB1" "a.)", "(Se n\xC3\xA3" "o foi voc\xC3\xAA" ", use o comando /2fa para cancelar, e troque a senha.)" } },
+		{ 202, { "Request cancelled: the account protection stays active. We recommend changing your password.", "Pedido cancelado: la protecci\xC3\xB3" "n de la cuenta sigue activa. Te recomendamos cambiar la contrase\xC3\xB1" "a.", "Pedido cancelado: a prote\xC3\xA7" "\xC3\xA3" "o da conta continua ativa. Recomendamos trocar a senha." } },
+		{ 203, { "This account has no protection.", "Esta cuenta no tiene protecci\xC3\xB3" "n.", "Esta conta n\xC3\xA3" "o tem prote\xC3\xA7" "\xC3\xA3" "o." } },
+		{ 204, { "The session is already unlocked.", "La sesi\xC3\xB3" "n ya est\xC3\xA1" " desbloqueada.", "A sess\xC3\xA3" "o j\xC3\xA1" " est\xC3\xA1" " desbloqueada." } },
 	};
 
 	for (const Entry& entry : entries)

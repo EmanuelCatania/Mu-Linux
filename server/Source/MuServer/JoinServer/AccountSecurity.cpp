@@ -547,6 +547,20 @@ int AccountSecurityGetMode(const char* account)
 	return LoadRow(account).mode;
 }
 
+int AccountSecurityRemovalHours(const char* account)
+{
+	int hours = 0;
+
+	if (gQueryManager.ExecResultQuery("SELECT CEIL(GREATEST(TIMESTAMPDIFF(SECOND, NOW(), due_at), 1) / 3600) AS hours FROM MEMB_SECURITY_REMOVAL WHERE memb___id='%s'", account) != false && gQueryManager.Fetch() != false)
+	{
+		hours = gQueryManager.GetAsInteger("hours");
+	}
+
+	gQueryManager.Close();
+
+	return (hours < 0) ? 0 : ((hours > 0xFFFF) ? 0xFFFF : hours);
+}
+
 void GJAccountSecurityRecv(SDHP_ACCOUNT_SECURITY_RECV* lpMsg, int index)
 {
 	// Los textos vienen de otro proceso: se cierran acá antes de usarlos.
@@ -602,6 +616,8 @@ void GJAccountSecurityRecv(SDHP_ACCOUNT_SECURITY_RECV* lpMsg, int index)
 void AccountSecuritySetup(const char*) {}
 
 int AccountSecurityGetMode(const char*) { return 0; }
+
+int AccountSecurityRemovalHours(const char*) { return 0; }
 
 void GJAccountSecurityRecv(SDHP_ACCOUNT_SECURITY_RECV* lpMsg, int index)
 {

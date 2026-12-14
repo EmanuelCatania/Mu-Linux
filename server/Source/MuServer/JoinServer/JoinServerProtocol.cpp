@@ -270,6 +270,8 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
 
 	pMsg.SecurityMode = 0;
 
+	pMsg.SecurityRemovalHours = 0;
+
 	if (CheckTextSyntax(lpMsg->account, sizeof(lpMsg->account)) == false)
 	{
 		pMsg.result = 2;
@@ -500,6 +502,8 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
 	gQueryManager.Close();
 
 	pMsg.SecurityMode = (BYTE)AccountSecurityGetMode(lpMsg->account);
+
+	pMsg.SecurityRemovalHours = (WORD)((pMsg.SecurityMode != 0) ? AccountSecurityRemovalHours(lpMsg->account) : 0);
 
 #ifndef MYSQL
 	gQueryManager.ExecQuery("EXEC WZ_CONNECT_MEMB '%s','%s','%s'", lpMsg->account, gServerManager[index].m_ServerName, lpMsg->IpAddress);
