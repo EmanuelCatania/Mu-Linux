@@ -1711,8 +1711,8 @@ void Render()
         Window& win = s_Win[id];
         if (!win.open) continue;
         Clamp(win);
-        char title[160];
-        WindowTitle(id, title, sizeof(title));
+        char buffer[160];
+        const char* title = WindowTitle(id, buffer, sizeof(buffer));
         for (const Rect& piece : Visible({ win.x, win.y, win.w, win.h }, Covers(id))) {
             ClipUi(piece);
             DrawWindow(win, title, id == top);
