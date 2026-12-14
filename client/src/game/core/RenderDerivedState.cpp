@@ -72,7 +72,7 @@ void RenderDerivedState_Begin() {
         if (character->Object.Live) SaveObject(character,sizeof(CHARACTER));
     }
     SaveObject(CharacterView,sizeof(CHARACTER));
-    if (Items) for (int slot=0; slot<1000; ++slot) {
+    for (int slot=0; slot<1000; ++slot) {
         auto *item=(BYTE *)Items+slot*GROUND_ITEM_STRIDE+72;
         if (AsObject(item)->Live) SaveObject(item,sizeof(OBJECT));
     }

@@ -599,7 +599,7 @@ check_quest_overlay:
         ITEM* v11 = (ITEM*)Inventory;
         ITEM* end = (ITEM*)(Inventory + 32 * sizeof(ITEM));
         while (v11 < end) {
-            if (v11->Type != (WORD)-1 && v11->Key && v11->Color == 99) {
+            if (v11->Type != -1 && v11->Key && v11->Color == 99) {
                 Gfx::Color3f(0.0f, 1.0f, 1.0f);
                 float sxe = (float)((double)ItemAttribute[v11->Type].Width * 20.0);
                 float xa  = (float)((double)(20 * v11->x) + (double)TradeInventoryStartX + 15.0);

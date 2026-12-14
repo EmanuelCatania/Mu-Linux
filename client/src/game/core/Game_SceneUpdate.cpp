@@ -688,7 +688,7 @@ LAB_00520fd8:
         // quedaba 117 px más arriba que en el original.
         switch (state - 2) {
         case 0:  // state 2
-            iVar11 = -(0x108 - DAT_005616a4 >> 0x1f);
+            iVar11 = -((0x108 - DAT_005616a4) >> 0x1f);
             DAT_005616a4 += (0x108 - DAT_005616a4) / 3;
             break;
 
