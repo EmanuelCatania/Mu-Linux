@@ -8,6 +8,7 @@
 #include "../Common/PasswordHash.h"
 #include "../Common/SecureRandom.h"
 #include <cstring>
+#include <string>
 #include <ctime>
 #include <map>
 #include <string>
@@ -218,7 +219,10 @@ namespace
 				return false;
 			}
 
-			gQueryManager.ExecUpdateQuery("UPDATE MEMB_SECURITY SET totp_step=%lld WHERE memb___id='%s'", (long long)step, account);
+			// El armador de consultas no tiene conversión de 64 bits: va como texto.
+			const std::string stepText = std::to_string((unsigned long long)step);
+
+			gQueryManager.ExecUpdateQuery("UPDATE MEMB_SECURITY SET totp_step='%s' WHERE memb___id='%s'", stepText.c_str(), account);
 
 			gQueryManager.Close();
 

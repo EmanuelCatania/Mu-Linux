@@ -143,6 +143,9 @@ static void Send_CharCreatePacket(void)
 void Game_EnterWorldTick(void)
 {
     // DESVIACION 0.97.55: el pedido de la contraseña secundaria (al borrar un personaje).
+    // En esta escena nadie más limpia MouseOnWindow (en el juego lo hace el tick
+    // del jugador): si quedara en 1, Mouse_Hover deja de detectar personajes.
+    MouseOnWindow = 0;
     AccountWindow::UpdateMouse();
     // ── ENTRY GUARD ───────────────────────────────────────────────────────────
     if (CurrentProtocolState < 0x33) return;
