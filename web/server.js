@@ -19,6 +19,7 @@ const itemExtras = require('./lib/item-extras');
 const noticeLimits = require('./lib/notices');
 const accountPassword = require('./lib/account-password');
 const accountSecurity = require('./lib/account-security');
+const characterStats = require('./lib/character-stats');
 const spawns = require('./lib/spawns');
 const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
@@ -1375,7 +1376,7 @@ app.post('/login/code', authLimiter, async (req, res) => {
     delete req.session.pendingLogin;
     return res.redirect('/login');
   }
-  const result = await accountSecurity.check(pool, pending.id, String(req.body.code || ''));
+  const result = await accountSecurity.checkAny(pool, pending.id, String(req.body.code || ''));
   if (result !== 'ok') {
     const error = result === 'locked' ? 'Demasiados intentos. Probá de nuevo en unos minutos.' : 'Código incorrecto.';
     return res.render('login_code', { error, page: 'login', pageTitle });
@@ -1411,7 +1412,7 @@ app.post('/recover', authLimiter, async (req, res) => {
   if (rows.length === 0) return fail(generic);
   const accountId = rows[0].memb___id;
   if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
-  const result = await accountSecurity.check(pool, accountId, secondary);
+  const result = await accountSecurity.checkAny(pool, accountId, secondary);
   if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
   if (result !== 'ok') return fail(generic);
 
@@ -1450,9 +1451,11 @@ app.get('/logout', (req, res) => {
 app.get('/account', requireUser, async (req, res) => {
   const [rows] = await pool.query('SELECT memb___id, memb_name, mail_addr, AccountLevel FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [req.session.user.id]);
   const [chars] = await pool.query(
-    'SELECT Name, cLevel, Class, MapNumber FROM `Character` WHERE AccountID = ? ORDER BY Name',
+    'SELECT Name, cLevel, Class, MapNumber, LevelUpPoint, Strength, Dexterity, Vitality, Energy FROM `Character` WHERE AccountID = ? ORDER BY Name',
     [req.session.user.id]
   );
+  const [warehouseRows] = await pool.query('SELECT pw FROM warehouse WHERE AccountID = ? LIMIT 1', [req.session.user.id]);
+  const securityMode = await accountSecurity.getMode(pool, req.session.user.id);
   const staff = await getStaffIndex();
   const characters = chars.map((row) => ({
     ...row,
@@ -1465,7 +1468,9 @@ app.get('/account', requireUser, async (req, res) => {
   const error = req.query.err ? { type: 'danger', text: decodeURIComponent(String(req.query.err)) } : null;
   res.render('account', {
     account: rows[0],
-    securityMode: await accountSecurity.getMode(pool, req.session.user.id),
+    securityMode,
+    backupCodes: securityMode ? await accountSecurity.backupCount(pool, req.session.user.id) : 0,
+    warehouseLocked: Number(warehouseRows[0]?.pw) > 0,
     characters,
     notice,
     error,
@@ -1494,7 +1499,7 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   if (!(await checkAccountPassword(pool, accountId, current))) return fail('La contrasena actual es incorrecta.');
 
   // Con secundaria, cambiar la contraseña también la pide.
-  const secondaryResult = await accountSecurity.check(pool, accountId, String(req.body.secondary || ''));
+  const secondaryResult = await accountSecurity.checkAny(pool, accountId, String(req.body.secondary || ''));
   if (secondaryResult === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
   if (secondaryResult !== 'ok') return fail('La contraseña secundaria o el código es incorrecto.');
 
@@ -1514,7 +1519,7 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
 async function authorizeSecurityChange(req) {
   const accountId = req.session.user.id;
   if (!(await checkAccountPassword(pool, accountId, String(req.body.current || '')))) return 'La contrasena actual es incorrecta.';
-  const result = await accountSecurity.check(pool, accountId, String(req.body.existing || ''));
+  const result = await accountSecurity.checkAny(pool, accountId, String(req.body.existing || ''));
   if (result === 'locked') return 'Demasiados intentos. Probá de nuevo en unos minutos.';
   if (result !== 'ok') return 'La contraseña secundaria o el código es incorrecto.';
   return null;
@@ -1550,7 +1555,7 @@ app.post('/account/security/app', requireUser, authLimiter, async (req, res) => 
   }
   await accountSecurity.setApp(pool, req.session.user.id, setup.secret, req.ip);
   delete req.session.totpSetup;
-  return res.redirect(`/account?ok=${encodeURIComponent('App autenticadora activada.')}`);
+  return showNewBackupCodes(req, res, 'App autenticadora activada.');
 });
 
 app.post('/account/security/password', requireUser, authLimiter, async (req, res) => {
@@ -1562,7 +1567,7 @@ app.post('/account/security/password', requireUser, authLimiter, async (req, res
   const denied = await authorizeSecurityChange(req);
   if (denied) return fail(denied);
   await accountSecurity.setPassword(pool, req.session.user.id, secondary, req.ip);
-  return res.redirect(`/account?ok=${encodeURIComponent('Contraseña secundaria guardada.')}`);
+  return showNewBackupCodes(req, res, 'Contraseña secundaria guardada.');
 });
 
 app.post('/account/security/remove', requireUser, authLimiter, async (req, res) => {
@@ -1572,6 +1577,61 @@ app.post('/account/security/remove', requireUser, authLimiter, async (req, res) 
   await accountSecurity.clear(pool, req.session.user.id);
   return res.redirect(`/account?ok=${encodeURIComponent('Protección quitada.')}`);
 });
+
+// Los códigos de respaldo se muestran una sola vez: quedan en la sesión hasta
+// que se abre la página que los enseña.
+async function showNewBackupCodes(req, res, notice) {
+  req.session.backupCodes = { codes: await accountSecurity.newBackupCodes(pool, req.session.user.id), notice };
+  return res.redirect('/account/security/codes');
+}
+
+app.get('/account/security/codes', requireUser, (req, res) => {
+  const shown = req.session.backupCodes;
+  if (!shown) return res.redirect('/account');
+  delete req.session.backupCodes;
+  res.setHeader('Cache-Control', 'no-store');
+  return res.render('security_codes', {
+    codes: shown.codes,
+    notice: shown.notice || null,
+    page: 'account',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('Códigos de respaldo')}`
+  });
+});
+
+app.post('/account/security/codes', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if ((await accountSecurity.getMode(pool, req.session.user.id)) === accountSecurity.MODE_NONE) return fail('La cuenta no tiene protección.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  return showNewBackupCodes(req, res, 'Códigos de respaldo nuevos. Los anteriores ya no sirven.');
+});
+
+// Quita la clave del baúl (la de 4 dígitos que se pone dentro del juego), para
+// quien se la olvidó.  Pide lo mismo que cambiar la protección.
+app.post('/account/warehouse/unlock', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const accountId = req.session.user.id;
+  if (!(await ensureAccountOffline(accountId))) return fail('La cuenta esta en linea. Desconectate para continuar.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await pool.query('UPDATE warehouse SET pw = 0 WHERE AccountID = ?', [accountId]);
+  return res.redirect(`/account?ok=${encodeURIComponent('Baúl desbloqueado.')}`);
+});
+
+// La base de cada clase, del archivo del server.  Se relee cada minuto.
+let classBaseCache = { at: 0, table: null };
+async function classBaseTable() {
+  if (Date.now() - classBaseCache.at < 60 * 1000) return classBaseCache.table;
+  let table = null;
+  try {
+    const parsed = characterStats.parseClassInfo(await readEditorFile('Data/Character/DefaultClassInfo.txt'));
+    if (Object.keys(parsed).length > 0) table = parsed;
+  } catch {
+    // Sin el editor se usa la base del 0.97.
+  }
+  classBaseCache = { at: Date.now(), table };
+  return table;
+}
 
 async function ensureAccountOffline(accountId) {
   const [rows] = await pool.query(
@@ -1672,6 +1732,38 @@ app.post('/account/character/:name/move-home', requireUser, async (req, res) => 
   }
   await touchCooldown(accountId, charName, 'move_home');
   return res.redirect(`/account?ok=Personaje ${encodeURIComponent(charName)} movido a zona segura. Cooldown: ${ACTION_COOLDOWN_MINUTES} min.`);
+});
+
+app.post('/account/character/:name/reset-stats', requireUser, async (req, res) => {
+  const accountId = req.session.user.id;
+  const charName = String(req.params.name || '');
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if (!(await ensureAccountOffline(accountId))) return fail('La cuenta esta en linea. Desconectate para continuar.');
+
+  const [rows] = await pool.query(
+    'SELECT Name, Class, LevelUpPoint, Strength, Dexterity, Vitality, Energy FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
+    [accountId, charName]
+  );
+  if (rows.length === 0) return fail('Personaje no encontrado.');
+
+  const result = characterStats.redistribute(rows[0], await classBaseTable());
+  if (!result) return fail('No se pudo redistribuir: clase desconocida.');
+  if (result.returned === 0) return fail('Ese personaje no tiene puntos repartidos.');
+
+  const cd = await checkCooldown(accountId, charName, 'reset_stats');
+  if (!cd.ok) return fail(formatCooldown(cd.remainingSeconds));
+
+  // El WHERE repite los valores leídos: si el personaje cambió entre la
+  // lectura y la escritura no se pisa nada.
+  const [update] = await pool.query(
+    `UPDATE \`Character\` SET Strength = ?, Dexterity = ?, Vitality = ?, Energy = ?, LevelUpPoint = ?
+     WHERE AccountID = ? AND Name = ? AND Strength = ? AND Dexterity = ? AND Vitality = ? AND Energy = ? AND LevelUpPoint = ?`,
+    [result.strength, result.dexterity, result.vitality, result.energy, result.points,
+      accountId, charName, rows[0].Strength, rows[0].Dexterity, rows[0].Vitality, rows[0].Energy, rows[0].LevelUpPoint]
+  );
+  if (!update || update.affectedRows === 0) return fail('No se pudieron redistribuir los puntos. Intenta de nuevo.');
+  await touchCooldown(accountId, charName, 'reset_stats');
+  return res.redirect(`/account?ok=${encodeURIComponent(`Puntos de ${charName} redistribuidos: ${result.returned} puntos libres para repartir.`)}`);
 });
 
 app.get('/rankings', async (req, res) => {
