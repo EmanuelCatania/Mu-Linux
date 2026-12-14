@@ -345,6 +345,13 @@ async function ensureTable(db) {
        KEY IX_MEMB_SECURITY_ip (reg_ip, created_at)
      )`
   );
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS MEMB_SECURITY_BACKUP (
+       memb___id VARCHAR(10) NOT NULL,
+       code_hash CHAR(64) NOT NULL,
+       PRIMARY KEY (memb___id, code_hash)
+     )`
+  );
 }
 
 async function load(db, account) {
@@ -398,11 +405,86 @@ async function setApp(db, account, secret, ip = '') {
 
 async function clear(db, account) {
   await db.query("UPDATE MEMB_SECURITY SET mode = 0, secret = '', totp_step = 0 WHERE memb___id = ?", [account]);
+  await db.query('DELETE FROM MEMB_SECURITY_BACKUP WHERE memb___id = ?', [account]);
+}
+
+// --- Códigos de respaldo ----------------------------------------------------
+//
+// Para quien pierde el teléfono o se olvida la secundaria: ocho códigos de un
+// solo uso que valen en la web en lugar de la protección (ingresar, cambiarla,
+// quitarla, recuperar la contraseña).  Dentro del juego no se aceptan.  Se
+// guarda sólo su hash; el código es aleatorio y largo, no hace falta bcrypt.
+
+const BACKUP_COUNT = 8;
+const BACKUP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function newBackupCode() {
+  const bytes = crypto.randomBytes(10);
+  let text = '';
+  for (let i = 0; i < 10; i += 1) text += BACKUP_ALPHABET[bytes[i] % BACKUP_ALPHABET.length];
+  return `${text.slice(0, 5)}-${text.slice(5)}`;
+}
+
+// El código como se guarda: sin guión ni espacios, en mayúsculas.  '' si no
+// tiene la forma de un código de respaldo.
+function normalizeBackup(input) {
+  const text = String(input || '').toUpperCase().replace(/[\s-]/g, '');
+  return /^[A-HJ-NP-Z2-9]{10}$/.test(text) ? text : '';
+}
+
+// Una secundaria tiene hasta 10 caracteres y un código de la app 6: lo que
+// trae guión o es más largo es un código de respaldo.
+function looksLikeBackup(input) {
+  const text = String(input || '').trim();
+  return text.length > 10 || (text.includes('-') && normalizeBackup(text) !== '');
+}
+
+function hashBackup(account, code) {
+  return crypto.createHash('sha256').update(`${String(account).toLowerCase()}:${code}`).digest('hex');
+}
+
+// Reemplaza los códigos de la cuenta y devuelve los nuevos, que no se pueden
+// volver a leer.
+async function newBackupCodes(db, account) {
+  const codes = [];
+  while (codes.length < BACKUP_COUNT) {
+    const code = newBackupCode();
+    if (!codes.includes(code)) codes.push(code);
+  }
+  await db.query('DELETE FROM MEMB_SECURITY_BACKUP WHERE memb___id = ?', [account]);
+  await db.query('INSERT INTO MEMB_SECURITY_BACKUP (memb___id, code_hash) VALUES ?', [codes.map((code) => [account, hashBackup(account, normalizeBackup(code))])]);
+  return codes;
+}
+
+async function backupCount(db, account) {
+  const [rows] = await db.query('SELECT COUNT(*) AS total FROM MEMB_SECURITY_BACKUP WHERE memb___id = ?', [account]);
+  return Number(rows[0]?.total) || 0;
+}
+
+// 'ok', 'wrong' o 'locked'.  El código usado se borra.
+async function useBackup(db, account, input) {
+  if (isLocked(account)) return 'locked';
+  const code = normalizeBackup(input);
+  let used = false;
+  if (code) {
+    const [result] = await db.query('DELETE FROM MEMB_SECURITY_BACKUP WHERE memb___id = ? AND code_hash = ?', [account, hashBackup(account, code)]);
+    used = Boolean(result && result.affectedRows === 1);
+  }
+  if (!used) { noteFailure(account); return 'wrong'; }
+  noteSuccess(account);
+  return 'ok';
+}
+
+// La protección de la cuenta o, en su lugar, un código de respaldo.
+async function checkAny(db, account, input) {
+  if (looksLikeBackup(input) && (await getMode(db, account)) !== MODE_NONE) return useBackup(db, account, input);
+  return check(db, account, input);
 }
 
 module.exports = {
   MODE_NONE, MODE_PASSWORD, MODE_APP,
   encodeSecret, decodeSecret, newSecret, codeAt, verifyCode, otpauthUrl,
   qrMatrix, qrSvg, validSecondary,
-  isLocked, ensureTable, load, getMode, check, save, setPassword, setApp, clear
+  isLocked, ensureTable, load, getMode, check, save, setPassword, setApp, clear,
+  BACKUP_COUNT, newBackupCode, normalizeBackup, looksLikeBackup, newBackupCodes, backupCount, useBackup, checkAny
 };
