@@ -419,9 +419,9 @@ PATH_FindPath(PathContext *ctx, int param_1, float param_2, int param_3, int par
             }
             if (((ctx->Flags[iVar6] & 1) == 0) &&
                ((int)uVar8 < param_6)) {
-              uVar8 = iVar12 - param_3 >> 0x1f;
+              uVar8 = (iVar12 - param_3) >> 0x1f;
               iVar12 = (iVar12 - param_3 ^ uVar8) - uVar8;
-              uVar8 = iVar13 - param_4 >> 0x1f;
+              uVar8 = (iVar13 - param_4) >> 0x1f;
               iVar13 = (iVar13 - param_4 ^ uVar8) - uVar8;
 
               if ((iVar12 == 1) && (iVar13 == 1)) {
@@ -433,7 +433,7 @@ LAB_0043fa38:
                 iVar9 = iVar12;
                 if (iVar13 <= iVar12) goto LAB_0043fa38;
               }
-              uVar8 = iVar12 - iVar13 >> 0x1f;
+              uVar8 = (iVar12 - iVar13) >> 0x1f;
               iVar12 = ((iVar12 - iVar13 ^ uVar8) - uVar8) * 0xf + 3 + iVar9 * 0x15;
               CBTree_Add(&ctx->Queue, iVar6,
                            ((int)(iVar12 + (iVar12 >> 0x1f & 3U)) >> 2) +
@@ -459,9 +459,9 @@ LAB_0043fa38:
         } while (local_28 < ASTAR_DIR_END);
 
         if ((char)param_5 == '\0') {
-          uVar8 = iVar5 - param_3 >> 0x1f;
+          uVar8 = (iVar5 - param_3) >> 0x1f;
           iVar12 = (iVar5 - param_3 ^ uVar8) - uVar8;
-          uVar8 = (int)param_7 - param_4 >> 0x1f;
+          uVar8 = ((int)param_7 - param_4) >> 0x1f;
           iVar13 = ((int)param_7 - param_4 ^ uVar8) - uVar8;
           if ((iVar12 == 1) && (iVar13 == 1)) {
             iVar13 = 0;
@@ -472,7 +472,7 @@ LAB_0043fb32:
             iVar6 = iVar12;
             if (iVar13 <= iVar12) goto LAB_0043fb32;
           }
-          uVar8 = iVar12 - iVar13 >> 0x1f;
+          uVar8 = (iVar12 - iVar13) >> 0x1f;
           iVar12 = ((iVar12 - iVar13 ^ uVar8) - uVar8) * 0xf + 3 + iVar6 * 0x15;
           iVar12 = (int)(iVar12 + (iVar12 >> 0x1f & 3U)) >> 2;
           if (iVar12 < local_20) {

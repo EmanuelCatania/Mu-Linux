@@ -34,7 +34,7 @@ extern "C" double __cdecl RenderNumber2D(float x, float y, int Num,
                                           float Width, float Height);
 
 extern void __cdecl Camera_ProjectWorldToScreen(float*, int*, int*);   // World_ToScreen
-extern "C" // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 // RenderNumber  @ 0x005120C0  — dibuja un número de daño en el MUNDO.
 // RenderPoints  @ 0x00479330  — recorre el pool y llama al anterior.
 //
