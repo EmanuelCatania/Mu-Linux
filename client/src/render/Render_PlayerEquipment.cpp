@@ -690,6 +690,13 @@ extern "C" int RenderCharacterBackItem(intptr_t c, intptr_t o)
                 AsCharacter(c)->Wing.PlaySpeed = ModelActionSpeed(actions, 1);
         }
 
+        // DESVIACION: las armas colgadas se dibujan despues del cuerpo (etapa 2),
+        // como las alas del catalogo.  Las mallas aditivas (la hoja del Light
+        // Saber) no escriben profundidad y el cuerpo, dibujado despues, las
+        // tapaba.  Los escudos quedan en la etapa 1: la marca del guild se
+        // dibuja sobre ellos antes de la etapa 2.
+        const bool afterBody = iType < 592;
+        if (afterBody) Equipment_SetStage(2);
         g_BackItemHand = i;      // lo lee la tabla de poses de RenderLinkObject
         // El PART del ala hace de scratch: lleva el color del arma mientras tanto.
         const BYTE wingGlow = AsCharacter(c)->Wing.Glow;
@@ -699,6 +706,7 @@ extern "C" int RenderCharacterBackItem(intptr_t c, intptr_t o)
                      Link, '\x01', 0);
         AsCharacter(c)->Wing.Glow = wingGlow;
         g_BackItemHand = 0;
+        if (afterBody) Equipment_SetStage(1);
 
         *(unsigned int *)&AsCharacter(c)->Wing.AnimationFrame = fAnimationFrameBackUp;
     }
