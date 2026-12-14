@@ -18,6 +18,8 @@ bool IsFighting();
 
 // Un cartel del duelo tapa ese punto: no es un click al mundo.
 bool Contains(int x, int y);
+// El rectángulo del cuadro, si está abierto: tapa a los ítems 3D de los paneles.
+bool Area(int& x, int& y, int& width, int& height);
 
 // Al desconectar o cambiar de personaje.
 void Reset();
