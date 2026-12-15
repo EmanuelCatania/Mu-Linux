@@ -22,7 +22,7 @@
     "smol-toml": "^1.9.1"
   },
   "optionalDependencies": {
-    "geoip-lite": "^1.4.10"
+    "geoip-lite": "^2.0.3"
   },
   "overrides": {
     "express-mysql-session": {
