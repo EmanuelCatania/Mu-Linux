@@ -6,6 +6,7 @@
 #include "Monster.h"
 #include "MonsterSetBase.h"
 #include "Notice.h"
+#include "Message.h"
 #include "DSProtocol.h"
 #include "Protocol.h"
 #include "ItemManager.h"
@@ -94,6 +95,40 @@ void CInvasionManager::Init()
 	gFlyingDragons.Init();
 }
 
+// Manda a todos un aviso de la invasión con el nombre en el idioma de cada
+// jugador: si la invasión tiene `messages.name`, el nombre sale de ese
+// mensaje; si no, del `name` de Invasions.toml (que también es el nombre
+// interno: menú, logs, /invasionstart).
+static void InvasionNoticeSendToAll(const INVASION_INFO* lpInfo, int message, int minutes = 0)
+{
+	if (message == -1)
+	{
+		return;
+	}
+
+	for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
+	{
+		if (gObjIsConnectedGP(n) == 0)
+		{
+			continue;
+		}
+
+		const int lang = gObj[n].Lang;
+
+		// GetTextMessage puede devolver su buffer interno, que la segunda
+		// llamada pisaría: el nombre se copia antes.
+		char name[64];
+
+		strcpy_s(name, (lpInfo->NameMessage != -1) ? gMessage.GetTextMessage(lpInfo->NameMessage, lang) : lpInfo->InvasionName);
+
+		char format[256];
+
+		strcpy_s(format, gMessage.GetTextMessage(message, lang));
+
+		gNotice.GCNoticeSend(n, 0, format, name, minutes);
+	}
+}
+
 // Deja las 30 invasiones como sin definir (lo que vale para un índice que el
 // archivo no menciona).
 void CInvasionManager::Reset()
@@ -101,6 +136,8 @@ void CInvasionManager::Reset()
 	for (int n = 0; n < MAX_INVASION; n++)
 	{
 		INVASION_INFO* lpInfo = &this->m_InvasionInfo[n];
+
+		lpInfo->NameMessage = -1;
 
 		lpInfo->RespawnMessage = -1;
 
@@ -160,6 +197,8 @@ void CInvasionManager::LoadToml(const char* path)
 
 		if (def.Defined)
 		{
+			lpInfo->NameMessage = def.NameMessage;
+
 			lpInfo->RespawnMessage = def.RespawnMessage;
 
 			lpInfo->DespawnMessage = def.DespawnMessage;
@@ -396,7 +435,7 @@ void CInvasionManager::ProcState_EMPTY(INVASION_INFO* lpInfo)
 		{
 			lpInfo->MinutesLeft = minutes;
 
-			gNotice.GCNoticeSendToAll(0, lpInfo->WarningMsg, lpInfo->InvasionName, (lpInfo->MinutesLeft + 1));
+			InvasionNoticeSendToAll(lpInfo, lpInfo->WarningMsg, (lpInfo->MinutesLeft + 1));
 		}
 	}
 
@@ -408,7 +447,7 @@ void CInvasionManager::ProcState_EMPTY(INVASION_INFO* lpInfo)
 		}
 		else if (lpInfo->RespawnMessage != -1)
 		{
-			gNotice.GCNoticeSendToAll(0, lpInfo->RespawnMessage, lpInfo->InvasionName);
+			InvasionNoticeSendToAll(lpInfo, lpInfo->RespawnMessage);
 		}
 
 		this->SetState(lpInfo, INVASION_STATE_START);
@@ -421,7 +460,7 @@ void CInvasionManager::ProcState_START(INVASION_INFO* lpInfo)
 	{
 		if (lpInfo->DespawnMessage != -1)
 		{
-			gNotice.GCNoticeSendToAll(0, lpInfo->DespawnMessage, lpInfo->InvasionName);
+			InvasionNoticeSendToAll(lpInfo, lpInfo->DespawnMessage);
 		}
 
 		this->SetState(lpInfo, INVASION_STATE_EMPTY);

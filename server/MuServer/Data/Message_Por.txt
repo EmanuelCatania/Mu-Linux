@@ -193,5 +193,6 @@
 202	"Pedido cancelado: a proteção da conta continua ativa. Recomendamos trocar a senha."
 203	"Esta conta não tem proteção."
 204	"A sessão já está desbloqueada."
+205	"Invasão Dourada"
 end
 
