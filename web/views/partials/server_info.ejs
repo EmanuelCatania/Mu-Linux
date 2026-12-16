@@ -1,0 +1,13 @@
+<% if (siteInfo && siteInfo.items.length) { %>
+<section class="container mt-4 server-info" aria-label="<%= t("Información del servidor") %>">
+  <div class="server-info-grid bg-white border shadow-sm">
+    <% siteInfo.items.forEach(function(item) { %>
+      <div class="server-info-item">
+        <div class="server-info-label"><%= item.label %></div>
+        <div class="server-info-value"><%= item.value %></div>
+        <% if (item.detail) { %><div class="server-info-detail text-muted"><%= item.detail %></div><% } %>
+      </div>
+    <% }); %>
+  </div>
+</section>
+<% } %>

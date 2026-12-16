@@ -29,6 +29,29 @@
     <button type="submit"><%= t(setup ? 'Finalizar configuración' : 'Guardar cambios') %></button>
     <% if (!setup) { %><a class="button-link" href="/admin/news"><%= t('Volver al admin') %></a><% } %>
   </form>
+  <% if (!setup) { %>
+  <form method="post" action="/admin/settings/site" class="site-info-form">
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <h2><%= t('Título e información del servidor') %></h2>
+    <label for="site-title"><%= t('Título del sitio') %></label>
+    <input type="text" name="site_title" id="site-title" maxlength="40" value="<%= siteInfo.title %>" placeholder="MuLinux">
+    <p class="muted"><%= t('Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.') %></p>
+    <p><%= t('Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.') %></p>
+    <table class="site-info-table">
+      <thead><tr><th><%= t('Título') %></th><th><%= t('Valor') %></th><th><%= t('Detalle (opcional)') %></th></tr></thead>
+      <tbody>
+        <% for (let i = 0; i < siteInfoMax; i += 1) { const item = siteInfo.items[i] || {}; const example = siteInfoExamples[i] || {}; %>
+        <tr>
+          <td><input type="text" name="info_label" maxlength="30" value="<%= item.label || '' %>" placeholder="<%= example.label || '' %>"></td>
+          <td><input type="text" name="info_value" maxlength="30" value="<%= item.value || '' %>" placeholder="<%= example.value || '' %>"></td>
+          <td><input type="text" name="info_detail" maxlength="60" value="<%= item.detail || '' %>" placeholder="<%= example.detail || '' %>"></td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <button type="submit"><%= t('Guardar cambios') %></button>
+  </form>
+  <% } %>
 </section>
 <script src="/js/site-settings.js?v=20261013-layers-language2" defer></script>
 <%- include('partials/footer') %>

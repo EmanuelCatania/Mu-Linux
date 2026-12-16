@@ -1160,5 +1160,12 @@
   "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "Є запит на вимкнення захисту цього облікового запису. Він набуде чинності через",
   "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "Якщо це були не ви, скасуйте його та змініть пароль.",
   "Cancelar el pedido": "Скасувати запит",
-  "Pedido cancelado: la protección sigue activa.": "Запит скасовано: захист залишається увімкненим."
+  "Pedido cancelado: la protección sigue activa.": "Запит скасовано: захист залишається увімкненим.",
+  "Información del servidor": "Інформація про сервер",
+  "Título e información del servidor": "Назва та інформація про сервер",
+  "Título del sitio": "Назва сайту",
+  "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Показується у вкладці браузера, у меню та внизу сторінки. Порожньо: MuLinux.",
+  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "Рядки з назвою та значенням показуються смугою на головній сторінці. Порожні: не показується.",
+  "Título": "Назва",
+  "Detalle (opcional)": "Деталь (необов'язково)"
 }

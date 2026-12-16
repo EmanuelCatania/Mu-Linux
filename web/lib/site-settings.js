@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { translator, locales } = require('./i18n');
+const { MAX_ITEMS, EXAMPLES } = require('./site-info');
 
 const languages = Object.freeze({ es: 'Español', en: 'English', pt: 'Português', uk: 'Українська' });
 const themes = Object.freeze({ classic: 'Clásico', 'daedalus-elf': 'Daedalus · Elf', 'daedalus-dk': 'Daedalus · Dark Knight', 'daedalus-dw': 'Daedalus · Dark Wizard' });
@@ -51,14 +52,14 @@ function registerSettings(app, { pool, requireAdmin, requirePassword, editorEnab
         res.locals.siteSettings = { ...res.locals.siteSettings, language };
       }
       if (typeof req.query.previewTheme === 'string' && Object.hasOwn(themes, req.query.previewTheme)) res.locals.siteSettings = { ...res.locals.siteSettings, theme: req.query.previewTheme };
-      res.render('admin_settings', { setup, languages, themes, editorStatus: await status(), csrf: csrf(req), error: null, saved: req.query.saved === '1' });
+      res.render('admin_settings', { setup, languages, themes, editorStatus: await status(), csrf: csrf(req), error: null, saved: req.query.saved === '1', siteInfoMax: MAX_ITEMS, siteInfoExamples: EXAMPLES });
     } catch (err) { next(err); }
   };
   const save = async (req, res, next) => {
     try {
       if (!req.session.settingsCsrf || req.body.csrf !== req.session.settingsCsrf) return res.sendStatus(403);
       const setup = req.route.path === '/admin/setup';
-      if (!validSettings(req.body)) return res.status(400).render('admin_settings', { setup, languages, themes, editorStatus: await status(), csrf: csrf(req), error: 'Configuración inválida.', saved: false });
+      if (!validSettings(req.body)) return res.status(400).render('admin_settings', { setup, languages, themes, editorStatus: await status(), csrf: csrf(req), error: 'Configuración inválida.', saved: false, siteInfoMax: MAX_ITEMS, siteInfoExamples: EXAMPLES });
       // Un segundo POST del asistente no puede modificar una instalación ya configurada.
       const [result] = await pool.query(`UPDATE web_site_settings SET language = ?, theme = ?, setup_complete = 1 WHERE id = 1${setup ? ' AND setup_complete = 0' : ''}`, [req.body.language, req.body.theme]);
       if (setup && result.affectedRows !== 1) return res.redirect('/admin/settings');
@@ -73,4 +74,4 @@ function registerSettings(app, { pool, requireAdmin, requirePassword, editorEnab
     res.set('Cache-Control', 'no-store').json({ status: await status() });
   });
 }
-module.exports = { languages, themes, validSettings, ensureSettings, readSettings, registerSettings };
+module.exports = { languages, themes, validSettings, ensureSettings, readSettings, registerSettings, csrf };

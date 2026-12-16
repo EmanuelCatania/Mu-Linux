@@ -1154,5 +1154,12 @@
   "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "Há um pedido para remover a proteção desta conta. Ele se cumpre em",
   "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "Se não foi você, cancele e troque a senha.",
   "Cancelar el pedido": "Cancelar o pedido",
-  "Pedido cancelado: la protección sigue activa.": "Pedido cancelado: a proteção continua ativa."
+  "Pedido cancelado: la protección sigue activa.": "Pedido cancelado: a proteção continua ativa.",
+  "Información del servidor": "Informações do servidor",
+  "Título e información del servidor": "Título e informações do servidor",
+  "Título del sitio": "Título do site",
+  "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Aparece na aba do navegador, no menu e no rodapé. Vazio: MuLinux.",
+  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "As linhas com título e valor aparecem como uma faixa na página inicial. Vazias: não aparece.",
+  "Título": "Título",
+  "Detalle (opcional)": "Detalhe (opcional)"
 }

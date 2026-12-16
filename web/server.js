@@ -8,7 +8,8 @@ const rateLimit = require('express-rate-limit');
 const sanitizeHtml = require('sanitize-html');
 const fs = require('fs');
 const path = require('path');
-const { ensureSettings, readSettings, registerSettings } = require('./lib/site-settings');
+const { ensureSettings, readSettings, registerSettings, csrf: settingsCsrf } = require('./lib/site-settings');
+const siteInfo = require('./lib/site-info');
 const { translator, locales, registerCatalogs, resolveLanguage } = require('./lib/i18n');
 const { getCountryInfo, isPrivateIp, displayGameIp, isGeoEnabled } = require('./lib/geo');
 const { parseGameMaster, buildStaffIndex, lookupStaff } = require('./lib/game-master');
@@ -911,6 +912,7 @@ async function fetchPlayersOnline() {
 
 async function ensureSchema() {
   await ensureSettings(pool);
+  await siteInfo.ensureSiteInfo(pool);
   const conn = await pool.getConnection();
   try {
     await conn.query(`
@@ -1085,8 +1087,10 @@ app.use((req, res, next) => {
 // La misma configuración alimenta las vistas públicas, el admin y el editor.
 app.use(async (req, res, next) => {
   try {
-    const settings = await readSettings(pool);
+    const [settings, info] = await Promise.all([readSettings(pool), siteInfo.readSiteInfo(pool)]);
     res.locals.siteSettings = settings;
+    res.locals.siteInfo = info;
+    if (info.title) res.locals.appName = info.title;
     // El visitante elige su idioma sin modificar el predeterminado del servidor.
     const language = resolveLanguage(req, settings.language);
     res.locals.language = language;
@@ -1101,6 +1105,7 @@ app.use(async (req, res, next) => {
 });
 registerCatalogs(app);
 registerSettings(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, editorEnabled, editorRequest });
+siteInfo.registerSiteInfo(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, csrf: settingsCsrf });
 
 const STAFF_CACHE_MS = 15000;
 let staffCache = { at: 0, byName: new Map(), names: [] };
@@ -1236,11 +1241,11 @@ app.get('/', async (req, res) => {
     };
   }).filter(Boolean);
 
-  res.render('home', { news, ranking: rankingView, playersOnline, serverTime, events, page: 'home', pageTitle: 'MuLinux - Inicio' });
+  res.render('home', { news, ranking: rankingView, playersOnline, serverTime, events, page: 'home', pageTitle: `${res.locals.appName} - ${res.locals.t('Inicio')}` });
 });
 
 app.get('/register', (req, res) => {
-  res.render('register', { error: null, page: 'register', pageTitle: 'MuLinux - Registro' });
+  res.render('register', { error: null, page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
 });
 
 app.post('/register', authLimiter, async (req, res) => {
@@ -1249,25 +1254,25 @@ app.post('/register', authLimiter, async (req, res) => {
   const secondary = String(req.body.secondary || '');
 
   if (!account || !password || !confirm || !email) {
-    return res.render('register', { error: 'Completa todos los campos.', page: 'register', pageTitle: 'MuLinux - Registro' });
+    return res.render('register', { error: 'Completa todos los campos.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   if (!/^[a-zA-Z0-9]{4,10}$/.test(account)) {
-    return res.render('register', { error: 'El usuario debe tener 4-10 caracteres alfanumericos.', page: 'register', pageTitle: 'MuLinux - Registro' });
+    return res.render('register', { error: 'El usuario debe tener 4-10 caracteres alfanumericos.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   if (password.length < 6 || password !== confirm) {
-    return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: 'MuLinux - Registro' });
+    return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   if (protection === 'password' && !accountSecurity.validSecondary(secondary)) {
-    return res.render('register', { error: 'La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.', page: 'register', pageTitle: 'MuLinux - Registro' });
+    return res.render('register', { error: 'La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   const turnstileToken = req.body['cf-turnstile-response'];
   const turnstileOk = await verifyTurnstile(turnstileToken, req.ip);
   if (!turnstileOk) {
-    return res.render('register', { error: 'Captcha invalido. Intenta nuevamente.', page: 'register', pageTitle: 'MuLinux - Registro' });
+    return res.render('register', { error: 'Captcha invalido. Intenta nuevamente.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   const conn = await pool.getConnection();
@@ -1276,7 +1281,7 @@ app.post('/register', authLimiter, async (req, res) => {
     const [existing] = await conn.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
     if (existing.length > 0) {
       await conn.rollback();
-      return res.render('register', { error: 'La cuenta ya existe.', page: 'register', pageTitle: 'MuLinux - Registro' });
+      return res.render('register', { error: 'La cuenta ya existe.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
     }
 
     const membName = name && name.trim().length > 0 ? name.trim().slice(0, 10) : account;
@@ -2089,7 +2094,7 @@ app.get('/rankings', async (req, res) => {
 
 app.get('/download', (req, res) => {
   const downloads = loadDownloadsConfig();
-  res.render('download', { page: 'download', pageTitle: 'MuLinux - Descargas', downloads });
+  res.render('download', { page: 'download', pageTitle: `${res.locals.appName} - ${res.locals.t('Descargas')}`, downloads });
 });
 
 app.get('/news', async (req, res) => {
@@ -2098,13 +2103,13 @@ app.get('/news', async (req, res) => {
     ...row,
     excerpt: makeExcerpt(row.body)
   }));
-  res.render('news', { news, page: 'news', pageTitle: 'MuLinux - Noticias' });
+  res.render('news', { news, page: 'news', pageTitle: `${res.locals.appName} - ${res.locals.t('Noticias')}` });
 });
 
 app.get('/news/:id', async (req, res) => {
   const [rows] = await pool.query('SELECT id, title, body, body_is_html, hide_title, created_at FROM web_news WHERE published = 1 AND id = ? LIMIT 1', [req.params.id]);
   if (rows.length === 0) return res.redirect('/news');
-  res.render('news_detail', { item: rows[0], page: 'news', pageTitle: `MuLinux - ${rows[0].title}` });
+  res.render('news_detail', { item: rows[0], page: 'news', pageTitle: `${res.locals.appName} - ${rows[0].title}` });
 });
 
 app.get('/admin/login', (req, res) => {

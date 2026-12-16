@@ -1154,5 +1154,12 @@
   "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "There is a request to remove the protection of this account. It takes effect in",
   "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "If it was not you, cancel it and change the password.",
   "Cancelar el pedido": "Cancel the request",
-  "Pedido cancelado: la protección sigue activa.": "Request cancelled: the protection stays active."
+  "Pedido cancelado: la protección sigue activa.": "Request cancelled: the protection stays active.",
+  "Información del servidor": "Server information",
+  "Título e información del servidor": "Title and server information",
+  "Título del sitio": "Site title",
+  "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Shown in the browser tab, the menu and the footer. Empty: MuLinux.",
+  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "Rows with a title and a value are shown as a strip on the home page. Empty: it is not shown.",
+  "Título": "Title",
+  "Detalle (opcional)": "Detail (optional)"
 }

@@ -1317,3 +1317,9 @@ textarea.invalid {
 .chaos-recipe-over {
   color: var(--danger);
 }
+
+/* Configuración > Título e información del servidor. */
+.site-info-form { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(127, 127, 127, .3); }
+.site-info-form input[type="text"] { width: 100%; }
+.site-info-table { width: 100%; margin: 12px 0 16px; border-collapse: separate; border-spacing: 6px; }
+.site-info-table th { text-align: left; font-weight: 600; }
