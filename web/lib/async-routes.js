@@ -30,7 +30,7 @@ function guardAsync(app) {
 
 function errorPage(err, req, res, next) {
   const status = err.status || err.statusCode || 500;
-  if (status >= 500) console.error(`[web] ${req.method} ${req.path}:`, err);
+  if (status >= 500) console.error('[web] %s %s:', req.method, req.path, err);
   if (res.headersSent) return next(err);
   res.status(status);
   if (!req.accepts('html')) return res.json({ error: status >= 500 ? 'Error interno' : err.message });

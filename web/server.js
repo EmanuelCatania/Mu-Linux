@@ -398,7 +398,8 @@ const MAP_NAMES = {
   13: 'Blood Castle 3',
   14: 'Blood Castle 4',
   15: 'Blood Castle 5',
-  16: 'Blood Castle 6'
+  16: 'Blood Castle 6',
+  17: 'Duel Arena'
 };
 
 function getClassName(value) {
