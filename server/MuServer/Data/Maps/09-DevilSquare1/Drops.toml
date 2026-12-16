@@ -1,0 +1,25 @@
+# Devil Square 1 (mapa 9): drops especiales que caen sólo en este mapa.
+#
+# item           [sección, índice] del item (Item.txt)
+# level          nivel del item (+N); sin la clave, 0
+# grade          opciones excelentes fijas, si `exc` no da ninguna
+# options        índices de ItemOptionRate.txt para level, skill, luck,
+#                add y exc; sin la clave, esa opción no sale
+# monster        sólo ese monstruo (Monster.txt); sin la clave, cualquiera
+# monster_level  [mínimo, máximo] del nivel del monstruo; -1 = sin límite
+# rate           chance de 1.000.000 por monstruo muerto; -1 = siempre
+#
+# Se prueban antes que el drop normal del monstruo (un item al azar de
+# nivel cercano al suyo): si cae uno de estos, el monstruo no tira nada más.
+
+drop = [
+  { item = [14, 102], monster_level = [1, 69], rate = 1500 }, # Lorencia Portal Scroll
+  { item = [14, 103], monster_level = [1, 69], rate = 1500 }, # Noria Portal Scroll
+  { item = [14, 104], monster_level = [1, 69], rate = 1500 }, # Devias Portal Scroll
+  { item = [14, 105], monster_level = [47, -1], rate = 1000 }, # Dungeon Portal Scroll
+  { item = [14, 106], monster_level = [47, -1], rate = 1000 }, # Lost Tower Portal Scroll
+  { item = [14, 107], monster_level = [60, -1], rate = 800 }, # Atlans Portal Scroll
+  { item = [14, 108], monster_level = [66, -1], rate = 600 }, # Tarkan Portal Scroll
+  { item = [14, 109], monster_level = [75, -1], rate = 300 }, # Stadium Portal Scroll
+  { item = [14, 110], monster_level = [75, -1], rate = 300 }, # Icarus Portal Scroll
+]

@@ -7,4 +7,13 @@
 //0	0	"Kris"
 14	100	"Cristal de Brilho"
 14	101	"Cristal de Brilho"
+14	102	"Pergaminho de Portal para Lorencia"
+14	103	"Pergaminho de Portal para Noria"
+14	104	"Pergaminho de Portal para Devias"
+14	105	"Pergaminho de Portal para Dungeon"
+14	106	"Pergaminho de Portal para Lost Tower"
+14	107	"Pergaminho de Portal para Atlans"
+14	108	"Pergaminho de Portal para Tarkan"
+14	109	"Pergaminho de Portal para Stadium"
+14	110	"Pergaminho de Portal para Icarus"
 end
