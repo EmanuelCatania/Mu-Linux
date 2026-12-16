@@ -10,6 +10,7 @@
 
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { hashSecretCode } = require('./code-hash');
 
 const MODE_NONE = 0;
 const MODE_PASSWORD = 1;
@@ -468,16 +469,14 @@ async function applyDueRemovals(db) {
 // solo uso.  Sirven para una sola cosa, quitar la protección de la cuenta
 // (/recover/protection), junto con la contraseña y, si la cuenta tiene el email
 // verificado, un código que se manda ahí.  No reemplazan a la protección en
-// ningún otro lado, ni en la web ni en el juego.  Se guarda sólo su hash; el
-// código es aleatorio y largo, no hace falta bcrypt.
+// ningún otro lado, ni en la web ni en el juego.  Se guarda sólo su hash.
 
 const BACKUP_COUNT = 8;
 const BACKUP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function newBackupCode() {
-  const bytes = crypto.randomBytes(10);
   let text = '';
-  for (let i = 0; i < 10; i += 1) text += BACKUP_ALPHABET[bytes[i] % BACKUP_ALPHABET.length];
+  for (let i = 0; i < 10; i += 1) text += BACKUP_ALPHABET[crypto.randomInt(BACKUP_ALPHABET.length)];
   return `${text.slice(0, 5)}-${text.slice(5)}`;
 }
 
@@ -489,7 +488,7 @@ function normalizeBackup(input) {
 }
 
 function hashBackup(account, code) {
-  return crypto.createHash('sha256').update(`${String(account).toLowerCase()}:${code}`).digest('hex');
+  return hashSecretCode(`backup:${String(account).toLowerCase()}`, code);
 }
 
 // Reemplaza los códigos de la cuenta y devuelve los nuevos, que no se pueden
