@@ -4,15 +4,4 @@
 //UTF-8 sin BOM. Hasta 59 bytes por línea. La línea se cuenta desde 0.
 //Sección	Índice	Línea	Texto
 13	400	0	"Recolector de zen"
-14	102	0	"Sin requisito de nivel"
-14	103	0	"Sin requisito de nivel"
-14	104	0	"Sin requisito de nivel"
-14	105	0	"Sin requisito de nivel"
-14	106	0	"Sin requisito de nivel"
-14	107	0	"Sin requisito de nivel"
-14	107	1	"Sin Uniria ni Dinorant"
-14	108	0	"Sin requisito de nivel"
-14	109	0	"Sin requisito de nivel"
-14	110	0	"Sin requisito de nivel"
-14	110	1	"Requiere alas o Dinorant"
 end

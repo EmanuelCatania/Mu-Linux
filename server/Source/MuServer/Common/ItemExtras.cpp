@@ -272,6 +272,105 @@ static bool ReadIntNode(const toml::node* node, int minValue, int maxValue, int&
 }
 
 // Nivel: número 0..15 o "*" (cualquiera). Sin la clave = cualquiera.
+static const char* const kLanguages[ITEM_EXTRAS_LANGUAGES] = { "Eng", "Spn", "Por" };
+
+// Una línea del tooltip por nivel viaja como las demás: hasta 59 bytes.
+static const size_t kLevelTooltipLines = 4;
+
+static const size_t kLevelTooltipBytes = 59;
+
+// name = "..."  o  { Eng = "...", Spn = "...", Por = "..." }
+static bool ReadLevelName(const toml::node& node, ItemExtraLevel& out)
+{
+	if (node.is_string())
+	{
+		out.Name[0] = node.as_string()->get();
+
+		return !out.Name[0].empty();
+	}
+
+	const toml::table* t = node.as_table();
+
+	if (t == nullptr)
+	{
+		return false;
+	}
+
+	for (auto&& [key, value] : *t)
+	{
+		int lang = 0;
+
+		while (lang < ITEM_EXTRAS_LANGUAGES && key.str() != kLanguages[lang])
+		{
+			lang++;
+		}
+
+		if (lang == ITEM_EXTRAS_LANGUAGES || !value.is_string())
+		{
+			return false;
+		}
+
+		out.Name[lang] = value.as_string()->get();
+	}
+
+	return !out.Name[0].empty();
+}
+
+static bool ReadLevelLines(const toml::node& node, std::vector<std::string>& out)
+{
+	const toml::array* list = node.as_array();
+
+	if (list == nullptr || list->size() > kLevelTooltipLines)
+	{
+		return false;
+	}
+
+	for (const toml::node& line : *list)
+	{
+		if (!line.is_string() || line.as_string()->get().empty() || line.as_string()->get().size() > kLevelTooltipBytes)
+		{
+			return false;
+		}
+
+		out.push_back(line.as_string()->get());
+	}
+
+	return true;
+}
+
+// tooltip = ["..."]  o  { Eng = ["..."], Spn = ["..."], Por = ["..."] }
+static bool ReadLevelTooltip(const toml::node& node, ItemExtraLevel& out)
+{
+	if (node.is_array())
+	{
+		return ReadLevelLines(node, out.Tooltip[0]);
+	}
+
+	const toml::table* t = node.as_table();
+
+	if (t == nullptr)
+	{
+		return false;
+	}
+
+	for (auto&& [key, value] : *t)
+	{
+		int lang = 0;
+
+		while (lang < ITEM_EXTRAS_LANGUAGES && key.str() != kLanguages[lang])
+		{
+			lang++;
+		}
+
+		if (lang == ITEM_EXTRAS_LANGUAGES || !ReadLevelLines(value, out.Tooltip[lang]))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
 static bool ReadLevel(const toml::table& t, int& out)
 {
 	const toml::node* node = t.get("level");
@@ -582,9 +681,60 @@ static bool ReadItemTable(const fs::path& file, int section, const std::string& 
 				d.Value.push_back(v);
 			}
 		}
+		else if (name == "levels")
+		{
+			const toml::array* list = value.as_array();
+
+			if (list == nullptr)
+			{
+				error = where + ": 'levels' tiene que ser una lista de { level, gate, name, tooltip }";
+
+				return false;
+			}
+
+			for (const toml::node& entry : *list)
+			{
+				const toml::table* e = entry.as_table();
+
+				ItemExtraLevel l;
+
+				if (e == nullptr || !ReadIntNode(e->get("level"), 0, 15, l.Level))
+				{
+					error = where + ": cada 'levels' necesita level (0..15)";
+
+					return false;
+				}
+
+				for (const ItemExtraLevel& other : d.Levels)
+				{
+					if (other.Level == l.Level)
+					{
+						error = where + ": el nivel " + std::to_string(l.Level) + " está dos veces en 'levels'";
+
+						return false;
+					}
+				}
+
+				for (auto&& [ek, ev] : *e)
+				{
+					const std::string ename(ek.str());
+
+					const bool ok = (ename == "level") || (ename == "gate" && ReadIntNode(&ev, 0, 65535, l.Gate)) || (ename == "name" && ReadLevelName(ev, l)) || (ename == "tooltip" && ReadLevelTooltip(ev, l));
+
+					if (!ok)
+					{
+						error = where + ": 'levels." + ename + "' no es válido (gate = N, name = \"...\" o { Eng, Spn, Por }, tooltip = [...] de hasta 4 líneas de 59 bytes, o por idioma)";
+
+						return false;
+					}
+				}
+
+				d.Levels.push_back(l);
+			}
+		}
 		else
 		{
-			error = where + ": clave desconocida '" + name + "' (model, glow, bow, wing, inventory, effects, tooltip, pet, stack, value)";
+			error = where + ": clave desconocida '" + name + "' (model, glow, bow, wing, inventory, effects, tooltip, pet, stack, value, levels)";
 
 			return false;
 		}
@@ -1509,6 +1659,49 @@ static std::string TomlMultiline(const JsonValue& v)
 	return out + "]";
 }
 
+static std::string LevelLines(const std::vector<std::string>& lines)
+{
+	std::string out = "[";
+
+	for (const std::string& line : lines)
+	{
+		out += (out.size() > 1 ? ", " : "") + TomlString(line);
+	}
+
+	return out + "]";
+}
+
+static std::string LevelFields(const ItemExtraLevel& l)
+{
+	std::string out = "level = " + std::to_string(l.Level);
+
+	if (l.Gate >= 0)
+	{
+		out += ", gate = " + std::to_string(l.Gate);
+	}
+
+	std::string names, lines;
+
+	for (int n = 0; n < ITEM_EXTRAS_LANGUAGES; n++)
+	{
+		if (!l.Name[n].empty())
+		{
+			names += (names.empty() ? "" : ", ") + std::string(kLanguages[n]) + " = " + TomlString(l.Name[n]);
+		}
+
+		if (!l.Tooltip[n].empty())
+		{
+			lines += (lines.empty() ? "" : ", ") + std::string(kLanguages[n]) + " = " + LevelLines(l.Tooltip[n]);
+		}
+	}
+
+	out += names.empty() ? "" : (", name = { " + names + " }");
+
+	out += lines.empty() ? "" : (", tooltip = { " + lines + " }");
+
+	return out;
+}
+
 static std::string LevelText(int level)
 {
 	return (level < 0) ? "" : ("level = " + std::to_string(level));
@@ -1631,6 +1824,18 @@ static void WriteItem(std::ofstream& file, const ItemExtraDef& d, const std::vec
 		file << "]\n";
 	}
 
+	if (!d.Levels.empty())
+	{
+		file << "levels = [\n";
+
+		for (const ItemExtraLevel& l : d.Levels)
+		{
+			file << "\t{ " << LevelFields(l) << " },\n";
+		}
+
+		file << "]\n";
+	}
+
 	if (d.Pet.IsObject())
 	{
 		file << "\n[" << key << ".pet]\n";
@@ -1672,6 +1877,8 @@ bool ItemExtras_WriteSection(const std::string& path, int section, const std::ve
 	file << "#   effects   = [ { on = \"equipped\", type = \"sprite\", ... } ]        efectos sobre los huesos\n";
 	file << "#   stack     = 255  o  [ { level = 0, max = 255, create = \"14,22\" } ]   apilado (sólo server)\n";
 	file << "#   value     = [ { level = 0, buy = 100, sell = 20 } ]              precio (sólo server)\n";
+	file << "#   levels    = [ { level = 1, gate = 17, name = { Eng = \"...\", Spn = \"...\", Por = \"...\" }, tooltip = { Eng = [\"...\"] } } ]\n";
+	file << "#                                                                    nombre, tooltip y destino (pergamino de portal) por nivel\n";
 	file << "#   [NNN.pet]                                                        pet (el pickup es sólo server)\n";
 	file << "\n";
 
@@ -1719,6 +1926,13 @@ static std::string Describe(const ItemExtraDef& d)
 	for (const ItemExtraValue& v : d.Value)
 	{
 		out << "(" << v.Level << "," << v.Buy << "," << v.Sell << ")";
+	}
+
+	out << " levels=";
+
+	for (const ItemExtraLevel& l : d.Levels)
+	{
+		out << "(" << LevelFields(l) << ")";
 	}
 
 	return out.str();

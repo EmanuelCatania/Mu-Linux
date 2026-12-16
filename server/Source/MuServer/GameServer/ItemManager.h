@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ItemExtras.h"
 #include "DefaultClassInfo.h"
 #include "Protocol.h"
 #include "User.h"
@@ -345,6 +346,12 @@ public:
 	// queda con el nombre cortado.  El catálogo los manda enteros (F3:F0).
 	const std::map<int, std::string>& GetLongNames() const { return this->m_LongName; }
 
+	// Gate a la que lleva un pergamino de portal: la de su nivel ("levels" de
+	// Data/Items), si no la de Item.txt; -1 = la zona segura de donde está.
+	int GetUseGate(int index, int level) const;
+
+	void SetLevelInfo(const std::vector<ItemExtraDef>& items);
+
 	// Vanilla cuyo comportamiento usa el item (el propio si no tiene columna).
 	int GetBehavior(int index);
 
@@ -523,6 +530,8 @@ private:
 	std::map<int, ITEM_INFO> m_ItemInfo;
 
 	std::map<int, std::string> m_LongName;
+
+	std::map<int, int> m_LevelGate;   // índice * 16 + nivel -> gate
 };
 
 extern CItemManager gItemManager;

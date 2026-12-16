@@ -290,6 +290,12 @@ static void RII_FormatName(const ITEM* ip, const ITEM_ATTRIBUTE* p, short type, 
         color = 3;
         return;
     }
+    // Nombre propio del nivel (los pergaminos de portal por mapa), sin "+N".
+    if (const char* levelName = gContentCatalog.GetItemLevelName(ip->Type, Level)) {
+        snprintf(name, 100, "%s", levelName);
+        color = 3;
+        return;
+    }
     if (type >= 471 && type <= 474) {
         // 0.98: el +1 de 14,23 y 14,24 es el Ring of Glory y la Dark Stone.
         const char* variant = QuestItemVariantName(type, Level);
@@ -650,6 +656,9 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     for (int i = 0; i < gContentCatalog.GetTooltipCount(ip->Type); ++i) {
         const Proto::CATALOG_TOOLTIP* line = gContentCatalog.GetTooltipLine(ip->Type, i);
         if (line) RII_ADD(line->Color, 0, "%s", line->Text);
+    }
+    for (int i = 0; const char* line = gContentCatalog.GetItemLevelTooltip(ip->Type, Level, i); ++i) {
+        RII_ADD(3, 0, "%s", line);
     }
 
     // DESVIACION 0.97.51: el color del Glow Crystal, si el item está teñido.

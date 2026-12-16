@@ -57,6 +57,9 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
     // 0.97.20: un modelo del catálogo usa el brillo por nivel del vanilla que
     // imita (las alas, por ejemplo, no brillan).
     const int fxType = gContentCatalog.LogicModel(param_2);
+    // El nivel del Town Portal Scroll es el mapa al que lleva, no una mejora:
+    // el pergamino no brilla.
+    if (fxType == 858) ItemLevelFx = 0;
     if (fxType > 867) {
         switch (fxType) {
         case 868:

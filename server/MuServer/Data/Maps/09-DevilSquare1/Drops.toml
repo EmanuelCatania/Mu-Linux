@@ -13,13 +13,13 @@
 # nivel cercano al suyo): si cae uno de estos, el monstruo no tira nada más.
 
 drop = [
-  { item = [14, 102], monster_level = [1, 69], rate = 1500 }, # Lorencia Portal Scroll
-  { item = [14, 103], monster_level = [1, 69], rate = 1500 }, # Noria Portal Scroll
-  { item = [14, 104], monster_level = [1, 69], rate = 1500 }, # Devias Portal Scroll
-  { item = [14, 105], monster_level = [47, -1], rate = 1000 }, # Dungeon Portal Scroll
-  { item = [14, 106], monster_level = [47, -1], rate = 1000 }, # Lost Tower Portal Scroll
-  { item = [14, 107], monster_level = [60, -1], rate = 800 }, # Atlans Portal Scroll
-  { item = [14, 108], monster_level = [66, -1], rate = 600 }, # Tarkan Portal Scroll
-  { item = [14, 109], monster_level = [75, -1], rate = 300 }, # Stadium Portal Scroll
-  { item = [14, 110], monster_level = [75, -1], rate = 300 }, # Icarus Portal Scroll
+  { item = [14, 10], level = 1, monster_level = [1, 69], rate = 1500 }, # Lorencia Portal Scroll
+  { item = [14, 10], level = 2, monster_level = [1, 69], rate = 1500 }, # Noria Portal Scroll
+  { item = [14, 10], level = 3, monster_level = [1, 69], rate = 1500 }, # Devias Portal Scroll
+  { item = [14, 10], level = 4, monster_level = [47, -1], rate = 1000 }, # Dungeon Portal Scroll
+  { item = [14, 10], level = 5, monster_level = [47, -1], rate = 1000 }, # Lost Tower Portal Scroll
+  { item = [14, 10], level = 6, monster_level = [60, -1], rate = 800 }, # Atlans Portal Scroll
+  { item = [14, 10], level = 7, monster_level = [66, -1], rate = 600 }, # Tarkan Portal Scroll
+  { item = [14, 10], level = 8, monster_level = [75, -1], rate = 300 }, # Stadium Portal Scroll
+  { item = [14, 10], level = 9, monster_level = [75, -1], rate = 300 }, # Icarus Portal Scroll
 ]

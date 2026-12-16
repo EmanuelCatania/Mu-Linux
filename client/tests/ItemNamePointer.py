@@ -56,6 +56,8 @@ struct Catalog {
     // Sin nombres largos del server (0.97.50): la tabla manda, como antes.
     const char* GetLongItemName(int) const { return nullptr; }
     const char* GetLongSkillName(int) const { return nullptr; }
+    // Ningun nivel tiene nombre propio (pergaminos de portal).
+    const char* GetItemLevelName(int,int) const { return nullptr; }
 } gContentCatalog;
 namespace Platform { int TextLength(const char* text) { ++textCalls; return static_cast<int>(std::strlen(text)); } }
 namespace Gfx { void Color3f(float r,float g,float b) { colors.push_back(r); colors.push_back(g); colors.push_back(b); } }

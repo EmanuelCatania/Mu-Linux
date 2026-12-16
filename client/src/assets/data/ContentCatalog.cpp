@@ -156,6 +156,8 @@ std::map<int, std::string> s_VanillaGlobalText;
 // Nombres del server que no entran en las tablas del 0.97k (Name[30] del item y
 // los 32 bytes del skill); la tabla queda con el nombre cortado para el resto.
 std::map<int, std::string> s_LongItemNames;
+// Textos por nivel (CATALOG_TEXT_ITEM_LEVEL): item << 8 | nivel | línea << 4.
+std::map<int, std::string> s_ItemLevelTexts;
 std::map<int, std::string> s_LongSkillNames;
 // Nombres que manda el server en el catálogo de skills (F3:F4).  Van debajo de
 // las traducciones (Text/<idioma>/Skill.txt).
@@ -1025,6 +1027,7 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
     memset(s_MonsterTexts, 0, sizeof(s_MonsterTexts));
     s_TooltipTexts.clear();
     s_LongItemNames.clear();
+    s_ItemLevelTexts.clear();
     s_LongSkillNames.clear();
 
     const int textSize = s_PendingTexts.recordSize;
@@ -1058,6 +1061,10 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
             if (row.Index >= ITEM_MAX_EX) continue;
             NetText::FromServer(attr[row.Index].Name, sizeof(attr[row.Index].Name), text.data(), text.size());
             if (text.size() >= sizeof(attr[row.Index].Name)) s_LongItemNames[row.Index] = LongName(text);
+            break;
+        case Proto::CATALOG_TEXT_ITEM_LEVEL:
+            if (row.Index >= ITEM_MAX_EX) continue;
+            s_ItemLevelTexts[(row.Index << 8) | row.Reserved] = LongName(text);
             break;
         case Proto::CATALOG_TEXT_MONSTER:
             if (row.Index >= 512) continue;
@@ -1142,6 +1149,7 @@ void CContentCatalog::Clear()
     s_Tooltips.clear();
     s_PendingTexts = PendingSection();
     s_LongItemNames.clear();
+    s_ItemLevelTexts.clear();
     s_LongSkillNames.clear();
     s_SyncHash.clear();
     s_PendingGates = PendingSection();
@@ -1695,6 +1703,18 @@ const char* CContentCatalog::GetLongItemName(int type) const
 {
     const std::map<int, std::string>::const_iterator it = s_LongItemNames.find(type);
     return it != s_LongItemNames.end() ? it->second.c_str() : nullptr;
+}
+
+const char* CContentCatalog::GetItemLevelName(int type, int level) const
+{
+    return GetItemLevelTooltip(type, level, -1);
+}
+
+const char* CContentCatalog::GetItemLevelTooltip(int type, int level, int line) const
+{
+    if (type < 0 || level < 0 || level > 15 || line < -1 || line > 14) return nullptr;
+    const std::map<int, std::string>::const_iterator it = s_ItemLevelTexts.find((type << 8) | ((line + 1) << 4) | level);
+    return it != s_ItemLevelTexts.end() ? it->second.c_str() : nullptr;
 }
 
 const char* CContentCatalog::GetLongSkillName(int index) const
