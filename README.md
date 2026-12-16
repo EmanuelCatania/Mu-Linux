@@ -76,6 +76,22 @@ de cero con volúmenes nuevos. Para actualizar:
    `DataServer.ini` funciona sin la sección `[Friend]` (30 días).
 5. **Cliente:** repartí el cliente 0.98 por el launcher o a mano.
 
+## Novedades de 0.97.56
+
+- **Web:** en la 0.97.55, abrir "Mi cuenta" cerraba el panel web y el sitio respondía 502. Corregido.
+- Un error en una página del panel ya no cierra el sitio: esa página responde 500 y el detalle queda en el log.
+- **Título e información del servidor** (*Configuración* del panel de admin): el nombre del sitio, que se ve en la pestaña, el menú y el pie, y una franja deslizante en el inicio con hasta 12 datos (versión, experiencia, drop, nivel máximo...), cada uno con un detalle opcional.
+- La web muestra el mapa 6 como Stadium y el 17 como Duel Arena.
+
+**Compatibilidad:** el protocolo sigue en la versión 16. Cliente y server 0.97.56 son compatibles con los 0.97.55.
+
+### Cómo actualizar desde 0.97.55
+
+1. **Imágenes:** `pull`, o las imágenes con tag `0.97.56`, y `docker compose up -d`. No hay datos, tablas ni archivos de compose nuevos. Alcanza con actualizar la web.
+2. **Cliente:** no hace falta actualizarlo.
+
+Si venís de una versión anterior, seguí también los pasos de 0.97.55.
+
 ## Novedades de 0.97.55
 
 - **Contraseña secundaria (opcional):** cada cuenta puede elegir entre no tener, una contraseña propia o una app autenticadora (2FA con QR). Se pide una vez por sesión, antes de borrar un personaje, usar el baúl, comerciar, vender, tirar items o salir del guild.

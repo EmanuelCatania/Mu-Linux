@@ -1,5 +1,6 @@
 {
   "Inicio": "Home",
+  "Algo salió mal. Probá de nuevo en unos minutos.": "Something went wrong. Try again in a few minutes.",
   "Noticias": "News",
   "Noticia": "News",
   "Cuenta": "Account",
@@ -1214,5 +1215,14 @@
   "Hay un pedido para quitar la protección de esta cuenta. Se cumple en": "There is a request to remove the protection of this account. It takes effect in",
   "Si no lo hiciste vos, cancelalo y cambiá la contraseña.": "If it was not you, cancel it and change the password.",
   "Cancelar el pedido": "Cancel the request",
-  "Pedido cancelado: la protección sigue activa.": "Request cancelled: the protection stays active."
+  "Pedido cancelado: la protección sigue activa.": "Request cancelled: the protection stays active.",
+  "Información del servidor": "Server information",
+  "Título e información del servidor": "Title and server information",
+  "Título del sitio": "Site title",
+  "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Shown in the browser tab, the menu and the footer. Empty: MuLinux.",
+  "Título": "Title",
+  "Detalle (opcional)": "Detail (optional)",
+  "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "Rows with a title and a value are shown on the home page in a line that slides. With no rows, it is not shown.",
+  "Quitar fila": "Remove row",
+  "Hasta": "Up to"
 }

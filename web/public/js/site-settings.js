@@ -1,4 +1,30 @@
 (() => {
+  // Configuración > información del servidor: + suma una fila vacía (hasta
+  // data-max) y × quita la suya.  Siempre queda al menos una para escribir.
+  const table = document.querySelector('[data-site-info]');
+  const add = document.querySelector('[data-add-row]');
+  if (table && add) {
+    const body = table.tBodies[0];
+    const max = Number(table.dataset.max) || 12;
+    const refresh = () => { add.disabled = body.rows.length >= max; };
+    add.addEventListener('click', () => {
+      if (body.rows.length >= max) return;
+      const row = body.rows[0].cloneNode(true);
+      row.querySelectorAll('input').forEach((input) => { input.value = ''; input.placeholder = ''; });
+      body.appendChild(row);
+      row.querySelector('input').focus();
+      refresh();
+    });
+    body.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-remove-row]');
+      if (!button) return;
+      const row = button.closest('tr');
+      if (body.rows.length > 1) row.remove();
+      else row.querySelectorAll('input').forEach((input) => { input.value = ''; });
+      refresh();
+    });
+    refresh();
+  }
   const language = document.getElementById('site-language');
   language?.addEventListener('change', () => {
     const url = new URL(location.href);
