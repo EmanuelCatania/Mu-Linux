@@ -139,3 +139,71 @@ value = [
 	{ buy = 9000 },
 ]
 
+# Lorencia Portal Scroll
+[102]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 3000 },
+]
+
+# Noria Portal Scroll
+[103]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 3000 },
+]
+
+# Devias Portal Scroll
+[104]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 4500 },
+]
+
+# Dungeon Portal Scroll
+[105]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 9000 },
+]
+
+# Lost Tower Portal Scroll
+[106]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 15000 },
+]
+
+# Atlans Portal Scroll
+[107]
+tooltip = [
+	{ color = "gold", text = "No level requirement" },
+	{ color = "gold", text = "No Uniria or Dinorant" },
+]
+value = [
+	{ buy = 12000 },
+]
+
+# Tarkan Portal Scroll
+[108]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 24000 },
+]
+
+# Stadium Portal Scroll
+[109]
+tooltip = [{ color = "gold", text = "No level requirement" }]
+value = [
+	{ buy = 30000 },
+]
+
+# Icarus Portal Scroll
+[110]
+tooltip = [
+	{ color = "gold", text = "No level requirement" },
+	{ color = "gold", text = "Requires wings or Dinorant" },
+]
+value = [
+	{ buy = 30000 },
+]
