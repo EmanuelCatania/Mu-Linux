@@ -1,7 +1,9 @@
 FROM ubuntu:22.04 AS build
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+# apt-get update se reintenta: los espejos de Ubuntu a veces sirven los índices
+# a mitad de sincronizar ("Mirror sync in progress?") y el build fallaba.
+RUN for i in 1 2 3 4 5; do apt-get update && break; [ "$i" = 5 ] && exit 1; rm -rf /var/lib/apt/lists/*; sleep 30; done \
+    && apt-get install -y -o Acquire::Retries=5 --no-install-recommends \
         build-essential \
         cmake \
         libmysqlclient-dev \
@@ -22,8 +24,8 @@ RUN cmake -S . -B /build -DCMAKE_BUILD_TYPE=Release \
 # (docker-compose.yml lo pasa con additional_contexts).
 FROM ubuntu:22.04 AS mupatch
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN for i in 1 2 3 4 5; do apt-get update && break; [ "$i" = 5 ] && exit 1; rm -rf /var/lib/apt/lists/*; sleep 30; done \
+    && apt-get install -y -o Acquire::Retries=5 --no-install-recommends \
         build-essential \
         cmake \
         ca-certificates \
@@ -40,13 +42,13 @@ RUN cmake -S tools/mu-patch -B /build -DCMAKE_BUILD_TYPE=Release -DMU_PATCH_TEST
 
 FROM ubuntu:22.04
 
-LABEL org.opencontainers.image.version="0.97.55" \
+LABEL org.opencontainers.image.version="0.97.56" \
       org.opencontainers.image.source="https://github.com/EmanuelCatania/Mu-Linux" \
       org.opencontainers.image.description="Servidor MU Online 0.97k para Linux; texto UTF-8, traducciones por idioma y MySQL por la API en C (Fase 4)" \
-      mu-linux.client-release="https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.55"
+      mu-linux.client-release="https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.56"
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN for i in 1 2 3 4 5; do apt-get update && break; [ "$i" = 5 ] && exit 1; rm -rf /var/lib/apt/lists/*; sleep 30; done \
+    && apt-get install -y -o Acquire::Retries=5 --no-install-recommends \
         netcat-openbsd \
         libmysqlclient21 \
     && rm -rf /var/lib/apt/lists/*
