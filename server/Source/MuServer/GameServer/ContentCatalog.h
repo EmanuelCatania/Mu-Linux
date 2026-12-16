@@ -187,6 +187,7 @@ struct CATALOG_PET
 #define CATALOG_TEXT_CLIENT  4   // textos propios del cliente (ClientTextId)
 #define CATALOG_TEXT_TOOLTIP 5   // línea del tooltip de un item: Index = item, Reserved = línea (0 a 5)
 #define CATALOG_TEXT_GLOBAL  6   // fila del Text.bmd del cliente (GlobalText): Index = fila
+#define CATALOG_TEXT_ITEM_LEVEL 7   // textos de un nivel del item: Index = item, Reserved = nivel | línea << 4 (0 = nombre, 1.. = tooltip)
 
 // GlobalText del cliente: 4000 filas de 300 bytes (el Text.bmd trae las 1000
 // primeras).  Una fila guarda hasta 299 bytes y el 0.
@@ -512,6 +513,8 @@ private:
 	void MarkSection(BYTE subh, size_t begin);
 
 	std::vector<CATALOG_TEXT> m_Texts[MAX_LANGUAGE];
+
+	std::vector<CATALOG_TEXT> m_LevelTexts[MAX_LANGUAGE];   // "levels" de Data/Items
 
 	std::vector<std::vector<BYTE>> m_TextPackets[MAX_LANGUAGE];
 };

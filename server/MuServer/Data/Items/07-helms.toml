@@ -11,6 +11,8 @@
 #   effects   = [ { on = "equipped", type = "sprite", ... } ]        efectos sobre los huesos
 #   stack     = 255  o  [ { level = 0, max = 255, create = "14,22" } ]   apilado (sólo server)
 #   value     = [ { level = 0, buy = 100, sell = 20 } ]              precio (sólo server)
+#   levels    = [ { level = 1, gate = 17, name = { Eng = "...", Spn = "...", Por = "..." }, tooltip = { Eng = ["..."] } } ]
+#                                                                    nombre, tooltip y destino (pergamino de portal) por nivel
 #   [NNN.pet]                                                        pet (el pickup es sólo server)
 
 # Bronze Helm

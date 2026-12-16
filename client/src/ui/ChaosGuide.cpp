@@ -141,8 +141,9 @@ std::string ItemLabel(const Icon& icon)
     if (const char* crystal = ItemGlow::CrystalName(icon.type, icon.level)) {
         label = crystal;
     } else {
-        label = gContentCatalog.GetItemName(icon.type);
-        if (icon.level > 0) label += " +" + std::to_string(icon.level);
+        const char* levelName = gContentCatalog.GetItemLevelName(icon.type, icon.level);
+        label = levelName ? levelName : gContentCatalog.GetItemName(icon.type);
+        if (icon.level > 0 && !levelName) label += " +" + std::to_string(icon.level);
     }
     if (icon.count > 1) label += " x " + std::to_string(icon.count);
     return label;

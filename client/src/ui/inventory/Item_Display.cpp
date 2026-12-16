@@ -90,6 +90,7 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
     // Guard defensivo (no está en IDA): DAT_07d78068 se corrompe a valores
     // chicos en algunos caminos, igual que en los guards del tooltip.
     const char* name = "";
+    const char* levelName = nullptr;   // nombre propio del nivel (pergaminos de portal)
     {
         // DESVIACION (0.97.32): un item con modelo propio no cumple
         // modelo = tipo + 400; el catálogo da el tipo de ese modelo.
@@ -99,6 +100,7 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         if (abase && attrIdx >= 0 && attrIdx < ITEM_MAX_EX)
             name = (const char*)(uintptr_t)(abase + (unsigned int)attrIdx * 64u);
         if (const char* longName = gContentCatalog.GetLongItemName(attrIdx)) name = longName;
+        levelName = gContentCatalog.GetItemLevelName(attrIdx, v6);
     }
 
     switch (v7) {
@@ -127,6 +129,13 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
         gFont.SelectFont(gFont.GetTextDC(), (HGDIOBJ)gFont.GetFont(FONT_BOLD));
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
         snprintf(String, sizeof(String), "%s", crystal);
+        goto renderLabel;
+    }
+
+    if (levelName) {
+        gFont.SelectFont(gFont.GetTextDC(), (HGDIOBJ)gFont.GetFont(FONT_BOLD));
+        Gfx::Color3f(1.0f, 0.8f, 0.1f);
+        snprintf(String, sizeof(String), "%s", levelName);
         goto renderLabel;
     }
 

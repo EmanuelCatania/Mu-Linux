@@ -341,6 +341,8 @@ void CServerInfo::ReadItemInfo()
 
 		gItemValue.SetInfo(items);
 
+		gItemManager.SetLevelInfo(items);
+
 		gCustomWing.SetInfo(items);
 
 		gContentCatalog.LoadMapFog(gPath.GetFullPath("Custom\\Encoder\\"));
@@ -356,6 +358,8 @@ void CServerInfo::ReadItemInfo()
 		gItemStack.Load(gPath.GetFullPath("Item\\ItemStack.txt"));
 
 		gItemValue.Load(gPath.GetFullPath("Item\\ItemValue.txt"));
+
+		gItemManager.SetLevelInfo({});
 
 		gCustomWing.Load(gPath.GetFullPath("Item\\CustomWing.txt"));
 

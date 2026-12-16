@@ -1097,6 +1097,8 @@ const std::uint8_t CATALOG_TEXT_SKILL = 3;
 const std::uint8_t CATALOG_TEXT_CLIENT = 4;   // textos propios del cliente (ClientTextId)
 const std::uint8_t CATALOG_TEXT_TOOLTIP = 5;  // línea de tooltip de un item: Index = item, Reserved = línea (0 a 5)
 const std::uint8_t CATALOG_TEXT_GLOBAL = 6;   // fila de GlobalText (Text.bmd): Index = fila
+// Textos de un nivel del item (+N): Reserved = nivel | línea << 4 (0 = nombre, 1.. = tooltip)
+const std::uint8_t CATALOG_TEXT_ITEM_LEVEL = 7;
 // Texto partido en varios registros seguidos: cada uno lleva 64 bytes y el que
 // tiene un 0 adentro lo cierra.  Server: ContentCatalog.h.
 const std::uint8_t CATALOG_TEXT_CONTINUED = 0x80;
@@ -1104,7 +1106,7 @@ const std::uint8_t CATALOG_TEXT_CONTINUED = 0x80;
 struct CATALOG_TEXT
 {
     std::uint8_t Table;     // CATALOG_TEXT_*
-    std::uint8_t Reserved;  // en los tooltips, el número de línea
+    std::uint8_t Reserved;  // en los tooltips, el número de línea; en los de nivel, nivel y línea
     std::uint16_t Index;    // item, monstruo o skill
     char Text[64];          // UTF-8 en NFC
 };

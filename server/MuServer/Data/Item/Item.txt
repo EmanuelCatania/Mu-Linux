@@ -382,20 +382,8 @@ end
 // Columnas opcionales: Behavior "Carpeta" "Modelo" ("*" = vanilla).
 100	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\100\"	"Jewel118"
 101	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\101\"	"Jewel118"
-// Pergaminos de portal por mapa: se comportan como el Town Portal Scroll
-// (14,10) y la última columna es la gate a la que llevan.  No piden el nivel ni
-// el zen del /move, pero sí lo del mapa (Atlans sin montura, Icarus con alas).
-// Caen en el Devil Square: Maps/09-DevilSquare1/Drops.toml.
-//													Comport.	Carpeta	Modelo	Brillo	Carpeta	Modelo	Gate
-102	-1	0	1	2	1	0	0	"Lorencia Portal Scroll"					0	0	14,010	*	*	*	*	*	17
-103	-1	0	1	2	1	0	0	"Noria Portal Scroll"					0	0	14,010	*	*	*	*	*	27
-104	-1	0	1	2	1	0	0	"Devias Portal Scroll"					0	0	14,010	*	*	*	*	*	22
-105	-1	0	1	2	1	0	0	"Dungeon Portal Scroll"					0	0	14,010	*	*	*	*	*	2
-106	-1	0	1	2	1	0	0	"Lost Tower Portal Scroll"					0	0	14,010	*	*	*	*	*	42
-107	-1	0	1	2	1	0	0	"Atlans Portal Scroll"					0	0	14,010	*	*	*	*	*	49
-108	-1	0	1	2	1	0	0	"Tarkan Portal Scroll"					0	0	14,010	*	*	*	*	*	57
-109	-1	0	1	2	1	0	0	"Stadium Portal Scroll"					0	0	14,010	*	*	*	*	*	50
-110	-1	0	1	2	1	0	0	"Icarus Portal Scroll"					0	0	14,010	*	*	*	*	*	63
+// 102 queda reservado para más destinos del Town Portal Scroll (14,10): los
+// mapas van en su nivel, +1 a +15, en Items/14-potions.toml.
 end
 
 //=====================================

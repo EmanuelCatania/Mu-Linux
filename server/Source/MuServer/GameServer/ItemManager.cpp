@@ -457,6 +457,36 @@ int CItemManager::GetCharSetIndex(int index)
 	return GET_ITEM(GET_ITEM_SECTION(index), 0);
 }
 
+void CItemManager::SetLevelInfo(const std::vector<ItemExtraDef>& items)
+{
+	this->m_LevelGate.clear();
+
+	for (const ItemExtraDef& d : items)
+	{
+		for (const ItemExtraLevel& l : d.Levels)
+		{
+			if (l.Gate >= 0)
+			{
+				this->m_LevelGate[GET_ITEM(d.Section, d.Index) * 16 + l.Level] = l.Gate;
+			}
+		}
+	}
+}
+
+int CItemManager::GetUseGate(int index, int level) const
+{
+	const std::map<int, int>::const_iterator gate = this->m_LevelGate.find(index * 16 + level);
+
+	if (gate != this->m_LevelGate.end())
+	{
+		return gate->second;
+	}
+
+	const std::map<int, ITEM_INFO>::const_iterator it = this->m_ItemInfo.find(index);
+
+	return (it != this->m_ItemInfo.end()) ? it->second.UseGate : -1;
+}
+
 bool CItemManager::GetInfo(int index, ITEM_INFO* lpInfo)
 {
 	std::map<int, ITEM_INFO>::iterator it = this->m_ItemInfo.find(index);
@@ -3083,12 +3113,11 @@ void CItemManager::CGItemUseRecv(PMSG_ITEM_USE_RECV* lpMsg, int aIndex)
 	}
 	else if (useIndex == GET_ITEM(14, 10)) // Town Portal Scroll
 	{
-		// 0.97.20: un pergamino con UseGate lleva siempre a ese gate (sin los
+		// Un pergamino con gate propia (la de su nivel o la de Item.txt) lleva
+		// siempre ahí (sin los
 		// requisitos de nivel y zen del /move; los del mapa, como alas en
 		// Icarus o sin montura en Atlans, los sigue chequeando gObjMoveGate).
-		ITEM_INFO* lpUseInfo = this->GetInfoPtr(lpItem->m_Index);
-
-		if (gObjectManager.CharacterUsePortal(lpObj, lpItem, (lpUseInfo != 0) ? lpUseInfo->UseGate : -1) != 0)
+		if (gObjectManager.CharacterUsePortal(lpObj, lpItem, this->GetUseGate(lpItem->m_Index, lpItem->m_Level)) != 0)
 		{
 			this->InventoryDelItem(aIndex, lpMsg->SourceSlot);
 
