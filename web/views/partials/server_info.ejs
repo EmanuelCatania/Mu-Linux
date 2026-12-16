@@ -1,13 +1,20 @@
 <% if (siteInfo && siteInfo.items.length) { %>
 <section class="container mt-4 server-info" aria-label="<%= t("Información del servidor") %>">
-  <div class="server-info-grid bg-white border shadow-sm">
-    <% siteInfo.items.forEach(function(item) { %>
-      <div class="server-info-item">
-        <div class="server-info-label"><%= item.label %></div>
-        <div class="server-info-value"><%= item.value %></div>
-        <% if (item.detail) { %><div class="server-info-detail text-muted"><%= item.detail %></div><% } %>
-      </div>
-    <% }); %>
+  <div class="server-info-bar bg-white border shadow-sm">
+    <%# La lista va dos veces para que la vuelta sea continua; la copia no la lee el lector de pantalla. %>
+    <div class="server-info-track">
+      <% [false, true].forEach(function(copy) { %>
+        <ul class="server-info-list"<%- copy ? ' aria-hidden="true"' : '' %>>
+          <% siteInfo.items.forEach(function(item) { %>
+            <li class="server-info-item">
+              <span class="server-info-label"><%= item.label %></span>
+              <strong class="server-info-value"><%= item.value %></strong>
+              <% if (item.detail) { %><span class="server-info-detail text-muted"><%= item.detail %></span><% } %>
+            </li>
+          <% }); %>
+        </ul>
+      <% }); %>
+    </div>
   </div>
 </section>
 <% } %>

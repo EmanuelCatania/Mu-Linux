@@ -22,7 +22,7 @@ Cliente e servidor compartilham a numeração e saem juntos em cada Release. At�
 
 - **Web:** na 0.97.55, abrir "Minha conta" encerrava o painel web e o site respondia 502. Corrigido.
 - Um erro em uma página do painel não encerra mais o site: essa página responde 500 e o detalhe fica no log.
-- **Título e informações do servidor** (*Configurações* do painel de admin): o nome do site, que aparece na aba, no menu e no rodapé, e uma faixa na página inicial com até 6 dados (versão, experiência, drop, nível máximo...), cada um com um detalhe opcional.
+- **Título e informações do servidor** (*Configurações* do painel de admin): o nome do site, que aparece na aba, no menu e no rodapé, e uma faixa deslizante na página inicial com até 6 dados (versão, experiência, drop, nível máximo...), cada um com um detalhe opcional.
 - A web mostra o mapa 6 como Stadium e o 17 como Duel Arena.
 
 **Compatibilidade:** o protocolo continua na versão 16. Cliente e server 0.97.56 são compatíveis com os 0.97.55.

@@ -22,7 +22,7 @@ Cliente y servidor comparten la numeración y salen juntos en cada Release. Hast
 
 - **Web:** en la 0.97.55, abrir "Mi cuenta" cerraba el panel web y el sitio respondía 502. Corregido.
 - Un error en una página del panel ya no cierra el sitio: esa página responde 500 y el detalle queda en el log.
-- **Título e información del servidor** (*Configuración* del panel de admin): el nombre del sitio, que se ve en la pestaña, el menú y el pie, y una franja en el inicio con hasta 6 datos (versión, experiencia, drop, nivel máximo...), cada uno con un detalle opcional.
+- **Título e información del servidor** (*Configuración* del panel de admin): el nombre del sitio, que se ve en la pestaña, el menú y el pie, y una franja deslizante en el inicio con hasta 6 datos (versión, experiencia, drop, nivel máximo...), cada uno con un detalle opcional.
 - La web muestra el mapa 6 como Stadium y el 17 como Duel Arena.
 
 **Compatibilidad:** el protocolo sigue en la versión 16. Cliente y server 0.97.56 son compatibles con los 0.97.55.
