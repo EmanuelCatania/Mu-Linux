@@ -18,6 +18,49 @@ Servidor e cliente do Mu Online 0.97k num único repositório. O servidor (Mu-Li
 
 Cliente e servidor compartilham a numeração e saem juntos em cada Release. Até a 0.97.40 o cliente ficava em [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), onde continuam os Releases anteriores.
 
+## Novidades da 0.97.55
+
+- **Senha secundária (opcional):** cada conta pode escolher entre nenhuma, uma senha própria ou um app autenticador (2FA com QR). É pedida uma vez por sessão, antes de apagar um personagem, usar o baú, negociar, vender, soltar itens ou sair do guild.
+- **Conta na tela de login:** criar a conta, recuperar a senha e trocá-la sem sair do cliente. Outro botão volta para a lista de servers.
+- **Duelos:** `/duel` desafia o jogador apontado ou nomeado (nível 10 ou mais). São três modos: aposta de itens ou zen, pontos para o ranking e prática. A luta acontece em uma arena própria, até 15 pontos.
+- **Pergaminhos de portal por mapa:** são o Town Portal Scroll de +1 a +9 e levam a Lorencia, Noria, Devias, Dungeon, Lost Tower, Atlans, Tarkan, Stadium e Icarus.
+  - Não pedem o nível do mapa, mas mantêm os outros requisitos: Atlans sem Uniria nem Dinorant, Icarus com asas ou Dinorant.
+  - Caem no Devil Square. Os dos mapas altos, só com os monstros de maior nível e com menor chance.
+  - Destino, nome e tooltip são configurados por nível em `Data/Items/14-potions.toml`.
+- **Painel web:**
+  - 2FA, códigos de backup e recuperação da conta;
+  - desbloqueio do baú e redistribuição de pontos;
+  - ranking de duelos;
+  - o email pode ser confirmado com um código, se o SMTP estiver configurado.
+- **Telefone perdido:** remover a proteção com um código de backup pede também um código por email. Sem SMTP, espera 72 horas. O jogo avisa ao entrar se há um pedido pendente, e `/2fa` o cancela.
+- **Idioma:** trocá-lo com o jogo aberto atualiza também os textos enviados pelo server.
+- **Invasões:** o nome mostrado nos avisos pode ser traduzido.
+- Correções:
+  - as armas com brilho nas costas ficavam cobertas pelo corpo;
+  - os avisos do centro da tela eram cortados no meio de uma palavra;
+  - os itens dos painéis eram desenhados por cima da janela de skins;
+  - dependências do painel web com falhas de segurança conhecidas (`nodemailer`, `geoip-lite`).
+
+**Compatibilidade:** o protocolo passa para a versão 16. **Cliente e server são atualizados juntos:** um cliente 0.97.54 não entra em um server 0.97.55, nem o contrário.
+
+### Como atualizar a partir da 0.97.54
+
+O banco de dados não exige passos: as tabelas novas (`MEMB_SECURITY`, `MEMB_SECURITY_REMOVAL` e `RankingDuel`) são criadas ao iniciar.
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.55`.
+2. **Volumes:** `Data/` é um volume, então os arquivos novos não chegam sozinhos. Copie desta versão:
+   - `Data/Terrain/Terrain18.att` e `Data/Maps/17-DuelArena/` (arena de duelos);
+   - `Data/Items/14-potions.toml` e `Data/Maps/09-DevilSquare1/Drops.toml` (portais e seu drop);
+   - `Data/Text/*/Client.txt` e `Data/Message_*.txt` (textos);
+   - `Data/Events/Invasions/Invasions.toml`, opcional: o nome traduzido da invasão Golden.
+
+   Se você mudou algum desses arquivos, passe as diferenças manualmente em vez de sobrescrevê-lo.
+3. **`.env` (opcional):** `SMTP_*` para os códigos por email e `PROTECTION_REMOVAL_HOURS` para a espera. É necessário o `docker-compose.yml` novo.
+4. **JoinServer (opcional):** a seção `[AccountSecurity]` do `JoinServer.ini` ajusta as contas criadas pelo cliente: `ClientRegister` (`0` desliga), `MaxAccountsPerIp` (3) e `RegisterWindowHours` (24).
+5. **Cliente:** distribua o cliente 0.97.55 pelo launcher ou manualmente, junto com o server. Com MU-Guard, registre antes o executável novo e refaça `Data/Guard/Files.txt`.
+
+**Pterodactyl:** selecione `0.97.55` em `MU_RELEASE_TAG`, substitua os binários como na 0.97.54 e copie os mesmos arquivos de `Data/`.
+
 ## Novidades da 0.97.54
 
 - **Barra de experiência:** usa a curva de experiência do server. Volta a 0 ao
@@ -762,7 +805,7 @@ Se algo não inicia (principalmente com o Docker Desktop no Windows: o `.env` qu
 
 - MySQL: `MYSQL_ROOT_PASSWORD`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
 - Servidor: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
-- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` e `ACQUISITION_TRACKING` ficam em `0`: bandeiras de país e origem do cadastro só ligam quando configurados. `GEOIP_ENABLED` precisa do pacote opcional `geoip-lite` (`INSTALL_GEOIP=1` ao construir a imagem). `GEOIP_HIDDEN_COUNTRIES` é uma lista vazia de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena as listas de nível e classe por resets antes do nível. `WEB_RATE_LIMIT_PER_MINUTE` (600 por padrão) limita as requisições por minuto e por IP; atrás de um proxy precisa de `TRUST_PROXY=1`, senão todos os visitantes compartilham o IP do proxy.
+- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` e `ACQUISITION_TRACKING` ficam em `0`: bandeiras de país e origem do cadastro só ligam quando configurados. `GEOIP_ENABLED` precisa do pacote opcional `geoip-lite` (`INSTALL_GEOIP=1` ao construir a imagem). `GEOIP_HIDDEN_COUNTRIES` é uma lista vazia de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena as listas de nível e classe por resets antes do nível. `WEB_RATE_LIMIT_PER_MINUTE` (600 por padrão) limita as requisições por minuto e por IP; atrás de um proxy precisa de `TRUST_PROXY=1`, senão todos os visitantes compartilham o IP do proxy. `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` ativam os códigos por email; `PROTECTION_REMOVAL_HOURS` (72) é a espera para remover a proteção de uma conta quando não há email.
 - Dados de teste: `SEED_TEST_DATA`; editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
 - Versão web: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (veja "Versão web (/jugar)").
 
