@@ -62,6 +62,7 @@ struct InvasionDef
 	int Index = 0;
 	bool Defined = false; // tiene nombre, mensajes y duración (tabla 1)
 	std::string Name;
+	int NameMessage = -1; // mensaje con el nombre a mostrar, por idioma
 	int RespawnMessage = -1;
 	int DespawnMessage = -1;
 	int BossIndex = -1;

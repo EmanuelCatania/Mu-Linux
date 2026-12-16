@@ -51,6 +51,7 @@ struct INVASION_INFO
 	int TamachanRainDropCount;
 	int TamachanActive;
 	int MonsterIndex[MAX_INVASION_MONSTER];
+	int NameMessage;
 	int RespawnMessage;
 	int DespawnMessage;
 	int BossIndex;

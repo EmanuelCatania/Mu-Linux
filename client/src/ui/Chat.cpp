@@ -140,6 +140,33 @@ void __cdecl UI_RenderInputField(int x, undefined4 y, int index)
 }
 
 
+// Parte `src` en dos líneas en el punto de corte (UAX #14: después de un
+// espacio, entre ideogramas, después de un guión...) más cercano a la mitad.
+// `first` recibe la primera línea sin los espacios del final; `second` la
+// segunda.  Devuelve false si el texto no tiene ningún punto de corte.
+static bool Notice_SplitNearMiddle(const char *src, char *first, char *second)
+{
+    const std::size_t len = strlen(src);
+    if (len == 0 || len >= 256) return false;
+    const std::vector<unsigned char> breaks =
+        TextEngine::LineBreaks(std::string_view(src, len));
+    const std::size_t mid = len / 2;
+    std::size_t best = 0, bestDist = len + 1;
+    for (std::size_t i = 1; i < len; ++i) {
+        if (!breaks[i]) continue;
+        const std::size_t dist = i > mid ? i - mid : mid - i;
+        if (dist < bestDist) { best = i; bestDist = dist; }
+    }
+    if (best == 0) return false;
+    std::size_t end = best;
+    while (end > 0 && src[end - 1] == ' ') --end;
+    if (end == 0) return false;
+    memcpy(first, src, end);
+    first[end] = '\0';
+    strcpy(second, src + best);
+    return true;
+}
+
 // FUN_0047FAE0 @ 0x0047FAE0 (IDA)
 // UI_AddNotice — Chat_AddMessage
 // Appends a chat message string param_1 (with flag param_2) to the ring buffer.
@@ -180,8 +207,17 @@ void __cdecl UI_AddNotice(char *param_1,unsigned char param_2)
     const char *text = param_1;
     char *dst;
     char text1[256], text2[256];
-    if (sz.cx >= 256) {
+    // DESVIACION: el binario parte el aviso apenas mide 256 px (pensado para
+    // 640x480) y CutText sólo busca un espacio a +-2 caracteres de la mitad;
+    // si no lo encuentra corta en medio de una palabra ("'NewEvoTe" / "st'").
+    // Acá se parte sólo si no entra en el ancho de la ventana (con margen), y
+    // en el punto de corte más cercano a la mitad.  Sin ningún punto de corte
+    // posible se vuelve a CutText.
+    const int maxWidth = gWindow.GetWidth() * 9 / 10;
+    if (sz.cx > maxWidth && !Notice_SplitNearMiddle(param_1, text2, text1)) {
         CutText(param_1, text1, text2, (int)strlen(param_1));
+    }
+    if (sz.cx > maxWidth) {
         int next = DAT_07e11d9c + 1;
         strcpy(notice + 264 * DAT_07e11d9c, text2);
         if (next > 5) {

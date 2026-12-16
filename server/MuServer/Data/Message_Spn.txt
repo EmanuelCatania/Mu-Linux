@@ -197,6 +197,7 @@
 202	"Pedido cancelado: la protección de la cuenta sigue activa. Te recomendamos cambiar la contraseña."
 203	"Esta cuenta no tiene protección."
 204	"La sesión ya está desbloqueada."
+205	"Invasión de Dorados"
 
 //----------------------------------------------------------------------------------------------------
 // Chaos Castle (0.98)

@@ -110,6 +110,8 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 202, { "Request cancelled: the account protection stays active. We recommend changing your password.", "Pedido cancelado: la protecci\xC3\xB3" "n de la cuenta sigue activa. Te recomendamos cambiar la contrase\xC3\xB1" "a.", "Pedido cancelado: a prote\xC3\xA7" "\xC3\xA3" "o da conta continua ativa. Recomendamos trocar a senha." } },
 		{ 203, { "This account has no protection.", "Esta cuenta no tiene protecci\xC3\xB3" "n.", "Esta conta n\xC3\xA3" "o tem prote\xC3\xA7" "\xC3\xA3" "o." } },
 		{ 204, { "The session is already unlocked.", "La sesi\xC3\xB3" "n ya est\xC3\xA1" " desbloqueada.", "A sess\xC3\xA3" "o j\xC3\xA1" " est\xC3\xA1" " desbloqueada." } },
+		// Nombres de invasión que se muestran (messages.name de Invasions.toml).
+		{ 205, { "Golden Invasion", "Invasi\xC3\xB3" "n de Dorados", "Invas\xC3\xA3" "o Dourada" } },
 	};
 
 	for (const Entry& entry : entries)

@@ -393,12 +393,13 @@ static bool ReadInvasion(const toml::table& table, InvasionDef& def, const std::
 
 		if (messages == nullptr)
 		{
-			error = at + "'messages' es { respawn, despawn, boss, warning }";
+			error = at + "'messages' es { name, respawn, despawn, boss, warning }";
 
 			return false;
 		}
 
-		if (!CheckKeys(*messages, { "respawn", "despawn", "boss", "warning" }, at, error)
+		if (!CheckKeys(*messages, { "name", "respawn", "despawn", "boss", "warning" }, at, error)
+			|| !ReadInt(*messages, "name", -1, 65535, def.NameMessage, at, error)
 			|| !ReadInt(*messages, "respawn", -1, 65535, def.RespawnMessage, at, error)
 			|| !ReadInt(*messages, "despawn", -1, 65535, def.DespawnMessage, at, error)
 			|| !ReadInt(*messages, "boss", -1, 65535, def.BossMessage, at, error)
@@ -923,7 +924,7 @@ bool EventInvasions_WriteToml(const std::string& path, const std::vector<Invasio
 			file << "boss = " << def.BossIndex << "\n";
 		}
 
-		const std::pair<const char*, int> messages[4] = { { "respawn", def.RespawnMessage }, { "despawn", def.DespawnMessage }, { "boss", def.BossMessage }, { "warning", def.WarningMessage } };
+		const std::pair<const char*, int> messages[5] = { { "name", def.NameMessage }, { "respawn", def.RespawnMessage }, { "despawn", def.DespawnMessage }, { "boss", def.BossMessage }, { "warning", def.WarningMessage } };
 
 		std::string list;
 
@@ -1030,6 +1031,7 @@ bool EventInvasions_Equal(const std::vector<InvasionDef>& a, const std::vector<I
 		};
 
 		if (!field("index", x.Index, y.Index) || !field("definida", x.Defined, y.Defined) || !field("version", x.Version, y.Version)
+			|| !field("name_message", x.NameMessage, y.NameMessage)
 			|| !field("respawn_message", x.RespawnMessage, y.RespawnMessage) || !field("despawn_message", x.DespawnMessage, y.DespawnMessage)
 			|| !field("boss", x.BossIndex, y.BossIndex) || !field("boss_message", x.BossMessage, y.BossMessage)
 			|| !field("duration", x.InvasionTime, y.InvasionTime) || !field("warning", x.WarningTime, y.WarningTime)

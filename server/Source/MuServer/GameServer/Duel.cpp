@@ -904,8 +904,12 @@ void CDuel::OnUserLeave(int aIndex)
 	}
 
 	// En la arena: el que cerró el juego pierde; al que se le cortó la
-	// conexión se le cancela.
-	const bool alive = GetTickCount() - room->player[slot].lastPacket < AliveMs;
+	// conexión se le cancela.  Si los desconecta el server (cierre programado,
+	// caída del DataServer/JoinServer), sale uno por uno por acá con los dos
+	// activos: no se puede tomar como abandono, o el primero perdería.
+	const bool byServer = gGameServerLogOut != 0 || gGameServerDisconnect != 0;
+
+	const bool alive = byServer == false && GetTickCount() - room->player[slot].lastPacket < AliveMs;
 
 	if (alive != false)
 	{

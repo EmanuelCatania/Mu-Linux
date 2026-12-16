@@ -212,4 +212,5 @@
 202	"Request cancelled: the account protection stays active. We recommend changing your password."
 203	"This account has no protection."
 204	"The session is already unlocked."
+205	"Golden Invasion"
 end
