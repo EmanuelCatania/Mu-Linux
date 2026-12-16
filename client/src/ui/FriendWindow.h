@@ -1,5 +1,5 @@
 #pragma once
-#include <windows.h>
+#include "platform/PlatformHeaders.h"
 #include "ui/Cover.h"
 
 // 0.98: amigos y correo (tecla F y el botón de la barra).  Webzen los agregó

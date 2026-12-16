@@ -3,6 +3,7 @@
 // doc-port/tienda-personal-ui-0.98.10.md (fuera del repo).
 
 #include "stdafx.h"
+#include "platform/ITimer.h"
 #include "ui/PersonalShopWindow.h"
 
 #if MU_VERSION >= MU_VERSION_098
@@ -723,7 +724,7 @@ void Render()
     if (own && s_Dialog == Dialog::Title) {
         std::string shown = s_Input;
         while (!shown.empty() && TextWidth(shown) > 140) shown.erase(0, TextEngine::NextCluster(shown, 0));
-        if ((GetTickCount() / 500) % 2 == 0) shown += "_";
+        if ((Platform::GetTimer().Ticks() / 500) % 2 == 0) shown += "_";
         TextCentered(x + 20, y + 72, 150, shown.c_str(), kShopName);
     } else {
         const std::string shopName = own ? s_EditTitle : std::string(ViewTitle());
@@ -732,7 +733,7 @@ void Render()
     }
 
     // Aviso que parpadea, y sus líneas.
-    const float blink = 0.6f + 0.4f * std::sin(GetTickCount() * 0.005f);
+    const float blink = 0.6f + 0.4f * std::sin(Platform::GetTimer().Ticks() * 0.005f);
     const BYTE level = (BYTE)(blink * 255.0f);
     const DWORD warn = 0xFF000000u | ((DWORD)level << 8) | (DWORD)level;   // amarillo que late
     Text(x + 30, y + 230, T(ClientTextId::PShopWarning), warn, kTitleBack);
@@ -793,7 +794,7 @@ void RenderDialog()
         if (price) TextCentered(248, 138, 50, T(ClientTextId::PShopZen), kWarn, 0xFF282828u);
         std::string shown = s_Input;
         while (!shown.empty() && TextWidth(shown) > fw - 8) shown.erase(0, TextEngine::NextCluster(shown, 0));
-        if ((GetTickCount() / 500) % 2 == 0) shown += "_";
+        if ((Platform::GetTimer().Ticks() / 500) % 2 == 0) shown += "_";
         Text(fx + 3, 138, shown.c_str(), 0xFFFFFFFFu);
         break;
     }

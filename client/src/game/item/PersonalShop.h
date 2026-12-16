@@ -11,8 +11,7 @@
 
 #include <cstdint>
 
-using BYTE = unsigned char;
-using DWORD = unsigned long;
+#include "platform/PlatformHeaders.h"   // BYTE y DWORD, iguales en Windows y Linux
 
 // Grillas de 32 celdas de ITEM (0x44): la tienda propia y la que se mira.
 extern "C" BYTE OffsetPShopItems[];

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "platform/ITimer.h"
 #include "ui/FriendWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/UIState.h"
@@ -593,7 +594,7 @@ void ResetPhoto(Photo& photo, float angle, float zoom, int pose)
 // El avance de la animación y el cambio de pose al terminar (CUIPhotoViewer::Render).
 void TickPhoto(Photo& photo)
 {
-    const DWORD now = GetTickCount();
+    const DWORD now = Platform::GetTimer().Ticks();
     const DWORD elapsed = photo.last ? (std::min<DWORD>)(now - photo.last, 200) : 0;
     photo.last = now;
     BMD* player = (BMD*)(Models + 390 * BMD_STRIDE);
@@ -696,7 +697,7 @@ void InputLine(int x, int y, int w, const std::string& text, bool focus)
     Line(2, x, y + 12, w, 1);
     std::string shown = text;
     while (!shown.empty() && TextWidth(shown) > w - 8) shown.erase(0, TextEngine::NextCluster(shown, 0));
-    if (focus && (GetTickCount() / 500) % 2 == 0) shown += "_";
+    if (focus && (Platform::GetTimer().Ticks() / 500) % 2 == 0) shown += "_";
     DrawLabel(x + 1, y, shown.c_str(), kText);
 }
 
@@ -1127,7 +1128,7 @@ void RenderWrite(const Window& win)
     Box(2, cx, by, BodyWidth, bh);
     std::string body = s_Body;
     const bool focus = s_Focus == Field::Body;
-    if (focus && (GetTickCount() / 500) % 2 == 0) body += "_";
+    if (focus && (Platform::GetTimer().Ticks() / 500) % 2 == 0) body += "_";
     const std::vector<std::string>& lines = Wrap(s_BodyWrap, body, BodyWidth - 10);
     const int visible = (bh - 6) / RowHeight;
     const int first = (std::max)(0, (int)lines.size() - visible);   // se sigue el final
@@ -1759,7 +1760,7 @@ void RenderBarOverlay()
     if (s_Tex[TexBar] < 0 || gWindow.IsTouchHud() || !Hero) return;
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
     // El sobre que parpadea con cartas sin leer y la ventana cerrada.
-    if (!s_Win[WinMain].open && UnreadCount() > 0 && ((GetTickCount() - s_BlinkStart) / 480) % 2 == 0)
+    if (!s_Win[WinMain].open && UnreadCount() > 0 && ((Platform::GetTimer().Ticks() - s_BlinkStart) / 480) % 2 == 0)
         Bitmap(s_Tex[TexLetter], 615.0f, 440.0f, 15.0f, 9.0f, 0.0f, 0.0f, 15.0f / 16.0f, 9.0f / 16.0f);
     if (Inside(582, 435, 52, 18)) RenderTipText(608, 420, const_cast<char*>(gClientText.Get(ClientTextId::FriendButtonTip)));
 }
@@ -1881,7 +1882,7 @@ void OnMailEntry(DWORD id, const char* name, const char* date, const char* subje
     if (state == 2) {
         Notice(ClientTextId::MailNew, letter->from);
         PlayBuffer(SoundNewMail, 0, 0);
-        s_BlinkStart = GetTickCount();
+        s_BlinkStart = Platform::GetTimer().Ticks();
     }
 }
 

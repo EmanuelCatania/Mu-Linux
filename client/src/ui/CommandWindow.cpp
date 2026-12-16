@@ -3,6 +3,7 @@
 // 5.2 (NewUICommandWindow.cpp).
 
 #include "stdafx.h"
+#include "platform/ITimer.h"
 #include "ui/CommandWindow.h"
 
 #if MU_VERSION >= MU_VERSION_098
@@ -156,7 +157,7 @@ void TickFollow()
     CHARACTER* c = Character(index);
     if (!hero || !c || !c->Object.Live || hero->Dead) { s_FollowKey = -1; return; }
 
-    const DWORD now = GetTickCount();
+    const DWORD now = Platform::GetTimer().Ticks();
     if (now - s_FollowTick < 400) return;
     s_FollowTick = now;
 
