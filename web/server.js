@@ -54,7 +54,8 @@ const {
   cleanPath
 } = require('./lib/acquisition');
 
-const app = express();
+const { guardAsync, errorPage } = require('./lib/async-routes');
+const app = guardAsync(express());
 
 const {
   DB_HOST = 'mysql',
@@ -1472,7 +1473,7 @@ app.get('/account', requireUser, async (req, res) => {
   res.render('account', {
     account: rows[0],
     securityMode,
-    removalHoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, accountId)),
+    removalHoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, req.session.user.id)),
     backupCodes: securityMode ? await accountSecurity.backupCount(pool, req.session.user.id) : 0,
     mailEnabled: mailer.configured(),
     verifiedEmail: await emailCodes.verifiedEmail(pool, req.session.user.id),
@@ -5071,6 +5072,8 @@ app.post('/admin/news/:id/delete', requireAdmin, requireAdminPasswordChange, asy
   await pool.query('DELETE FROM web_news WHERE id = ?', [req.params.id]);
   res.redirect('/admin/news');
 });
+
+app.use(errorPage);
 
 ensureSchema()
   .then(() => {

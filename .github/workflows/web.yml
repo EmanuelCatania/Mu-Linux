@@ -1,0 +1,22 @@
+name: Web
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    paths: [ "web/**", "server/MuServer/Data/**", ".github/workflows/web.yml" ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
