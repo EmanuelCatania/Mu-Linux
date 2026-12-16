@@ -383,3 +383,9 @@ void DGGlobalWhisperEchoSend(WORD ServerCode, WORD index, char* account, char* n
 void GDRankingBloodCastleSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
 
 void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
+
+struct SDHP_RANKING_DUEL_SAVE;
+
+void RankingDuelCreateTable();
+
+void GDRankingDuelSaveRecv(SDHP_RANKING_DUEL_SAVE* lpMsg);

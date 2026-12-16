@@ -10,6 +10,8 @@
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 
 // IDA: ClearInventory (0x004CBDF0).  El nombre viejo del port
@@ -72,6 +74,9 @@ void UpdateWindowsMouse(void)
   ChaosGuide::UpdateMouse();
   // DESVIACION 0.97.51: la ventana de skins y su botón del panel C.
   SkinWindow::UpdateMouse();
+  // DESVIACION 0.97.55: el pedido de la contraseña secundaria.
+  AccountWindow::UpdateMouse();
+  DuelWindow::UpdateMouse();
   if (ErrorMessage == MESSAGE_LOG_OUT) {
     return;
   }

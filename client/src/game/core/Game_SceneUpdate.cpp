@@ -43,6 +43,7 @@ extern "C" { void DbgLogPublic(const char*); }
 #include "net/Net.h"
 #include "net/MuEmu.h"
 #include "net/Network.h"
+#include "ui/AccountWindow.h"
 
 
 static void LoginScene_ApplySafeObjectAnim()
@@ -495,6 +496,12 @@ int Game_SceneUpdate(void)
     }
 
     // ── STATE 2-3: CREDENTIAL INPUT / AWAIT LOGIN RESPONSE ───────────────────
+    // DESVIACION 0.97.55: la ventana de cuenta (alta, cambio y recuperación de
+    // la contraseña).  Abierta, se queda con el mouse y con el Enter.
+    if (AccountWindow::UpdateLogin(DAT_005616a4, LoginSubState == 2 && CurrentProtocolState != 0)) {
+        DAT_055ca038 = '\0';
+    }
+
     if (LoginSubState >= 2 && LoginSubState <= 3) {
         int dialogY = DAT_005616a4;
 
@@ -681,7 +688,7 @@ LAB_00520fd8:
         // quedaba 117 px más arriba que en el original.
         switch (state - 2) {
         case 0:  // state 2
-            iVar11 = -(0x108 - DAT_005616a4 >> 0x1f);
+            iVar11 = -((0x108 - DAT_005616a4) >> 0x1f);
             DAT_005616a4 += (0x108 - DAT_005616a4) / 3;
             break;
 

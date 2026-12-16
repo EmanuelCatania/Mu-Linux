@@ -1,0 +1,27 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+
+<main class="flex-grow-1">
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-5">
+        <div class="bg-white border p-4 shadow-sm rounded-3">
+          <h3 class="fw-bold mb-3 text-center"><%= t("Códigos de respaldo") %></h3>
+          <% if (notice) { %>
+            <div class="alert alert-success"><%= t(notice) %></div>
+          <% } %>
+          <p class="text-muted small text-center"><%= t("Guardalos en un lugar seguro: no se vuelven a mostrar. Si perdés el teléfono o te olvidás la secundaria, con uno de estos códigos y tu contraseña se quita la protección de la cuenta. Cada uno sirve una sola vez.") %></p>
+          <div class="row row-cols-2 g-2 font-monospace text-center user-select-all mb-3">
+            <% codes.forEach(function(code) { %>
+              <div class="col"><div class="border rounded-2 py-2"><%= code %></div></div>
+            <% }); %>
+          </div>
+          <div class="d-grid">
+            <a class="btn btn-primary" href="/account"><%= t("Ya los guardé") %></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/site_footer') %>

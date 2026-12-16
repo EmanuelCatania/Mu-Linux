@@ -510,6 +510,7 @@ void Pose(int model, float* angle, float bodyHeight, BYTE action = 0)
 }  // namespace
 
 bool IsOpen() { return s_Open && Hero; }
+void Covers(std::vector<Ui::Cover::Area>& out) { if (IsOpen()) out.push_back({ s_X, s_Y, Width, Height }); }
 bool HasTextFocus() { return IsOpen() && s_Focus; }
 
 bool Contains(int x, int y)
@@ -714,10 +715,12 @@ void Render3D()
         Gfx::MatrixMode(Gfx::Matrix::ModelView);
     };
     setView(left, top, right - left, bottom - top, fovBox);
+    // En WebGPU el viewport solo no recorta: va también el recorte del recuadro.
+    Gfx::Clip(left, screenH - bottom, right - left, bottom - top);
     struct Restore {
         float fov;
         std::function<void(int, int, int, int, float)> set;
-        ~Restore() { set(0, 0, (int)gWindow.GetRealWidth(), (int)gWindow.GetHeight(), fov); }
+        ~Restore() { Gfx::NoClip(); set(0, 0, (int)gWindow.GetRealWidth(), (int)gWindow.GetHeight(), fov); }
     } restore{ fovFull, setView };
 
     float target[3];

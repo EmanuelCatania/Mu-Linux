@@ -460,6 +460,9 @@ struct OBJECTSTRUCT
 	int GuildStatus;
 	int IsInBattleGround;
 	int SummonIndex;
+	// Sala de duelo (Duel.h): 0 fuera de un duelo. El viewport sólo junta a
+	// los objetos de la misma sala.
+	int DuelRoom;
 	int Change;
 	short TargetNumber;
 	short TargetShopNumber;

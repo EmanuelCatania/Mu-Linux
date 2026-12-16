@@ -1097,6 +1097,8 @@ const std::uint8_t CATALOG_TEXT_SKILL = 3;
 const std::uint8_t CATALOG_TEXT_CLIENT = 4;   // textos propios del cliente (ClientTextId)
 const std::uint8_t CATALOG_TEXT_TOOLTIP = 5;  // línea de tooltip de un item: Index = item, Reserved = línea (0 a 5)
 const std::uint8_t CATALOG_TEXT_GLOBAL = 6;   // fila de GlobalText (Text.bmd): Index = fila
+// Textos de un nivel del item (+N): Reserved = nivel | línea << 4 (0 = nombre, 1.. = tooltip)
+const std::uint8_t CATALOG_TEXT_ITEM_LEVEL = 7;
 // Texto partido en varios registros seguidos: cada uno lleva 64 bytes y el que
 // tiene un 0 adentro lo cierra.  Server: ContentCatalog.h.
 const std::uint8_t CATALOG_TEXT_CONTINUED = 0x80;
@@ -1104,7 +1106,7 @@ const std::uint8_t CATALOG_TEXT_CONTINUED = 0x80;
 struct CATALOG_TEXT
 {
     std::uint8_t Table;     // CATALOG_TEXT_*
-    std::uint8_t Reserved;  // en los tooltips, el número de línea
+    std::uint8_t Reserved;  // en los tooltips, el número de línea; en los de nivel, nivel y línea
     std::uint16_t Index;    // item, monstruo o skill
     char Text[64];          // UTF-8 en NFC
 };
@@ -1135,5 +1137,114 @@ struct PMSG_CATALOG_END_SEND
 };
 static_assert(sizeof(PMSG_CATALOG_END_SEND) == 12, "F3:EA");
 static_assert(offsetof(PMSG_CATALOG_END_SEND, hash) == 8, "F3:EA hash");
+
+// ── Contraseña secundaria y cuentas desde el cliente (0.97.55) ───────────────
+// Server: GameServer/AccountSecurity.h y Common/AccountSecurityProtocol.h.
+constexpr std::uint8_t ACCOUNT_OP_KEEP_ALIVE = 0;    // la ventana sigue abierta: que no corte la conexión
+constexpr std::uint8_t ACCOUNT_OP_REGISTER = 1;
+constexpr std::uint8_t ACCOUNT_OP_LOST_PASSWORD = 3;
+constexpr std::uint8_t ACCOUNT_OP_CHANGE_PASSWORD = 4;
+constexpr std::uint8_t ACCOUNT_OP_CONFIRM_APP = 6;   // el código de la app que cierra el alta
+
+constexpr std::uint8_t ACCOUNT_RESULT_OK = 1;
+constexpr std::uint8_t ACCOUNT_RESULT_EXISTS = 2;
+constexpr std::uint8_t ACCOUNT_RESULT_BAD_SYNTAX = 3;
+constexpr std::uint8_t ACCOUNT_RESULT_IP_LIMIT = 4;
+constexpr std::uint8_t ACCOUNT_RESULT_WRONG_SECONDARY = 5;
+constexpr std::uint8_t ACCOUNT_RESULT_WRONG_PASSWORD = 6;
+constexpr std::uint8_t ACCOUNT_RESULT_NO_SECONDARY = 7;
+constexpr std::uint8_t ACCOUNT_RESULT_NO_ACCOUNT = 8;
+constexpr std::uint8_t ACCOUNT_RESULT_TOO_MANY_TRIES = 9;
+constexpr std::uint8_t ACCOUNT_RESULT_DISABLED = 10;
+constexpr std::uint8_t ACCOUNT_RESULT_NEED_APP = 11; // viene el secreto: falta el código
+
+constexpr std::uint8_t SECURITY_STATE_REQUIRED = 0;
+constexpr std::uint8_t SECURITY_STATE_UNLOCKED = 1;
+constexpr std::uint8_t SECURITY_STATE_WRONG = 2;
+constexpr std::uint8_t SECURITY_STATE_TOO_MANY = 3;
+
+constexpr int TOTP_SECRET_CHARS = 32;
+
+#pragma pack(push, 1)
+struct PMSG_ACCOUNT_SECURITY_RECV     // C3:F1:10 al server
+{
+    PSBMSG_HEAD header;
+    std::uint8_t op;
+    std::uint8_t mode;                // 0 ninguna, 1 contraseña, 2 app
+    char account[10];                 // los cuatro textos con el XOR del login
+    char password[10];
+    char newPassword[10];
+    char secondary[10];
+};
+struct PMSG_ACCOUNT_SECURITY_SEND     // C1:F1:10
+{
+    PSBMSG_HEAD header;
+    std::uint8_t op;
+    std::uint8_t result;
+    char appSecret[TOTP_SECRET_CHARS + 1];
+};
+struct PMSG_SECURITY_VERIFY_RECV      // C3:F3:C0 al server
+{
+    PSBMSG_HEAD header;
+    char secondary[10];
+};
+struct PMSG_SECURITY_STATE_SEND       // C1:F3:C0
+{
+    PSBMSG_HEAD header;
+    std::uint8_t state;
+    std::uint8_t mode;
+};
+
+// ── Duelos (0.97.55) ── Common/DuelProtocol.h ────────────────────────────────
+constexpr std::uint8_t DUEL_MODE_BET = 0;
+constexpr std::uint8_t DUEL_MODE_POINTS = 1;
+constexpr std::uint8_t DUEL_MODE_PRACTICE = 2;
+
+constexpr std::uint8_t DUEL_OP_REQUEST = 1;
+constexpr std::uint8_t DUEL_OP_ANSWER = 2;
+constexpr std::uint8_t DUEL_OP_CHOOSE = 3;
+constexpr std::uint8_t DUEL_OP_LEAVE = 4;
+
+constexpr std::uint8_t DUEL_EVENT_REQUEST = 1;
+constexpr std::uint8_t DUEL_EVENT_CHOOSE = 2;
+constexpr std::uint8_t DUEL_EVENT_WAIT = 3;
+constexpr std::uint8_t DUEL_EVENT_MODE = 4;
+constexpr std::uint8_t DUEL_EVENT_START = 5;
+constexpr std::uint8_t DUEL_EVENT_FIGHT = 6;
+constexpr std::uint8_t DUEL_EVENT_SCORE = 7;
+constexpr std::uint8_t DUEL_EVENT_END = 8;
+constexpr std::uint8_t DUEL_EVENT_ERROR = 9;
+
+constexpr std::uint8_t DUEL_END_LOST = 0;
+constexpr std::uint8_t DUEL_END_WON = 1;
+constexpr std::uint8_t DUEL_END_CANCELLED = 2;
+
+constexpr int DUEL_MIN_LEVEL = 10;
+constexpr int DUEL_WIN_SCORE = 15;
+
+struct PMSG_DUEL_RECV                 // C1:F3:C1 al server
+{
+    PSBMSG_HEAD header;
+    std::uint8_t op;
+    std::uint8_t value;
+    std::uint8_t index[2];
+};
+struct PMSG_DUEL_SEND                 // C1:F3:C1
+{
+    PSBMSG_HEAD header;
+    std::uint8_t event;
+    std::uint8_t value;
+    std::uint8_t mode;
+    std::uint8_t score[2];
+    std::uint16_t time;
+    char name[41];                    // CHARACTER_NAME_BUFFER
+};
+#pragma pack(pop)
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 46, "F1:10 al server");
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_SEND) == 39, "F1:10");
+static_assert(sizeof(PMSG_SECURITY_VERIFY_RECV) == 14, "F3:C0 al server");
+static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");
+static_assert(sizeof(PMSG_DUEL_RECV) == 8, "F3:C1 al server");
+static_assert(sizeof(PMSG_DUEL_SEND) == 52, "F3:C1");
 
 } // namespace Proto

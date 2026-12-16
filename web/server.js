@@ -18,6 +18,10 @@ const itemRows = require('./lib/item-rows');
 const itemExtras = require('./lib/item-extras');
 const noticeLimits = require('./lib/notices');
 const accountPassword = require('./lib/account-password');
+const accountSecurity = require('./lib/account-security');
+const characterStats = require('./lib/character-stats');
+const emailCodes = require('./lib/email-codes');
+const mailer = require('./lib/mailer');
 const spawns = require('./lib/spawns');
 const mapsLib = require('./lib/maps');
 const dropsLib = require('./lib/drops');
@@ -989,6 +993,10 @@ async function ensureSchema() {
       console.error('No se pudo agrandar MEMB_INFO.memb__pwd; las contraseñas siguen en MD5:', err.message);
     }
 
+    // Contraseña secundaria de la cuenta (la misma tabla que crea el JoinServer).
+    await accountSecurity.ensureTable(conn);
+    await emailCodes.ensureTables(conn);
+
     await conn.query(`
       CREATE TABLE IF NOT EXISTS web_public_ip (
         account_id VARCHAR(10) NOT NULL,
@@ -1235,6 +1243,8 @@ app.get('/register', (req, res) => {
 
 app.post('/register', authLimiter, async (req, res) => {
   const { account, password, confirm, email, name } = req.body;
+  const protection = ['password', 'app'].includes(req.body.protection) ? req.body.protection : 'none';
+  const secondary = String(req.body.secondary || '');
 
   if (!account || !password || !confirm || !email) {
     return res.render('register', { error: 'Completa todos los campos.', page: 'register', pageTitle: 'MuLinux - Registro' });
@@ -1246,6 +1256,10 @@ app.post('/register', authLimiter, async (req, res) => {
 
   if (password.length < 6 || password !== confirm) {
     return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: 'MuLinux - Registro' });
+  }
+
+  if (protection === 'password' && !accountSecurity.validSecondary(secondary)) {
+    return res.render('register', { error: 'La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.', page: 'register', pageTitle: 'MuLinux - Registro' });
   }
 
   const turnstileToken = req.body['cf-turnstile-response'];
@@ -1284,9 +1298,18 @@ app.post('/register', authLimiter, async (req, res) => {
       [account]
     );
 
+    // Fila de seguridad: la secundaria elegida, o ninguna.  Con "app" la
+    // cuenta nace sin protección y se activa al confirmar el primer código.
+    if (protection === 'password') await accountSecurity.setPassword(conn, account, secondary, req.ip);
+    else await accountSecurity.save(conn, account, accountSecurity.MODE_NONE, '', req.ip);
+
     await rememberAccountSource(conn, account, sourceFromRequest(req), true);
 
     await conn.commit();
+    if (protection === 'app') {
+      req.session.user = { id: account };
+      return res.redirect('/account/security/app');
+    }
     return res.redirect(res.locals.next ? '/login?next=play' : '/login');
   } catch (err) {
     await conn.rollback();
@@ -1339,8 +1362,66 @@ app.post('/login', authLimiter, async (req, res) => {
     // A missing source must not block the login.
   }
 
+  // Con app autenticadora falta el código antes de abrir la sesión.
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_APP) {
+    req.session.pendingLogin = { id: accountId, next: res.locals.next, at: Date.now() };
+    return res.render('login_code', { error: null, page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
+  }
+
   req.session.user = { id: account };
   return res.redirect(res.locals.next ? '/jugar/' : '/account');
+});
+
+app.post('/login/code', authLimiter, async (req, res) => {
+  const pending = req.session.pendingLogin;
+  const pageTitle = `${res.locals.appName} - ${res.locals.t('Ingresar')}`;
+  if (!pending || Date.now() - Number(pending.at || 0) > 5 * 60 * 1000) {
+    delete req.session.pendingLogin;
+    return res.redirect('/login');
+  }
+  const result = await accountSecurity.check(pool, pending.id, String(req.body.code || ''));
+  if (result !== 'ok') {
+    const error = result === 'locked' ? 'Demasiados intentos. Probá de nuevo en unos minutos.' : 'Código incorrecto.';
+    return res.render('login_code', { error, page: 'login', pageTitle });
+  }
+  delete req.session.pendingLogin;
+  req.session.user = { id: pending.id };
+  return res.redirect(pending.next ? '/jugar/' : '/account');
+});
+
+// Recuperar la contraseña con la secundaria (o el código de la app).
+app.get('/recover', (req, res) => {
+  res.render('recover', { error: null, page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Recuperar contraseña')}` });
+});
+
+app.post('/recover', authLimiter, async (req, res) => {
+  const account = String(req.body.account || '');
+  const secondary = String(req.body.secondary || '');
+  const password = String(req.body.password || '');
+  const confirm = String(req.body.confirm || '');
+  const pageTitle = `${res.locals.appName} - ${res.locals.t('Recuperar contraseña')}`;
+  const fail = (error) => res.render('recover', { error, page: 'login', pageTitle });
+
+  if (!/^[a-zA-Z0-9]{1,10}$/.test(account) || !secondary || !password) return fail('Completa todos los campos.');
+  if (password.length < 6 || password.length > 10 || password !== confirm) {
+    return fail('La contrasena debe tener entre 6 y 10 caracteres y coincidir.');
+  }
+  if (!(await verifyTurnstile(req.body['cf-turnstile-response'], req.ip))) return fail('Captcha invalido. Intenta nuevamente.');
+
+  const [rows] = await pool.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
+  // La misma respuesta si la cuenta no existe o no tiene secundaria: no se
+  // puede usar para averiguar cuentas.
+  const generic = 'No se pudo recuperar la contraseña: revisá la cuenta y la secundaria.';
+  if (rows.length === 0) return fail(generic);
+  const accountId = rows[0].memb___id;
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
+  const result = await accountSecurity.check(pool, accountId, secondary);
+  if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (result !== 'ok') return fail(generic);
+
+  const storedPassword = await accountPassword.make(password, passwordColumnWide);
+  await pool.query(`UPDATE MEMB_INFO SET memb__pwd = ${storedPassword.sql} WHERE memb___id = ?`, [storedPassword.value, accountId]);
+  return res.render('login', { error: null, notice: 'Contraseña cambiada. Ya podés ingresar.', page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
 });
 
 // Jugar en el navegador.  Con sesión va directo al juego; sin sesión pregunta
@@ -1373,9 +1454,11 @@ app.get('/logout', (req, res) => {
 app.get('/account', requireUser, async (req, res) => {
   const [rows] = await pool.query('SELECT memb___id, memb_name, mail_addr, AccountLevel FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [req.session.user.id]);
   const [chars] = await pool.query(
-    'SELECT Name, cLevel, Class, MapNumber FROM `Character` WHERE AccountID = ? ORDER BY Name',
+    'SELECT Name, cLevel, Class, MapNumber, LevelUpPoint, Strength, Dexterity, Vitality, Energy FROM `Character` WHERE AccountID = ? ORDER BY Name',
     [req.session.user.id]
   );
+  const [warehouseRows] = await pool.query('SELECT pw FROM warehouse WHERE AccountID = ? LIMIT 1', [req.session.user.id]);
+  const securityMode = await accountSecurity.getMode(pool, req.session.user.id);
   const staff = await getStaffIndex();
   const characters = chars.map((row) => ({
     ...row,
@@ -1388,6 +1471,13 @@ app.get('/account', requireUser, async (req, res) => {
   const error = req.query.err ? { type: 'danger', text: decodeURIComponent(String(req.query.err)) } : null;
   res.render('account', {
     account: rows[0],
+    securityMode,
+    removalHoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, accountId)),
+    backupCodes: securityMode ? await accountSecurity.backupCount(pool, req.session.user.id) : 0,
+    mailEnabled: mailer.configured(),
+    verifiedEmail: await emailCodes.verifiedEmail(pool, req.session.user.id),
+    pendingEmail: (await emailCodes.pending(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL))?.email || '',
+    warehouseLocked: Number(warehouseRows[0]?.pw) > 0,
     characters,
     notice,
     error,
@@ -1415,6 +1505,11 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   const accountId = req.session.user.id;
   if (!(await checkAccountPassword(pool, accountId, current))) return fail('La contrasena actual es incorrecta.');
 
+  // Con secundaria, cambiar la contraseña también la pide.
+  const secondaryResult = await accountSecurity.check(pool, accountId, String(req.body.secondary || ''));
+  if (secondaryResult === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (secondaryResult !== 'ok') return fail('La contraseña secundaria o el código es incorrecto.');
+
   const storedPassword = await accountPassword.make(password, passwordColumnWide);
   const [result] = await pool.query(
     `UPDATE MEMB_INFO SET memb__pwd = ${storedPassword.sql} WHERE memb___id = ?`,
@@ -1423,6 +1518,266 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   if (!result || result.affectedRows === 0) return fail('No se pudo cambiar la contrasena.');
   return res.redirect(`/account?ok=${encodeURIComponent('Contrasena actualizada.')}`);
 });
+
+// --- Protección de la cuenta: contraseña secundaria o app autenticadora ----
+
+// Para cambiar la protección hacen falta la contraseña de la cuenta y, si ya
+// hay una secundaria, también esa.  Devuelve el mensaje de error o null.
+async function authorizeSecurityChange(req) {
+  const accountId = req.session.user.id;
+  if (!(await checkAccountPassword(pool, accountId, String(req.body.current || '')))) return 'La contrasena actual es incorrecta.';
+  const result = await accountSecurity.check(pool, accountId, String(req.body.existing || ''));
+  if (result === 'locked') return 'Demasiados intentos. Probá de nuevo en unos minutos.';
+  if (result !== 'ok') return 'La contraseña secundaria o el código es incorrecto.';
+  return null;
+}
+
+function groupSecret(secret) {
+  return String(secret).replace(/(.{4})/g, '$1 ').trim();
+}
+
+app.get('/account/security/app', requireUser, async (req, res) => {
+  // El secreto se guarda en la sesión hasta que se confirma con un código.
+  if (!req.session.totpSetup || req.query.new) req.session.totpSetup = { secret: accountSecurity.newSecret() };
+  const secret = req.session.totpSetup.secret;
+  const url = accountSecurity.otpauthUrl(req.session.user.id, secret, res.locals.appName);
+  res.render('security_app', {
+    error: req.query.err ? decodeURIComponent(String(req.query.err)) : null,
+    qr: accountSecurity.qrSvg(url),
+    secret: groupSecret(secret),
+    securityMode: await accountSecurity.getMode(pool, req.session.user.id),
+    page: 'account',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('App autenticadora')}`
+  });
+});
+
+app.post('/account/security/app', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account/security/app?err=${encodeURIComponent(message)}`);
+  const setup = req.session.totpSetup;
+  if (!setup) return res.redirect('/account/security/app');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  if (!accountSecurity.verifyCode(setup.secret, String(req.body.code || ''), Math.floor(Date.now() / 1000))) {
+    return fail('Código incorrecto.');
+  }
+  await accountSecurity.setApp(pool, req.session.user.id, setup.secret, req.ip);
+  delete req.session.totpSetup;
+  return showNewBackupCodes(req, res, 'App autenticadora activada.');
+});
+
+app.post('/account/security/password', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const secondary = String(req.body.secondary || '');
+  if (!accountSecurity.validSecondary(secondary) || secondary !== String(req.body.confirm || '')) {
+    return fail('La contraseña secundaria lleva de 4 a 10 caracteres, sin espacios ni comillas.');
+  }
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await accountSecurity.setPassword(pool, req.session.user.id, secondary, req.ip);
+  return showNewBackupCodes(req, res, 'Contraseña secundaria guardada.');
+});
+
+app.post('/account/security/remove', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await accountSecurity.clear(pool, req.session.user.id);
+  return res.redirect(`/account?ok=${encodeURIComponent('Protección quitada.')}`);
+});
+
+// --- Email de la cuenta ------------------------------------------------------
+//
+// Se verifica con un código que se manda a esa dirección.  Con el email
+// verificado, quitar la protección con un código de respaldo pide además un
+// código que llega ahí.
+
+async function sendEmailCode(res, to, code, purposeText) {
+  const t = res.locals.t;
+  await mailer.send({
+    to,
+    subject: `${res.locals.appName} - ${t('Código de verificación')}`,
+    text: `${t(purposeText)}\n\n${t('Tu código')}: ${code}\n\n${t('Vence en 10 minutos. Si no lo pediste, no hagas nada: sin el código no cambia nada en tu cuenta.')}\n`
+  });
+}
+
+app.post('/account/email', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if (!mailer.configured()) return fail('El envío de mails no está configurado en este server.');
+  const email = String(req.body.email || '').trim();
+  if (!emailCodes.validEmail(email)) return fail('El email no es valido.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  const code = await emailCodes.issue(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL, email);
+  if (!code) return fail('Esperá un minuto antes de pedir otro código.');
+  try {
+    await sendEmailCode(res, email, code, 'Usá este código para confirmar el email de tu cuenta.');
+  } catch (err) {
+    console.warn('[mail] No se pudo enviar:', err.message);
+    return fail('No se pudo enviar el mail. Probá de nuevo más tarde.');
+  }
+  return res.redirect(`/account?ok=${encodeURIComponent('Te mandamos un código al email. Escribilo para confirmarlo.')}`);
+});
+
+app.post('/account/email/verify', requireUser, authLimiter, async (req, res) => {
+  const done = await emailCodes.redeem(pool, req.session.user.id, emailCodes.PURPOSE_EMAIL, String(req.body.code || ''));
+  if (!done) return res.redirect(`/account?err=${encodeURIComponent('Código incorrecto o vencido.')}`);
+  await emailCodes.setVerified(pool, req.session.user.id, done.email);
+  return res.redirect(`/account?ok=${encodeURIComponent('Email confirmado.')}`);
+});
+
+app.post('/account/security/removal/cancel', requireUser, async (req, res) => {
+  await accountSecurity.cancelRemoval(pool, req.session.user.id);
+  return res.redirect(`/account?ok=${encodeURIComponent('Pedido cancelado: la protección sigue activa.')}`);
+});
+
+// Los pedidos vencidos se cumplen solos, aunque nadie entre a la web.
+setInterval(() => {
+  accountSecurity.applyDueRemovals(pool).catch((err) => console.warn('[security] No se pudieron cumplir los pedidos vencidos:', err.message));
+}, 60 * 1000).unref();
+
+// --- Perdí el teléfono (o me olvidé la secundaria) --------------------------
+//
+// Quita la protección de la cuenta con la contraseña y un código de respaldo.
+// Si la cuenta tiene el email verificado y hay mail, además con un código que
+// se manda ahí.  El código de respaldo se gasta recién al final.
+
+function recoverProtectionPage(res, values) {
+  return res.render('recover_protection', {
+    error: null, step: 'start', sentTo: '', hoursLeft: null, waitHours: accountSecurity.removalHours(), page: 'login',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('Perdí el teléfono')}`,
+    ...values
+  });
+}
+
+app.get('/recover/protection', (req, res) => {
+  delete req.session.pendingUnlock;
+  return recoverProtectionPage(res, {});
+});
+
+function hoursLeft(seconds) {
+  return seconds === null ? null : Math.max(1, Math.ceil(seconds / 3600));
+}
+
+async function finishUnlock(req, res, accountId, backup, viaEmail) {
+  // Otro pedido pudo gastar el código de respaldo mientras tanto.
+  if ((await accountSecurity.useBackup(pool, accountId, backup)) !== 'ok') {
+    return recoverProtectionPage(res, { error: 'No se pudo quitar la protección: revisá los datos.' });
+  }
+  delete req.session.pendingUnlock;
+  // Sin el código del mail no se quita en el momento: queda pedido y vence.
+  if (!viaEmail && accountSecurity.removalHours() > 0) {
+    await accountSecurity.requestRemoval(pool, accountId);
+    return recoverProtectionPage(res, { step: 'wait', hoursLeft: hoursLeft(await accountSecurity.pendingRemoval(pool, accountId)) });
+  }
+  await accountSecurity.clear(pool, accountId);
+  return res.render('login', { error: null, notice: 'Protección quitada. Ingresá y activá una nueva.', page: 'login', pageTitle: `${res.locals.appName} - ${res.locals.t('Ingresar')}` });
+}
+
+app.post('/recover/protection', authLimiter, async (req, res) => {
+  const account = String(req.body.account || '');
+  const backup = String(req.body.backup || '');
+  const fail = (error) => recoverProtectionPage(res, { error });
+  if (!/^[a-zA-Z0-9]{1,10}$/.test(account) || !req.body.password || !backup) return fail('Completa todos los campos.');
+  if (!(await verifyTurnstile(req.body['cf-turnstile-response'], req.ip))) return fail('Captcha invalido. Intenta nuevamente.');
+
+  // La misma respuesta para cualquier dato equivocado.
+  const generic = 'No se pudo quitar la protección: revisá los datos.';
+  const accountId = await checkAccountPassword(pool, account, String(req.body.password));
+  if (!accountId) return fail(generic);
+  if ((await accountSecurity.getMode(pool, accountId)) === accountSecurity.MODE_NONE) return fail(generic);
+  const result = await accountSecurity.hasBackup(pool, accountId, backup);
+  if (result === 'locked') return fail('Demasiados intentos. Probá de nuevo en unos minutos.');
+  if (result !== 'ok') return fail(generic);
+
+  const email = mailer.configured() ? await emailCodes.verifiedEmail(pool, accountId) : '';
+  if (!email) {
+    // Con un pedido en curso no hace falta gastar otro código de respaldo.
+    const waiting = await accountSecurity.pendingRemoval(pool, accountId);
+    if (waiting !== null) return recoverProtectionPage(res, { step: 'wait', hoursLeft: hoursLeft(waiting) });
+    return finishUnlock(req, res, accountId, backup, false);
+  }
+
+  const code = await emailCodes.issue(pool, accountId, emailCodes.PURPOSE_UNLOCK, email);
+  if (code) {
+    try {
+      await sendEmailCode(res, email, code, 'Alguien pidió quitar la protección de tu cuenta con un código de respaldo. Usá este código para confirmarlo.');
+    } catch (err) {
+      console.warn('[mail] No se pudo enviar:', err.message);
+      return fail('No se pudo enviar el mail. Probá de nuevo más tarde.');
+    }
+  }
+  req.session.pendingUnlock = { id: accountId, backup, at: Date.now() };
+  return recoverProtectionPage(res, { step: 'code', sentTo: emailCodes.maskEmail(email) });
+});
+
+app.post('/recover/protection/code', authLimiter, async (req, res) => {
+  const pending = req.session.pendingUnlock;
+  if (!pending || Date.now() - Number(pending.at || 0) > emailCodes.TTL_MS) {
+    delete req.session.pendingUnlock;
+    return res.redirect('/recover/protection');
+  }
+  const done = await emailCodes.redeem(pool, pending.id, emailCodes.PURPOSE_UNLOCK, String(req.body.code || ''));
+  if (!done) {
+    const email = await emailCodes.verifiedEmail(pool, pending.id);
+    return recoverProtectionPage(res, { step: 'code', sentTo: emailCodes.maskEmail(email), error: 'Código incorrecto o vencido.' });
+  }
+  return finishUnlock(req, res, pending.id, pending.backup, true);
+});
+
+// Los códigos de respaldo se muestran una sola vez: quedan en la sesión hasta
+// que se abre la página que los enseña.
+async function showNewBackupCodes(req, res, notice) {
+  req.session.backupCodes = { codes: await accountSecurity.newBackupCodes(pool, req.session.user.id), notice };
+  return res.redirect('/account/security/codes');
+}
+
+app.get('/account/security/codes', requireUser, (req, res) => {
+  const shown = req.session.backupCodes;
+  if (!shown) return res.redirect('/account');
+  delete req.session.backupCodes;
+  res.setHeader('Cache-Control', 'no-store');
+  return res.render('security_codes', {
+    codes: shown.codes,
+    notice: shown.notice || null,
+    page: 'account',
+    pageTitle: `${res.locals.appName} - ${res.locals.t('Códigos de respaldo')}`
+  });
+});
+
+app.post('/account/security/codes', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if ((await accountSecurity.getMode(pool, req.session.user.id)) === accountSecurity.MODE_NONE) return fail('La cuenta no tiene protección.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  return showNewBackupCodes(req, res, 'Códigos de respaldo nuevos. Los anteriores ya no sirven.');
+});
+
+// Quita la clave del baúl (la de 4 dígitos que se pone dentro del juego), para
+// quien se la olvidó.  Pide lo mismo que cambiar la protección.
+app.post('/account/warehouse/unlock', requireUser, authLimiter, async (req, res) => {
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  const accountId = req.session.user.id;
+  if (!(await ensureAccountOffline(accountId))) return fail('La cuenta esta en linea. Desconectate para continuar.');
+  const denied = await authorizeSecurityChange(req);
+  if (denied) return fail(denied);
+  await pool.query('UPDATE warehouse SET pw = 0 WHERE AccountID = ?', [accountId]);
+  return res.redirect(`/account?ok=${encodeURIComponent('Baúl desbloqueado.')}`);
+});
+
+// La base de cada clase, del archivo del server.  Se relee cada minuto.
+let classBaseCache = { at: 0, table: null };
+async function classBaseTable() {
+  if (Date.now() - classBaseCache.at < 60 * 1000) return classBaseCache.table;
+  let table = null;
+  try {
+    const parsed = characterStats.parseClassInfo(await readEditorFile('Data/Character/DefaultClassInfo.txt'));
+    if (Object.keys(parsed).length > 0) table = parsed;
+  } catch {
+    // Sin el editor se usa la base del 0.97.
+  }
+  classBaseCache = { at: Date.now(), table };
+  return table;
+}
 
 async function ensureAccountOffline(accountId) {
   const [rows] = await pool.query(
@@ -1525,10 +1880,42 @@ app.post('/account/character/:name/move-home', requireUser, async (req, res) => 
   return res.redirect(`/account?ok=Personaje ${encodeURIComponent(charName)} movido a zona segura. Cooldown: ${ACTION_COOLDOWN_MINUTES} min.`);
 });
 
+app.post('/account/character/:name/reset-stats', requireUser, async (req, res) => {
+  const accountId = req.session.user.id;
+  const charName = String(req.params.name || '');
+  const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
+  if (!(await ensureAccountOffline(accountId))) return fail('La cuenta esta en linea. Desconectate para continuar.');
+
+  const [rows] = await pool.query(
+    'SELECT Name, Class, LevelUpPoint, Strength, Dexterity, Vitality, Energy FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
+    [accountId, charName]
+  );
+  if (rows.length === 0) return fail('Personaje no encontrado.');
+
+  const result = characterStats.redistribute(rows[0], await classBaseTable());
+  if (!result) return fail('No se pudo redistribuir: clase desconocida.');
+  if (result.returned === 0) return fail('Ese personaje no tiene puntos repartidos.');
+
+  const cd = await checkCooldown(accountId, charName, 'reset_stats');
+  if (!cd.ok) return fail(formatCooldown(cd.remainingSeconds));
+
+  // El WHERE repite los valores leídos: si el personaje cambió entre la
+  // lectura y la escritura no se pisa nada.
+  const [update] = await pool.query(
+    `UPDATE \`Character\` SET Strength = ?, Dexterity = ?, Vitality = ?, Energy = ?, LevelUpPoint = ?
+     WHERE AccountID = ? AND Name = ? AND Strength = ? AND Dexterity = ? AND Vitality = ? AND Energy = ? AND LevelUpPoint = ?`,
+    [result.strength, result.dexterity, result.vitality, result.energy, result.points,
+      accountId, charName, rows[0].Strength, rows[0].Dexterity, rows[0].Vitality, rows[0].Energy, rows[0].LevelUpPoint]
+  );
+  if (!update || update.affectedRows === 0) return fail('No se pudieron redistribuir los puntos. Intenta de nuevo.');
+  await touchCooldown(accountId, charName, 'reset_stats');
+  return res.redirect(`/account?ok=${encodeURIComponent(`Puntos de ${charName} redistribuidos: ${result.returned} puntos libres para repartir.`)}`);
+});
+
 app.get('/rankings', async (req, res) => {
   const type = String(req.query.type || 'level').toLowerCase();
   let classFilter = String(req.query.class || '');
-  const validTypes = new Set(['level', 'resets', 'gr', 'class', 'guilds']);
+  const validTypes = new Set(['level', 'resets', 'gr', 'class', 'duels', 'guilds']);
   const selectedType = validTypes.has(type) ? type : 'level';
 
   const classOptions = [
@@ -1574,6 +1961,54 @@ app.get('/rankings', async (req, res) => {
         staff: lookupStaff(staff, row.GuildMaster)
       };
     });
+    return res.render('rankings', {
+      type: selectedType,
+      classFilter,
+      classOptions,
+      rows: viewRows,
+      staffRoster,
+      geoEnabled,
+      page: 'rankings',
+      pageTitle: `${res.locals.appName} - ${res.locals.t('Rankings')}`
+    });
+  }
+
+  if (selectedType === 'duels') {
+    // La tabla la crea el DataServer: si todavía no corrió, no hay ranking.
+    // Su colación puede no ser la de Character: los nombres se comparan en binario.
+    let rows = [];
+    try {
+      [rows] = await pool.query(
+        `SELECT r.Name, r.Score, r.Wins, r.Losses, c.Class,
+                COALESCE(ms.ConnectStat, 0) AS ConnectStat,
+                ac.GameIDC,
+                ms.IP,
+                wp.ip AS SiteIP
+         FROM RankingDuel r
+         JOIN \`Character\` c ON BINARY c.Name = BINARY r.Name
+         LEFT JOIN MEMB_STAT ms ON ms.memb___id = c.AccountID
+         LEFT JOIN web_public_ip wp ON wp.account_id = c.AccountID
+         LEFT JOIN AccountCharacter ac ON ac.Id = c.AccountID
+         ORDER BY r.Score DESC, r.Wins DESC, r.Losses ASC, r.Name ASC
+         LIMIT ${Math.min(200, 100 + staff.names.length)}`
+      );
+    } catch (err) {
+      if (err.code !== 'ER_NO_SUCH_TABLE') console.warn('[rankings] No se pudo leer el ranking de duelos:', err.message);
+    }
+    const viewRows = rows.map((row) => {
+      const country = countryFor(row.IP, row.SiteIP);
+      return {
+        ...row,
+        ClassName: getClassName(row.Class),
+        ClassIcon: getClassIcon(row.Class),
+        isOnline: isCharacterPlaying(row.ConnectStat, row.GameIDC, row.Name),
+        countryCode: country.countryCode,
+        countryName: country.countryName,
+        countryFlag: country.flagUrl,
+        isCountryUnknown: country.isUnknown,
+        staff: lookupStaff(staff, row.Name)
+      };
+    }).filter((row) => !row.staff).slice(0, 100);
     return res.render('rankings', {
       type: selectedType,
       classFilter,

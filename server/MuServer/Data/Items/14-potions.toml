@@ -11,6 +11,8 @@
 #   effects   = [ { on = "equipped", type = "sprite", ... } ]        efectos sobre los huesos
 #   stack     = 255  o  [ { level = 0, max = 255, create = "14,22" } ]   apilado (sólo server)
 #   value     = [ { level = 0, buy = 100, sell = 20 } ]              precio (sólo server)
+#   levels    = [ { level = 1, gate = 17, name = { Eng = "...", Spn = "...", Por = "..." }, tooltip = { Eng = ["..."] } } ]
+#                                                                    nombre, tooltip y destino (pergamino de portal) por nivel
 #   [NNN.pet]                                                        pet (el pickup es sólo server)
 
 # Apple
@@ -49,6 +51,31 @@ stack = 255
 [009]
 value = [
 	{ level = 1, buy = 1000 },
+]
+
+# Town Portal Scroll
+[010]
+value = [
+	{ level = 1, buy = 3000 },
+	{ level = 2, buy = 3000 },
+	{ level = 3, buy = 4500 },
+	{ level = 4, buy = 9000 },
+	{ level = 5, buy = 15000 },
+	{ level = 6, buy = 12000 },
+	{ level = 7, buy = 24000 },
+	{ level = 8, buy = 30000 },
+	{ level = 9, buy = 30000 },
+]
+levels = [
+	{ level = 1, gate = 17, name = { Eng = "Lorencia Portal Scroll", Spn = "Pergamino de Portal a Lorencia", Por = "Pergaminho de Portal para Lorencia" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 2, gate = 27, name = { Eng = "Noria Portal Scroll", Spn = "Pergamino de Portal a Noria", Por = "Pergaminho de Portal para Noria" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 3, gate = 22, name = { Eng = "Devias Portal Scroll", Spn = "Pergamino de Portal a Devias", Por = "Pergaminho de Portal para Devias" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 4, gate = 2, name = { Eng = "Dungeon Portal Scroll", Spn = "Pergamino de Portal a Dungeon", Por = "Pergaminho de Portal para Dungeon" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 5, gate = 42, name = { Eng = "Lost Tower Portal Scroll", Spn = "Pergamino de Portal a Lost Tower", Por = "Pergaminho de Portal para Lost Tower" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 6, gate = 49, name = { Eng = "Atlans Portal Scroll", Spn = "Pergamino de Portal a Atlans", Por = "Pergaminho de Portal para Atlans" }, tooltip = { Eng = ["No level requirement", "No Uniria or Dinorant"], Spn = ["Sin requisito de nivel", "Sin Uniria ni Dinorant"], Por = ["Sem requisito de nível", "Sem Uniria nem Dinorant"] } },
+	{ level = 7, gate = 57, name = { Eng = "Tarkan Portal Scroll", Spn = "Pergamino de Portal a Tarkan", Por = "Pergaminho de Portal para Tarkan" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 8, gate = 50, name = { Eng = "Stadium Portal Scroll", Spn = "Pergamino de Portal a Stadium", Por = "Pergaminho de Portal para Stadium" }, tooltip = { Eng = ["No level requirement"], Spn = ["Sin requisito de nivel"], Por = ["Sem requisito de nível"] } },
+	{ level = 9, gate = 63, name = { Eng = "Icarus Portal Scroll", Spn = "Pergamino de Portal a Icarus", Por = "Pergaminho de Portal para Icarus" }, tooltip = { Eng = ["No level requirement", "Requires wings or Dinorant"], Spn = ["Sin requisito de nivel", "Requiere alas o Dinorant"], Por = ["Sem requisito de nível", "Requer asas ou Dinorant"] } },
 ]
 
 # Jewel of Bless

@@ -1,5 +1,7 @@
 #include "stdafx.h"
+#include "AccountSecurity.h"
 #include "CommandManager.h"
+#include "Duel.h"
 #include "BonusManager.h"
 #include "DSProtocol.h"
 #include "GameMain.h"
@@ -241,6 +243,15 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 
 	this->GetString(message, command, sizeof(command), 0);
 
+	// Fijo, sin Command.txt: tiene que andar en toda cuenta y con un Data/
+	// viejo (es la salida para quien ve el aviso de un pedido que no hizo).
+	if (_stricmp(command, "/2fa") == 0)
+	{
+		gAccountSecurity.CommandUnlock(lpObj);
+
+		return true;
+	}
+
 	COMMAND_LIST CommandData;
 
 	if (this->GetInfoByName(command, &CommandData) == false)
@@ -313,7 +324,7 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 		return false;
 	}
 
-	if (lpObj->Interface.type == INTERFACE_TRADE || lpObj->Interface.type == INTERFACE_SHOP || lpObj->Interface.type == INTERFACE_WAREHOUSE || lpObj->Interface.type == INTERFACE_CHAOS_BOX)
+	if (lpObj->Interface.type == INTERFACE_TRADE || lpObj->Interface.type == INTERFACE_SHOP || lpObj->Interface.type == INTERFACE_WAREHOUSE || lpObj->Interface.type == INTERFACE_CHAOS_BOX || gDuel.IsLocked(lpObj->Index) != false)
 	{
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(64, lpObj->Lang));
 

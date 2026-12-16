@@ -40,6 +40,9 @@
 "Object11" = "map/10-Icarus/objects"
 "World12" = "map/11-BloodCastle/terrain"
 "Object12" = "map/11-BloodCastle/objects"
+# 0.97.55: arena de duelos (mapa 17).
+"World18" = "map/17-DuelArena/terrain"
+"Object18" = "map/17-DuelArena/objects"
 
 # Interfaz: login y seleccion de personaje, HUD y ventanas; sonidos.
 "Logo" = "ui/login"

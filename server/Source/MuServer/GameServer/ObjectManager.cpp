@@ -1,5 +1,7 @@
 #include "stdafx.h"
+#include "AccountSecurity.h"
 #include "ObjectManager.h"
+#include "Duel.h"
 #include "PacketTrace.h"
 #include "Attack.h"
 #include "BattleSoccerManager.h"
@@ -330,6 +332,25 @@ void CObjectManager::ObjectSetStateProc()
 					else
 					{
 						gBattleSoccer.BattleGetTeamPosition(lpObj->Guild->BattleGroundIndex, lpObj->Guild->BattleTeamCode, (short&)lpObj->X, (short&)lpObj->Y);
+					}
+
+					break;
+				}
+
+				case 3:
+				{
+					// Murió en un duelo: vuelve a su punto de la arena.
+					short x = lpObj->X, y = lpObj->Y;
+
+					if (gDuel.GetRespawn(lpObj, &x, &y) != false)
+					{
+						lpObj->X = x;
+
+						lpObj->Y = y;
+					}
+					else
+					{
+						this->CharacterGetRespawnLocation(lpObj);
 					}
 
 					break;
@@ -2710,6 +2731,12 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 	{
 		result = gGate.GetGate(17, &gate, &map, &x, &y, &dir, &level);
 	}
+	else if (lpObj->Map == MAP_DUEL_ARENA)
+	{
+		// Quedó guardado en la arena de duelos (se cayó el server en plena
+		// pelea): sin duelo no hay nada que hacer ahí.
+		result = gGate.GetGate(17, &gate, &map, &x, &y, &dir, &level);
+	}
 	else if (DS_MAP_RANGE(lpObj->Map) != 0)
 	{
 		result = gGate.GetGate(27, &gate, &map, &x, &y, &dir, &level);
@@ -2910,6 +2937,8 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 
 	GCMainCheckSend(aIndex);
 
+	gAccountSecurity.OnEnterWorld(lpObj);
+
 	lpObj->HPAutoRecuperationTime = GetTickCount();
 
 	lpObj->MPAutoRecuperationTime = GetTickCount();
@@ -2996,6 +3025,11 @@ void CObjectManager::CharacterLifeCheck(LPOBJ lpObj, LPOBJ lpTarget, int damage,
 			else
 			{
 				lpTarget->KillerType = 2;
+			}
+
+			if (gDuel.OnUserDie(lpTarget, &gObj[SummonIndex]) != false)
+			{
+				lpTarget->KillerType = 3;
 			}
 
 			if (OBJECT_RANGE(lpTarget->SummonIndex) != 0)

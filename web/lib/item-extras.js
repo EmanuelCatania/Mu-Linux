@@ -22,7 +22,10 @@ const ITEMS_DIR = 'Data/Items';
 
 const MAX_INDEX = 511;
 
-const KEYS = ['model', 'glow', 'bow', 'wing', 'inventory', 'effects', 'tooltip', 'pet', 'stack', 'value'];
+const KEYS = ['model', 'glow', 'bow', 'wing', 'inventory', 'effects', 'tooltip', 'pet', 'stack', 'value', 'levels'];
+
+// Idiomas de los textos por nivel, como en el server (Eng es el de respaldo).
+const LANGUAGES = ['Eng', 'Spn', 'Por'];
 
 class ItemExtrasError extends Error {
   constructor(message) {
@@ -119,6 +122,42 @@ function validateItem(where, item) {
       }
     }
   }
+  if (item.levels !== undefined) validateLevels(where, item.levels);
+}
+
+// Lo que cambia con el nivel: nombre, líneas del tooltip y gate de destino (los
+// pergaminos de portal).  Los textos son una cadena o una tabla por idioma.
+function validateLevels(where, levels) {
+  if (!Array.isArray(levels)) throw new ItemExtrasError(`${where}: 'levels' tiene que ser una lista de { level, gate, name, tooltip }`);
+  const isTable = (v) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => LANGUAGES.includes(k));
+  const lines = (v) => Array.isArray(v) && v.length <= 4 && v.every((l) => typeof l === 'string' && l && Buffer.byteLength(l) <= 59);
+  const seen = new Set();
+  for (const l of levels) {
+    if (!l || typeof l !== 'object' || !isInt(l.level, 0, 15)) throw new ItemExtrasError(`${where}: cada 'levels' necesita level (0..15)`);
+    if (seen.has(l.level)) throw new ItemExtrasError(`${where}: el nivel ${l.level} está dos veces en 'levels'`);
+    seen.add(l.level);
+    const nameOk = l.name === undefined || (typeof l.name === 'string' && l.name) ||
+      (isTable(l.name) && Object.values(l.name).every((v) => typeof v === 'string') && l.name.Eng);
+    const tipOk = l.tooltip === undefined || lines(l.tooltip) || (isTable(l.tooltip) && Object.values(l.tooltip).every(lines));
+    if (Object.keys(l).some((k) => !['level', 'gate', 'name', 'tooltip'].includes(k)) || (l.gate !== undefined && !isInt(l.gate, 0, 65535)) || !nameOk || !tipOk) {
+      throw new ItemExtrasError(`${where}: 'levels' del nivel ${l.level} no es válido (gate = N, name = "..." o { Eng, Spn, Por }, tooltip = [...] de hasta 4 líneas de 59 bytes, o por idioma)`);
+    }
+  }
+}
+
+function levelFields(l) {
+  const fields = [`level = ${l.level}`];
+  if (l.gate !== undefined) fields.push(`gate = ${l.gate}`);
+  const table = (v, single) => {
+    const byLang = single(v) ? { Eng: v } : v;
+    const parts = LANGUAGES.filter((k) => byLang[k] && byLang[k].length).map((k) => `${k} = ${tomlInline(byLang[k])}`);
+    return parts.length ? `{ ${parts.join(', ')} }` : '';
+  };
+  const name = l.name === undefined ? '' : table(l.name, (v) => typeof v === 'string');
+  const tooltip = l.tooltip === undefined ? '' : table(l.tooltip, Array.isArray);
+  if (name) fields.push(`name = ${name}`);
+  if (tooltip) fields.push(`tooltip = ${tooltip}`);
+  return fields.join(', ');
 }
 
 function parseItemPair(value) {
@@ -236,6 +275,9 @@ function itemBody(index, item) {
       lines.push(`\t{ ${fields.join(', ')} },`);
     }
     lines.push(']');
+  }
+  if (item.levels && item.levels.length) {
+    lines.push('levels = [', ...item.levels.map((l) => `\t{ ${levelFields(l)} },`), ']');
   }
   if (item.pet) {
     lines.push('', `[${key}.pet]`);

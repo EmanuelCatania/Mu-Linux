@@ -196,6 +196,11 @@ set(MU_SOURCES
     src/ui/ChaosStation.cpp
     src/ui/ChaosGuide.cpp
     src/ui/SkinWindow.cpp
+    src/ui/AccountWindow.cpp
+    src/ui/GameSkin.cpp
+    src/ui/Cover.cpp
+    src/ui/DuelWindow.cpp
+    src/ui/QrCode.cpp
     src/ui/CharMenu_Build.cpp
     src/render/HUD_Pass1.cpp
     src/render/HUD_Pass2.cpp
@@ -824,6 +829,8 @@ elseif(EMSCRIPTEN)
     target_link_options(mu97k PRIVATE
         -pthread
         -sAUDIO_WORKLET=1 -sWASM_WORKERS=1
+        # El aviso sugiere GROWABLE_ARRAYBUFFERS, que rompe writeTexture en Firefox.
+        -Wno-pthreads-mem-growth
         -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sMAXIMUM_MEMORY=4294967296
         -sSTACK_SIZE=8388608
         -sPTHREAD_POOL_SIZE=8

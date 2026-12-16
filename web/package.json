@@ -17,11 +17,12 @@
     "express-session": "^1.18.0",
     "helmet": "^7.1.0",
     "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.7",
     "sanitize-html": "^2.18.1",
     "smol-toml": "^1.9.1"
   },
   "optionalDependencies": {
-    "geoip-lite": "^1.4.10"
+    "geoip-lite": "^2.0.3"
   },
   "overrides": {
     "express-mysql-session": {

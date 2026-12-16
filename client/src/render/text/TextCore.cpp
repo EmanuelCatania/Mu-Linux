@@ -25,7 +25,7 @@ bool EncodeWindows1252(char32_t codepoint, unsigned char& byte)
         return true;
     }
     for (int i = 0; i < 32; ++i)
-        if (kWindows1252High[i] == codepoint) { byte = static_cast<unsigned char>(0x80 + i); return true; }
+        if (static_cast<char32_t>(kWindows1252High[i]) == codepoint) { byte = static_cast<unsigned char>(0x80 + i); return true; }
     return false;
 }
 

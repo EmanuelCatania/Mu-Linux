@@ -27,6 +27,8 @@
 #include "game/item/ItemGlow.h"
 #include "net/Recv/NetRecv.h"
 #include "net/ServerCharacterStats.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 void Recv_NewCharacterInfo(const BYTE* Msg, int Size)
 {
@@ -316,6 +318,12 @@ void Recv_CreateChar(const BYTE* Msg)
 void Recv_DeleteChar(const BYTE* Msg)
 {
     BYTE result = Msg[4];
+    // 4: la cuenta pide antes la contraseña secundaria (llega aparte, F3/C0).
+    // No es un error del borrado: se vuelve a la lista sin cartel.
+    if (result == 4) {
+        CurrentProtocolState = 0x33;
+        return;
+    }
     if (result == 1) {
         CurrentProtocolState = 57;
         NetLog("NET:    F3/02 delete OK");
@@ -1329,6 +1337,10 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0xF8: gContentCatalog.ReceiveItemStacks((const BYTE*)Msg, Size); break;
         case 0xFA: PlayerAttackSpeed_Receive((const BYTE*)Msg, Size); break;
         case 0xFB: Recv_Reject((const BYTE*)Msg, Size); break;
+        // DESVIACION 0.97.55: pedido de la contraseña secundaria.
+        case 0xC0: AccountWindow::OnSecurityState((const unsigned char*)Msg, Size); break;
+        // DESVIACION 0.97.55: duelos.
+        case 0xC1: DuelWindow::OnPacket((const unsigned char*)Msg, Size); break;
         case 0xF9: gContentCatalog.ReceiveItemValues((const BYTE*)Msg, Size); break;
         case 0xFD: gContentCatalog.ReceiveItemOptions((const BYTE*)Msg, Size); break;
         case 0xFE: gContentCatalog.ReceiveCombatRates((const BYTE*)Msg, Size); break;

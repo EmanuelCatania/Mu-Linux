@@ -34,7 +34,7 @@ constexpr unsigned int MinSendInterval = 200;
 // (ACTION) no bloquea; sólo se pasa con atributo 0 o 1 (zona segura).
 bool Walkable(int x, int y)
 {
-    if (x < 0 || x > 255 || y < 0 || y > 255 || !TerrainWall) return false;
+    if (x < 0 || x > 255 || y < 0 || y > 255) return false;
     unsigned int a = TerrainWall[y * 256 + x];
     if (a & 0x20) a -= 0x20;
     return a < 2;

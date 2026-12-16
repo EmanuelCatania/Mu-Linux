@@ -30,6 +30,8 @@
 #include "game/item/ChaosMixRates.h"
 #include "game/item/ItemOptionTable.h"
 #include "game/item/Item_ServerValue.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 extern "C" void DbgLogPublic(const char* msg);
 
@@ -40,6 +42,8 @@ void CNetwork::ResetCharacterData()
     gServerCharacterStats.Reset();
     Skins::Reset();
     SkinWindow::Reset();
+    AccountWindow::Reset();
+    DuelWindow::Reset();
     gHeroVitals.Reset();
     gHealthBar.Clear();
     gChaosMixRates.Reset();

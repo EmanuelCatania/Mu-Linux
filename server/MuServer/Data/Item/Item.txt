@@ -382,6 +382,8 @@ end
 // Columnas opcionales: Behavior "Carpeta" "Modelo" ("*" = vanilla).
 100	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\100\"	"Jewel118"
 101	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\101\"	"Jewel118"
+// 102 queda reservado para más destinos del Town Portal Scroll (14,10): los
+// mapas van en su nivel, +1 a +15, en Items/14-potions.toml.
 end
 
 //=====================================

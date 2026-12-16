@@ -2,6 +2,9 @@
 #include "assets/model/ModelTypes.h"
 #include "render/ResourceTables.h"
 #include "render/MaterialVisuals.h"
+#include "render/Gfx.h"
+#include "render/RenderState.h"
+#include "ui/Cover.h"
 #include "assets/data/ContentCatalog.h"
 #include "globals.h"
 #include "functions.h"
@@ -153,9 +156,36 @@ int ItemMaterials_ResolvePreviewModel(int itemType, int Level, int *adjustedLeve
     return modelId;
 }
 
+static void RenderItem3DBody(float sx, float sy, float Width, float Height,
+                             int Type, int Level, int Option1, int ExtOption, bool PickUp);
+
 // IDA: RenderItem3D (0x004E1BE0).
+// DESVIACION: el ítem de un panel que queda debajo de una ventana flotante
+// (skins, correo) se dibuja recortado a lo que la ventana deja a la vista; el
+// que se lleva con el mouse va siempre entero.
 void __cdecl RenderItem3D(float sx, float sy, float Width, float Height,
                            int Type, int Level, int Option1, int ExtOption, bool PickUp)
+{
+    const std::vector<Ui::Cover::Area> covers = (PickUp || RenderState::Get().clip[2] != 0)
+        ? std::vector<Ui::Cover::Area>() : Ui::Cover::Floating();
+    if (covers.empty()) { RenderItem3DBody(sx, sy, Width, Height, Type, Level, Option1, ExtOption, PickUp); return; }
+    // El modelo puede salirse un poco de su casilla: el margen entra en la cuenta.
+    constexpr int Margin = 12;
+    const Ui::Cover::Area cell = { (int)sx - Margin, (int)sy - Margin, (int)Width + 2 * Margin, (int)Height + 2 * Margin };
+    const std::vector<Ui::Cover::Area> pieces = Ui::Cover::Visible(cell, covers);
+    if (pieces.size() == 1 && pieces[0].w == cell.w && pieces[0].h == cell.h) {
+        RenderItem3DBody(sx, sy, Width, Height, Type, Level, Option1, ExtOption, PickUp);
+        return;
+    }
+    for (const Ui::Cover::Area& piece : pieces) {
+        Ui::Cover::Clip(piece);
+        RenderItem3DBody(sx, sy, Width, Height, Type, Level, Option1, ExtOption, PickUp);
+    }
+    Gfx::NoClip();
+}
+
+static void RenderItem3DBody(float sx, float sy, float Width, float Height,
+                             int Type, int Level, int Option1, int ExtOption, bool PickUp)
 {
     // 0.97.20: el anclaje en la casilla se decide por rangos de tipo; un
     // agregado usa el del vanilla que imita y se dibuja con su propio modelo.

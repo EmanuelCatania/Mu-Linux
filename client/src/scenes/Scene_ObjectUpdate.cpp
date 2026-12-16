@@ -280,7 +280,7 @@ static void CustomPet_Move(char* e, const BYTE* owner, const Proto::CATALOG_PET&
     // da vueltas cortas sobre él hasta que el server lo levanta (y el zen
     // desaparece del suelo).  El server decide; esto es sólo lo que se ve.
     const float* zen = nullptr;
-    if ((pet.Flags & Proto::CATALOG_PET_FLAG_COLLECT) && Items) {
+    if ((pet.Flags & Proto::CATALOG_PET_FLAG_COLLECT)) {
         const float range = (float)pet.CollectRange * 100.0f + 50.0f;
         float best = range * range;
         for (int i = 0; i < 1000; ++i) {

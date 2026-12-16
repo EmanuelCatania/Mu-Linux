@@ -32,6 +32,8 @@
 #include "structs.h"
 #include "functions.h"
 #include "ui/EventTimer.h"
+#include "ui/AccountWindow.h"
+#include "ui/DuelWindow.h"
 
 extern "C" {
     void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY);
@@ -399,6 +401,11 @@ void Render_QuickButtons_(void)
     RenderGoldenArcherWindow();
     // DESVIACION 0.97.51: la ventana de skins (a la izquierda).
     SkinWindow::Render();
+    // DESVIACION 0.97.55: carteles, contador y marcador del duelo.
+    DuelWindow::Render();
+    // DESVIACION 0.97.55: el pedido de la contraseña secundaria.  Va después
+    // del duelo: elegir "apuesta" lo abre y tiene que quedar encima.
+    AccountWindow::Render();
 
     // Render del panel de quest.  IDA sub_4F5820 L38:
     // `sub_403F30((_BYTE *)g_csQuest);` entre RenderGoldenArcherWindow y
@@ -563,7 +570,7 @@ check_quest_overlay:
         ITEM* v11 = (ITEM*)Inventory;
         ITEM* end = (ITEM*)(Inventory + 32 * sizeof(ITEM));
         while (v11 < end) {
-            if (v11->Type != (WORD)-1 && v11->Key && v11->Color == 99) {
+            if (v11->Type != -1 && v11->Key && v11->Color == 99) {
                 Gfx::Color3f(0.0f, 1.0f, 1.0f);
                 float sxe = (float)((double)ItemAttribute[v11->Type].Width * 20.0);
                 float xa  = (float)((double)(20 * v11->x) + (double)TradeInventoryStartX + 15.0);

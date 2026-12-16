@@ -236,4 +236,158 @@
 124	"Excellent"
 //SkinNormal
 125	"Normal"
-end
+//AccRegister
+126	"Register"
+//AccLostPassword
+127	"Lost password"
+//AccChangePassword
+128	"Change password"
+//AccNewAccount
+129	"New account"
+//AccAccount
+130	"Account"
+//AccPassword
+131	"Password"
+//AccPasswordAgain
+132	"Password again"
+//AccCurrentPassword
+133	"Current password"
+//AccNewPassword
+134	"New password"
+//AccNewPasswordAgain
+135	"New password again"
+//AccProtection
+136	"Protection"
+//AccNone
+137	"None"
+//AccApp
+138	"App"
+//AccSecondary
+139	"Secondary password (4 to 10)"
+//AccSecondaryOrCode
+140	"Secondary password or app code"
+//AccAuthenticator
+141	"Authenticator"
+//AccScan
+142	"Scan it with an authenticator app"
+//AccAppCode
+143	"The app's code (6 digits)"
+//AccOk
+144	"OK"
+//AccCancel
+145	"Cancel"
+//AccBack
+146	"Back"
+//AccWait
+147	"Please wait..."
+//AccCreated
+148	"Account created. You can log in now."
+//AccPasswordChanged
+149	"Password changed."
+//AccErrExists
+150	"That account already exists"
+//AccErrSyntax
+151	"Check the fields: letters and numbers only"
+//AccErrIpLimit
+152	"Too many accounts created from here today"
+//AccErrSecondary
+153	"Wrong secondary password or code"
+//AccErrPassword
+154	"Wrong account or password"
+//AccErrNoSecondary
+155	"That account has no secondary password"
+//AccErrNoAccount
+156	"That account does not exist"
+//AccErrTries
+157	"Too many attempts. Try again later."
+//AccErrDisabled
+158	"This server takes no new accounts in game"
+//AccErrGeneric
+159	"Could not complete the request"
+//AccErrMismatch
+160	"The passwords do not match"
+//AccErrLength
+161	"Account 4-10, password 6-10 characters"
+//AccErrSecondaryLength
+162	"The secondary needs 4 to 10 characters"
+//SecTitle
+163	"Secondary password"
+//SecPrompt
+164	"Enter it to unlock this action"
+//SecUnlocked
+165	"Unlocked until you log out"
+//DuelTitle
+166	"Duel"
+//DuelRequest
+167	"%s challenges you to a duel"
+//DuelAccept
+168	"Accept"
+//DuelDecline
+169	"Decline"
+//DuelChoose
+170	"Choose the mode"
+//DuelBet
+171	"Bet"
+//DuelPoints
+172	"Points"
+//DuelPractice
+173	"Practice"
+//DuelBetHelp
+174	"Bet: each stakes items or zen; winner takes all"
+//DuelPointsHelp
+175	"Points: the winner earns 2 ranking points"
+//DuelPracticeHelp
+176	"Practice: nothing is won or lost"
+//DuelRuleHelp
+177	"Different picks = Points; any Practice = Practice"
+//DuelWaiting
+178	"Waiting for %s..."
+//DuelModeIs
+179	"Mode: %s"
+//DuelBetHint
+180	"Place your bet and press OK"
+//DuelPrepTime
+181	"Preparation: %s"
+//DuelStartsIn
+182	"The duel starts in %d"
+//DuelFight
+183	"Fight!"
+//DuelWon
+184	"You won the duel"
+//DuelLost
+185	"You lost the duel"
+//DuelCancelIdle
+186	"Duel cancelled: no activity"
+//DuelCancelDisconnect
+187	"Duel cancelled: connection lost"
+//DuelCancelTimeout
+188	"Duel cancelled: time is over"
+//DuelCancelLeft
+189	"Duel cancelled: a player left"
+//DuelCancelBet
+190	"Duel cancelled: the bet was not completed"
+//DuelDeclined
+191	"The duel was declined"
+//DuelErrLevel
+192	"You need level %d to duel"
+//DuelErrTargetLevel
+193	"That player is below level %d"
+//DuelErrBusy
+194	"You cannot duel right now"
+//DuelErrTargetBusy
+195	"That player is busy"
+//DuelErrPlace
+196	"You cannot duel here"
+//DuelErrNoTarget
+197	"Point at a player and type /duel"
+//DuelErrStake
+198	"Both players must bet something"
+//DuelErrSpace
+199	"Someone has no room for the other's bet"
+//DuelRequestSent
+200	"Duel request sent"
+//DuelLeave
+201	"Leave"
+//MapDuelArena
+202	"Duel Arena"
+end

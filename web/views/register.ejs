@@ -26,6 +26,18 @@
             <div class="mb-3">
               <input type="password" class="form-control" name="confirm" placeholder="<%= t("Repetir contrasena") %>" required>
             </div>
+            <div class="mb-3">
+              <label class="form-label" for="protection"><%= t("Protección de la cuenta") %></label>
+              <select id="protection" class="form-select" name="protection">
+                <option value="none"><%= t("Ninguna") %></option>
+                <option value="password"><%= t("Contraseña secundaria") %></option>
+                <option value="app"><%= t("App autenticadora") %></option>
+              </select>
+              <div class="form-text"><%= t("La protección se pide dentro del juego antes de comerciar, vender, tirar ítems, abrir el baúl o borrar un personaje, y para cambiar o recuperar la contraseña.") %></div>
+            </div>
+            <div class="mb-3">
+              <input type="password" class="form-control" name="secondary" minlength="4" maxlength="10" autocomplete="off" placeholder="<%= t("Contraseña secundaria (4 a 10), sólo si elegiste esa protección") %>">
+            </div>
 
             <% if (turnstileSiteKey) { %>
               <div class="mb-3">

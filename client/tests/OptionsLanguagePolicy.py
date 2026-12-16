@@ -20,7 +20,8 @@ def harness(revision=None):
 #include <string>
 int SceneFlag,CurrentProtocolState;
 constexpr int USER_LANG_DEFAULT=-1,USER_LANG_SPANISH=1,USER_LANG_PORTUGUESE=2;
-int settingsCalls,textCalls,dialogCalls,sendCalls,sent;
+int settingsCalls,textCalls,dialogCalls,sendCalls,sent,catalogCalls;
+struct Catalog{void LanguageChanged(){++catalogCalls;}}gContentCatalog;
 struct Settings{int value;int GetLanguage()const{return value;}void SetLanguage(int language){value=language;++settingsCalls;}}gUserSettings;
 struct Network{bool cs;bool IsConnectServerMode()const{return cs;}}gNetwork;
 struct COptionsMenu{void ChangeLanguage(int);};
@@ -32,9 +33,9 @@ int main(){unsigned cases=0;COptionsMenu menu;
  for(int language:{-1,0,1,2})for(bool value:{false,true}){gUserSettings.value=language;Require(std::string(ToggleValue(value))==states[index++]);++cases;}
  for(int scene=0;scene<=6;++scene){SceneFlag=scene;Require(LanguageRowVisible()==(scene==2||scene==4||scene==5));++cases;}
  for(bool cs:{false,true})for(int state:{0,2,20,51,60})for(int language:{-1,0,1,2}){
-  gNetwork.cs=cs;CurrentProtocolState=state;settingsCalls=textCalls=dialogCalls=sendCalls=0;sent=-9;
+  gNetwork.cs=cs;CurrentProtocolState=state;settingsCalls=textCalls=dialogCalls=sendCalls=catalogCalls=0;sent=-9;
   menu.ChangeLanguage(language);
-  Require(settingsCalls==1&&textCalls==1&&dialogCalls==1&&gUserSettings.value==language);
+  Require(settingsCalls==1&&textCalls==1&&dialogCalls==1&&catalogCalls==1&&gUserSettings.value==language);
   const bool notify=language!=-1&&!cs&&state!=0;
   Require(sendCalls==int(notify)&&(!notify||sent==language));++cases;
  }

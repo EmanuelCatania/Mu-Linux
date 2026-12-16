@@ -1145,6 +1145,8 @@ void CContentCatalog::Build()
 
 		std::vector<CATALOG_TEXT> texts = this->m_Texts[lang];
 
+		texts.insert(texts.end(), this->m_LevelTexts[lang].begin(), this->m_LevelTexts[lang].end());
+
 		// Un item cuyo nombre de Item.txt no entra en los 31 bytes del E7 va
 		// entero acá, salvo que el idioma ya lo traduzca.  Desde la 0.97.53 también
 		// los de las 512 filas vanilla: el cliente ya no tiene item.bmd.
@@ -1365,6 +1367,26 @@ void CContentCatalog::SendSkills(int aIndex)
 	}
 
 	for (const std::vector<BYTE>& packet : this->m_SkillPackets)
+	{
+		DataSend(aIndex, (BYTE*)&packet[0], (DWORD)packet.size());
+	}
+}
+
+void CContentCatalog::SendTexts(int aIndex)
+{
+	if (!this->m_Built)
+	{
+		this->Build();
+	}
+
+	const int lang = gObj[aIndex].Lang;
+
+	if (lang < 0 || lang >= MAX_LANGUAGE)
+	{
+		return;
+	}
+
+	for (const std::vector<BYTE>& packet : this->m_TextPackets[lang])
 	{
 		DataSend(aIndex, (BYTE*)&packet[0], (DWORD)packet.size());
 	}
@@ -2043,6 +2065,37 @@ namespace
 
 void CContentCatalog::ApplyItemExtras(const std::vector<ItemExtraDef>& items)
 {
+	static_assert(MAX_LANGUAGE == ITEM_EXTRAS_LANGUAGES, "idiomas de ItemExtraLevel");
+
+	for (int lang = 0; lang < MAX_LANGUAGE; lang++)
+	{
+		this->m_LevelTexts[lang].clear();
+
+		for (const ItemExtraDef& d : items)
+		{
+			for (const ItemExtraLevel& l : d.Levels)
+			{
+				const WORD item = (WORD)GET_ITEM(d.Section, d.Index);
+
+				const std::string& name = l.Name[l.Name[lang].empty() ? 0 : lang];
+
+				const std::vector<std::string>& lines = l.Tooltip[l.Tooltip[lang].empty() ? 0 : lang];
+
+				for (size_t n = 0; n <= lines.size(); n++)
+				{
+					const std::string& raw = (n == 0) ? name : lines[n - 1];
+
+					const std::string text = TextName::ToDisplay(raw.c_str(), raw.size());
+
+					if (!text.empty())
+					{
+						AppendCatalogText(this->m_LevelTexts[lang], CATALOG_TEXT_ITEM_LEVEL, (BYTE)(l.Level | (n << 4)), item, text);
+					}
+				}
+			}
+		}
+	}
+
 	this->m_ItemPose.clear();
 
 	this->m_Effects.clear();

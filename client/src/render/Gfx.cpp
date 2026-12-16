@@ -128,6 +128,17 @@ void Viewport(int x, int y, int width, int height) {
     BufferedDraw::Flush();v[0] = x;v[1] = y;v[2] = width;v[3] = height;
     GfxDevice::ApplyViewport(x, y, width, height);
 }
+void Clip(int x, int y, int width, int height) {
+    auto& c = RenderState::Mutable().clip;
+    if (width < 1) width = 1;   // 0 es "sin recorte"
+    if (c[0] == x && c[1] == y && c[2] == width && c[3] == height) return;
+    BufferedDraw::Flush();c[0] = x;c[1] = y;c[2] = width;c[3] = height;
+}
+void NoClip() {
+    auto& c = RenderState::Mutable().clip;
+    if (c[2] == 0) return;
+    BufferedDraw::Flush();c[0] = c[1] = c[2] = c[3] = 0;
+}
 void ClearColor(float r, float g, float b, float a) { BufferedDraw::Flush();GfxDevice::ClearColor(r, g, b, a); }
 void Clear(unsigned clearMask) { BufferedDraw::Flush();GfxDevice::Clear(clearMask); }
 void Flush() { BufferedDraw::Flush();GfxDevice::Flush(); }

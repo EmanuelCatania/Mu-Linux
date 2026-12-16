@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "Protocol.h"
+#include "Duel.h"
+#include "AccountSecurity.h"
 #include "Attack.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
@@ -48,6 +50,8 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 	{
 		return;
 	}
+
+	gDuel.OnPacket(aIndex, head);
 
 	switch (head)
 	{
@@ -520,6 +524,13 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 					break;
 				}
 
+				case 0x10:
+				{
+					gAccountSecurity.CGAccountSecurityRecv((PMSG_ACCOUNT_SECURITY_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
 #if defined(MU_GUARD) && !defined(_WIN32)
 				// MU-Guard: ticket nuevo de una sesión que entró con mu-guard caído.
 				case 0x08:
@@ -541,6 +552,20 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 		{
 			switch (lpMsg[3])
 			{
+				case 0xC0:
+				{
+					gAccountSecurity.CGSecurityVerifyRecv((PMSG_SECURITY_VERIFY_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
+				case 0xC1:
+				{
+					gDuel.CGDuelRecv((PMSG_DUEL_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
 				case 0x00:
 				{
 					CGCharacterListRecv(aIndex);
@@ -1592,6 +1617,8 @@ void CGCloseClientRecv(PMSG_CLOSE_CLIENT_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	gDuel.OnCloseRequest(aIndex);
+
 	gObjectManager.CharacterGameCloseSet(aIndex, lpMsg->type);
 }
 
@@ -1607,7 +1634,16 @@ void CGSetLangRecv(PMSG_SET_LANG_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	const bool changed = gObj[aIndex].Lang != lpMsg->lang;
+
 	gObj[aIndex].Lang = lpMsg->lang;
+
+	// Antes del login el catálogo todavía no salió y va a ir en este idioma.
+	// Después, el cliente tiene los textos del idioma anterior: se los reenvía.
+	if (changed && gObj[aIndex].Connected >= OBJECT_LOGGED)
+	{
+		gContentCatalog.SendTexts(aIndex);
+	}
 }
 
 void CGSetHwidRecv(PMSG_SET_HWID_RECV* lpMsg, int aIndex)
@@ -1701,6 +1737,16 @@ void CGCharacterDeleteRecv(PMSG_CHARACTER_DELETE_RECV* lpMsg, int aIndex)
 	pMsg.header.set(0xF3, 0x02, sizeof(pMsg));
 
 	pMsg.result = 0;
+
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		// 4: falta la contraseña secundaria.  El 0 es "tiene guild" en el cliente.
+		pMsg.result = 4;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
 
 	if (gObjCheckPersonalCode(aIndex, lpMsg->PersonalCode) == 0)
 	{

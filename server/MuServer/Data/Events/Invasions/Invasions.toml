@@ -7,7 +7,9 @@
 # duration   minutos que dura; warning: minutos de aviso antes de empezar
 # effect     1 = dragones rojos volando, 3 = dragones dorados
 # boss       monstruo jefe (su muerte manda el mensaje `boss`)
-# messages   números de mensaje de Message_*.txt (sin uno, no se avisa)
+# messages   números de mensaje de Message_*.txt (sin uno, no se avisa);
+#            `name` es el nombre que muestran los avisos en cada idioma
+#            (sin él se usa `name`)
 # groups     al empezar, de cada grupo se elige un mapa al azar y salen ahí
 #            todos sus monstruos. Un mapa es un número o { map, value }:
 #            `value` elige qué puntos de Spawns.toml usa en ese mapa. Un
@@ -49,7 +51,7 @@ schedule = ["14:58:00"]
 duration = 10
 warning = 5
 effect = 3
-messages = { respawn = 19, despawn = 21, boss = 20, warning = 18 }
+messages = { name = 205, respawn = 19, despawn = 21, boss = 20, warning = 18 }
 groups = [
   { maps = [0, 2, 3], monsters = [43] },
   { maps = [2], monsters = [53] },

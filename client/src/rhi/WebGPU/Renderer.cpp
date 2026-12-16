@@ -404,6 +404,7 @@ struct Draw {
     bool overWater;   // objeto del mapa aditivo: Water lo pasa encima del agua redibujada
     uint8_t topology;   // WGPUPrimitiveTopology del dibujo inmediato
     int viewport[4];
+    int clip[4];   // Gfx::Clip; ancho 0 = sin recorte
     // Malla residente: sus propios buffers (nulos en el dibujo inmediato).
     WGPUBuffer vertexBuffer, indexBuffer;
     uint32_t indexCount;
@@ -1323,6 +1324,7 @@ bool DrawResidentMesh(const void* key, MeshTopology::Mesh& topology, const Skinn
     draw.uniformOffset = UniformOffset();
     draw.skinOffset = skinOffset;
     std::memcpy(draw.viewport, RenderState::Get().viewport, sizeof(draw.viewport));
+    std::memcpy(draw.clip, RenderState::Get().clip, sizeof(draw.clip));
     draw.vertexBuffer = mesh.vertices;
     draw.indexBuffer = mesh.indices;
     draw.indexCount = uint32_t(d.indices);
@@ -3093,7 +3095,20 @@ void EncodePasses() {
         WGPUBindGroup lastTexture = nullptr;
         WGPUBuffer lastVertices = nullptr, lastIndices = nullptr;
         int lastViewport[4]{-1, -1, -1, -1};
+        int lastClip[4]{};
         for (const auto& draw : pass.draws) {
+            if (std::memcmp(lastClip, draw.clip, sizeof(lastClip))) {
+                // Como el viewport: de origen abajo a origen arriba, dentro del cuadro.
+                int x = 0, y = 0, w = int(width), h = int(height);
+                if (draw.clip[2] > 0) {
+                    x = std::clamp(draw.clip[0], 0, int(width));
+                    y = std::clamp(int(height) - draw.clip[1] - draw.clip[3], 0, int(height));
+                    w = std::clamp(draw.clip[0] + draw.clip[2], x, int(width)) - x;
+                    h = std::clamp(int(height) - draw.clip[1], y, int(height)) - y;
+                }
+                wgpuRenderPassEncoderSetScissorRect(encoderPass, uint32_t(x), uint32_t(y), uint32_t(w), uint32_t(h));
+                std::memcpy(lastClip, draw.clip, sizeof(lastClip));
+            }
             if (std::memcmp(lastViewport, draw.viewport, sizeof(lastViewport))) {
                 // Viewport de OpenGL (origen abajo) a WebGPU (origen arriba), dentro del cuadro.
                 const float x = float(std::max(0, draw.viewport[0]));
@@ -3473,6 +3488,7 @@ void Submit(unsigned mode, const Vertex* vertices, std::size_t count) {
     draw.overWater = ::WebGPU::OverWater(key);
     draw.topology = uint8_t(topology);
     std::memcpy(draw.viewport, s.viewport, sizeof(draw.viewport));
+    std::memcpy(draw.clip, s.clip, sizeof(draw.clip));
     g.vertices.insert(g.vertices.end(), vertices, vertices + count);
     if (mode == ::WebGPU::LineLoop) g.vertices.push_back(vertices[0]);   // cerrar el lazo
     draw.vertexCount = uint32_t(g.vertices.size()) - draw.firstVertex;
@@ -3486,7 +3502,8 @@ void Submit(unsigned mode, const Vertex* vertices, std::size_t count) {
             last.uniformOffset == draw.uniformOffset && last.quads == draw.quads && last.caster == draw.caster &&
             last.overWater == draw.overWater &&
             last.firstVertex + last.vertexCount == draw.firstVertex &&
-            !std::memcmp(last.viewport, draw.viewport, sizeof(draw.viewport))) {
+            !std::memcmp(last.viewport, draw.viewport, sizeof(draw.viewport)) &&
+            !std::memcmp(last.clip, draw.clip, sizeof(draw.clip))) {
             last.vertexCount += draw.vertexCount;
             return;
         }

@@ -184,6 +184,7 @@
 #include "platform/Text.h"
 #include "platform/ITimer.h"
 #include "scenes/v097/Scene_CharSelect.h"
+#include "ui/AccountWindow.h"
 
 
 // Scene_CharSelect @ 0x00523B30
@@ -658,6 +659,7 @@ int Scene_CharSelect(void)
 
         // ── Final subsystems ──────────────────────────────────────────────────
         CharScene_RenderFrame();   // CharSelect_UpdateInput
+        AccountWindow::Render();
         RenderErrorMessage();   // Chat_Render
         Scene_MapTick();   // UI_Render
         UI_RenderNotices();   // StatusBar_Render

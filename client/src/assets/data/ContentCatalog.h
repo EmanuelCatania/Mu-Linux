@@ -58,6 +58,7 @@ public:
     void ReceivePets(const BYTE* msg, int size);       // F3/EE
     void ReceiveTooltips(const BYTE* msg, int size);   // F3/EF
     void ReceiveTexts(const BYTE* msg, int size);      // F3/F0
+    void LanguageChanged();                            // el cliente cambió de idioma
     // F3/F3: se aplica apenas llega completa (no espera al F3/EA), porque el
     // server la vuelve a mandar sola cuando recarga las gates.
     void ReceiveGates(const BYTE* msg, int size);
@@ -184,6 +185,11 @@ public:
     // leen la tabla con su propio cuidado y sólo lo reemplazan si existe.
     const char* GetLongItemName(int type) const;
     const char* GetLongSkillName(int index) const;
+    // Nombre propio de un nivel del item ("Lorencia Portal Scroll" para el Town
+    // Portal +1), o nullptr: entonces es el del item con su "+N".
+    const char* GetItemLevelName(int type, int level) const;
+    // Línea `line` (desde 0) del tooltip de ese nivel, o nullptr si no hay más.
+    const char* GetItemLevelTooltip(int type, int level, int line) const;
     // Daño de un skill que mandó el server (F3/F4), o -1: entonces vale el
     // byte +0x21 de SkillAttribute (un server viejo que no lo manda).
     int GetSkillDamage(int index) const;

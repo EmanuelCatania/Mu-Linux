@@ -236,4 +236,158 @@
 124	"Excelente"
 //SkinNormal
 125	"Normal"
-end
+//AccRegister
+126	"Registrar"
+//AccLostPassword
+127	"Olvidé la clave"
+//AccChangePassword
+128	"Cambiar clave"
+//AccNewAccount
+129	"Cuenta nueva"
+//AccAccount
+130	"Cuenta"
+//AccPassword
+131	"Contraseña"
+//AccPasswordAgain
+132	"Repetir contraseña"
+//AccCurrentPassword
+133	"Contraseña actual"
+//AccNewPassword
+134	"Contraseña nueva"
+//AccNewPasswordAgain
+135	"Repetir contraseña nueva"
+//AccProtection
+136	"Protección"
+//AccNone
+137	"Ninguna"
+//AccApp
+138	"App"
+//AccSecondary
+139	"Contraseña secundaria (4 a 10)"
+//AccSecondaryOrCode
+140	"Secundaria o código de la app"
+//AccAuthenticator
+141	"Autenticador"
+//AccScan
+142	"Escanealo con una app autenticadora"
+//AccAppCode
+143	"Código de la app (6 dígitos)"
+//AccOk
+144	"OK"
+//AccCancel
+145	"Cancelar"
+//AccBack
+146	"Volver"
+//AccWait
+147	"Esperá un momento..."
+//AccCreated
+148	"Cuenta creada. Ya podés entrar."
+//AccPasswordChanged
+149	"Contraseña cambiada."
+//AccErrExists
+150	"Esa cuenta ya existe"
+//AccErrSyntax
+151	"Revisá los campos: sólo letras y números"
+//AccErrIpLimit
+152	"Demasiadas cuentas creadas desde acá hoy"
+//AccErrSecondary
+153	"Secundaria o código incorrecto"
+//AccErrPassword
+154	"Cuenta o contraseña incorrecta"
+//AccErrNoSecondary
+155	"Esa cuenta no tiene secundaria"
+//AccErrNoAccount
+156	"Esa cuenta no existe"
+//AccErrTries
+157	"Demasiados intentos. Probá más tarde."
+//AccErrDisabled
+158	"Este server no acepta altas desde el juego"
+//AccErrGeneric
+159	"No se pudo completar el pedido"
+//AccErrMismatch
+160	"Las contraseñas no coinciden"
+//AccErrLength
+161	"Cuenta de 4 a 10, contraseña de 6 a 10"
+//AccErrSecondaryLength
+162	"La secundaria lleva de 4 a 10 caracteres"
+//SecTitle
+163	"Contraseña secundaria"
+//SecPrompt
+164	"Escribila para desbloquear esta acción"
+//SecUnlocked
+165	"Desbloqueado hasta que salgas"
+//DuelTitle
+166	"Duelo"
+//DuelRequest
+167	"%s te reta a un duelo"
+//DuelAccept
+168	"Aceptar"
+//DuelDecline
+169	"Rechazar"
+//DuelChoose
+170	"Elegí el modo"
+//DuelBet
+171	"Apuesta"
+//DuelPoints
+172	"Puntos"
+//DuelPractice
+173	"Práctica"
+//DuelBetHelp
+174	"Apuesta: cada uno deja ítems o zen; gana todo"
+//DuelPointsHelp
+175	"Puntos: el ganador suma 2 puntos de ranking"
+//DuelPracticeHelp
+176	"Práctica: no se gana ni se pierde nada"
+//DuelRuleHelp
+177	"Distinto = Puntos; si uno elige Práctica, Práctica"
+//DuelWaiting
+178	"Esperando a %s..."
+//DuelModeIs
+179	"Modo: %s"
+//DuelBetHint
+180	"Dejá tu apuesta y dale OK"
+//DuelPrepTime
+181	"Preparación: %s"
+//DuelStartsIn
+182	"El duelo empieza en %d"
+//DuelFight
+183	"¡A pelear!"
+//DuelWon
+184	"Ganaste el duelo"
+//DuelLost
+185	"Perdiste el duelo"
+//DuelCancelIdle
+186	"Duelo cancelado: sin actividad"
+//DuelCancelDisconnect
+187	"Duelo cancelado: se cortó la conexión"
+//DuelCancelTimeout
+188	"Duelo cancelado: se acabó el tiempo"
+//DuelCancelLeft
+189	"Duelo cancelado: un jugador se fue"
+//DuelCancelBet
+190	"Duelo cancelado: la apuesta no se completó"
+//DuelDeclined
+191	"No aceptaron el duelo"
+//DuelErrLevel
+192	"Necesitás nivel %d para un duelo"
+//DuelErrTargetLevel
+193	"Ese jugador no llega a nivel %d"
+//DuelErrBusy
+194	"Ahora no podés retar a duelo"
+//DuelErrTargetBusy
+195	"Ese jugador está ocupado"
+//DuelErrPlace
+196	"Acá no se puede retar a duelo"
+//DuelErrNoTarget
+197	"Apuntá a un jugador y escribí /duel"
+//DuelErrStake
+198	"Los dos tienen que apostar algo"
+//DuelErrSpace
+199	"A alguno no le entra la apuesta del otro"
+//DuelRequestSent
+200	"Reto enviado"
+//DuelLeave
+201	"Abandonar"
+//MapDuelArena
+202	"Arena de duelos"
+end

@@ -45,6 +45,19 @@ struct ItemExtraValue
 	int Sell = -1;
 };
 
+// Lo que cambia con el nivel del item (+N): el nombre, líneas propias del
+// tooltip y, en un pergamino de portal, la gate a la que lleva.  Los textos van
+// por idioma (Eng, Spn, Por); el que falta usa el de Eng.
+#define ITEM_EXTRAS_LANGUAGES 3
+
+struct ItemExtraLevel
+{
+	int Level = 0;
+	int Gate = -1;              // -1 = la del item (UseGate de Item.txt)
+	std::string Name[ITEM_EXTRAS_LANGUAGES];
+	std::vector<std::string> Tooltip[ITEM_EXTRAS_LANGUAGES];
+};
+
 struct ItemExtraDef
 {
 	int Section = 0;
@@ -74,6 +87,7 @@ struct ItemExtraDef
 
 	std::vector<ItemExtraStack> Stack;
 	std::vector<ItemExtraValue> Value;
+	std::vector<ItemExtraLevel> Levels;
 
 	std::string Comment;        // comentario sobre el item (líneas)
 	std::string Source;         // archivo, para los mensajes de error

@@ -11,6 +11,7 @@
 #include "audio/SoundManager.h"
 #include "platform/Web/WebPage.h"
 #include "platform/IWindow.h"
+#include "assets/data/ContentCatalog.h"
 
 COptionsMenu gOptionsMenu;
 
@@ -238,6 +239,7 @@ void COptionsMenu::ChangeLanguage(int language)
     gUserSettings.SetLanguage(language);
     OpenTextData();
     OpenDialogData();
+    gContentCatalog.LanguageChanged();
     // En el login puede estar conectado sólo el ConnectServer o todavía no
     // haber llegado F1/00. Recv_JoinServer enviará la selección al entrar.
     if (language != USER_LANG_DEFAULT && !gNetwork.IsConnectServerMode() && CurrentProtocolState != 0)

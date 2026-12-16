@@ -1,0 +1,58 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+
+<main class="flex-grow-1">
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-5">
+        <div class="bg-white border p-4 shadow-sm rounded-3">
+          <h3 class="fw-bold mb-3 text-center"><%= t("Perdí el teléfono") %></h3>
+          <% if (error) { %>
+            <div class="alert alert-danger"><%= t(error) %></div>
+          <% } %>
+          <% if (step === 'wait') { %>
+            <div class="alert alert-warning text-center">
+              <%= t("Pedido registrado. La protección de la cuenta se quita en") %> <strong><%= hoursLeft %></strong> <%= t("horas.") %>
+            </div>
+            <p class="text-muted small text-center"><%= t("Es una espera de seguridad. Si mientras tanto alguien usa la protección, en la web o en el juego, el pedido se cancela solo; también se puede cancelar desde Mi cuenta.") %></p>
+          <% } else if (step === 'code') { %>
+            <p class="text-muted small text-center"><%= t("Te mandamos un código a") %> <strong><%= sentTo %></strong>. <%= t("Escribilo para quitar la protección de la cuenta.") %></p>
+            <form action="/recover/protection/code" method="POST">
+              <div class="mb-3">
+                <input type="text" class="form-control text-center fs-4" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100"><%= t("Quitar la protección") %></button>
+            </form>
+          <% } else { %>
+            <p class="text-muted small text-center"><%= t("Si perdiste el teléfono con la app autenticadora o te olvidaste la contraseña secundaria, acá se quita la protección de la cuenta. Hace falta la contraseña y uno de los códigos de respaldo; si la cuenta tiene el email confirmado, también un código que te llega por mail.") %><% if (waitHours > 0) { %> <%= t("Sin el código del mail, la protección no se quita en el momento: hay una espera de seguridad de") %> <%= waitHours %> <%= t("horas.") %><% } %></p>
+            <form action="/recover/protection" method="POST">
+              <div class="mb-3">
+                <input type="text" class="form-control" name="account" maxlength="10" placeholder="<%= t("Usuario") %>" required>
+              </div>
+              <div class="mb-3">
+                <input type="password" class="form-control" name="password" maxlength="32" autocomplete="current-password" placeholder="<%= t("Contraseña") %>" required>
+              </div>
+              <div class="mb-3">
+                <input type="text" class="form-control font-monospace" name="backup" maxlength="12" autocomplete="off" placeholder="<%= t("Código de respaldo") %> (XXXXX-XXXXX)" required>
+              </div>
+              <% if (turnstileSiteKey) { %>
+                <div class="mb-3">
+                  <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>"></div>
+                </div>
+              <% } %>
+              <button type="submit" class="btn btn-primary w-100"><%= t("Continuar") %></button>
+            </form>
+          <% } %>
+          <div class="text-center mt-3">
+            <a href="/login"><%= t("Volver") %></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<% if (turnstileSiteKey) { %>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<% } %>
+
+<%- include('partials/site_footer') %>
