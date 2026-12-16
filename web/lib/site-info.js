@@ -5,7 +5,7 @@
 // como el resto de las opciones de la web.  Los textos se muestran tal cual,
 // sin traducir: son del server, no de la web.
 
-const MAX_ITEMS = 6;
+const MAX_ITEMS = 12;
 const LIMITS = { title: 40, label: 30, value: 30, detail: 60 };
 
 // Lo que sugiere el formulario vacío.

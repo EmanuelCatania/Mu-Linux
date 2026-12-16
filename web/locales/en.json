@@ -1159,7 +1159,9 @@
   "Título e información del servidor": "Title and server information",
   "Título del sitio": "Site title",
   "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Shown in the browser tab, the menu and the footer. Empty: MuLinux.",
-  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "Rows with a title and a value are shown as a strip on the home page. Empty: it is not shown.",
   "Título": "Title",
-  "Detalle (opcional)": "Detail (optional)"
+  "Detalle (opcional)": "Detail (optional)",
+  "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "Rows with a title and a value are shown on the home page in a line that slides. With no rows, it is not shown.",
+  "Quitar fila": "Remove row",
+  "Hasta": "Up to"
 }

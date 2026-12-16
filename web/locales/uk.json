@@ -1165,7 +1165,9 @@
   "Título e información del servidor": "Назва та інформація про сервер",
   "Título del sitio": "Назва сайту",
   "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Показується у вкладці браузера, у меню та внизу сторінки. Порожньо: MuLinux.",
-  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "Рядки з назвою та значенням показуються смугою на головній сторінці. Порожні: не показується.",
   "Título": "Назва",
-  "Detalle (opcional)": "Деталь (необов'язково)"
+  "Detalle (opcional)": "Деталь (необов'язково)",
+  "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "Рядки з назвою та значенням показуються на головній сторінці в рядку, що прокручується. Без рядків не показується.",
+  "Quitar fila": "Прибрати рядок",
+  "Hasta": "До"
 }

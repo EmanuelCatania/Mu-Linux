@@ -16,7 +16,7 @@ test('las filas sin título o sin valor no se guardan, y se recortan', () => {
   assert.equal(items[1].label.length, 30);
   assert.equal(items[1].detail.length, 60);
   assert.deepEqual(parseItems({ info_label: 'Versión', info_value: '0.97k' }), [{ label: 'Versión', value: '0.97k', detail: '' }]);
-  const many = Array.from({ length: 10 }, (_, i) => String(i));
+  const many = Array.from({ length: MAX_ITEMS + 3 }, (_, i) => String(i));
   assert.equal(parseItems({ info_label: many, info_value: many, info_detail: many }).length, MAX_ITEMS);
   assert.deepEqual(parseStored('no es json'), []);
   assert.deepEqual(parseStored('{"a":1}'), []);

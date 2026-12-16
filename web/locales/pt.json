@@ -1159,7 +1159,9 @@
   "Título e información del servidor": "Título e informações do servidor",
   "Título del sitio": "Título do site",
   "Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.": "Aparece na aba do navegador, no menu e no rodapé. Vazio: MuLinux.",
-  "Las filas con título y valor se muestran como una franja en el inicio. Vacías: no se muestra.": "As linhas com título e valor aparecem como uma faixa na página inicial. Vazias: não aparece.",
   "Título": "Título",
-  "Detalle (opcional)": "Detalhe (opcional)"
+  "Detalle (opcional)": "Detalhe (opcional)",
+  "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "As linhas com título e valor aparecem na página inicial em uma linha que desliza. Sem linhas, não aparece.",
+  "Quitar fila": "Remover linha",
+  "Hasta": "Até"
 }

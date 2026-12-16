@@ -22,7 +22,7 @@ Client and server share the version numbers and ship together in each Release. U
 
 - **Web:** in 0.97.55, opening "My account" shut down the web panel and the site answered 502. Fixed.
 - An error in a panel page no longer shuts down the site: that page answers 500 and the details go to the log.
-- **Site title and server information** (*Settings* in the admin panel): the site name shown in the tab, the menu and the footer, and a sliding strip on the home page with up to 6 facts (version, experience, drop, level cap...), each with an optional detail.
+- **Site title and server information** (*Settings* in the admin panel): the site name shown in the tab, the menu and the footer, and a sliding strip on the home page with up to 12 facts (version, experience, drop, level cap...), each with an optional detail.
 - The web shows map 6 as Stadium and map 17 as Duel Arena.
 
 **Compatibility:** the protocol stays at version 16. The 0.97.56 client and server are compatible with 0.97.55 ones.
