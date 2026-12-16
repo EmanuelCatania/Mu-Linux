@@ -76,6 +76,49 @@ start from scratch with new volumes. To upgrade:
    `DataServer.ini` works without the `[Friend]` section (30 days).
 5. **Client:** distribute the 0.98 client through the launcher or by hand.
 
+## What's new in 0.97.55
+
+- **Secondary password (optional):** each account can have none, its own password or an authenticator app (2FA with QR). It is asked for once per session, before deleting a character, using the vault, trading, selling, dropping items or leaving the guild.
+- **Account from the login screen:** create the account, recover the password and change it without leaving the client. Another button goes back to the server list.
+- **Duels:** `/duel` challenges the targeted or named player (level 10 or above). There are three modes: item or zen bet, ranking points and practice. The fight takes place in its own arena, up to 15 points.
+- **Portal scrolls per map:** they are the Town Portal Scroll from +1 to +9 and lead to Lorencia, Noria, Devias, Dungeon, Lost Tower, Atlans, Tarkan, Stadium and Icarus.
+  - They ignore the map's level requirement but keep the others: no Uniria or Dinorant in Atlans, wings or Dinorant for Icarus.
+  - They drop in Devil Square. The ones for the higher maps only drop from the higher level monsters, and less often.
+  - Destination, name and tooltip are set per level in `Data/Items/14-potions.toml`.
+- **Web panel:**
+  - 2FA, backup codes and account recovery;
+  - vault unlock and stat point redistribution;
+  - duel ranking;
+  - the email can be confirmed with a code, if SMTP is configured.
+- **Lost phone:** removing the protection with a backup code also asks for a code sent by email. Without SMTP, it waits 72 hours. The game warns on login if there is a pending request, and `/2fa` cancels it.
+- **Language:** changing it with the game open also updates the texts sent by the server.
+- **Invasions:** the name shown in the notices can be translated.
+- Fixes:
+  - glowing weapons on the back were covered by the body;
+  - notices in the center of the screen were split in the middle of a word;
+  - panel items were drawn on top of the skins window;
+  - web panel dependencies with known security issues (`nodemailer`, `geoip-lite`).
+
+**Compatibility:** the protocol moves to version 16. **Client and server must be updated together:** a 0.97.54 client cannot log in to a 0.97.55 server, or the other way around.
+
+### How to update from 0.97.54
+
+The database needs no steps: the new tables (`MEMB_SECURITY`, `MEMB_SECURITY_REMOVAL` and `RankingDuel`) are created on startup.
+
+1. **Images:** `pull`, or the images tagged `0.97.55`.
+2. **Volumes:** `Data/` is a volume, so new files do not arrive on their own. Copy from this version:
+   - `Data/Terrain/Terrain18.att` and `Data/Maps/17-DuelArena/` (duel arena);
+   - `Data/Items/14-potions.toml` and `Data/Maps/09-DevilSquare1/Drops.toml` (portals and their drops);
+   - `Data/Text/*/Client.txt` and `Data/Message_*.txt` (texts);
+   - `Data/Events/Invasions/Invasions.toml`, optional: the translated name of the Golden invasion.
+
+   If you changed any of those files, merge the differences by hand instead of overwriting it.
+3. **`.env` (optional):** `SMTP_*` for the email codes and `PROTECTION_REMOVAL_HOURS` for the wait. The new `docker-compose.yml` is required.
+4. **JoinServer (optional):** the `[AccountSecurity]` section of `JoinServer.ini` controls accounts created from the client: `ClientRegister` (`0` turns it off), `MaxAccountsPerIp` (3) and `RegisterWindowHours` (24).
+5. **Client:** distribute the 0.97.55 client through the launcher or by hand, together with the server. With MU-Guard, register the new executable first and rebuild `Data/Guard/Files.txt`.
+
+**Pterodactyl:** select `0.97.55` in `MU_RELEASE_TAG`, replace the binaries as in 0.97.54 and copy the same `Data/` files.
+
 ## What's new in 0.97.54
 
 - **Experience bar:** uses the server's experience curve. It goes back to 0 on
@@ -825,7 +868,7 @@ If something does not start (especially with Docker Desktop on Windows: the `.en
 
 - MySQL: `MYSQL_ROOT_PASSWORD`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
 - Server: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
-- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` and `ACQUISITION_TRACKING` stay `0`: country flags and registration source stay off until configured. `GEOIP_ENABLED` needs the optional `geoip-lite` package (`INSTALL_GEOIP=1` when building the image). `GEOIP_HIDDEN_COUNTRIES` is an empty list of ISO codes. `RANKINGS_RESETS_FIRST=1` sorts the level and class lists by resets before level. `WEB_RATE_LIMIT_PER_MINUTE` (600 by default) caps requests per minute per IP; behind a proxy it needs `TRUST_PROXY=1`, or every visitor shares the proxy's IP.
+- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` and `ACQUISITION_TRACKING` stay `0`: country flags and registration source stay off until configured. `GEOIP_ENABLED` needs the optional `geoip-lite` package (`INSTALL_GEOIP=1` when building the image). `GEOIP_HIDDEN_COUNTRIES` is an empty list of ISO codes. `RANKINGS_RESETS_FIRST=1` sorts the level and class lists by resets before level. `WEB_RATE_LIMIT_PER_MINUTE` (600 by default) caps requests per minute per IP; behind a proxy it needs `TRUST_PROXY=1`, or every visitor shares the proxy's IP. `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` enable the email codes; `PROTECTION_REMOVAL_HOURS` (72) is the wait before an account's protection is removed when there is no email.
 - Test data: `SEED_TEST_DATA`; editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
 - Web version: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (see "Web version (/jugar)").
 

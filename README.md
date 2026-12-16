@@ -76,6 +76,49 @@ de cero con volúmenes nuevos. Para actualizar:
    `DataServer.ini` funciona sin la sección `[Friend]` (30 días).
 5. **Cliente:** repartí el cliente 0.98 por el launcher o a mano.
 
+## Novedades de 0.97.55
+
+- **Contraseña secundaria (opcional):** cada cuenta puede elegir entre no tener, una contraseña propia o una app autenticadora (2FA con QR). Se pide una vez por sesión, antes de borrar un personaje, usar el baúl, comerciar, vender, tirar items o salir del guild.
+- **Cuenta desde el login:** crear la cuenta, recuperar la contraseña y cambiarla sin salir del cliente. Otro botón vuelve a la lista de servers.
+- **Duelos:** `/duel` reta al jugador apuntado o nombrado (nivel 10 o más). Hay tres modos: apuesta de items o zen, puntos para el ranking y práctica. Se pelea en una arena propia hasta 15 puntos.
+- **Pergaminos de portal por mapa:** son el Town Portal Scroll de +1 a +9 y llevan a Lorencia, Noria, Devias, Dungeon, Lost Tower, Atlans, Tarkan, Stadium e Icarus.
+  - No piden el nivel del mapa, pero sí sus otros requisitos: Atlans sin Uniria ni Dinorant, Icarus con alas o Dinorant.
+  - Caen en el Devil Square. Los de los mapas altos, sólo con los monstruos de más nivel y con menos probabilidad.
+  - Destino, nombre y tooltip se configuran por nivel en `Data/Items/14-potions.toml`.
+- **Panel web:**
+  - 2FA, códigos de respaldo y recuperación de la cuenta;
+  - desbloqueo del baúl y redistribución de puntos;
+  - ranking de duelos;
+  - el email se puede confirmar con un código, si se configura el SMTP.
+- **Teléfono perdido:** quitar la protección con un código de respaldo pide además un código por mail. Sin SMTP, espera 72 horas. El juego avisa al entrar si hay un pedido pendiente, y `/2fa` lo cancela.
+- **Idioma:** cambiarlo con el juego abierto actualiza también los textos que manda el server.
+- **Invasiones:** el nombre de los avisos se puede traducir, y la Golden se muestra como "Invasión de Dorados".
+- Correcciones:
+  - las armas con brillo en la espalda quedaban tapadas por el cuerpo;
+  - los avisos del centro de la pantalla se cortaban en medio de una palabra;
+  - los items de los paneles se dibujaban encima de la ventana de skins;
+  - dependencias del panel web con fallas de seguridad conocidas (`nodemailer`, `geoip-lite`).
+
+**Compatibilidad:** el protocolo pasa a la versión 16. **Cliente y server se actualizan juntos:** un cliente 0.97.54 no entra a un server 0.97.55, ni al revés.
+
+### Cómo actualizar desde 0.97.54
+
+La base de datos no requiere pasos: las tablas nuevas (`MEMB_SECURITY`, `MEMB_SECURITY_REMOVAL` y `RankingDuel`) se crean solas al arrancar.
+
+1. **Imágenes:** `pull`, o las imágenes con tag `0.97.55`.
+2. **Volúmenes:** `Data/` es un volumen, así que los archivos nuevos no llegan solos. Copiá de esta versión:
+   - `Data/Terrain/Terrain18.att` y `Data/Maps/17-DuelArena/` (arena de duelos);
+   - `Data/Items/14-potions.toml` y `Data/Maps/09-DevilSquare1/Drops.toml` (portales y su drop);
+   - `Data/Text/*/Client.txt` y `Data/Message_*.txt` (textos);
+   - `Data/Events/Invasions/Invasions.toml`, opcional: el nombre traducido de la Golden.
+
+   Si cambiaste alguno de esos archivos, pasá las diferencias a mano en vez de pisarlo.
+3. **`.env` (opcional):** `SMTP_*` para los códigos por mail y `PROTECTION_REMOVAL_HOURS` para la espera. Hace falta el `docker-compose.yml` nuevo.
+4. **JoinServer (opcional):** la sección `[AccountSecurity]` de `JoinServer.ini` ajusta las cuentas creadas desde el cliente: `ClientRegister` (`0` lo apaga), `MaxAccountsPerIp` (3) y `RegisterWindowHours` (24).
+5. **Cliente:** repartí el cliente 0.97.55 por el launcher o a mano, junto con el server. Con MU-Guard, registrá antes el ejecutable nuevo y rehacé `Data/Guard/Files.txt`.
+
+**Pterodactyl:** seleccioná `0.97.55` en `MU_RELEASE_TAG`, reemplazá los binarios como en 0.97.54 y copiá los mismos archivos de `Data/`.
+
 ## Novedades de 0.97.54
 
 - **Barra de experiencia:** usa la curva de experiencia del server. Vuelve a 0
@@ -836,7 +879,7 @@ Si algo no arranca (sobre todo con Docker Desktop en Windows: el `.env` que no s
 
 - MySQL: `MYSQL_ROOT_PASSWORD`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
 - Servidor: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `PUBLIC_IP`.
-- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` y `ACQUISITION_TRACKING` quedan en `0`: las banderas de país y el origen del registro no se activan hasta configurarlos. `GEOIP_ENABLED` necesita el paquete opcional `geoip-lite` (`INSTALL_GEOIP=1` al construir la imagen). `GEOIP_HIDDEN_COUNTRIES` es una lista vacía de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena las listas de nivel y clase por resets antes que por nivel. `WEB_RATE_LIMIT_PER_MINUTE` (600 por defecto) es el tope de peticiones por minuto y por IP; detrás de un proxy necesita `TRUST_PROXY=1`, o todos los visitantes comparten la IP del proxy.
+- Web: `WEB_PORT`, `SESSION_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASS`, `TRUST_PROXY`. `GEOIP_ENABLED` y `ACQUISITION_TRACKING` quedan en `0`: las banderas de país y el origen del registro no se activan hasta configurarlos. `GEOIP_ENABLED` necesita el paquete opcional `geoip-lite` (`INSTALL_GEOIP=1` al construir la imagen). `GEOIP_HIDDEN_COUNTRIES` es una lista vacía de códigos ISO. `RANKINGS_RESETS_FIRST=1` ordena las listas de nivel y clase por resets antes que por nivel. `WEB_RATE_LIMIT_PER_MINUTE` (600 por defecto) es el tope de peticiones por minuto y por IP; detrás de un proxy necesita `TRUST_PROXY=1`, o todos los visitantes comparten la IP del proxy. `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM` activan los códigos por mail; `PROTECTION_REMOVAL_HOURS` (72) es la espera para quitar la protección de una cuenta cuando no hay mail.
 - Datos de prueba: `SEED_TEST_DATA` (`1` carga cuentas, `0` deja DB limpia).
 - Editor: `EDITOR_ENABLED`, `EDITOR_PORT`, `EDITOR_API_URL`, `EDITOR_MAX_BACKUPS`, `EDITOR_MAX_SNAPSHOTS`.
 - Versión web: `MU_WEB_GATEWAY_KEY`, `MU_WEB_ORIGINS`, `MU_WEB_CLIENT_PATH` (ver "Versión web (/jugar)").

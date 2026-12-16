@@ -8,6 +8,7 @@
 // guarda el hash; el código viaja sólo en el mail.
 
 const crypto = require('crypto');
+const { hashSecretCode } = require('./code-hash');
 
 const TTL_MS = 10 * 60 * 1000;
 const RESEND_MS = 60 * 1000;
@@ -21,7 +22,7 @@ function newCode() {
 }
 
 function hashCode(account, purpose, code) {
-  return crypto.createHash('sha256').update(`${String(account).toLowerCase()}:${purpose}:${code}`).digest('hex');
+  return hashSecretCode(`${purpose}:${String(account).toLowerCase()}`, code);
 }
 
 // Lo que acepta MEMB_INFO.mail_addr (50) con forma de dirección.

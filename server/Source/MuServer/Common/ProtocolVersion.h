@@ -31,12 +31,14 @@
 //     saludo del canal) y el resultado de login 0xE0.
 // 15: sin CSimpleModulus: los C3/C4 llevan el serial y el cuerpo en claro
 //     dentro del canal; se quitan Enc2.dat/Dec1.dat y Enc1.dat/Dec2.dat.
-// 16 (sólo 0.98): Chaos Castle (C1:AF:01/02, tipo 4 del C1:91, estados 5..10
-//     del C1:9B y flag 0xFE del C1:93).  La 0.97 sigue en 15.
+// 16: cuenta y contraseña secundaria desde el cliente (F1:10, F3:C0), duelos
+//     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
+// 17 (sólo 0.98): Chaos Castle (C1:AF:01/02, tipo 4 del C1:91, estados 5..10
+//     del C1:9B y flag 0xFE del C1:93).  La 0.97 sigue en 16.
 #include "MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_098
-#define MU_PROTOCOL_VERSION 16
+#define MU_PROTOCOL_VERSION 17
 #else
-#define MU_PROTOCOL_VERSION 15
+#define MU_PROTOCOL_VERSION 16
 #endif

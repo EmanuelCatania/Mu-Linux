@@ -27,6 +27,8 @@
 //     saludo del canal) y el resultado de login 0xE0.
 // 15: sin CSimpleModulus: los C3/C4 llevan el serial y el cuerpo en claro
 //     dentro del canal; se quitan Enc2.dat/Dec1.dat y Enc1.dat/Dec2.dat.
-// 16: Chaos Castle (0.98): 0x9B estados 5..10, 0x91 tipo 4, 0x92 tipos 10..13,
+// 16: cuenta y contraseña secundaria desde el cliente (F1:10, F3:C0), duelos
+//     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
+// 17: Chaos Castle (0.98): 0x9B estados 5..10, 0x91 tipo 4, 0x92 tipos 10..13,
 //     0x93 con flag 0xFE y el opcode 0xAF (entrada y reubicación).
-constexpr unsigned short MU_PROTOCOL_VERSION = 16;
+constexpr unsigned short MU_PROTOCOL_VERSION = 17;
