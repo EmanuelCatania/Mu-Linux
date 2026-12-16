@@ -388,7 +388,7 @@ const MAP_NAMES = {
   3: 'Noria',
   4: 'Lost Tower',
   5: 'Exile',
-  6: 'Arena',
+  6: 'Stadium',
   7: 'Atlans',
   8: 'Tarkan',
   9: 'Devil Square 1',
