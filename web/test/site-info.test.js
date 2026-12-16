@@ -3,7 +3,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const session = require('express-session');
 const { parseItems, parseStored, clean, registerSiteInfo, MAX_ITEMS } = require('../lib/site-info');
 
 test('las filas sin título o sin valor no se guardan, y se recortan', () => {
@@ -28,8 +27,8 @@ test('guardar pide el CSRF de la sesión', async (t) => {
   let saved = null;
   const app = express();
   app.use(express.urlencoded({ extended: false }));
-  app.use(session({ secret: 'prueba-local-sin-datos-reales', resave: false, saveUninitialized: false }));
-  app.post('/login', (req, res) => { req.session.settingsCsrf = 'abc'; req.session.save(() => res.sendStatus(200)); });
+  // La sesión es la del encabezado: con "x-admin" tiene el token del formulario.
+  app.use((req, _res, next) => { req.session = req.get('x-admin') ? { settingsCsrf: 'abc' } : {}; next(); });
   registerSiteInfo(app, {
     pool: { query: async (_sql, values) => { saved = values; return [{}]; } },
     requireAdmin: (_req, _res, next) => next(),
@@ -40,8 +39,7 @@ test('guardar pide el CSRF de la sesión', async (t) => {
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const url = `http://127.0.0.1:${server.address().port}`;
-  const cookie = (await fetch(url + '/login', { method: 'POST' })).headers.get('set-cookie').split(';')[0];
-  const post = (form, withCookie = true) => fetch(url + '/admin/settings/site', { method: 'POST', redirect: 'manual', headers: { ...(withCookie ? { cookie } : {}), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
+  const post = (form, withSession = true) => fetch(url + '/admin/settings/site', { method: 'POST', redirect: 'manual', headers: { ...(withSession ? { 'x-admin': '1' } : {}), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
   assert.equal((await post({ csrf: 'abc', site_title: 'X' }, false)).status, 403);
   assert.equal((await post({ csrf: 'otro', site_title: 'X' })).status, 403);
   assert.equal(saved, null);
