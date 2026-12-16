@@ -18,6 +18,20 @@ Mu Online 0.97k server and client in a single repository. The server (Mu-Linux, 
 
 Client and server share the version numbers and ship together in each Release. Up to 0.97.40 the client lived in [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), where its earlier Releases remain.
 
+## What's new in 0.97.56
+
+- **Web:** in 0.97.55, opening "My account" shut down the web panel and the site answered 502. Fixed.
+- An error in a panel page no longer shuts down the site: that page answers 500 and the details go to the log.
+
+**Compatibility:** the protocol stays at version 16. The 0.97.56 client and server are compatible with 0.97.55 ones.
+
+### How to update from 0.97.55
+
+1. **Images:** `pull`, or the images tagged `0.97.56`, and `docker compose up -d`. There is no new data, tables or compose files. Updating the web is enough.
+2. **Client:** no update needed.
+
+If you are coming from an earlier version, also follow the 0.97.55 steps.
+
 ## What's new in 0.97.55
 
 - **Secondary password (optional):** each account can have none, its own password or an authenticator app (2FA with QR). It is asked for once per session, before deleting a character, using the vault, trading, selling, dropping items or leaving the guild.
