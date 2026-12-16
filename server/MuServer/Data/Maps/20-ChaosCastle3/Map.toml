@@ -14,9 +14,6 @@
 #                     extensión ("Pub" = Data/Music/Pub.mp3); "*" o sin la
 #                     clave, el del cliente (el del juego o un mp3 con el
 #                     nombre del mapa)
-#
-# Los seis Chaos Castle (0.98) comparten Terrain19.att.  Adentro todos pelean
-# contra todos sin sumar PK (ChaosCastle.cpp): no hace falta tocar pk.
 
 name = "Chaos Castle 3"
 view_range = 15

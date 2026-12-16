@@ -54,8 +54,9 @@ function tomlFiles(files) {
 
 test('spawns: el .txt del repo pasa a TOML y vuelve igual', () => {
   const legacy = spawns.parseLegacy(legacyText);
-  // 2883 de la 0.97 + 9 puntos de la invasión del White Wizard (0.98).
-  assert.equal(legacy.length, 2892);
+  // 2883 de la 0.97 + 9 puntos de la invasión del White Wizard y 594 de los
+  // seis Chaos Castle (0.98).
+  assert.equal(legacy.length, 3486);
 
   const files = spawns.buildToml(legacy, { mapName: (id) => `Map${id}` });
   assert.ok(files[spawns.INVASIONS_FILE], 'las invasiones van a su propio archivo');
