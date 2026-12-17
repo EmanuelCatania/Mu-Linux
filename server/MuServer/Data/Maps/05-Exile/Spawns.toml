@@ -1,0 +1,31 @@
+# Exile (mapa 5): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+#
+# Exile no tiene monstruos propios: sólo los del Laberinto del Minotauro
+# (Events/Minotaur/Minotaur.toml), que salen mientras dura el evento. Están
+# repartidos sobre el camino que lleva de la entrada (11, 245) hasta Teseo.
+
+npc = [
+  { monster = 222, at = [243, 239], dir = 1 }, # Theseus (premio del laberinto)
+]
+
+event = [
+  # Minotauros de hueso: persiguen, congelan y mueren.
+  { monster = 180, at = [134, 219], dis = 20 },
+  { monster = 180, at = [208, 142], dis = 20 },
+  { monster = 180, at = [215, 70], dis = 20 },
+  { monster = 180, at = [242, 85], dis = 20 },
+  # Minotauros: custodian un punto y matan de un golpe.
+  { monster = 181, at = [175, 170], dis = 4 },
+  { monster = 181, at = [191, 117], dis = 4 },
+  { monster = 181, at = [208, 37], dis = 4 },
+  # Asterión, antes del último tramo.
+  { monster = 182, at = [242, 188], dis = 5 },
+]

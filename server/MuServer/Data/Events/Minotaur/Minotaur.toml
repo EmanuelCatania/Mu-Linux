@@ -1,0 +1,59 @@
+# Laberinto del Minotauro (0.97.57).
+#
+# Exile es un laberinto: durante el evento hay que llegar desde la entrada hasta
+# Teseo, al final del mapa, antes de que se acabe el tiempo. No se caza: lo
+# cazan a uno. Se entra hablando con Dédalo en Lorencia (sin el nivel de la
+# entrada normal de Exile) y Teseo da el premio. Mientras dura, en Exile no
+# anda /move ni el teleport del mago, y el minimapa no se puede abrir.
+#
+# enabled    false apaga el evento
+# map        mapa del laberinto (5 = Exile)
+# duration   minutos para llegar hasta Teseo
+# warning    avisos a todo el server los últimos N minutos antes de empezar
+# schedule   horarios de inicio "HH:MM:SS" (hora del server)
+# start      [x, y, dir] donde se entra y donde se revive al morir
+# exit_gate  gate al que vuelven todos al terminar (17 = Lorencia)
+# entry_npc  NPC que mete al laberinto (Monster.txt)
+# goal_npc   NPC del final, el que da el premio
+# min_level  nivel mínimo para entrar con el NPC
+#
+# monsters   los monstruos del evento. Dónde aparecen va en el Spawns.toml del
+#            mapa, como `event`. Ninguno se puede matar.
+#   role     "chaser": persigue; si golpea, muere él y deja al jugador
+#            congelado `freeze` segundos y lento `slow` segundos; vuelve a su
+#            lugar `regen` segundos después.
+#            "killer": custodia su lugar y mata de un golpe; se revive en la
+#            entrada sin perder experiencia.
+#
+# [reward]   lo que recibe cada personaje que llega a tiempo (una vez por
+#            evento). Los items van al inventario o, si no entran, al baúl;
+#            si no entran en ninguno de los dos no se entrega nada y se puede
+#            volver a hablar con Teseo después de hacer lugar.
+#   levels   niveles que se suben (sin pasar el nivel máximo del server)
+#   items    { item = [sección, índice], level, count }
+
+enabled = true
+map = 5
+duration = 30
+warning = 10
+schedule = ["10:00:00", "22:00:00"]
+start = [11, 245, 3]
+exit_gate = 17
+entry_npc = 221
+goal_npc = 222
+min_level = 1
+
+monsters = [
+  { monster = 180, role = "chaser", freeze = 2, slow = 10, regen = 20 }, # Bone Minotaur
+  { monster = 181, role = "killer" }, # Minotaur
+  { monster = 182, role = "killer" }, # Asterion
+]
+
+[reward]
+levels = 5
+items = [
+  { item = [14, 11], level = 10, count = 1 }, # Box of Kundun +3
+  { item = [14, 13], count = 5 },             # Jewel of Bless
+  { item = [14, 14], count = 5 },             # Jewel of Soul
+  { item = [14, 16], count = 1 },             # Jewel of Life
+]

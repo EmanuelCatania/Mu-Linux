@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Move.h"
+#include "MinotaurEvent.h"
 #include "ContentCatalog.h"
 #include "EffectManager.h"
 #include "Gate.h"
@@ -125,6 +126,11 @@ void CMove::Move(LPOBJ lpObj, int index)
 {
 	MOVE_INFO MoveInfo;
 
+	if (gMinotaurEvent.CheckMoveBlocked(lpObj) != 0)
+	{
+		return;
+	}
+
 	if (this->GetInfo(index, &MoveInfo) == 0)
 	{
 		return;
@@ -226,7 +232,8 @@ void CMove::CGTeleportRecv(PMSG_TELEPORT_RECV* lpMsg, int aIndex)
 
 	if (lpMsg->gate == 0)
 	{
-		if (gObjCheckTeleportArea(aIndex, lpMsg->x, lpMsg->y) == 0)
+		// Laberinto del Minotauro: sin atajos por encima de las paredes.
+		if (gObjCheckTeleportArea(aIndex, lpMsg->x, lpMsg->y) == 0 || gMinotaurEvent.CheckTeleportBlocked(lpObj) != 0)
 		{
 			this->GCTeleportSend(lpObj->Index, 0, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, lpObj->Dir);
 

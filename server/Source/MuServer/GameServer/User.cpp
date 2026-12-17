@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "CustomPet.h"
 #include "User.h"
+#include "MinotaurEvent.h"
 #include "Duel.h"
 #include "AccountSecurity.h"
 #include "Attack.h"
@@ -128,6 +129,8 @@ void gObjEventRunProc()
 	gFlyingDragons.FlyingDragonsDelete();
 
 	gGoldenArcherBingo.MainProc();
+
+	gMinotaurEvent.MainProc();
 }
 
 void gObjViewportProc()
@@ -1840,6 +1843,11 @@ void gObjUserDie(LPOBJ lpObj, LPOBJ lpTarget)
 	{
 		gDevilSquare.UserDieProc(lpObj, lpTarget);
 
+		return;
+	}
+	else if (gMinotaurEvent.UserDieProc(lpObj) != 0)
+	{
+		// Laberinto: se muere sin perder experiencia ni zen.
 		return;
 	}
 	else if (BC_MAP_RANGE(lpObj->Map) != 0)
