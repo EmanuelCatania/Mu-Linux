@@ -18,6 +18,7 @@
 
 #include "User.h"
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -64,6 +65,18 @@ struct MINOTAUR_MONSTER
 	int Regen;      // segundos hasta que vuelve (sólo el chaser muere)
 	int Freeze;     // segundos inmóvil (chaser)
 	int Slow;       // segundos lento (chaser)
+	int Teleport;   // cada cuántos segundos salta cerca de un jugador (0 = nunca)
+	int TeleportMin; // distancia al jugador al aparecer, en tiles
+	int TeleportMax;
+};
+
+// Salto pendiente de un monstruo: la animación sale un tick antes de moverlo.
+struct MINOTAUR_TELEPORT
+{
+	DWORD NextTime;
+	bool Pending;
+	int X;
+	int Y;
 };
 
 struct MINOTAUR_REWARD_ITEM
@@ -143,6 +156,10 @@ private:
 
 	void ClearMonsters();
 
+	void ProcTeleport();
+
+	bool FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lpInfo, int* x, int* y) const;
+
 	void SendStateToMap(BYTE state);
 
 	void SendState(int aIndex, BYTE state);
@@ -195,6 +212,7 @@ private:
 	int m_MinutesLeft;
 	DWORD m_TickCount;
 	std::vector<int> m_MonsterIndex;
+	std::map<int, MINOTAUR_TELEPORT> m_Teleport;
 	std::set<std::string> m_Winners;
 
 	// Premios en el baúl: quién espera el baúl y cuántos items faltan crear.

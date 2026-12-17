@@ -10,22 +10,43 @@
 #
 # Exile no tiene monstruos propios: sólo los del Laberinto del Minotauro
 # (Events/Minotaur/Minotaur.toml), que salen mientras dura el evento. Están
-# repartidos sobre el camino que lleva de la entrada (11, 245) hasta Teseo.
+# todos dentro del laberinto; el pasillo recto del final (x 240..247) queda libre.
 
 npc = [
   { monster = 222, at = [243, 239], dir = 1 }, # Theseus (premio del laberinto)
 ]
 
 event = [
-  # Minotauros de hueso: persiguen, congelan y mueren.
-  { monster = 180, at = [134, 219], dis = 20 },
-  { monster = 180, at = [208, 142], dis = 20 },
-  { monster = 180, at = [215, 70], dis = 20 },
-  { monster = 180, at = [242, 85], dis = 20 },
-  # Minotauros: custodian un punto y matan de un golpe.
-  { monster = 181, at = [175, 170], dis = 4 },
-  { monster = 181, at = [191, 117], dis = 4 },
-  { monster = 181, at = [208, 37], dis = 4 },
-  # Asterión, antes del último tramo.
-  { monster = 182, at = [242, 188], dis = 5 },
+  # Minotauros de hueso: persiguen, congelan y mueren. Los primeros siete
+  # están sobre el camino a Teseo; el resto, repartidos por el laberinto.
+  { monster = 180, at = [135, 221], dis = 20 },
+  { monster = 180, at = [75, 239], dis = 20 },
+  { monster = 180, at = [198, 196], dis = 20 },
+  { monster = 180, at = [191, 157], dis = 20 },
+  { monster = 180, at = [215, 107], dis = 20 },
+  { monster = 180, at = [204, 90], dis = 20 },
+  { monster = 180, at = [181, 37], dis = 20 },
+  { monster = 180, at = [23, 10], dis = 20 },
+  { monster = 180, at = [225, 24], dis = 20 },
+  { monster = 180, at = [119, 94], dis = 20 },
+  { monster = 180, at = [225, 145], dis = 20 },
+  { monster = 180, at = [11, 130], dis = 20 },
+  { monster = 180, at = [225, 247], dis = 20 },
+  { monster = 180, at = [141, 11], dis = 20 },
+  { monster = 180, at = [82, 163], dis = 20 },
+  { monster = 180, at = [155, 154], dis = 20 },
+  { monster = 180, at = [189, 85], dis = 20 },
+  { monster = 180, at = [52, 73], dis = 20 },
+  { monster = 180, at = [82, 12], dis = 20 },
+  { monster = 180, at = [25, 187], dis = 20 },
+  { monster = 180, at = [176, 247], dis = 20 },
+  { monster = 180, at = [8, 55], dis = 20 },
+  { monster = 180, at = [58, 121], dis = 20 },
+  { monster = 180, at = [152, 56], dis = 20 },
+  # Minotauros: matan de un golpe y cada tanto saltan cerca de un jugador.
+  { monster = 181, at = [188, 176], dis = 6 },
+  { monster = 181, at = [165, 137], dis = 6 },
+  { monster = 181, at = [186, 60], dis = 6 },
+  # Asterión, cerca de la salida del laberinto.
+  { monster = 182, at = [221, 37], dis = 6 },
 ]

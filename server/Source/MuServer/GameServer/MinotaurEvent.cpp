@@ -16,6 +16,7 @@
 #include "ServerInfo.h"
 #include "Warehouse.h"
 #include "EffectManager.h"
+#include "SkillManager.h"
 
 #include <cstring>
 
@@ -205,6 +206,18 @@ void CMinotaurEvent::Load(const char* path)
 		info.Regen = (*m)["regen"].value_or(20);
 		info.Freeze = (*m)["freeze"].value_or(2);
 		info.Slow = (*m)["slow"].value_or(10);
+		info.Teleport = (*m)["teleport"].value_or(0);
+		info.TeleportMin = 4;
+		info.TeleportMax = 8;
+
+		if (const toml::array* range = (*m)["teleport_range"].as_array(); range != nullptr && range->size() == 2)
+		{
+			info.TeleportMin = (*range)[0].value_or(4);
+			info.TeleportMax = (*range)[1].value_or(8);
+		}
+
+		info.TeleportMin = (info.TeleportMin < 1) ? 1 : info.TeleportMin;
+		info.TeleportMax = (info.TeleportMax < info.TeleportMin) ? info.TeleportMin : info.TeleportMax;
 
 		if (info.Class >= 0)
 		{
@@ -311,6 +324,149 @@ void CMinotaurEvent::ProcStart()
 	}
 
 	this->SendStateToMap(1);
+
+	this->ProcTeleport();
+}
+
+// Los que tienen `teleport` saltan cada tanto cerca de un jugador del
+// laberinto, con la animación del Teleport del mago: el paquete del skill sale
+// en un tick y el salto en el siguiente, para que se llegue a ver.  No saltan
+// mientras persiguen a alguien.
+void CMinotaurEvent::ProcTeleport()
+{
+	for (int index : this->m_MonsterIndex)
+	{
+		if (OBJECT_RANGE(index) == 0)
+		{
+			continue;
+		}
+
+		LPOBJ lpMonster = &gObj[index];
+
+		const MINOTAUR_MONSTER* lpInfo = this->IsEventMonster(lpMonster) ? this->GetMonsterInfo(lpMonster->Class) : nullptr;
+
+		if (lpInfo == nullptr || lpInfo->Teleport <= 0)
+		{
+			continue;
+		}
+
+		MINOTAUR_TELEPORT& state = this->m_Teleport[index];
+
+		if (state.Pending)
+		{
+			state.Pending = false;
+
+			if (lpMonster->Live != 0 && lpMonster->State == OBJECT_PLAYING && lpMonster->Teleport == 0 && gMap[lpMonster->Map].CheckStandAttr(state.X, state.Y) != 0)
+			{
+				gObjTeleportMagicUse(index, state.X, state.Y);
+			}
+
+			continue;
+		}
+
+		if (GetTickCount() < state.NextTime)
+		{
+			continue;
+		}
+
+		state.NextTime = GetTickCount() + (DWORD)lpInfo->Teleport * 1000;
+
+		if (lpMonster->Live == 0 || lpMonster->State != OBJECT_PLAYING || lpMonster->Teleport != 0 || OBJECT_RANGE(lpMonster->TargetNumber) != 0)
+		{
+			continue;
+		}
+
+		std::vector<int> players;
+
+		for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
+		{
+			if (gObjIsConnectedGP(n) != 0 && this->IsInEvent(&gObj[n]) && gObj[n].Live != 0 && gObj[n].Teleport == 0 && gMap[gObj[n].Map].CheckAttr(gObj[n].X, gObj[n].Y, 1) == 0)
+			{
+				players.push_back(n);
+			}
+		}
+
+		if (players.empty())
+		{
+			continue;
+		}
+
+		// Si ya hay alguien cerca no salta: lo deja perseguir.
+		bool near = false;
+
+		for (int n : players)
+		{
+			if (gObjCalcDistance(lpMonster, &gObj[n]) <= lpInfo->TeleportMax + 2)
+			{
+				near = true;
+
+				break;
+			}
+		}
+
+		if (near)
+		{
+			continue;
+		}
+
+		LPOBJ lpTarget = &gObj[players[GetLargeRand() % players.size()]];
+
+		int x = 0;
+
+		int y = 0;
+
+		if (this->FindTeleportSpot(lpTarget, lpInfo, &x, &y) == 0)
+		{
+			continue;
+		}
+
+		gSkillManager.GCSkillAttackSend(lpMonster, SKILL_TELEPORT, index, 1);
+
+		state.Pending = true;
+		state.X = x;
+		state.Y = y;
+	}
+}
+
+bool CMinotaurEvent::FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lpInfo, int* x, int* y) const
+{
+	for (int attempt = 0; attempt < 40; attempt++)
+	{
+		int dist = lpInfo->TeleportMin + (int)(GetLargeRand() % (DWORD)(lpInfo->TeleportMax - lpInfo->TeleportMin + 1));
+
+		int dx = (int)(GetLargeRand() % (DWORD)(dist * 2 + 1)) - dist;
+
+		int dy = (GetLargeRand() % 2) ? dist : -dist;
+
+		if (GetLargeRand() % 2)
+		{
+			std::swap(dx, dy);
+		}
+
+		int tx = lpTarget->X + dx;
+
+		int ty = lpTarget->Y + dy;
+
+		if (tx < 0 || ty < 0 || tx > 255 || ty > 255)
+		{
+			continue;
+		}
+
+		// Sólo suelo libre (CheckStandAttr: sin pared, vacío ni nadie parado)
+		// y fuera de la zona segura.
+		if (gMap[lpTarget->Map].CheckAttr(tx, ty, 1) != 0 || gMap[lpTarget->Map].CheckStandAttr(tx, ty) == 0)
+		{
+			continue;
+		}
+
+		*x = tx;
+
+		*y = ty;
+
+		return true;
+	}
+
+	return false;
 }
 
 void CMinotaurEvent::SetState(int state)
@@ -440,6 +596,12 @@ void CMinotaurEvent::SpawnMonsters()
 		gObj[index].MaxRegenTime = ((lpMonster->Role == MINOTAUR_ROLE_CHASER) ? lpMonster->Regen : (this->m_Duration * 60)) * 1000;
 
 		this->m_MonsterIndex.push_back(index);
+
+		if (lpMonster->Teleport > 0)
+		{
+			// El primer salto no es enseguida: deja arrancar el evento.
+			this->m_Teleport[index] = { GetTickCount() + (DWORD)lpMonster->Teleport * 1000, false, 0, 0 };
+		}
 	}
 }
 
@@ -454,6 +616,8 @@ void CMinotaurEvent::ClearMonsters()
 	}
 
 	this->m_MonsterIndex.clear();
+
+	this->m_Teleport.clear();
 }
 
 const MINOTAUR_MONSTER* CMinotaurEvent::GetMonsterInfo(int Class) const

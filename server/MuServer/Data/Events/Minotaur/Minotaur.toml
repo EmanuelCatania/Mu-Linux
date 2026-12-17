@@ -24,6 +24,10 @@
 #            lugar `regen` segundos después.
 #            "killer": custodia su lugar y mata de un golpe; se revive en la
 #            entrada sin perder experiencia.
+#   teleport cada cuántos segundos salta cerca de un jugador del laberinto, con
+#            la animación del Teleport del mago (0 o sin la clave: nunca). No
+#            salta mientras persigue a alguien.
+#   teleport_range  [mínimo, máximo] de tiles entre el jugador y donde aparece
 #
 # [reward]   lo que recibe cada personaje que llega a tiempo (una vez por
 #            evento). Los items van al inventario o, si no entran, al baúl;
@@ -44,9 +48,9 @@ goal_npc = 222
 min_level = 1
 
 monsters = [
-  { monster = 180, role = "chaser", freeze = 2, slow = 10, regen = 20 }, # Bone Minotaur
-  { monster = 181, role = "killer" }, # Minotaur
-  { monster = 182, role = "killer" }, # Asterion
+  { monster = 180, role = "chaser", freeze = 2, slow = 10, regen = 60 }, # Bone Minotaur
+  { monster = 181, role = "killer", teleport = 30, teleport_range = [3, 6] }, # Minotaur
+  { monster = 182, role = "killer", teleport = 40, teleport_range = [4, 7] }, # Asterion
 ]
 
 [reward]
