@@ -25,6 +25,7 @@ struct MonsterSpawn {
     int         Subtype = -1, HiddenMesh = KeepSpawnValue;
     int         State446 = -1, Flag766 = -1;    // CHARACTER::Level y CHARACTER::Blood
     bool        Talk = false;                   // NPC con el que se habla aunque su índice sea < 230
+    int         Sounds = -1;                    // modelo de models.toml del que toma los sonidos (custom)
     int         Armor = -1, ArmorLevel = 0;     // set de armadura (casco a botas) de un NPC con modelo de jugador
     std::string Init;                           // ajuste extra: una función de Monster.cpp
 };

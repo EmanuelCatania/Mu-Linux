@@ -488,6 +488,8 @@
 #include "game/physics/ClothTypes.h"
 #include "game/monster/Monster.h"
 #include "game/monster/MonsterSpawnTable.h"
+#include "assets/model/MonsterModelTable.h"
+#include "audio/SoundTable.h"
 #include <string>
 
 // IDA: CreateMonster (0x0045CCF0).
@@ -835,6 +837,19 @@ char* __cdecl CreateMonster(unsigned int Type_, int PositionX, int PositionY,
         *(unsigned short*)(c + 8) = 0;
         *(unsigned short *)&AsCharacter(c)->TargetCharacter = (unsigned short)HeroIndex;
         AsCharacter(c)->Object.Kind = (custom->Kind == 0) ? 4 : 2;   // 4 NPC, 2 monstruo
+        // Un modelo propio no trae sonidos: `sounds` en spawn.toml le presta los
+        // de un modelo de models.toml (los cinco del BMD) y los carga en este
+        // mapa, porque OpenWorldModels libera esos slots al cambiar de mapa.
+        const MonsterSpawn& spawn = MonsterSpawn_Get(Type);
+        if (spawn.Sounds >= 0) {
+            SoundTable_LoadMonster(spawn.Sounds);
+            const MonsterModel* source = MonsterModel_Get(spawn.Sounds);
+            const auto slot = source ? source->Slots.find(270 + spawn.Sounds) : std::map<int, MonsterModelSlot>::const_iterator();
+            if (source && slot != source->Slots.end() && slot->second.HasSounds) {
+                const short* sounds = slot->second.Sounds;
+                Model_SetAnimationSlots(custom->Model, sounds[0], sounds[1], sounds[2], sounds[3], sounds[4]);
+            }
+        }
         return reinterpret_cast<char*>(c);
     }
 

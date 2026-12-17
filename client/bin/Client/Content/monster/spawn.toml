@@ -11,6 +11,8 @@
 #   level        CHARACTER::Level (el binario lo usa como estado de animación)
 #   blood        CHARACTER::Blood
 #   talk         true: se le habla aunque el índice sea menor a 230 (NPC propio)
+#   sounds       monstruo con modelo propio (CustomMonster.txt): toma los cinco
+#                sonidos del [model.N] de models.toml
 #   armor        set de armadura (casco a botas) de un NPC con modelo de jugador,
 #                el índice del item; armor_level, su nivel (0..15)
 #   init         ajuste que no entra en estos campos: una función de Monster.cpp
@@ -987,6 +989,15 @@ load = "none"
 scale = 1.8
 blend_mesh = 2
 level = 1
+
+[spawn.180]   # Bone Minotaur (Laberinto del Minotauro): sonidos del Bull Fighter
+sounds = 0
+
+[spawn.181]   # Minotaur
+sounds = 0
+
+[spawn.182]   # Asterion
+sounds = 0
 
 [spawn.221]   # Daedalus (Laberinto del Minotauro, Lorencia)
 model = 390

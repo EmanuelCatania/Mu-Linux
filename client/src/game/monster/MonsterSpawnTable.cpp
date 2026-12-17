@@ -61,6 +61,7 @@ bool ParseField(const std::string& key, const std::string& value, MonsterSpawn& 
     if (key == "level") return TomlLines::ParseInt(value, spawn.State446);
     if (key == "blood") return TomlLines::ParseInt(value, spawn.Flag766);
     if (key == "talk") { spawn.Talk = (value == "true"); return value == "true" || value == "false"; }
+    if (key == "sounds") return TomlLines::ParseInt(value, spawn.Sounds) && spawn.Sounds >= 0;
     if (key == "armor") return TomlLines::ParseInt(value, spawn.Armor) && spawn.Armor >= 0 && spawn.Armor < kItemsPerSection;
     if (key == "armor_level") return TomlLines::ParseInt(value, spawn.ArmorLevel) && spawn.ArmorLevel >= 0 && spawn.ArmorLevel <= 15;
     if (key == "init") return TomlLines::ParseString(value, spawn.Init);
