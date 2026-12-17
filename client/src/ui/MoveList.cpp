@@ -4,6 +4,7 @@
 #include "platform/Text.h"
 #include "ui/MiniMap.h"
 #include "ui/MoveList.h"
+#include "game/event/LabyrinthEvent.h"
 #include "ui/EventTimer.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
@@ -121,7 +122,8 @@ const Proto::MOVE_LIST_INFO* CMoveList::Get(int index) const
 
 bool CMoveList::Blocked() const
 {
-    return !UIState::CanOpenInformationalPanel();
+    // 0.97.57: en el Laberinto del Minotauro no hay /move (el server tampoco lo deja).
+    return !UIState::CanOpenInformationalPanel() || LabyrinthEvent::Active();
 }
 
 // DLL MoveList.cpp CheckMove: el F3:E5 llega una sola vez, al entrar al mapa, y el

@@ -415,6 +415,7 @@
 //   CharData_RecalcStats @ 0x0047e3c0
 
 #include "stdafx.h"
+#include "game/monster/MonsterSpawnTable.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
 #include "platform/ITimer.h"
@@ -2062,7 +2063,9 @@ void __cdecl Action(intptr_t c, intptr_t o)
         // puede tener un índice menor a 230 (el tipo del viewport viaja en un byte
         // y los libres están por debajo), así que también se le habla.
         const CatalogMonster* customNpc = gContentCatalog.GetMonster(npcType);
-        if (npcType < 230 && !(customNpc && customNpc->Kind == 0))
+        // Igual con un NPC propio marcado `talk = true` en spawn.toml (0.97.57,
+        // los del Laberinto del Minotauro).
+        if (npcType < 230 && !(customNpc && customNpc->Kind == 0) && !MonsterSpawn_Get(npcType).Talk)
             return;                                          // IDA: goto LABEL_335
 
         // IDA L827-830.  El decompile lo escribe con el operador coma

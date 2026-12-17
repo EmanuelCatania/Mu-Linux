@@ -34,6 +34,7 @@
 #include "ui/EventTimer.h"
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
+#include "game/event/LabyrinthEvent.h"
 
 extern "C" {
     void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY);
@@ -230,7 +231,8 @@ extern "C" void __cdecl Render_MapLoadText_(void);
 void Render_MapLoadText_(void)
 {
     if (!m_byMatchType) return;
-    if (!IsBloodCastleMap(gMapManager.GetCurrentMap())) return;
+    // 0.97.57: el reloj del Laberinto del Minotauro usa el mismo cartel.
+    if (!IsBloodCastleMap(gMapManager.GetCurrentMap()) && !LabyrinthEvent::Active()) return;
 
     GL_ResetState();
     EnableAlphaTest(false);

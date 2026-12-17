@@ -1,0 +1,4 @@
+# Monstruo del Laberinto del Minotauro (0.97.57).
+source = "Monster/BoneMinotaur"
+name = "BoneMinotaur"
+# Custom del server: CustomMonster.txt lo pide como "Monster\\BoneMinotaur\\".

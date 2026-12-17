@@ -795,6 +795,16 @@ CHARACTER* CreateMonsterFromDefinition(const MonsterSpawn& def, int key, int x, 
     if (def.HiddenMesh != KeepSpawnValue) AsCharacter(c)->Object.HiddenMesh = def.HiddenMesh;
     if (def.State446 >= 0) AsCharacter(c)->Level = (unsigned short)def.State446;
     if (def.Flag766 >= 0) AsCharacter(c)->Blood = (unsigned char)def.Flag766;
+    // NPC con modelo de jugador vestido con un set (como los guardias de
+    // InitializeMonster247, pero elegido desde spawn.toml).
+    if (def.Armor >= 0) {
+        const int parts[5] = { MODEL_HELM, MODEL_ARMOR, MODEL_PANTS, MODEL_GLOVES, MODEL_BOOTS };
+        for (int i = 0; i < 5; ++i) {
+            *(unsigned short *)&AsCharacter(c)->BodyPart[i + 1].Type = (unsigned short)(parts[i] + def.Armor);
+            AsCharacter(c)->BodyPart[i + 1].Level = (unsigned char)def.ArmorLevel;
+        }
+        SetCharacterScale(AsCharacter(c));
+    }
     if (const SpawnInitializer initialize = FindInitializer(def.Init)) initialize(c);
     return c;
 }
