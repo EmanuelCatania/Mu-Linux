@@ -797,6 +797,7 @@ CHARACTER* CreateMonsterFromDefinition(const MonsterSpawn& def, int key, int x, 
     if (def.HiddenMesh != KeepSpawnValue) AsCharacter(c)->Object.HiddenMesh = def.HiddenMesh;
     if (def.State446 >= 0) AsCharacter(c)->Level = (unsigned short)def.State446;
     if (def.Flag766 >= 0) AsCharacter(c)->Blood = (unsigned char)def.Flag766;
+    if (def.MoveSpeed > 0) AsCharacter(c)->MoveSpeed = (WORD)def.MoveSpeed;
     // NPC con modelo de jugador vestido con un set (como los guardias de
     // InitializeMonster247, pero elegido desde spawn.toml).
     if (def.Armor >= 0) {

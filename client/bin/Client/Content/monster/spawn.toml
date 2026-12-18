@@ -13,6 +13,9 @@
 #   talk         true: se le habla aunque el índice sea menor a 230 (NPC propio)
 #   sounds       monstruo con modelo propio (CustomMonster.txt): toma los cinco
 #                sonidos del [model.N] de models.toml
+#   speed        velocidad al caminar (CHARACTER::MoveSpeed). La del server es
+#                MoveSpeed de Monster.txt en ms por tile: 10 acá = 400 ms allá;
+#                si el server lo mueve más rápido hay que subirla en proporción
 #   armor        set de armadura (casco a botas) de un NPC con modelo de jugador,
 #                el índice del item; armor_level, su nivel (0..15)
 #   init         ajuste que no entra en estos campos: una función de Monster.cpp
@@ -996,8 +999,9 @@ sounds = 0
 [spawn.181]   # Minotaur
 sounds = 0
 
-[spawn.182]   # Asterion
+[spawn.182]   # Asterion: persigue rápido (250 ms por tile en Minotaur.toml)
 sounds = 0
+speed = 16
 
 [spawn.221]   # Daedalus (Laberinto del Minotauro, Lorencia)
 model = 390
