@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Monster.h"
+#include "MinotaurEvent.h"
 #include "ItemManager.h"
 #include "Attack.h"
 #include "BattleSoccerManager.h"
@@ -1805,6 +1806,12 @@ void gObjMonsterMoveAction(LPOBJ lpObj)
 
 void gObjMonsterBaseAct(LPOBJ lpObj)
 {
+	// Laberinto del Minotauro: los que patrullan tienen su propia IA.
+	if (gMinotaurEvent.MonsterAct(lpObj) != 0)
+	{
+		return;
+	}
+
 	LPOBJ lpTargetObj = NULL;
 
 	if (lpObj->TargetNumber >= 0)

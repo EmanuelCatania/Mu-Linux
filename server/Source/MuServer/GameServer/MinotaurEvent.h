@@ -7,7 +7,8 @@
 // lo cazan a uno. Los minotauros no se pueden matar:
 //
 //   chaser   persigue; si te golpea muere él y te deja congelado y lento
-//   killer   custodia un punto; si te golpea te mata y volvés a la entrada
+//   killer   patrulla una ruta; si ve a alguien lo persigue, y su golpe mata
+//            o saca un porcentaje fijo de la vida
 //
 // Se entra hablando con Dédalo en Lorencia (sin requisito de nivel, para que
 // puedan jugar personajes bajos) y Teseo da el premio directo al inventario o,
@@ -24,6 +25,8 @@
 #include <vector>
 
 #define MINOTAUR_EVENT_INDEX 4 // evento del paquete 0x0B
+
+#define MINOTAUR_HIT_MEMORY 60000 // ms que se recuerda un golpe de `damage`
 
 enum eMinotaurState
 {
@@ -65,19 +68,27 @@ struct MINOTAUR_MONSTER
 	int Regen;      // segundos hasta que vuelve (sólo el chaser muere)
 	int Freeze;     // segundos inmóvil (chaser)
 	int Slow;       // segundos lento (chaser)
-	int Teleport;   // cada cuántos segundos salta cerca de un jugador (0 = nunca)
-	int TeleportMin; // distancia al jugador al aparecer, en tiles
-	int TeleportMax;
+	int Damage;     // killer: % de la vida máxima por golpe (0 = mata)
+	int Detect;     // killer: tiles a los que ve a un jugador (con línea de vista)
+	int Lose;       // killer: tiles a los que lo deja de perseguir
+	int Speed;      // ms por tile (0 = el MoveSpeed de Monster.txt)
 };
 
-// Salto pendiente de un monstruo: la animación sale un tick antes de moverlo.
-struct MINOTAUR_TELEPORT
+// Ruta de patrulla de Minotaur.toml: el monstruo aparece en el primer punto y
+// la recorre ida y vuelta.
+struct MINOTAUR_PATROL
 {
-	DWORD NextTime;
-	bool Pending;
-	int X;
-	int Y;
-	int Target;
+	int Class;
+	std::vector<std::pair<int, int>> Route;
+};
+
+// Estado de un monstruo que patrulla.
+struct MINOTAUR_AI
+{
+	int Patrol;     // índice en m_Patrols
+	int Point;      // punto de la ruta hacia el que camina
+	int Step;       // +1 o -1: sentido en que recorre la ruta
+	int Target;     // jugador al que persigue (-1 = ninguno)
 };
 
 struct MINOTAUR_REWARD_ITEM
@@ -111,6 +122,9 @@ public:
 
 	// Después del golpe: el chaser muere.
 	void AfterMonsterHit(LPOBJ lpMonster, LPOBJ lpTarget);
+
+	// IA de los que patrullan (gObjMonsterBaseAct). true si se encargó.
+	bool MonsterAct(LPOBJ lpObj);
 
 	bool NpcTalk(LPOBJ lpNpc, LPOBJ lpObj);
 
@@ -157,11 +171,13 @@ private:
 
 	void ClearMonsters();
 
-	void ProcTeleport();
-
-	bool FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lpInfo, int* x, int* y) const;
 	bool NearStart(int x, int y) const;
-	bool PlayerCovered(int index, int player, int monsterClass) const;
+
+	bool ValidTarget(LPOBJ lpMonster, int index, int range) const;
+
+	int SearchTarget(LPOBJ lpMonster, int range) const;
+
+	bool FindStep(int map, int sx, int sy, int tx, int ty, int maxSteps, bool stopBefore, int* x, int* y) const;
 
 	void SendStateToMap(BYTE state);
 
@@ -207,6 +223,7 @@ private:
 	int m_RewardLevels;
 	std::vector<MINOTAUR_SCHEDULE> m_Schedule;
 	std::vector<MINOTAUR_MONSTER> m_Monsters;
+	std::vector<MINOTAUR_PATROL> m_Patrols;
 	std::vector<MINOTAUR_REWARD_ITEM> m_RewardItems;
 
 	// Estado
@@ -216,7 +233,8 @@ private:
 	int m_MinutesLeft;
 	DWORD m_TickCount;
 	std::vector<int> m_MonsterIndex;
-	std::map<int, MINOTAUR_TELEPORT> m_Teleport;
+	std::map<int, MINOTAUR_AI> m_Ai;
+	std::map<int, std::pair<int, DWORD>> m_Hits; // jugador -> golpes recibidos, último
 	std::set<std::string> m_Winners;
 
 	// Premios en el baúl: quién espera el baúl y cuántos items faltan crear.

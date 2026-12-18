@@ -12,24 +12,32 @@
 # warning    avisos a todo el server los últimos N minutos antes de empezar
 # schedule   horarios de inicio "HH:MM:SS" (hora del server)
 # start      [x, y, dir] donde se entra y donde se revive al morir
-# start_safe tiles alrededor de `start` donde los minotauros no saltan
+# start_safe tiles alrededor de `start` donde los minotauros no persiguen
 # exit_gate  gate al que vuelven todos al terminar (17 = Lorencia)
 # entry_npc  NPC que mete al laberinto (Monster.txt)
 # goal_npc   NPC del final, el que da el premio
 # min_level  nivel mínimo para entrar con el NPC
 #
-# monsters   los monstruos del evento. Dónde aparecen va en el Spawns.toml del
-#            mapa, como `event`. Ninguno se puede matar.
+# monsters   los monstruos del evento. Ninguno se puede matar.
 #   role     "chaser": persigue; si golpea, muere él y deja al jugador
 #            congelado `freeze` segundos y lento `slow` segundos; vuelve a su
-#            lugar `regen` segundos después.
-#            "killer": custodia su lugar y mata de un golpe; se revive en la
-#            entrada sin perder experiencia.
-#   teleport cada cuántos segundos salta cerca de un jugador del laberinto, con
-#            la animación del Teleport del mago (0 o sin la clave: nunca). No
-#            salta mientras persigue a alguien, si ya tiene un jugador cerca, ni
-#            hacia quien ya tiene encima a otro del mismo tipo.
-#   teleport_range  [mínimo, máximo] de tiles entre el jugador y donde aparece
+#            lugar `regen` segundos después. Dónde aparecen va en el
+#            Spawns.toml del mapa, como `event`.
+#            "killer": patrulla su ruta de `patrols`. Si ve a un jugador a
+#            `detect` tiles o menos (sin paredes en el medio) lo persigue,
+#            rodeando las paredes, hasta que lo mata o se aleja más de `lose`
+#            tiles. Al morir se revive en la entrada sin perder experiencia.
+#   damage   killer: % de la vida máxima que saca cada golpe, sin defensa ni
+#            nada que lo reduzca. El golpe que completa el 100% en menos de un
+#            minuto mata aunque el jugador se haya curado (con 50, el
+#            segundo). Sin la clave: mata de un golpe.
+#   speed    killer: ms por tile al caminar (sin la clave: el de Monster.txt).
+#            Si se cambia, el `speed` del cliente (Content/monster/spawn.toml)
+#            va en proporción: 400 ms = 10.
+#
+# patrols    { monster, route = [[x, y], ...] }: el monstruo aparece en el
+#            primer punto y recorre la ruta ida y vuelta, parando un momento
+#            en las puntas.
 #
 # [reward]   lo que recibe cada personaje que llega a tiempo (una vez por
 #            evento). Los items van al inventario o, si no entran, al baúl;
@@ -52,8 +60,28 @@ min_level = 1
 
 monsters = [
   { monster = 180, role = "chaser", freeze = 2, slow = 10, regen = 60 }, # Bone Minotaur
-  { monster = 181, role = "killer", teleport = 30, teleport_range = [3, 6] }, # Minotaur
-  { monster = 182, role = "killer", teleport = 40, teleport_range = [4, 7] }, # Asterion
+  { monster = 181, role = "killer", damage = 50, detect = 5, lose = 10 }, # Minotaur
+  { monster = 182, role = "killer", detect = 6, lose = 20, speed = 250 }, # Asterion
+]
+
+patrols = [
+  # Asterión: cinco tramos del camino a Teseo.
+  { monster = 182, route = [[141, 217], [171, 217], [186, 207]] },
+  { monster = 182, route = [[165, 161], [191, 157], [208, 151]] },
+  { monster = 182, route = [[165, 127], [185, 117], [205, 108]] },
+  { monster = 182, route = [[198, 86], [198, 56], [188, 51]] },
+  { monster = 182, route = [[181, 37], [211, 37], [225, 22]] },
+  # Minotauros: zonas del resto del laberinto.
+  { monster = 181, route = [[9, 13], [10, 25], [10, 37]] },
+  { monster = 181, route = [[44, 130], [29, 130], [22, 137]] },
+  { monster = 181, route = [[91, 51], [90, 47], [99, 41]] },
+  { monster = 181, route = [[69, 200], [80, 200], [87, 204]] },
+  { monster = 181, route = [[13, 75], [24, 75], [31, 71]] },
+  { monster = 181, route = [[8, 181], [21, 181], [34, 181]] },
+  { monster = 181, route = [[105, 144], [98, 137], [94, 127]] },
+  { monster = 181, route = [[129, 10], [143, 10], [149, 17]] },
+  { monster = 181, route = [[138, 80], [151, 80], [161, 82]] },
+  { monster = 181, route = [[96, 247], [90, 239], [90, 226]] },
 ]
 
 [reward]
