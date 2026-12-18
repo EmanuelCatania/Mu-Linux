@@ -112,6 +112,7 @@ CMinotaurEvent::CMinotaurEvent()
 	this->m_StartX = 11;
 	this->m_StartY = 245;
 	this->m_StartDir = 3;
+	this->m_StartSafe = 20;
 	this->m_ExitGate = 17;
 	this->m_EntryNpc = 221;
 	this->m_GoalNpc = 222;
@@ -172,6 +173,8 @@ void CMinotaurEvent::Load(const char* path)
 		this->m_StartY = (*start)[1].value_or(245);
 		this->m_StartDir = (start->size() >= 3) ? (*start)[2].value_or(3) : 3;
 	}
+
+	this->m_StartSafe = t["start_safe"].value_or(20);
 
 	const toml::array* schedule = t["schedule"].as_array();
 
@@ -356,9 +359,22 @@ void CMinotaurEvent::ProcTeleport()
 		{
 			state.Pending = false;
 
-			if (lpMonster->Live != 0 && lpMonster->State == OBJECT_PLAYING && lpMonster->Teleport == 0 && gMap[lpMonster->Map].CheckStandAttr(state.X, state.Y) != 0)
+			if (lpMonster->Live != 0 && lpMonster->State == OBJECT_PLAYING && lpMonster->Teleport == 0)
 			{
-				gObjTeleportMagicUse(index, state.X, state.Y);
+				// El cliente ya lo vio desvanecerse: si el lugar dejó de servir
+				// se busca otro, y si no hay, reaparece donde estaba.
+				int x = state.X;
+
+				int y = state.Y;
+
+				if (gMap[lpMonster->Map].CheckStandAttr(x, y) == 0 && (OBJECT_RANGE(state.Target) == 0 || this->FindTeleportSpot(&gObj[state.Target], lpInfo, &x, &y) == 0))
+				{
+					x = lpMonster->X;
+
+					y = lpMonster->Y;
+				}
+
+				gObjTeleportMagicUse(index, x, y);
 			}
 
 			continue;
@@ -380,7 +396,7 @@ void CMinotaurEvent::ProcTeleport()
 
 		for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
 		{
-			if (gObjIsConnectedGP(n) != 0 && this->IsInEvent(&gObj[n]) && gObj[n].Live != 0 && gObj[n].Teleport == 0 && gMap[gObj[n].Map].CheckAttr(gObj[n].X, gObj[n].Y, 1) == 0)
+			if (gObjIsConnectedGP(n) != 0 && this->IsInEvent(&gObj[n]) && gObj[n].Live != 0 && gObj[n].Teleport == 0 && gMap[gObj[n].Map].CheckAttr(gObj[n].X, gObj[n].Y, 1) == 0 && this->NearStart(gObj[n].X, gObj[n].Y) == 0)
 			{
 				players.push_back(n);
 			}
@@ -409,7 +425,24 @@ void CMinotaurEvent::ProcTeleport()
 			continue;
 		}
 
-		LPOBJ lpTarget = &gObj[players[GetLargeRand() % players.size()]];
+		// Uno de cada tipo por jugador: no va hacia quien ya tiene encima a
+		// otro igual.
+		std::vector<int> free;
+
+		for (int n : players)
+		{
+			if (this->PlayerCovered(index, n, lpMonster->Class) == 0)
+			{
+				free.push_back(n);
+			}
+		}
+
+		if (free.empty())
+		{
+			continue;
+		}
+
+		LPOBJ lpTarget = &gObj[free[GetLargeRand() % free.size()]];
 
 		int x = 0;
 
@@ -425,7 +458,56 @@ void CMinotaurEvent::ProcTeleport()
 		state.Pending = true;
 		state.X = x;
 		state.Y = y;
+		state.Target = lpTarget->Index;
 	}
+}
+
+// Cerca de la entrada no salta nadie: es donde aparecen todos al entrar y al
+// revivir.
+bool CMinotaurEvent::NearStart(int x, int y) const
+{
+	return abs(x - this->m_StartX) <= this->m_StartSafe && abs(y - this->m_StartY) <= this->m_StartSafe;
+}
+
+// Otro monstruo del mismo tipo ya está con ese jugador: lo persigue, está cerca
+// o va a saltar hacia él.
+bool CMinotaurEvent::PlayerCovered(int index, int player, int monsterClass) const
+{
+	for (int other : this->m_MonsterIndex)
+	{
+		if (other == index || OBJECT_RANGE(other) == 0)
+		{
+			continue;
+		}
+
+		LPOBJ lpOther = &gObj[other];
+
+		if (lpOther->Class != monsterClass || lpOther->Live == 0)
+		{
+			continue;
+		}
+
+		if (lpOther->TargetNumber == player)
+		{
+			return true;
+		}
+
+		const MINOTAUR_MONSTER* lpInfo = this->GetMonsterInfo(lpOther->Class);
+
+		if (lpInfo != nullptr && gObjCalcDistance(lpOther, &gObj[player]) <= lpInfo->TeleportMax + 2)
+		{
+			return true;
+		}
+
+		std::map<int, MINOTAUR_TELEPORT>::const_iterator it = this->m_Teleport.find(other);
+
+		if (it != this->m_Teleport.end() && it->second.Pending && it->second.Target == player)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 bool CMinotaurEvent::FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lpInfo, int* x, int* y) const
@@ -454,7 +536,7 @@ bool CMinotaurEvent::FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lp
 
 		// Sólo suelo libre (CheckStandAttr: sin pared, vacío ni nadie parado)
 		// y fuera de la zona segura.
-		if (gMap[lpTarget->Map].CheckAttr(tx, ty, 1) != 0 || gMap[lpTarget->Map].CheckStandAttr(tx, ty) == 0)
+		if (gMap[lpTarget->Map].CheckAttr(tx, ty, 1) != 0 || gMap[lpTarget->Map].CheckStandAttr(tx, ty) == 0 || this->NearStart(tx, ty) != 0)
 		{
 			continue;
 		}
@@ -600,7 +682,7 @@ void CMinotaurEvent::SpawnMonsters()
 		if (lpMonster->Teleport > 0)
 		{
 			// El primer salto no es enseguida: deja arrancar el evento.
-			this->m_Teleport[index] = { GetTickCount() + (DWORD)lpMonster->Teleport * 1000, false, 0, 0 };
+			this->m_Teleport[index] = { GetTickCount() + (DWORD)lpMonster->Teleport * 1000, false, 0, 0, -1 };
 		}
 	}
 }

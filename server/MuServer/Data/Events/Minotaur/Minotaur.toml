@@ -12,6 +12,7 @@
 # warning    avisos a todo el server los últimos N minutos antes de empezar
 # schedule   horarios de inicio "HH:MM:SS" (hora del server)
 # start      [x, y, dir] donde se entra y donde se revive al morir
+# start_safe tiles alrededor de `start` donde los minotauros no saltan
 # exit_gate  gate al que vuelven todos al terminar (17 = Lorencia)
 # entry_npc  NPC que mete al laberinto (Monster.txt)
 # goal_npc   NPC del final, el que da el premio
@@ -26,7 +27,8 @@
 #            entrada sin perder experiencia.
 #   teleport cada cuántos segundos salta cerca de un jugador del laberinto, con
 #            la animación del Teleport del mago (0 o sin la clave: nunca). No
-#            salta mientras persigue a alguien.
+#            salta mientras persigue a alguien, si ya tiene un jugador cerca, ni
+#            hacia quien ya tiene encima a otro del mismo tipo.
 #   teleport_range  [mínimo, máximo] de tiles entre el jugador y donde aparece
 #
 # [reward]   lo que recibe cada personaje que llega a tiempo (una vez por
@@ -42,6 +44,7 @@ duration = 30
 warning = 10
 schedule = ["10:00:00", "22:00:00"]
 start = [11, 245, 3]
+start_safe = 20
 exit_gate = 17
 entry_npc = 221
 goal_npc = 222

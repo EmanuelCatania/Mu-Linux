@@ -77,6 +77,7 @@ struct MINOTAUR_TELEPORT
 	bool Pending;
 	int X;
 	int Y;
+	int Target;
 };
 
 struct MINOTAUR_REWARD_ITEM
@@ -159,6 +160,8 @@ private:
 	void ProcTeleport();
 
 	bool FindTeleportSpot(LPOBJ lpTarget, const MINOTAUR_MONSTER* lpInfo, int* x, int* y) const;
+	bool NearStart(int x, int y) const;
+	bool PlayerCovered(int index, int player, int monsterClass) const;
 
 	void SendStateToMap(BYTE state);
 
@@ -196,6 +199,7 @@ private:
 	int m_StartX;
 	int m_StartY;
 	int m_StartDir;
+	int m_StartSafe;
 	int m_ExitGate;
 	int m_EntryNpc;
 	int m_GoalNpc;
