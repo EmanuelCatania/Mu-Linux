@@ -246,6 +246,10 @@ void CMove::CGTeleportRecv(PMSG_TELEPORT_RECV* lpMsg, int aIndex)
 		{
 			if (!gSkillManager.CheckSkillMana(lpObj, lpSkill->m_index) || !gSkillManager.CheckSkillBP(lpObj, lpSkill->m_index))
 			{
+				// Se contesta igual que un rechazo: sin respuesta, el cliente deja
+				// el pedido pendiente y no vuelve a usar el Teleport.
+				this->GCTeleportSend(lpObj->Index, 0, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, lpObj->Dir);
+
 				return;
 			}
 
@@ -258,6 +262,10 @@ void CMove::CGTeleportRecv(PMSG_TELEPORT_RECV* lpMsg, int aIndex)
 			lpObj->BP -= (gSkillManager.GetSkillBP(lpSkill->m_index) * lpObj->BPConsumptionRate) / 100;
 
 			GCManaSend(lpObj->Index, 0xFF, (int)lpObj->Mana, lpObj->BP);
+		}
+		else
+		{
+			this->GCTeleportSend(lpObj->Index, 0, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, lpObj->Dir);
 		}
 	}
 	else

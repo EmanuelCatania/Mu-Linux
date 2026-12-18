@@ -425,6 +425,7 @@ extern DWORD   DAT_07e11db8;   // movement step count (must be >0x27 for facing 
 extern int     DAT_07e11dbc;   // last facing tick time
 extern char    DAT_07e11dc0;   // movement lock flag B
 extern DWORD   DAT_07e11dc4;   // NPC script: dialog-active flag
+extern DWORD   g_TeleportRequestTick;
 extern DWORD   DAT_07e11dc8;   // NPC script: keepalive timer (GetTickCount at last send)
 extern DWORD   TotalPacketSize;   // IDA: DAT_07e11dcc (0x07E11DCC)
 extern DWORD   DAT_07e11e78;   // target entity index (active selection)
