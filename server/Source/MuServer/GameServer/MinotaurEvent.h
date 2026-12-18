@@ -72,6 +72,7 @@ struct MINOTAUR_MONSTER
 	int Detect;     // killer: tiles a los que ve a un jugador (con línea de vista)
 	int Lose;       // killer: tiles a los que lo deja de perseguir
 	int Speed;      // ms por tile (0 = el MoveSpeed de Monster.txt)
+	int Reach;      // tiles a los que golpea (0 = el AttackRange de Monster.txt)
 };
 
 // Ruta de patrulla de Minotaur.toml: el monstruo aparece en el primer punto y
@@ -85,7 +86,7 @@ struct MINOTAUR_PATROL
 // Estado de un monstruo que patrulla.
 struct MINOTAUR_AI
 {
-	int Patrol;     // índice en m_Patrols
+	int Patrol;     // índice en m_Patrols (-1 = sin ruta, da vueltas en su lugar)
 	int Point;      // punto de la ruta hacia el que camina
 	int Step;       // +1 o -1: sentido en que recorre la ruta
 	int Target;     // jugador al que persigue (-1 = ninguno)

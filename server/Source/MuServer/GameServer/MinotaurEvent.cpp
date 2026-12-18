@@ -216,6 +216,7 @@ void CMinotaurEvent::Load(const char* path)
 		info.Detect = (*m)["detect"].value_or(6);
 		info.Lose = (*m)["lose"].value_or(12);
 		info.Speed = (*m)["speed"].value_or(0);
+		info.Reach = (*m)["reach"].value_or(0);
 
 		info.Damage = (info.Damage < 0) ? 0 : ((info.Damage > 100) ? 100 : info.Damage);
 		info.Lose = (info.Lose < info.Detect) ? info.Detect : info.Lose;
@@ -571,8 +572,6 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 
 	const MINOTAUR_MONSTER* lpInfo = this->GetMonsterInfo(lpObj->Class);
 
-	const MINOTAUR_PATROL& patrol = this->m_Patrols[ai.Patrol];
-
 	lpObj->ActionState.Rest = 0;
 
 	lpObj->ActionState.Emotion = 0;
@@ -606,7 +605,11 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 
 		lpObj->Dir = GetPathPacketDirPos(lpTarget->X - lpObj->X, lpTarget->Y - lpObj->Y);
 
-		if (gObjCalcDistance(lpObj, lpTarget) <= lpObj->AttackRange && gMap[lpObj->Map].CheckWall(lpObj->X, lpObj->Y, lpTarget->X, lpTarget->Y) != 0)
+		const int dis = gObjCalcDistance(lpObj, lpTarget);
+
+		const int reach = (lpInfo->Reach > lpObj->AttackRange) ? lpInfo->Reach : lpObj->AttackRange;
+
+		if (dis <= reach && gMap[lpObj->Map].CheckWall(lpObj->X, lpObj->Y, lpTarget->X, lpTarget->Y) != 0)
 		{
 			lpObj->ActionState.Attack = 1;
 
@@ -628,13 +631,34 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 			lpObj->ActionState.Move = 1;
 		}
 
-		// Vuelve a mirar dónde está cada dos pasos.
-		lpObj->NextActionTime = lpObj->MoveSpeed * 2;
+		// Vuelve a mirar dónde está cada dos pasos; de cerca, a cada paso,
+		// para no dejarlo pasar de largo.
+		lpObj->NextActionTime = lpObj->MoveSpeed * ((dis <= 4) ? 1 : 2);
 
 		return true;
 	}
 
 	lpObj->ActionState.Attack = 0;
+
+	if (ai.Patrol < 0)
+	{
+		// Sin ruta: cada tanto camina cerca de su lugar. Mira seguido para
+		// reaccionar a quien pasa.
+		if ((GetLargeRand() % 4) == 0)
+		{
+			gObjMonsterMoveAction(lpObj);
+		}
+		else
+		{
+			lpObj->ActionState.Move = 0;
+		}
+
+		lpObj->NextActionTime = 400;
+
+		return true;
+	}
+
+	const MINOTAUR_PATROL& patrol = this->m_Patrols[ai.Patrol];
 
 	const std::pair<int, int>& point = patrol.Route[ai.Point];
 
@@ -676,7 +700,7 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 
 		lpObj->ActionState.Move = 1;
 
-		lpObj->NextActionTime = lpObj->MoveSpeed * 4;
+		lpObj->NextActionTime = lpObj->MoveSpeed * 3;
 	}
 	else
 	{
@@ -817,7 +841,16 @@ void CMinotaurEvent::SpawnMonsters()
 		// killers no mueren.
 		gObj[index].MaxRegenTime = ((lpMonster->Role == MINOTAUR_ROLE_CHASER) ? lpMonster->Regen : (this->m_Duration * 60)) * 1000;
 
+		if (lpMonster->Speed > 0)
+		{
+			gObj[index].MoveSpeed = lpMonster->Speed;
+		}
+
 		this->m_MonsterIndex.push_back(index);
+
+		// Sin ruta: da vueltas cerca de su lugar y persigue igual que los
+		// que patrullan.
+		this->m_Ai[index] = { -1, 0, 1, -1 };
 	}
 
 	// Los que patrullan aparecen en el primer punto de su ruta.

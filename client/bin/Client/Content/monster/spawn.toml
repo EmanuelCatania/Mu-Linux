@@ -995,13 +995,15 @@ level = 1
 
 [spawn.180]   # Bone Minotaur (Laberinto del Minotauro): sonidos del Bull Fighter
 sounds = 0
+speed = 13   # 300 ms por tile en Minotaur.toml
 
 [spawn.181]   # Minotaur
 sounds = 0
+speed = 13   # 300 ms por tile
 
-[spawn.182]   # Asterion: persigue rápido (250 ms por tile en Minotaur.toml)
+[spawn.182]   # Asterion
 sounds = 0
-speed = 16
+speed = 20   # 200 ms por tile
 
 [spawn.221]   # Daedalus (Laberinto del Minotauro, Lorencia)
 model = 390
