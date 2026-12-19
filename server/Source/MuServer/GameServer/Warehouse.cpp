@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Warehouse.h"
+#include "MinotaurEvent.h"
 #include "DSProtocol.h"
 #include "GameMain.h"
 #include "Log.h"
@@ -470,6 +471,37 @@ void CWarehouse::DGWarehouseItemRecv(SDHP_WAREHOUSE_ITEM_RECV* lpMsg)
 
 	LPOBJ lpObj = &gObj[lpMsg->index];
 
+	// Premio del Laberinto del Minotauro: el baúl se carga sin abrirse.
+	if (gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
+	{
+		if (lpObj->LoadWarehouse == 0)
+		{
+			memset(lpObj->WarehouseMap, 0xFF, WAREHOUSE_SIZE);
+
+			for (int n = 0; n < WAREHOUSE_SIZE; n++)
+			{
+				CItem item;
+
+				lpObj->Warehouse[n].Clear();
+
+				if (gItemManager.ConvertItemByte(&item, lpMsg->WarehouseItem[n]) != 0)
+				{
+					gItemManager.WarehouseAddItem(lpObj->Index, item, n);
+				}
+			}
+
+			lpObj->WarehouseMoney = lpMsg->WarehouseMoney;
+
+			lpObj->WarehousePW = lpMsg->WarehousePassword;
+
+			lpObj->LoadWarehouse = 1;
+		}
+
+		gMinotaurEvent.OnWarehouseLoaded(lpObj);
+
+		return;
+	}
+
 	if (lpObj->Interface.use == 0 || lpObj->Interface.type != INTERFACE_WAREHOUSE || lpObj->Interface.state != 0)
 	{
 		return;
@@ -533,6 +565,28 @@ void CWarehouse::DGWarehouseFreeRecv(SDHP_WAREHOUSE_FREE_RECV* lpMsg)
 	}
 
 	LPOBJ lpObj = &gObj[lpMsg->index];
+
+	// Premio del Laberinto del Minotauro con el baúl todavía sin crear.
+	if (gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
+	{
+		if (lpObj->LoadWarehouse == 0)
+		{
+			memset(lpObj->WarehouseMap, 0xFF, WAREHOUSE_SIZE);
+
+			for (int n = 0; n < WAREHOUSE_SIZE; n++)
+			{
+				lpObj->Warehouse[n].Clear();
+			}
+
+			lpObj->WarehouseMoney = 0;
+
+			lpObj->LoadWarehouse = 1;
+		}
+
+		gMinotaurEvent.OnWarehouseLoaded(lpObj);
+
+		return;
+	}
 
 	if (lpObj->Interface.use == 0 || lpObj->Interface.type != INTERFACE_WAREHOUSE || lpObj->Interface.state != 0)
 	{

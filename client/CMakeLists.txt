@@ -127,6 +127,7 @@ set(MU_SOURCES
     src/net/Recv/Recv_Chat.cpp
     src/net/Recv/Recv_Combat.cpp
     src/net/Recv/Recv_Event.cpp
+    src/game/event/LabyrinthEvent.cpp
     src/net/Recv/Recv_Guild.cpp
     src/net/Recv/Recv_Item.cpp
     src/net/Recv/Recv_Party.cpp
@@ -574,6 +575,7 @@ set(MU_HEADERS
     src/game/item/Skins.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h
+    src/game/event/LabyrinthEvent.h
     src/game/combat/Combat.h
     src/game/combat/Skills.h
     src/game/core/Game_CharSelectTick.h

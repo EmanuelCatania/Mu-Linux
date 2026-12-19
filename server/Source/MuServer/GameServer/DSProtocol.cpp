@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "DSProtocol.h"
+#include "MinotaurEvent.h"
 #include "../Common/DuelProtocol.h"
 #include "BloodCastle.h"
 #include "ChaosBox.h"
@@ -1005,7 +1006,7 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 
 	LPOBJ lpObj = &gObj[lpMsg->index];
 
-	if (lpMsg->Map != 0xFF && lpMsg->Map != 0xFE && lpMsg->Map != 0xED && lpMsg->Map != 0xEC && lpMsg->Map != 0xEB && MAP_RANGE(lpMsg->Map) == 0)
+	if (lpMsg->Map != 0xFF && lpMsg->Map != 0xFE && lpMsg->Map != 0xED && lpMsg->Map != 0xEC && lpMsg->Map != 0xEB && lpMsg->Map != 0xEA && MAP_RANGE(lpMsg->Map) == 0)
 	{
 		return;
 	}
@@ -1058,6 +1059,21 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 		{
 			gItemManager.GCItemModifySend(lpObj->Index, slot);
 		}
+	}
+	else if (lpMsg->Map == 0xEA)
+	{
+		// Premio del Laberinto del Minotauro con destino al baúl.
+		CItem item;
+
+		item.m_Level = lpMsg->Level;
+
+		item.m_Serial = lpMsg->Serial;
+
+		item.m_Durability = lpMsg->Dur;
+
+		item.Convert(lpMsg->ItemIndex, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption);
+
+		gMinotaurEvent.OnWarehouseItemCreated(lpObj, item);
 	}
 	else
 	{
