@@ -92,6 +92,13 @@ struct MINOTAUR_AI
 	int Target;     // jugador al que persigue (-1 = ninguno)
 };
 
+struct MINOTAUR_HITS
+{
+	int Count;      // golpes de `damage` recibidos
+	DWORD Tick;     // cuándo fue el último
+	int LifeLeft;   // vida con la que lo dejó el último
+};
+
 struct MINOTAUR_REWARD_ITEM
 {
 	int Index;      // GET_ITEM(section, index)
@@ -235,7 +242,7 @@ private:
 	DWORD m_TickCount;
 	std::vector<int> m_MonsterIndex;
 	std::map<int, MINOTAUR_AI> m_Ai;
-	std::map<int, std::pair<int, DWORD>> m_Hits; // jugador -> golpes recibidos, último
+	std::map<int, MINOTAUR_HITS> m_Hits; // jugador -> golpes recibidos, último
 	std::set<std::string> m_Winners;
 
 	// Premios en el baúl: quién espera el baúl y cuántos items faltan crear.

@@ -237,6 +237,14 @@ void Render_MapLoadText_(void)
     GL_ResetState();
     EnableAlphaTest(false);
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    // 0.97.57: en el laberinto el reloj va sobre el piso oscuro de Exile y se
+    // pierde, así que lleva un recuadro (el mismo Message_box de los carteles).
+    if (LabyrinthEvent::Active() && m_iMatchTime > 0) {
+        GL_DrawTexture(240, 515.0f, 338.0f, 110.0f, 50.0f, 0.0f, 0.0f, 213.0f / 256.0f, 1.0f, 1, 1);
+        GL_ResetState();
+        EnableAlphaTest(false);
+        Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    }
     float v1 = 345.0f;
     m_dwBackColor = 0;
     m_dwTextColor = 0xFFFF7700u;   // -16738561

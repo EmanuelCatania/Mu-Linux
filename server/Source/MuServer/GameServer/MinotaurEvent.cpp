@@ -613,9 +613,9 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 		{
 			// El cliente, al recibir el ataque (ReceiveAction), pone al monstruo
 			// en el final de su último camino.  Si pega mientras todavía camina,
-			// ese salto se ve como un teleport al lado del jugador.  Los que
-			// matan terminan de llegar antes de pegar; el esqueleto no espera.
-			if (lpInfo->Role == MINOTAUR_ROLE_KILLER && lpObj->PathCount != 0)
+			// ese salto se ve como un teleport al lado del jugador, así que
+			// terminan de llegar antes de pegar.
+			if (lpObj->PathCount != 0)
 			{
 				lpObj->ActionState.Attack = 0;
 
@@ -977,25 +977,33 @@ bool CMinotaurEvent::MonsterHit(LPOBJ lpMonster, LPOBJ lpTarget, int* damage)
 	if (lpInfo->Role == MINOTAUR_ROLE_KILLER)
 	{
 		// `damage` % de la vida máxima, sin defensa ni nada que lo reduzca.
-		// Los golpes se cuentan: el que completa el 100% mata aunque el
-		// jugador se haya curado en el medio (con 50, el segundo). Sin
-		// `damage`, mata de una.
+		// Los golpes se cuentan: el que completa el 100% mata aunque la
+		// regeneración haya devuelto algo de vida en el medio (con 50, el
+		// segundo). Si el jugador se curó de verdad (una poción: más de un
+		// cuarto de la vida máxima desde el último golpe), la cuenta vuelve a
+		// empezar. Sin `damage`, mata de una.
 		bool lethal = (lpInfo->Damage <= 0);
+
+		const int maxLife = (int)(lpTarget->MaxLife + lpTarget->AddLife);
+
+		const int life = (int)(lpTarget->Life + lpTarget->AddLife);
 
 		if (!lethal)
 		{
-			std::pair<int, DWORD>& hits = this->m_Hits[lpTarget->Index];
+			MINOTAUR_HITS& hits = this->m_Hits[lpTarget->Index];
 
-			if ((GetTickCount() - hits.second) > MINOTAUR_HIT_MEMORY)
+			if ((GetTickCount() - hits.Tick) > MINOTAUR_HIT_MEMORY || life > (hits.LifeLeft + maxLife / 4))
 			{
-				hits.first = 0;
+				hits.Count = 0;
 			}
 
-			hits.first++;
+			hits.Count++;
 
-			hits.second = GetTickCount();
+			hits.Tick = GetTickCount();
 
-			lethal = (hits.first * lpInfo->Damage) >= 100;
+			lethal = (hits.Count * lpInfo->Damage) >= 100;
+
+			hits.LifeLeft = life - (int)ceil((double)maxLife * lpInfo->Damage / 100.0);
 		}
 
 		if (lethal)
@@ -1006,9 +1014,7 @@ bool CMinotaurEvent::MonsterHit(LPOBJ lpMonster, LPOBJ lpTarget, int* damage)
 		}
 		else
 		{
-			const double life = (double)(lpTarget->MaxLife + lpTarget->AddLife);
-
-			*damage = (int)ceil(life * lpInfo->Damage / 100.0);
+			*damage = (int)ceil((double)maxLife * lpInfo->Damage / 100.0);
 		}
 
 		return true;
