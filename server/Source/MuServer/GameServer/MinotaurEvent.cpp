@@ -611,6 +611,21 @@ bool CMinotaurEvent::MonsterAct(LPOBJ lpObj)
 
 		if (dis <= reach && gMap[lpObj->Map].CheckWall(lpObj->X, lpObj->Y, lpTarget->X, lpTarget->Y) != 0)
 		{
+			// El cliente, al recibir el ataque (ReceiveAction), pone al monstruo
+			// en el final de su último camino.  Si pega mientras todavía camina,
+			// ese salto se ve como un teleport al lado del jugador.  Los que
+			// matan terminan de llegar antes de pegar; el esqueleto no espera.
+			if (lpInfo->Role == MINOTAUR_ROLE_KILLER && lpObj->PathCount != 0)
+			{
+				lpObj->ActionState.Attack = 0;
+
+				lpObj->ActionState.Move = 0;
+
+				lpObj->NextActionTime = 100;
+
+				return true;
+			}
+
 			lpObj->ActionState.Attack = 1;
 
 			lpObj->ActionState.Move = 0;

@@ -152,7 +152,7 @@ public:
 
 	int GetRemainTime() const { return this->m_RemainTime; }
 
-	const char* GetName() const { return "Minotaur Labyrinth"; }
+	const char* GetName() const { return "Minotaur Exile"; }
 
 	void StartNow();
 
