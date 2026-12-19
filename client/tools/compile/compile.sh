@@ -46,6 +46,17 @@ ok()    { printf '  %s✔%s %s\n' "$C_OK" "$C_0" "$1"; }
 warn()  { printf '  %s!%s %s\n' "$C_WARN" "$C_0" "$1"; }
 err()   { printf '  %s✘%s %s\n' "$C_ERR" "$C_0" "$1"; }
 die()   { printf '\n%sError:%s %s\n' "$C_ERR" "$C_0" "$1" >&2; exit 1; }
+# Cartel enmarcado: una línea por argumento.
+notice() {
+	# Git Bash no exporta la locale y entonces ${#l} cuenta bytes.
+	local LC_ALL=C.UTF-8 l w=0
+	for l in "$@"; do [ ${#l} -gt $w ] && w=${#l}; done
+	local bar; bar="$(printf '%*s' $((w + 2)) '' | tr ' ' '-')"
+	printf '  %s+%s+\n' "$C_WARN" "$bar"
+	# Relleno a mano: printf cuenta bytes y desalinea las letras con tilde.
+	for l in "$@"; do printf '  | %s%*s |\n' "$l" $((w - ${#l})) ''; done
+	printf '  +%s+%s\n' "$bar" "$C_0"
+}
 have()  { command -v "$1" >/dev/null 2>&1; }
 
 # ask VAR "Pregunta" "valor por defecto"
@@ -160,13 +171,22 @@ for v in "$CUSTOMER_NAME" "$SERVER_SERIAL" "$CLIENT_VERSION"; do
 done
 
 title "Qué clientes"
+notice "IMPORTANTE: cada cliente completo se compila en su propio sistema." \
+	"" \
+	"- Cliente de Windows completo (DirectX + Vulkan) y su launcher:" \
+	"  correr este script desde Windows." \
+	"- Cliente de Linux y su launcher: correr este script desde Linux" \
+	"  (o desde WSL en Windows)." \
+	"- El cliente web se puede compilar desde cualquiera de los dos." \
+	"" \
+	"Desde Linux el main.exe sale con MinGW y sólo con Vulkan, sin launcher."
 if [ "$HOST_OS" = windows ]; then
 	ask_default_win=s; ask_default_linux=n
-	echo "  El de Linux se compila en Linux (o en WSL): desde acá no se puede."
+	echo "  Estás en Windows: el cliente de Linux no se puede compilar desde acá."
 else
 	ask_default_win=n; ask_default_linux=s
-	echo "  El de Windows desde Linux sale con MinGW (Debian 13 o Ubuntu 25.04 en"
-	echo "  adelante) y sólo con Vulkan; con Visual Studio en Windows sale completo."
+	echo "  Estás en Linux: el main.exe sale con MinGW (Debian 13 o Ubuntu 25.04 en"
+	echo "  adelante), sólo con Vulkan y sin launcher de Windows."
 fi
 if yes_no "Windows (main.exe)" "${BUILD_WINDOWS:-$ask_default_win}"; then BUILD_WINDOWS=s; else BUILD_WINDOWS=n; fi
 if [ "$HOST_OS" = linux ]; then

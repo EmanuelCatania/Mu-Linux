@@ -5,6 +5,17 @@ compilada la dirección y la clave del server. `client/tools/compile/compile.sh`
 hace eso sin tocar el código: pregunta unos datos, revisa que esté instalado lo
 necesario y deja los ejecutables separados por sistema, listos para subir.
 
+> [!IMPORTANT]
+> Cada cliente completo se compila en su propio sistema:
+>
+> - **Cliente de Windows completo** (DirectX + Vulkan) y su launcher: correr el
+>   script **desde Windows**.
+> - **Cliente de Linux** y su launcher: correr el script **desde Linux** (o desde
+>   WSL en Windows).
+> - El **cliente web** se compila desde cualquiera de los dos.
+>
+> Desde Linux el `main.exe` sale con MinGW, sólo con Vulkan y sin launcher.
+
 ## Correrlo
 
 Linux (o WSL):
