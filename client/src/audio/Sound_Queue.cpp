@@ -9,6 +9,7 @@
 #include "stdafx.h"
 #include "game/core/RenderInterpolation.h"
 #include "app/config/UserSettings.h"
+#include <algorithm>
 
 namespace {
 char simulationSprites[sizeof(Sprites)] = {};
@@ -50,17 +51,38 @@ void Sprite_ReplayStep() {
 extern "C" void DbgLogPublic(const char* msg);
 void __cdecl Render_DrawSpritePool(void)
 {
+    // DESVIACION: los sprites aditivos seguidos (blend 0) se juntan y se dibujan
+    // ordenados por textura, para que salgan en menos lotes.  One/One sin
+    // escritura de profundidad da el mismo resultado en cualquier orden; los de
+    // otro blend se dibujan en su lugar y cortan el tramo.  (Idea del port de
+    // Android 0.97k-mobile.)
+    static char *run[kSpritePoolSize];
+    int runCount = 0;
+    auto flushRun = [&]() {
+        if (!runCount) return;
+        std::stable_sort(run, run + runCount, [](const char *a, const char *b) {
+            return *(const short *)(a + 2) < *(const short *)(b + 2);
+        });
+        for (int i = 0; i < runCount; ++i) {
+            GL_SetBlendAdditive();   // como el original: por si el sprite cambió algo
+            Render_DrawSprite(AsObject(run[i]));
+            *run[i] = 0;
+        }
+        runCount = 0;
+    };
     char *pcVar2 = reinterpret_cast<char*>(Sprites);
     for (int i = 0; i < kSpritePoolSize; ++i, pcVar2 += OBJECT_STRIDE) {
         if (*pcVar2 != '\0') {
             int blend = *(int*)(pcVar2 + 4);
-            if      (blend == 0) GL_SetBlendAdditive();
-            else if (blend == 1) GL_SetBlendSrcAlpha();
+            if (blend == 0) { run[runCount++] = pcVar2; continue; }
+            flushRun();
+            if      (blend == 1) GL_SetBlendSrcAlpha();
             else if (blend == 2) GL_SetBlendSrcOver('\x01');
             Render_DrawSprite(AsObject(pcVar2));
             *pcVar2 = 0;
         }
     }
+    flushRun();
 }
 
 
