@@ -55,6 +55,12 @@ void __cdecl AppearMonster(std::intptr_t c){Require(c==reinterpret_cast<std::int
 unsigned int __cdecl Path_FindRoute(int sx,int sy,int tx,int ty,unsigned char* path,float r){
     Require(r==0.0f,"radio de ruta");lastRoute[0]=sx;lastRoute[1]=sy;lastRoute[2]=tx;lastRoute[3]=ty;lastPath=path;++routed;return routeOk;}
 void ApplyPersistentSkillEffect97k(BYTE*,WORD s,int enable){Require(enable==1,"buff");lastBuff=s;++buffed;}
+// Llegada de un Teleport (0.97.57): fuera de lo que prueba este test.
+bool TakeTeleportingMonster(WORD){return false;}
+OBJECT* AsObject(void* p){return static_cast<OBJECT*>(p);}
+constexpr int BITMAP_SPARK=0;
+template<class... A> void CreateEffect(A...){Require(false,"CreateEffect sin Teleport");}
+template<class... A> void PlayBuffer(A...){Require(false,"PlayBuffer sin Teleport");}
 ''' + handler + r'''
 int main(){
     unsigned cases=0;
