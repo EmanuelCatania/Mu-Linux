@@ -22,13 +22,21 @@ REPO_DIR="$(cd "$CLIENT_DIR/.." && pwd)"
 CONF_FILE="$SCRIPT_DIR/compile.conf"
 STARTUP_DAT="$REPO_DIR/server/MuServer/GameServer/DATA/GameServerInfo - StartUp.dat"
 
+ORIG_ARGS=("$@")
 ASSUME_YES=0
 CHECK_ONLY=0
+# --delegated: la corrida que el script lanza en WSL desde Windows para el
+# cliente de Linux.  Toma las respuestas de --config sin preguntar, deja lo
+# compilado en --dist y no toca el server.
+DELEGATED=0
+DIST_OVERRIDE=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		-y|--yes) ASSUME_YES=1 ;;
 		--check) CHECK_ONLY=1 ;;
 		--config) shift; CONF_FILE="$1" ;;
+		--delegated) DELEGATED=1; ASSUME_YES=1 ;;
+		--dist) shift; DIST_OVERRIDE="$1" ;;
 		-h|--help) sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 		*) echo "Opción desconocida: $1 (ver --help)"; exit 2 ;;
 	esac
@@ -170,31 +178,23 @@ for v in "$CUSTOMER_NAME" "$SERVER_SERIAL" "$CLIENT_VERSION"; do
 	[[ "$v" =~ [\"\\] ]] && die "'$v' no puede llevar comillas ni barras invertidas."
 done
 
-title "Qué clientes"
-notice "IMPORTANTE: cada cliente completo se compila en su propio sistema." \
-	"" \
-	"- Cliente de Windows completo (DirectX + Vulkan) y su launcher:" \
-	"  correr este script desde Windows." \
-	"- Cliente de Linux y su launcher: correr este script desde Linux" \
-	"  (o desde WSL en Windows)." \
-	"- El cliente web se puede compilar desde cualquiera de los dos." \
-	"" \
-	"Desde Linux el main.exe sale con MinGW y sólo con Vulkan, sin launcher."
-if [ "$HOST_OS" = windows ]; then
-	ask_default_win=s; ask_default_linux=n
-	echo "  Estás en Windows: el cliente de Linux no se puede compilar desde acá."
-else
-	ask_default_win=n; ask_default_linux=s
-	echo "  Estás en Linux: el main.exe sale con MinGW (Debian 13 o Ubuntu 25.04 en"
-	echo "  adelante), sólo con Vulkan y sin launcher de Windows."
-fi
-if yes_no "Windows (main.exe)" "${BUILD_WINDOWS:-$ask_default_win}"; then BUILD_WINDOWS=s; else BUILD_WINDOWS=n; fi
-if [ "$HOST_OS" = linux ]; then
+if [ "$DELEGATED" = 0 ]; then
+	title "Qué clientes"
+	notice "IMPORTANTE: qué sale desde cada sistema." \
+		"" \
+		"- Desde Windows: el cliente de Windows completo (DirectX + Vulkan)" \
+		"  y su launcher.  El de Linux y su launcher se compilan en WSL." \
+		"- Desde Linux: el cliente de Linux y su launcher.  El de Windows" \
+		"  sale con MinGW: sólo Vulkan, y el launcher sin la web del server." \
+		"- El cliente web, desde cualquiera de los dos." \
+		"" \
+		"Para el cliente de Windows completo, correr este script desde Windows."
+	if [ "$HOST_OS" = windows ]; then ask_default_win=s; ask_default_linux=n
+	else ask_default_win=n; ask_default_linux=s; fi
+	if yes_no "Windows (main.exe)" "${BUILD_WINDOWS:-$ask_default_win}"; then BUILD_WINDOWS=s; else BUILD_WINDOWS=n; fi
 	if yes_no "Linux (main)" "${BUILD_LINUX:-$ask_default_linux}"; then BUILD_LINUX=s; else BUILD_LINUX=n; fi
-else
-	BUILD_LINUX=n
+	if yes_no "Web (/jugar del sitio)" "${BUILD_WEB:-n}"; then BUILD_WEB=s; else BUILD_WEB=n; fi
 fi
-if yes_no "Web (/jugar del sitio)" "${BUILD_WEB:-n}"; then BUILD_WEB=s; else BUILD_WEB=n; fi
 
 title "Launcher"
 THEMES="$(ls "$CLIENT_DIR/src/launcher/themes")"
@@ -212,7 +212,7 @@ if [ "$BUILD_WINDOWS$BUILD_LINUX$BUILD_WEB" = nnn ] && [ "$LAUNCHER_THEME" = no 
 	die "No elegiste nada para compilar."
 fi
 
-cat > "$CONF_FILE" <<EOF
+[ "$DELEGATED" = 0 ] && cat > "$CONF_FILE" <<EOF
 # Respuestas de compile.sh (se reusan la próxima vez).  No se versiona.
 SERVER_HOST=$SERVER_HOST
 CS_PORT=$CS_PORT
@@ -227,7 +227,7 @@ BUILD_WEB=$BUILD_WEB
 LAUNCHER_THEME=$LAUNCHER_THEME
 LAUNCHER_TITLE=$LAUNCHER_TITLE
 EOF
-ok "Respuestas guardadas en ${CONF_FILE#$REPO_DIR/}"
+[ "$DELEGATED" = 0 ] && ok "Respuestas guardadas en ${CONF_FILE#$REPO_DIR/}"
 
 # ── Lo que hace falta instalar ───────────────────────────────────────────────
 title "Herramientas"
@@ -269,12 +269,38 @@ if [ -n "$PYTHON" ]; then ok "Python ($PYTHON)"; else
 	need_pkg python3
 fi
 
+# Un launcher por cada sistema con cliente elegido; con sólo el web, el del
+# sistema donde se corre.
+LAUNCHER_WIN=0; LAUNCHER_LINUX=0
+if [ "$LAUNCHER_THEME" != no ]; then
+	[ "$BUILD_WINDOWS" = s ] && LAUNCHER_WIN=1
+	[ "$BUILD_LINUX" = s ] && LAUNCHER_LINUX=1
+	if [ "$LAUNCHER_WIN$LAUNCHER_LINUX" = 00 ]; then
+		if [ "$HOST_OS" = windows ]; then LAUNCHER_WIN=1; else LAUNCHER_LINUX=1; fi
+	fi
+fi
+# Desde Windows, lo de Linux se compila en WSL (la corrida --delegated).
+VIA_WSL=0
+[ "$HOST_OS" = windows ] && { [ "$BUILD_LINUX" = s ] || [ "$LAUNCHER_LINUX" = 1 ]; } && VIA_WSL=1
+
 NEED_VCPKG=0; NEED_LINUX_LIBS=0
 [ "$BUILD_WINDOWS" = s ] && NEED_VCPKG=1
-[ "$BUILD_LINUX" = s ] && NEED_VCPKG=1 && NEED_LINUX_LIBS=1
-[ "$HOST_OS" = linux ] && [ "$LAUNCHER_THEME" != no ] && NEED_LINUX_LIBS=1
+if [ "$HOST_OS" = linux ]; then
+	[ "$BUILD_LINUX" = s ] && NEED_VCPKG=1 && NEED_LINUX_LIBS=1
+	[ "$LAUNCHER_LINUX" = 1 ] && NEED_LINUX_LIBS=1
+fi
 
-if [ "$HOST_OS" = windows ] && { [ "$BUILD_WINDOWS" = s ] || [ "$LAUNCHER_THEME" != no ]; }; then
+if [ "$VIA_WSL" = 1 ]; then
+	if wsl.exe -e true >/dev/null 2>&1; then
+		ok "WSL ($(wsl.exe -e sh -c '. /etc/os-release && echo "$PRETTY_NAME"' 2>/dev/null | tr -d '\r'))"
+	else
+		err "Falta WSL con una distro de Linux: el cliente de Linux se compila ahí"
+		echo "      Instalalo con: wsl --install -d Ubuntu-24.04  (pide reiniciar; después abrí Ubuntu una vez para crear el usuario)"
+		MISSING=1
+	fi
+fi
+
+if [ "$HOST_OS" = windows ] && { [ "$BUILD_WINDOWS" = s ] || [ "$LAUNCHER_WIN" = 1 ]; }; then
 	if [ -n "$VS_PATH" ]; then ok "Visual Studio con C++ ($VS_PATH)"
 	else
 		err "Falta Visual Studio 2022 (o más nuevo) con el compilador de C++"
@@ -292,10 +318,10 @@ if [ "$NEED_LINUX_LIBS" = 1 ]; then
 	if have pkg-config; then
 		ok "pkg-config"
 		missing_mods=()
-		for mod in x11 xext xrandr xcursor xi xinerama egl gl alsa libpulse wayland-client xkbcommon; do
+		for mod in x11 x11-xcb xext xrandr xcursor xi xinerama egl gl alsa libpulse wayland-client xkbcommon; do
 			pkg-config --exists "$mod" || missing_mods+=("$mod")
 		done
-		[ "$LAUNCHER_THEME" != no ] && { pkg-config --exists openssl || missing_mods+=(openssl); }
+		[ "$LAUNCHER_LINUX" = 1 ] && { pkg-config --exists openssl || missing_mods+=(openssl); }
 		if [ ${#missing_mods[@]} -eq 0 ]; then ok "Bibliotecas del escritorio"
 		else err "Faltan bibliotecas: ${missing_mods[*]}"; MISSING=1; need_pkg desktop-libs; fi
 	else
@@ -306,9 +332,18 @@ fi
 if [ "$HOST_OS" = linux ] && [ "$BUILD_WINDOWS" = s ]; then
 	MINGW_CXX="x86_64-w64-mingw32-g++-posix"
 	if have "$MINGW_CXX"; then
-		MINGW_VER="$("$MINGW_CXX" -dumpversion | cut -d. -f1)"
-		if [ "$MINGW_VER" -ge 12 ]; then ok "MinGW-w64 $MINGW_VER"
-		else err "MinGW-w64 $MINGW_VER: hace falta 12 o más nuevo (Debian 13 o Ubuntu 25.04)"; MISSING=1; fi
+		# Dawn pide los headers de MinGW-w64 12 o más nuevos (onecore_apiset),
+		# no un GCC 12: Ubuntu 24.04 trae GCC 13 con los headers 11.  El
+		# launcher compila con los 11.
+		MINGW_VER="$(printf '#include <_mingw.h>\nMUVER __MINGW64_VERSION_MAJOR\n' \
+			| "$MINGW_CXX" -E -P -x c++ - 2>/dev/null | awk '/^MUVER/ {print $2}')"
+		MINGW_VER="${MINGW_VER%%[!0-9]*}"
+		if [ -n "$MINGW_VER" ] && [ "$MINGW_VER" -ge 12 ]; then ok "MinGW-w64 $MINGW_VER"
+		else
+			err "MinGW-w64 ${MINGW_VER:-?}: el main.exe necesita el 12 o más nuevo (Debian 13 o Ubuntu 25.04 en adelante)"
+			echo "      Ubuntu 24.04 trae el 11: compilá el cliente de Windows desde Windows, o en Debian 13."
+			MISSING=1
+		fi
 	else
 		err "Falta MinGW-w64 (para el main.exe desde Linux)"; MISSING=1; need_pkg mingw
 	fi
@@ -394,11 +429,12 @@ if [ ${#LINUX_PKGS[@]} -gt 0 ] && [ -n "$PKG" ]; then
 	echo
 	echo "  Para instalar lo que falta:"
 	echo "    $cmd"
-	if [ "$CHECK_ONLY" = 0 ] && [ "$ASSUME_YES" = 0 ] && yes_no "¿Lo instalo ahora? (pide la contraseña de sudo)" n; then
+	if [ "$CHECK_ONLY" = 0 ] && { [ "$ASSUME_YES" = 0 ] || [ "$DELEGATED" = 1 ]; } && \
+		ASSUME_YES=0 yes_no "¿Lo instalo ahora? (pide la contraseña de sudo)" n; then
 		[ "$PKG" = apt ] && sudo apt-get update
 		$cmd
-		echo "  Volvé a correr el script para seguir."
-		exit 0
+		# Se vuelve a correr solo, ya con lo instalado.
+		exec bash "${BASH_SOURCE[0]}" "${ORIG_ARGS[@]}"
 	fi
 fi
 
@@ -409,7 +445,7 @@ if [ "$CHECK_ONLY" = 1 ]; then echo; ok "Está todo lo necesario."; exit 0; fi
 
 # ── Compilar ─────────────────────────────────────────────────────────────────
 RELEASE="$(sed -n 's/^#define MU_RELEASE "\(.*\)".*/\1/p' "$CLIENT_DIR/src/app/config/Release.h")"
-DIST="$REPO_DIR/dist/clientes/$RELEASE"
+DIST="${DIST_OVERRIDE:-$REPO_DIR/dist/clientes/$RELEASE}"
 BUILD_ROOT="$CLIENT_DIR/build/compile"
 mkdir -p "$DIST"
 native_path() { if [ "$HOST_OS" = windows ]; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
@@ -442,7 +478,7 @@ if [ "$BUILD_WINDOWS" = s ]; then
 	else build_client mingw-x64-webgpu-release "$DIST/windows"; fi
 	BUILT+=("windows/main.exe")
 fi
-if [ "$BUILD_LINUX" = s ]; then
+if [ "$BUILD_LINUX" = s ] && [ "$HOST_OS" = linux ]; then
 	title "Cliente de Linux"
 	build_client linux-x64-release "$DIST/linux"
 	BUILT+=("linux/main")
@@ -457,28 +493,82 @@ if [ "$BUILD_WEB" = s ]; then
 	BUILT+=("web/")
 fi
 
-if [ "$LAUNCHER_THEME" != no ]; then
-	title "Launcher ($LAUNCHER_THEME)"
-	ldir="$BUILD_ROOT/launcher"
-	(cd "$REPO_DIR" && cmake -S client/src/launcher -B "$(native_path "$ldir")" -DCMAKE_BUILD_TYPE=Release \
-		"-DMU_LAUNCHER_THEME=$LAUNCHER_THEME" "-DMU_LAUNCHER_TITLE=$LAUNCHER_TITLE" \
-		"-DMU_CONNECT_SERVER=$SERVER_HOST:$CS_PORT" "-DMU_OVERLAY_KEY=$SERVER_KEY")
-	(cd "$REPO_DIR" && cmake --build "$(native_path "$ldir")" --config Release --target launcher --parallel "$JOBS")
+LAUNCHER_DEFS=(-DCMAKE_BUILD_TYPE=Release
+	"-DMU_LAUNCHER_THEME=$LAUNCHER_THEME" "-DMU_LAUNCHER_TITLE=$LAUNCHER_TITLE"
+	"-DMU_CONNECT_SERVER=$SERVER_HOST:$CS_PORT" "-DMU_OVERLAY_KEY=$SERVER_KEY")
+if [ "$LAUNCHER_WIN" = 1 ]; then
+	title "Launcher de Windows ($LAUNCHER_THEME)"
 	if [ "$HOST_OS" = windows ]; then
-		mkdir -p "$DIST/windows/Launcher"
-		cp "$ldir/Release/launcher.exe" "$DIST/windows/Launcher/launcher.exe"
-		BUILT+=("windows/Launcher/launcher.exe")
+		ldir="$BUILD_ROOT/launcher"
+		(cd "$REPO_DIR" && cmake -S client/src/launcher -B "$(native_path "$ldir")" "${LAUNCHER_DEFS[@]}")
+		lexe="$ldir/Release/launcher.exe"
 	else
-		mkdir -p "$DIST/linux/Launcher"
-		if yes_no "¿Lo armo como AppImage (corre en cualquier distro; baja linuxdeploy)?" s; then
-			bash "$CLIENT_DIR/src/launcher/packaging/appimage.sh" "$ldir/launcher" "$DIST/linux/Launcher/launcher" "$LAUNCHER_TITLE"
-		else
-			cp "$ldir/launcher" "$DIST/linux/Launcher/launcher"
-		fi
-		BUILT+=("linux/Launcher/launcher")
-		[ "$BUILD_WINDOWS" = s ] && warn "El launcher de Windows se compila en Windows (o con el workflow de GitHub, ver docs/launcher.md)."
+		# MinGW: sin WebView2 (su loader es una biblioteca de Visual Studio), o
+		# sea sin el panel con la web del server.  El resto es igual.
+		ldir="$BUILD_ROOT/launcher-mingw"
+		(cd "$REPO_DIR" && cmake -S client/src/launcher -B "$ldir" -G Ninja "${LAUNCHER_DEFS[@]}" \
+			"-DCMAKE_TOOLCHAIN_FILE=$CLIENT_DIR/cmake/toolchains/mingw-x64.cmake")
+		lexe="$ldir/launcher.exe"
 	fi
+	(cd "$REPO_DIR" && cmake --build "$(native_path "$ldir")" --config Release --target launcher --parallel "$JOBS")
+	mkdir -p "$DIST/windows/Launcher"
+	cp "$lexe" "$DIST/windows/Launcher/launcher.exe"
+	BUILT+=("windows/Launcher/launcher.exe")
+	[ "$HOST_OS" = linux ] && warn "Desde Linux el launcher de Windows sale sin el panel con la web del server."
 fi
+if [ "$LAUNCHER_LINUX" = 1 ] && [ "$HOST_OS" = linux ]; then
+	title "Launcher de Linux ($LAUNCHER_THEME)"
+	ldir="$BUILD_ROOT/launcher"
+	(cd "$REPO_DIR" && cmake -S client/src/launcher -B "$ldir" "${LAUNCHER_DEFS[@]}")
+	(cd "$REPO_DIR" && cmake --build "$ldir" --target launcher --parallel "$JOBS")
+	mkdir -p "$DIST/linux/Launcher"
+	if yes_no "¿Lo armo como AppImage (corre en cualquier distro; baja linuxdeploy)?" s; then
+		bash "$CLIENT_DIR/src/launcher/packaging/appimage.sh" "$ldir/launcher" "$DIST/linux/Launcher/launcher" "$LAUNCHER_TITLE"
+	else
+		cp "$ldir/launcher" "$DIST/linux/Launcher/launcher"
+	fi
+	BUILT+=("linux/Launcher/launcher")
+fi
+
+# Desde Windows: el cliente de Linux y su launcher, en WSL.  Los fuentes se
+# copian al disco de Linux (compilar sobre /mnt/c es muchísimo más lento) y el
+# script corre ahí con --delegated, dejando lo compilado en este mismo dist/.
+if [ "$VIA_WSL" = 1 ]; then
+	title "Cliente de Linux (en WSL)"
+	stage="$BUILD_ROOT/wsl"
+	mkdir -p "$stage"
+	tar_rel="client/build/compile/wsl/fuentes.tar"
+	if (cd "$REPO_DIR" && git rev-parse --is-inside-work-tree >/dev/null 2>&1); then
+		(cd "$REPO_DIR" && git ls-files -co --exclude-standard -- client | grep -v '^client/bin/Client/Content/' \
+			| tar -cf "$tar_rel" -T -)
+	else
+		(cd "$REPO_DIR" && tar -cf "$tar_rel" --exclude=client/build --exclude=client/bin/Client/Content client)
+	fi
+	cat > "$stage/compile.conf" <<EOF
+SERVER_HOST=$SERVER_HOST
+CS_PORT=$CS_PORT
+GS_PORT=$GS_PORT
+SERVER_KEY=$SERVER_KEY
+CUSTOMER_NAME=$CUSTOMER_NAME
+SERVER_SERIAL=$SERVER_SERIAL
+CLIENT_VERSION=$CLIENT_VERSION
+BUILD_WINDOWS=n
+BUILD_LINUX=$BUILD_LINUX
+BUILD_WEB=n
+LAUNCHER_THEME=$([ "$LAUNCHER_LINUX" = 1 ] && echo "$LAUNCHER_THEME" || echo no)
+LAUNCHER_TITLE=$LAUNCHER_TITLE
+EOF
+	to_wsl() { wsl.exe -e wslpath -a "$(cygpath -m "$1")" | tr -d '\r'; }
+	w_tar="$(to_wsl "$REPO_DIR/$tar_rel")"; w_conf="$(to_wsl "$stage/compile.conf")"; w_dist="$(to_wsl "$DIST")"
+	MSYS_NO_PATHCONV=1 wsl.exe -e bash -lc "set -e; mkdir -p ~/mu-compile; tar -xf '$w_tar' -C ~/mu-compile; \
+		exec bash ~/mu-compile/client/tools/compile/compile.sh --delegated --config '$w_conf' --dist '$w_dist'" \
+		|| die "Falló la compilación en WSL (arriba está el error)."
+	[ -f "$DIST/linux/main" ] && BUILT+=("linux/main")
+	[ -f "$DIST/linux/Launcher/launcher" ] && BUILT+=("linux/Launcher/launcher")
+fi
+
+# La corrida de WSL termina acá: el resto (LEEME, server) lo hace la de Windows.
+[ "$DELEGATED" = 1 ] && exit 0
 
 cat > "$DIST/LEEME.txt" <<EOF
 Clientes de ${LAUNCHER_TITLE:-$CUSTOMER_NAME} — Mu-Linux $RELEASE

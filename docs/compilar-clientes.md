@@ -6,15 +6,15 @@ hace eso sin tocar el código: pregunta unos datos, revisa que esté instalado l
 necesario y deja los ejecutables separados por sistema, listos para subir.
 
 > [!IMPORTANT]
-> Cada cliente completo se compila en su propio sistema:
+> Qué sale desde cada sistema:
 >
-> - **Cliente de Windows completo** (DirectX + Vulkan) y su launcher: correr el
->   script **desde Windows**.
-> - **Cliente de Linux** y su launcher: correr el script **desde Linux** (o desde
->   WSL en Windows).
-> - El **cliente web** se compila desde cualquiera de los dos.
+> - **Desde Windows:** el cliente de Windows completo (DirectX + Vulkan) y su
+>   launcher. El de Linux y su launcher se compilan solos en WSL.
+> - **Desde Linux:** el cliente de Linux y su launcher. El de Windows sale con
+>   MinGW: sólo con Vulkan, y el launcher sin el panel con la web del server.
+> - El **cliente web**, desde cualquiera de los dos.
 >
-> Desde Linux el `main.exe` sale con MinGW, sólo con Vulkan y sin launcher.
+> Para el cliente de Windows completo, correr el script **desde Windows**.
 
 ## Correrlo
 
@@ -69,9 +69,16 @@ El script lo revisa y dice cómo instalar lo que falte:
 - **Linux:** Ninja, g++, pkg-config, las bibliotecas de desarrollo del
   escritorio y vcpkg. En Debian/Ubuntu, Arch y Fedora arma el comando de
   instalación y ofrece correrlo.
-- **Windows desde Linux:** MinGW-w64 12 o más nuevo (Debian 13 o Ubuntu 25.04).
-  Ese `main.exe` sale sólo con Vulkan (sin DirectX); el de Visual Studio, en
-  Windows, sale completo.
+- **Linux desde Windows:** WSL con una distro (`wsl --install -d Ubuntu-24.04`).
+  El script copia los fuentes al disco de Linux (compilar sobre `/mnt/c` es
+  muchísimo más lento), corre ahí y revisa lo que falte en la distro igual que
+  en un Linux.
+- **Windows desde Linux:** MinGW-w64 con los headers 12 o más nuevos (Debian 13
+  o Ubuntu 25.04; Ubuntu 24.04 trae los 11, con los que compila el launcher pero
+  no el `main.exe`).
+  Ese `main.exe` sale sólo con Vulkan (sin DirectX) y el launcher sin el panel
+  con la web del server (WebView2 es sólo de Visual Studio); en Windows salen
+  completos.
 - **Web:** Emscripten (emsdk). Si no está, ofrece bajarlo en `~/emsdk`.
 
 La primera compilación tarda: vcpkg compila Dawn (el renderer WebGPU) y lo deja
@@ -99,8 +106,9 @@ LEEME.txt
 El `main.map` (para leer un crash) queda en `client/build/compile/<preset>/`;
 no se reparte.
 
-El launcher de Windows se compila en Windows; desde Linux sale sólo el de Linux.
-Para los dos sin instalar nada está el workflow de GitHub ([launcher.md](launcher.md)).
+Sale un launcher por cada sistema con cliente elegido (con sólo el cliente web,
+el del sistema donde corre el script). Para los dos sin instalar nada está el
+workflow de GitHub ([launcher.md](launcher.md)).
 
 ## En el VPS
 
@@ -113,9 +121,9 @@ Si el script corre en la carpeta del server con Docker, al final ofrece:
   `MU_UPDATE_ENABLED=1`, ver [parches-del-launcher.md](parches-del-launcher.md)).
 - **Actualizar `/jugar`** con el cliente web.
 
-Para un VPS sin escritorio alcanza con el cliente web y el de Linux (y el de
-Windows con MinGW). El de Windows completo y su launcher se compilan en una PC
-con Windows y se suben como parche desde el panel web.
+En un VPS sin escritorio salen el cliente web, el de Linux y el de Windows con
+MinGW, con sus launchers. El de Windows completo se compila en una PC con
+Windows y se sube como parche desde el panel web.
 
 ## A mano, sin el script
 
