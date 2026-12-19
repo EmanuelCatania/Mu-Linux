@@ -19,24 +19,52 @@
 //   - ServerSerial y ClientVersion además se comparan en el login F1/01; si no
 //     coinciden, el server responde "versión incorrecta".
 
+// Valores de un build: el CMake los genera desde -DMU_CONNECT_SERVER y
+// compañía (ver client/CMakeLists.txt y tools/compile/compile.sh).  Cada uno
+// que traiga pisa el de abajo; los que no, quedan como están acá.
+#ifdef MU_SERVER_CONFIG_LOCAL
+#include "ServerConfigLocal.h"
+#endif
+
+#ifndef MU_CFG_CONNECT_SERVER_IP
+#define MU_CFG_CONNECT_SERVER_IP   "mu.server-pups.space"
+#define MU_CFG_CONNECT_SERVER_PORT 44405
+#endif
+#ifndef MU_CFG_GAME_SERVER_IP
+#define MU_CFG_GAME_SERVER_IP      "mu.server-pups.space"
+#define MU_CFG_GAME_SERVER_PORT    55901
+#endif
+#ifndef MU_CFG_CUSTOMER_NAME
+#define MU_CFG_CUSTOMER_NAME       "MuLinux"
+#endif
+#ifndef MU_CFG_SERVER_SERIAL
+#define MU_CFG_SERVER_SERIAL       "TbYehR2hFUPBKgZj"
+#endif
+#ifndef MU_CFG_CLIENT_VERSION
+#define MU_CFG_CLIENT_VERSION      "0.97.40"
+#endif
+#ifndef MU_CFG_SERVER_PUBLIC_KEY
+#define MU_CFG_SERVER_PUBLIC_KEY   "833f46a15d5868668ad59a817b4a470fb212e0defdfc5431c32a75e60fc1a528"
+#endif
+
 namespace ServerConfig {
 
 // ConnectServer: lista de servers y ocupación (F4/02), redirect al GameServer
 // (F4/03). Con puerto 0 no se usa: el cliente conecta directo al GameServer y el
 // select-server muestra una entrada fija.
-constexpr char           ConnectServerIP[]   = "mu.server-pups.space";
-constexpr unsigned short ConnectServerPort   = 44405;
+constexpr char           ConnectServerIP[]   = MU_CFG_CONNECT_SERVER_IP;
+constexpr unsigned short ConnectServerPort   = MU_CFG_CONNECT_SERVER_PORT;
 
 // GameServer: destino directo cuando no hay ConnectServer, y fallback si el
 // ConnectServer no responde. Con ConnectServer, el GameServer al que se salta lo
 // manda el server en el redirect F4/03 (sale de su ServerList.dat).
-constexpr char           GameServerIP[]      = "mu.server-pups.space";
-constexpr unsigned short GameServerPort      = 55901;
+constexpr char           GameServerIP[]      = MU_CFG_GAME_SERVER_IP;
+constexpr unsigned short GameServerPort      = MU_CFG_GAME_SERVER_PORT;
 
 // Identidad del server (ver arriba). ClientVersion acepta "0.97.11" o "09711".
-constexpr char           CustomerName[]      = "MuLinux";
-constexpr char           ServerSerial[]      = "TbYehR2hFUPBKgZj";
-constexpr char           ClientVersion[]     = "0.97.40";
+constexpr char           CustomerName[]      = MU_CFG_CUSTOMER_NAME;
+constexpr char           ServerSerial[]      = MU_CFG_SERVER_SERIAL;
+constexpr char           ClientVersion[]     = MU_CFG_CLIENT_VERSION;
 
 // Clave pública de identidad del server (Fase 5, C3), en hex de 64 dígitos. Es la
 // que el GameServer escribe en su log al arrancar ("[ServerIdentity] Clave
@@ -44,6 +72,6 @@ constexpr char           ClientVersion[]     = "0.97.40";
 // User/Cache/<server>/server.pub, que se puede editar.  Con clave, ésa es la
 // raíz y ningún archivo la pisa; si está mal escrita no se conecta a ningún
 // server (ver net/ServerTrust.h).
-constexpr char           ServerPublicKey[]   = "833f46a15d5868668ad59a817b4a470fb212e0defdfc5431c32a75e60fc1a528";
+constexpr char           ServerPublicKey[]   = MU_CFG_SERVER_PUBLIC_KEY;
 
 } // namespace ServerConfig

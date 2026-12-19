@@ -315,8 +315,13 @@ todavía no está probado.
 
 La dirección y la identidad del server van **compiladas en el cliente**, como en
 MU 5.2: no hay archivo de configuración que distribuir. Están en
-`src/app/config/ServerConfig.h` y apuntan al server de referencia del proyecto; para
-usar el tuyo, editá ese archivo y recompilá.
+`src/app/config/ServerConfig.h` y apuntan al server de referencia del proyecto.
+Para usar el tuyo, lo más simple es `tools/compile/compile.sh`, que pregunta los
+datos y compila los clientes y el launcher sin tocar el código (ver
+[Compilar los clientes de tu server](../docs/compilar-clientes.md)). A mano, se
+le pasan a CMake al configurar (`-DMU_CONNECT_SERVER=host:puerto`,
+`-DMU_GAME_SERVER`, `-DMU_SERVER_KEY`, `-DMU_CUSTOMER_NAME`, `-DMU_SERVER_SERIAL`,
+`-DMU_CLIENT_VERSION`) o se edita ese archivo.
 
 La dirección puede ser una IP o un nombre de host (el cliente lo resuelve por
 DNS, igual que el original). Conviene un nombre: así no queda una IP pública
