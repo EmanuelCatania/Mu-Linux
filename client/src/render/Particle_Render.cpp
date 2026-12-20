@@ -91,6 +91,7 @@
 //   DAT_0055256c  → particle max intensity / base_size constant
 
 #include "stdafx.h"
+#include <algorithm>
 #include "render/Particle_Render.h"
 
 
@@ -144,10 +145,26 @@ void Particle_PrepareRender() {
 void __cdecl Particle_RenderAll(void)
 {
     char* base = (char*)Effects;
+    // DESVIACION: todo este pase es aditivo (One/One sin escritura de
+    // profundidad), así que el orden no cambia la imagen: se dibuja agrupado
+    // por tipo, que es la textura, para que salga en menos lotes.  (Idea del
+    // port de Android 0.97k-mobile.)
+    static int order[kEffectPoolSize];
+    int orderCount = 0;
     for (int i = 0; i < kEffectPoolSize; ++i) {
         char* slot = base + i * OBJECT_STRIDE;
         if (slot[0] == 0) continue;          // inactive
         if (FieldAs(slot, AsObject(slot)->Visible) == 0) continue;         // not visible
+        const ParticleSample &sample = samples[i];
+        if (!sample.valid || sample.type != *(WORD*)(slot + 2) || sample.variant != *(int*)(slot + 4)) continue;
+        order[orderCount++] = i;
+    }
+    std::stable_sort(order, order + orderCount, [base](int a, int b) {
+        return *(WORD*)(base + a * OBJECT_STRIDE + 2) < *(WORD*)(base + b * OBJECT_STRIDE + 2);
+    });
+    for (int k = 0; k < orderCount; ++k) {
+        const int i = order[k];
+        char* slot = base + i * OBJECT_STRIDE;
 
         WORD typeCode = *(WORD*)(slot + 2);
         int  variant  = *(int*)(slot + 4);
@@ -158,7 +175,6 @@ void __cdecl Particle_RenderAll(void)
         float scaleF  = *(float*)(slot + 12);
 
         const ParticleSample &sample = samples[i];
-        if (!sample.valid || sample.type != typeCode || sample.variant != variant) continue;
         // IDA 0046BE40: EnableAlphaBlend().  00511790 is the separate
         // "minus" blend mode; using it here makes the normal particle pass
         // differ from the original blend equation.

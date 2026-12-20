@@ -75,6 +75,37 @@ start from scratch with new volumes. To upgrade:
    `GameServerInfo - StartUp.dat` is fixed on startup (0.98.00) and
    `DataServer.ini` works without the `[Friend]` section (30 days).
 5. **Client:** distribute the 0.98 client through the launcher or by hand.
+## What's new in 0.97.57
+
+- **Minotaur Exile event:** Exile becomes a labyrinth for 30 minutes, at 10:00 and 22:00 (server time). Players enter by talking to Daedalus in Lorencia and must reach Theseus at the far end of the map. While it runs, `/move` and the wizard's teleport don't work in Exile.
+  - **Monsters:** 5 Asterions that kill in one hit, 20 Minotaurs that take half of the max life per hit (a potion between hits resets the count) and 100 Bone Minotaurs that freeze and slow. None of them can be killed; all of them patrol and chase whoever they see.
+  - **Reward:** +5 levels, a Kundun +3, 5 Bless, 5 Soul and 1 Life.
+  - Configured in `Data/Events/Minotaur/Minotaur.toml` (schedule, duration, minimum level, monsters, reward). `/minotaurstart` starts it by hand.
+- **`compile.sh` to build your server's clients:** it asks for the IP or domain, the server key, which clients (Windows, Linux, web) and which launcher, checks that the tools are installed and leaves the executables split by system. On the VPS it also registers them in MU-Guard and publishes them as a patch. See [docs/compilar-clientes.md](docs/compilar-clientes.md) (Spanish).
+- **Wizard's Teleport:** no longer gets stuck if the server doesn't answer the request.
+- **Added monsters:** they can borrow another model's sounds and have their own walking speed (`sounds` and `speed` in `Content/monster/spawn.toml`), and they no longer get up after dying. A monster that teleports appears with a fade and a flash.
+- **Added textures:** with many added items or sets, the dragon heads of the widescreen bar are no longer drawn with another item's texture.
+- **Performance:** less work per frame on maps with many objects (in Noria, capturing the scene takes half as long) and particles grouped by texture. It shows most in the web client on phones.
+
+**Compatibility:** the protocol stays at version 16. The 0.97.56 client can join a 0.97.57 server, but the event needs the 0.97.57 client (it brings the minotaur models).
+
+### How to update from 0.97.56
+
+1. **Images:** `pull`, or the images tagged `0.97.57`, and `docker compose up -d`.
+2. **Volumes:** `Data/` is a volume, so new files don't arrive on their own. Copy from this version:
+   - `Data/Events/Minotaur/` (the event);
+   - `Data/Maps/05-Exile/Spawns.toml` and `Gates.toml`, and `Data/Maps/00-Lorencia/Spawns.toml` (Daedalus);
+   - `Data/Monster/Monster.txt` and `Data/Text/*/Monster.txt` (the new monsters and NPCs);
+   - `Data/Custom/Encoder/CustomMonster.txt` (the minotaur models);
+   - `Data/Command.txt` (`/minotaurstart`);
+   - `Data/Message_*.txt`, optional: the event messages are built into the server.
+
+   If you changed any of those files, merge the differences by hand instead of overwriting it.
+3. **Client:** ship the 0.97.57 client through the launcher or by hand. With MU-Guard, register the new executable first and rebuild `Data/Guard/Files.txt`.
+
+**Pterodactyl:** select `0.97.57` in `MU_RELEASE_TAG` and copy the same `Data/` files.
+
+If you are coming from an earlier version, also follow the 0.97.56 steps.
 
 ## What's new in 0.97.56
 

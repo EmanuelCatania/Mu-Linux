@@ -15,6 +15,41 @@
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemDefines.h"
 #include "net/Recv/NetRecv.h"
+#include "render/EffectIds.h"
+
+// Monstruos que salen del viewport en plena animación de Teleport (el
+// CreateTeleportBegin del 0x19 skill 6).  El server los vuelve a crear en el
+// destino con un 0x13 común, sin ninguna marca de teleport, así que sin esto
+// desaparecían con el destello pero aparecían de golpe.
+// DESVIACION: el 0.97k no tiene monstruos que se teletransporten.
+namespace {
+struct TeleportingMonster { WORD Key; DWORD Tick; };
+TeleportingMonster s_TeleportingMonsters[16] = {};
+
+void RememberTeleportingMonster(WORD key)
+{
+    int slot = 0;
+    for (int i = 0; i < 16; ++i) {
+        if (s_TeleportingMonsters[i].Tick == 0 || s_TeleportingMonsters[i].Key == key) { slot = i; break; }
+        if (s_TeleportingMonsters[i].Tick < s_TeleportingMonsters[slot].Tick) slot = i;
+    }
+    s_TeleportingMonsters[slot].Key = key;
+    s_TeleportingMonsters[slot].Tick = Platform::GetTimer().Ticks() | 1;
+}
+
+bool TakeTeleportingMonster(WORD key)
+{
+    const DWORD now = Platform::GetTimer().Ticks();
+    for (TeleportingMonster& entry : s_TeleportingMonsters) {
+        if (entry.Tick != 0 && entry.Key == key) {
+            const bool recent = now - entry.Tick < 3000;
+            entry.Tick = 0;
+            return recent;
+        }
+    }
+    return false;
+}
+}
 
 // ---------------------------------------------------------------------------
 // 0x25 — ReceiveChangePlayer  (@ 0x00429230)
@@ -658,6 +693,17 @@ void NetRecv_13(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             c->TargetY = y;
             // Protocolo 6: el % de vida viaja en e[11] (no está en el 0.97k).
             gHealthBar.Set(entityId, (BYTE)EntityView::MonsterKind, e[11]);
+            if (TakeTeleportingMonster(entityId)) {
+                // Llegada del Teleport: fundido de entrada con el mismo destello
+                // y sonido que CreateTeleportEnd, sin su acción 87, que un
+                // monstruo no tiene.
+                c->Object.Alpha = 0.0f;
+                c->Object.AlphaTarget = 1.0f;
+                CreateEffect(BITMAP_SPARK + 1, c->Object.Position, c->Object.Angle,
+                             c->Object.Light, nullptr, nullptr,
+                             (float*)(uintptr_t)0xFFFFFFFFu, nullptr, 0);
+                PlayBuffer(88, AsObject(slot), 0);
+            }
             if (create) {
                 AppearMonster((intptr_t)slot);
             } else if (Path_FindRoute(x, y, tx, ty, FieldAddress(slot, &c->PathCurrent), 0.0f)) {
@@ -687,6 +733,12 @@ void NetRecv_14(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     for (int i = 0; i < entries; ++i) {
         const int offset = 4 + i * 2;
         const int entityId = ((Msg[offset] << 8) | Msg[offset + 1]) & 0x7FFF;
+        const int index = FindCharacterIndex(entityId);
+        if (index >= 0 && index < 400) {
+            const CHARACTER* c = AsCharacter((BYTE*)(uintptr_t)CharactersClient + CHARACTER_STRIDE * index);
+            if (c->Object.Kind == 2 && (c->Object.Teleport == 1 || c->Object.Teleport == 2))
+                RememberTeleportingMonster((WORD)entityId);
+        }
         DeleteCharacter(entityId);
     }
     NetLog("NET:  -> 0x14 ViewportDestroy count=%d processed=%d size=%d",

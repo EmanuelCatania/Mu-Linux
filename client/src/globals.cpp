@@ -497,6 +497,7 @@ DWORD    DAT_07e11db8  = 0;
 int      DAT_07e11dbc  = 0;
 char     DAT_07e11dc0  = 0;
 DWORD    DAT_07e11dc4  = 0;   // NPC script: dialog-active flag (set 1 when dialog in progress)
+DWORD    g_TeleportRequestTick = 0;   // cuándo salió el último pedido de teleport o de gate (sin respuesta: se descarta a los 5 s)
 DWORD    DAT_07e11dc8  = 0;   // NPC script: keepalive timer (GetTickCount at last send)
 DWORD    TotalPacketSize  = 0;
 DWORD    DAT_07e11e78  = 0;

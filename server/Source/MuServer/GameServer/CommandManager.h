@@ -40,7 +40,8 @@ enum eCommandNumber
 	COMMAND_GM_DSSTART = 32,
 	COMMAND_GM_BINGOSTART = 33,
 	COMMAND_GM_INVASIONSTART = 34,
-	COMMAND_GM_CCSTART = 35, // 0.98: /ccstart
+	COMMAND_GM_MINOTAURSTART = 35,
+	COMMAND_GM_CCSTART = 36, // 0.98: /ccstart
 };
 
 //**********************************************//
@@ -228,6 +229,8 @@ public:
 	void CommandGMMakeMob(LPOBJ lpObj, char* arg);
 
 	void CommandGMTamaStart(LPOBJ lpObj, char* arg);
+
+	void CommandGMMinotaurStart(LPOBJ lpObj);
 	void CommandGMEventStart(LPOBJ lpObj, char* arg, int command);
 
 private:

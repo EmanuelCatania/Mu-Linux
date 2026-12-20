@@ -213,4 +213,19 @@
 124	"'%s' ganó %d zen"
 125	"'%s' ganó el Chaos Castle"
 
+// Laberinto del Minotauro (0.97.57)
+206	"[Minotaur Exile] Abre en %d minuto(s): hablá con Dédalo en Lorencia."
+207	"[Minotaur Exile] ¡Empezó! %d minutos para llegar hasta Teseo, al final del Exilio."
+208	"[Minotaur Exile] Terminó: el laberinto se cerró."
+209	"[Minotaur Exile] %s escapó del laberinto y rescató a Teseo."
+210	"El laberinto está cerrado. Abre en %d minuto(s)."
+211	"Dédalo: un viajero exiliado pide que lo rescaten. Buscá a Teseo al final del Exilio, y no dejes que el Minotauro te alcance."
+212	"Que los dioses te guíen. ¡Corré!"
+213	"El laberinto está tranquilo... por ahora."
+214	"¡Lo lograste! El premio está en tu inventario."
+215	"Inventario lleno: el premio quedó en tu baúl."
+216	"No hay lugar ni en tu inventario ni en tu baúl. Liberá espacio y volvé a hablar con Teseo antes de que termine el evento."
+217	"Ya te di tu recompensa, viajero."
+218	"No podés usar /move dentro del laberinto."
+219	"Necesitás nivel %d para entrar al laberinto."
 end

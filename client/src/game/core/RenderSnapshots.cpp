@@ -46,11 +46,18 @@ struct Sample {
 struct Track {
     Sample previous, current;
     bool published = false, continuous = false;
-    std::uint64_t stamp = 0;   // última captura en que el objeto estaba vivo
 };
-std::uint64_t captureStamp = 0;
 Track characters[401], parts[401][11], items[1000], points[100];
-std::unordered_map<const void*,Track> objects;
+// Objetos de escena con sus pistas en listas paralelas.  Se vuelven a armar
+// sólo cuando cambia SceneObjects::Version() (se crea o se libera un objeto):
+// en un mapa quieto la captura no toca ningún hash.  Antes cada captura
+// buscaba cada objeto en un unordered_map y después barría los borrados, y
+// Noria tiene ~9400 objetos (idea del port de Android 0.97k-mobile).
+std::vector<const void*> objectNodes;
+std::vector<std::uint64_t> objectGenerations;
+std::vector<Track> objectTracks;
+std::unordered_map<const void*,std::size_t> objectIndex;
+std::uint64_t objectVersion = ~0ull;
 std::vector<const void*> movingObjects;
 std::uint64_t characterGeneration[401] = {}, itemGeneration[1000] = {}, pointGeneration[100] = {};
 // El slot estaba libre y sus pistas muertas en la última captura (ver Capture).
@@ -195,30 +202,44 @@ Sample PointSample(int slot) {
     sample.pose.alpha = point.LifeTime * 0.40000001f;
     return sample;
 }
+// Los objetos que siguen vivos conservan su pista (la interpolación no se
+// corta); los nuevos arrancan vacíos y los liberados se descartan.  Al cambiar
+// de escena o de mapa todas arrancan vacías.
+void RebuildObjectCache(bool sameScene) {
+    const auto& live = SceneObjects::Generations();   // mismas claves que LiveNodes()
+    std::vector<const void*> nodes;
+    std::vector<std::uint64_t> generations;
+    std::vector<Track> tracks;
+    std::unordered_map<const void*,std::size_t> index;
+    nodes.reserve(live.size()); generations.reserve(live.size()); tracks.reserve(live.size());
+    index.reserve(live.size());
+    for (const auto& entry : live) {
+        const auto old = sameScene ? objectIndex.find(entry.first) : objectIndex.end();
+        index.emplace(entry.first, nodes.size());
+        nodes.push_back(entry.first);
+        generations.push_back(entry.second);
+        if (old != objectIndex.end()) tracks.push_back(objectTracks[old->second]);
+        else tracks.emplace_back();
+    }
+    objectNodes.swap(nodes);
+    objectGenerations.swap(generations);
+    objectTracks.swap(tracks);
+    objectIndex.swap(index);
+    objectVersion = SceneObjects::Version();
+}
 void Capture(bool begin) {
     const bool sameScene = scene == SceneFlag && world == gMapManager.GetCurrentMap();
     CaptureCamera(begin,sameScene);
-    if (!sameScene) objects.clear();
+    if (!sameScene || objectVersion != SceneObjects::Version()) RebuildObjectCache(sameScene);
     if (!begin) movingObjects.clear();
-    // Los que ya no están en LiveNodes se borran después, por el sello: antes
-    // se preguntaba SceneObjects::Contains por cada uno (otra búsqueda en el
-    // hash por objeto y por captura, ~4% del cuadro en el celular).
-    const std::uint64_t stamp = ++captureStamp;
-    // Generations() tiene las mismas claves que LiveNodes() y ya trae la
-    // generación: se recorre ése y se ahorra una búsqueda en el hash por objeto.
-    for (const auto& entry:SceneObjects::Generations()) {
-        const void *node=entry.first;
+    for (std::size_t i = 0; i < objectNodes.size(); ++i) {
+        const void *node=objectNodes[i];
         Sample sample=ObjectSample(*(const OBJECT *)node);
-        sample.owner=(std::uintptr_t)node; sample.generation=entry.second;
-        Track& track=objects[node];
-        track.stamp=stamp;
+        sample.owner=(std::uintptr_t)node; sample.generation=objectGenerations[i];
+        Track& track=objectTracks[i];
         if (begin) { Begin(track,sample,sameScene); continue; }
         End(track,sample,sameScene);
         if (!track.continuous || !SamePose(track.previous.pose,track.current.pose)) movingObjects.push_back(node);
-    }
-    for (auto it=objects.begin();it!=objects.end();) {
-        if (it->second.stamp!=stamp) it=objects.erase(it);
-        else ++it;
     }
     // Un slot libre cuyas pistas ya quedaron muertas no cambia nada: Begin y End
     // saldrían por StillDead.  Se salta sin armar las 12 muestras del personaje
@@ -373,9 +394,9 @@ bool RenderSnapshots_Object(const void* node, float maximum, RenderPosePair& out
     if (!SceneObjects::Contains(node)) return false;
     Sample live=ObjectSample(*(const OBJECT *)node);
     live.owner=(std::uintptr_t)node; live.generation=SceneObjects::Generation(node);
-    const auto found=objects.find(node);
-    const Track empty;
-    if (!Read(found!=objects.end() ? found->second : empty,live,out)) return false;
+    const auto found=objectIndex.find(node);
+    static const Track empty;
+    if (!Read(found!=objectIndex.end() ? objectTracks[found->second] : empty,live,out)) return false;
     LimitDisplacement(out,maximum);
     return true;
 }

@@ -156,6 +156,11 @@ if(WIN32)
     # Accesos directos (Shortcuts.cpp): IShellLink y las carpetas del usuario.
     target_link_libraries(launcher PRIVATE ole32 shell32 uuid)
 endif()
+if(MINGW)
+    # Todo estático (libstdc++, libgcc y winpthreads), como el cliente: el exe
+    # no pide las DLL del toolchain.
+    target_link_options(launcher PRIVATE -static)
+endif()
 if(MU_LAUNCHER_WEBVIEW)
     include(FetchContent)
     if(CMAKE_SIZEOF_VOID_P EQUAL 8)

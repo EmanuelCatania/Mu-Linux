@@ -118,6 +118,7 @@ void __cdecl CheckGate(void)
 
         if (gateIndex == 0)
             Teleport = 1;                                   // Teleport
+        g_TeleportRequestTick = Platform::GetTimer().Ticks();
 
         const BYTE packet[6] = { 0xC1, 0x06, 0x1C, (BYTE)gateIndex, 0, 0 };
         gNetwork.Send(packet, sizeof(packet));

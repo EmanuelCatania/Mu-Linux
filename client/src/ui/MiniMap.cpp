@@ -6,6 +6,7 @@
 #include "ui/MiniMap.h"
 #include "ui/EventTimer.h"
 #include "ui/MoveList.h"
+#include "game/event/LabyrinthEvent.h"
 #include "ui/UIState.h"
 #include "app/config/UserSettings.h"
 #include "app/core/Font.h"
@@ -157,8 +158,10 @@ int CenterTextY(const char* text, int centerY)
 
 bool CMiniMap::Available() const
 {
+    // 0.97.57: en el Laberinto del Minotauro el mapa queda escondido.
     return SceneFlag == 5 && gMapManager.GetCurrentMap() >= 0 && Hero &&
-           gMapManager.GetMiniMap(gMapManager.GetCurrentMap()) == CMapManager::MiniMapMode::FullMap;
+           gMapManager.GetMiniMap(gMapManager.GetCurrentMap()) == CMapManager::MiniMapMode::FullMap &&
+           !LabyrinthEvent::Active();
 }
 
 void CMiniMap::Toggle()

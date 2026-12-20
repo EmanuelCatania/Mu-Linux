@@ -75,6 +75,37 @@ zero com volumes novos. Para atualizar:
    O `GameServerInfo - StartUp.dat` é corrigido ao iniciar (0.98.00) e o
    `DataServer.ini` funciona sem a seção `[Friend]` (30 dias).
 5. **Cliente:** distribua o cliente 0.98 pelo launcher ou manualmente.
+## Novidades da 0.97.57
+
+- **Evento Minotaur Exile:** Exile vira um labirinto por 30 minutos, às 10:00 e às 22:00 (hora do server). Entra-se falando com Dédalo em Lorencia e é preciso chegar até Teseu, no fim do mapa. Enquanto dura, `/move` e o teleport do mago não funcionam em Exile.
+  - **Monstros:** 5 Astérios que matam com um golpe, 20 Minotauros que tiram metade da vida máxima por golpe (uma poção entre golpes reinicia a contagem) e 100 Minotauros de osso que congelam e deixam lento. Nenhum pode ser morto; todos patrulham e perseguem quem veem.
+  - **Prêmio:** +5 níveis, um Kundun +3, 5 Bless, 5 Soul e 1 Life.
+  - Configura-se em `Data/Events/Minotaur/Minotaur.toml` (horários, duração, nível mínimo, monstros, prêmio). `/minotaurstart` inicia o evento manualmente.
+- **`compile.sh` para montar os clientes do seu server:** pergunta o IP ou domínio, a chave do server, quais clientes (Windows, Linux, web) e qual launcher, confere se as ferramentas estão instaladas e deixa os executáveis separados por sistema. Na VPS também os registra no MU-Guard e os publica como patch. Ver [docs/compilar-clientes.md](docs/compilar-clientes.md) (em espanhol).
+- **Teleport do mago:** não fica mais travado se o server não responde ao pedido.
+- **Monstros adicionados:** podem usar os sons de outro modelo e ter velocidade própria ao andar (`sounds` e `speed` em `Content/monster/spawn.toml`), e não se levantam mais depois de morrer. Um monstro que se teletransporta aparece com fade e brilho.
+- **Texturas adicionadas:** com muitos itens ou sets adicionados, as cabeças de dragão da barra em tela larga não são mais desenhadas com a textura de outro item.
+- **Desempenho:** menos trabalho por quadro em mapas com muitos objetos (em Noria, a captura da cena leva metade do tempo) e partículas agrupadas por textura. Nota-se mais no cliente web no celular.
+
+**Compatibilidade:** o protocolo continua na versão 16. O cliente 0.97.56 entra num server 0.97.57, mas para ver o evento é preciso o cliente 0.97.57 (traz os modelos dos minotauros).
+
+### Como atualizar a partir da 0.97.56
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.57`, e `docker compose up -d`.
+2. **Volumes:** `Data/` é um volume, então os arquivos novos não chegam sozinhos. Copie desta versão:
+   - `Data/Events/Minotaur/` (o evento);
+   - `Data/Maps/05-Exile/Spawns.toml` e `Gates.toml`, e `Data/Maps/00-Lorencia/Spawns.toml` (Dédalo);
+   - `Data/Monster/Monster.txt` e `Data/Text/*/Monster.txt` (os monstros e NPCs novos);
+   - `Data/Custom/Encoder/CustomMonster.txt` (os modelos dos minotauros);
+   - `Data/Command.txt` (`/minotaurstart`);
+   - `Data/Message_*.txt`, opcional: as mensagens do evento já vêm embutidas no server.
+
+   Se você alterou algum desses arquivos, passe as diferenças à mão em vez de sobrescrevê-lo.
+3. **Cliente:** distribua o cliente 0.97.57 pelo launcher ou à mão. Com MU-Guard, registre antes o executável novo e refaça `Data/Guard/Files.txt`.
+
+**Pterodactyl:** selecione `0.97.57` em `MU_RELEASE_TAG` e copie os mesmos arquivos de `Data/`.
+
+Se você vem de uma versão anterior, siga também os passos da 0.97.56.
 
 ## Novidades da 0.97.56
 

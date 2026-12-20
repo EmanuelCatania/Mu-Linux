@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "AccountSecurity.h"
 #include "ObjectManager.h"
+#include "MinotaurEvent.h"
 #include "Duel.h"
 #include "PacketTrace.h"
 #include "Attack.h"
@@ -814,7 +815,12 @@ bool CObjectManager::CharacterGetRespawnLocation(LPOBJ lpObj)
 
 	int gate, map, x, y, dir, level;
 
-	if (DS_MAP_RANGE(lpObj->Map) != 0)
+	if (gMinotaurEvent.GetRespawnLocation(lpObj, &map, &x, &y, &dir) != 0)
+	{
+		// Laberinto del Minotauro: de vuelta a la entrada.
+		result = 1;
+	}
+	else if (DS_MAP_RANGE(lpObj->Map) != 0)
 	{
 		result = gGate.GetGate(gMapManager.GetMapDeadGate(lpObj->Map), &gate, &map, &x, &y, &dir, &level);
 	}

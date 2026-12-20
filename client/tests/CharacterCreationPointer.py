@@ -89,6 +89,14 @@ struct Catalog {
     }
 } gContentCatalog;
 const char* getMonsterName(int type) { return type % 3 ? "vanilla" : ""; }
+// `sounds` de spawn.toml (0.97.57): un modelo propio toma los sonidos de un
+// modelo de models.toml.  Sin modelos cargados no hay nada que prestar.
+#include <map>
+struct MonsterModelSlot { bool HasSounds = false; short Sounds[5] = {}; };
+struct MonsterModel { std::map<int, MonsterModelSlot> Slots; };
+void SoundTable_LoadMonster(int) {}
+const MonsterModel* MonsterModel_Get(int) { return nullptr; }
+void Model_SetAnimationSlots(int, short, short, short, short, short) { Require(false); }
 namespace EntityName {
 void Set(const void* owner, const char* name) { Require(owner == expectedSlot); savedName = name ? name : ""; }
 }

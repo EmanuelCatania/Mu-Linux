@@ -5,3 +5,4 @@
 # hashes de Data/Guard/Files.txt (mu-guard files) y de los manifiestos de
 # contenido tienen que coincidir con la Release, que se arma con LF.
 client/bin/Client/Content/** eol=lf
+*.cmd text eol=crlf

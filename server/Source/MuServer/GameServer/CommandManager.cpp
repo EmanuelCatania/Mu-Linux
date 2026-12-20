@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "AccountSecurity.h"
 #include "CommandManager.h"
+#include "MinotaurEvent.h"
 #include "Duel.h"
 #include "BonusManager.h"
 #include "DSProtocol.h"
@@ -558,6 +559,13 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 		case COMMAND_GM_TAMASTART:
 		{
 			this->CommandGMTamaStart(lpObj, argument);
+
+			break;
+		}
+
+		case COMMAND_GM_MINOTAURSTART:
+		{
+			this->CommandGMMinotaurStart(lpObj);
 
 			break;
 		}
@@ -2102,6 +2110,22 @@ void CCommandManager::CommandGMMakeMob(LPOBJ lpObj, char* arg)
 	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(102, lpObj->Lang));
 
 	gLog.Output(LOG_COMMAND, "[CommandMakeMob][%s][%s] - (Monster: %d, Qtd: %d)", lpObj->Account, lpObj->Name, monster, qtd);
+}
+
+// /minotaurstart: arranca el Laberinto del Minotauro; si ya está en curso, lo
+// termina.
+void CCommandManager::CommandGMMinotaurStart(LPOBJ lpObj)
+{
+	if (gMinotaurEvent.IsActive())
+	{
+		gMinotaurEvent.StopNow();
+	}
+	else
+	{
+		gMinotaurEvent.StartNow();
+	}
+
+	gLog.Output(LOG_COMMAND, "[CommandMinotaurStart][%s][%s] - (Active: %d)", lpObj->Account, lpObj->Name, (int)gMinotaurEvent.IsActive());
 }
 
 void CCommandManager::CommandGMTamaStart(LPOBJ lpObj, char* arg)

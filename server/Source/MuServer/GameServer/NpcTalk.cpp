@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "NpcTalk.h"
+#include "MinotaurEvent.h"
 #include "AccountSecurity.h"
 #include "BloodCastle.h"
 #include "ChaosBox.h"
@@ -47,6 +48,11 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 	}
 
 	if (gCustomNpcMove.GetNpcMove(lpObj, lpNpc->Class, lpNpc->Map, lpNpc->X, lpNpc->Y) != 0)
+	{
+		return 1;
+	}
+
+	if (gMinotaurEvent.NpcTalk(lpNpc, lpObj) != 0)
 	{
 		return 1;
 	}

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include <vector>
 #include "ui/EventTimer.h"
+#include "game/event/LabyrinthEvent.h"
 #include "net/Recv/NetRecv.h"
 #include "game/core/ChaosCastle.h"
 
@@ -272,6 +273,12 @@ void NetRecv_0B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     else if (Msg[4] == 2) {
         if (Msg[3]) { Tamachan_Clear(); Tamachan_Spawn(); }
         else        Tamachan_Dismiss();
+    }
+    // event 4 = Laberinto del Minotauro (0.97.57): trae además los segundos
+    // que quedan y llega cada segundo; no toca los Boids.
+    else if (Msg[4] == 4) {
+        LabyrinthEvent::OnState(Msg[3], (Size >= 7) ? *(WORD*)(Msg + 5) : 0);
+        return;
     }
     for (int i = 0; i < 40; ++i)
         Boids[i].Live = 0;

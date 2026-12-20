@@ -38,6 +38,7 @@
 #include "game/core/ChaosCastle.h"
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
+#include "game/event/LabyrinthEvent.h"
 
 extern "C" {
     void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY);
@@ -245,11 +246,20 @@ void Render_MapLoadText_(void)
         return;
     }
 #endif
-    if (!IsBloodCastleMap(gMapManager.GetCurrentMap())) return;
+    // 0.97.57: el reloj del Laberinto del Minotauro usa el mismo cartel.
+    if (!IsBloodCastleMap(gMapManager.GetCurrentMap()) && !LabyrinthEvent::Active()) return;
 
     GL_ResetState();
     EnableAlphaTest(false);
     Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    // 0.97.57: en el laberinto el reloj va sobre el piso oscuro de Exile y se
+    // pierde, así que lleva un recuadro (el mismo Message_box de los carteles).
+    if (LabyrinthEvent::Active() && m_iMatchTime > 0) {
+        GL_DrawTexture(240, 515.0f, 338.0f, 110.0f, 50.0f, 0.0f, 0.0f, 213.0f / 256.0f, 1.0f, 1, 1);
+        GL_ResetState();
+        EnableAlphaTest(false);
+        Gfx::Color3f(1.0f, 1.0f, 1.0f);
+    }
     float v1 = 345.0f;
     m_dwBackColor = 0;
     m_dwTextColor = 0xFFFF7700u;   // -16738561

@@ -112,6 +112,21 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 204, { "The session is already unlocked.", "La sesi\xC3\xB3" "n ya est\xC3\xA1" " desbloqueada.", "A sess\xC3\xA3" "o j\xC3\xA1" " est\xC3\xA1" " desbloqueada." } },
 		// Nombres de invasión que se muestran (messages.name de Invasions.toml).
 		{ 205, { "Golden Invasion", "Invasi\xC3\xB3" "n de Dorados", "Invas\xC3\xA3" "o Dourada" } },
+		// Laberinto del Minotauro (0.97.57).
+		{ 206, { "[Minotaur Labyrinth] Opens in %d minute(s): talk to Daedalus in Lorencia.", "[Laberinto del Minotauro] Abre en %d minuto(s): habl\xC3\xA1" " con D\xC3\xA9" "dalo en Lorencia.", "[Labirinto do Minotauro] Abre em %d minuto(s): fale com D\xC3\xA9" "dalo em Lorencia." } },
+		{ 207, { "[Minotaur Labyrinth] It has begun! %d minutes to reach Theseus at the end of Exile.", "[Laberinto del Minotauro] \xC2\xA1" "Empez\xC3\xB3" "! %d minutos para llegar hasta Teseo, al final del Exilio.", "[Labirinto do Minotauro] Come\xC3\xA7" "ou! %d minutos para chegar at\xC3\xA9" " Teseu, no fim do Ex\xC3\xAD" "lio." } },
+		{ 208, { "[Minotaur Labyrinth] It is over: the labyrinth is closed.", "[Laberinto del Minotauro] Termin\xC3\xB3" ": el laberinto se cerr\xC3\xB3" ".", "[Labirinto do Minotauro] Terminou: o labirinto foi fechado." } },
+		{ 209, { "[Minotaur Labyrinth] %s escaped the labyrinth and rescued Theseus.", "[Laberinto del Minotauro] %s escap\xC3\xB3" " del laberinto y rescat\xC3\xB3" " a Teseo.", "[Labirinto do Minotauro] %s escapou do labirinto e resgatou Teseu." } },
+		{ 210, { "The labyrinth is closed. It opens in %d minute(s).", "El laberinto est\xC3\xA1" " cerrado. Abre en %d minuto(s).", "O labirinto est\xC3\xA1" " fechado. Abre em %d minuto(s)." } },
+		{ 211, { "Daedalus: an exiled traveler begs to be rescued. Find Theseus at the end of Exile, and do not let the Minotaur catch you.", "D\xC3\xA9" "dalo: un viajero exiliado pide que lo rescaten. Busc\xC3\xA1" " a Teseo al final del Exilio, y no dejes que el Minotauro te alcance.", "D\xC3\xA9" "dalo: um viajante exilado pede resgate. Encontre Teseu no fim do Ex\xC3\xAD" "lio, e n\xC3\xA3" "o deixe o Minotauro alcan\xC3\xA7" "ar voc\xC3\xAA" "." } },
+		{ 212, { "May the gods guide you. Run!", "Que los dioses te gu\xC3\xAD" "en. \xC2\xA1" "Corr\xC3\xA9" "!", "Que os deuses guiem voc\xC3\xAA" ". Corra!" } },
+		{ 213, { "The labyrinth is quiet... for now.", "El laberinto est\xC3\xA1" " tranquilo... por ahora.", "O labirinto est\xC3\xA1" " tranquilo... por enquanto." } },
+		{ 214, { "You made it! Your reward is in your inventory.", "\xC2\xA1" "Lo lograste! El premio est\xC3\xA1" " en tu inventario.", "Voc\xC3\xAA" " conseguiu! O pr\xC3\xAA" "mio est\xC3\xA1" " no seu invent\xC3\xA1" "rio." } },
+		{ 215, { "Inventory full: your reward is in your vault.", "Inventario lleno: el premio qued\xC3\xB3" " en tu ba\xC3\xBA" "l.", "Invent\xC3\xA1" "rio cheio: o pr\xC3\xAA" "mio ficou no seu ba\xC3\xBA" "." } },
+		{ 216, { "There is no room in your inventory or your vault. Free some space and talk to Theseus again before the event ends.", "No hay lugar ni en tu inventario ni en tu ba\xC3\xBA" "l. Liber\xC3\xA1" " espacio y volv\xC3\xA9" " a hablar con Teseo antes de que termine el evento.", "N\xC3\xA3" "o h\xC3\xA1" " espa\xC3\xA7" "o no seu invent\xC3\xA1" "rio nem no seu ba\xC3\xBA" ". Libere espa\xC3\xA7" "o e fale com Teseu de novo antes que o evento termine." } },
+		{ 217, { "You already have your reward, traveler.", "Ya te di tu recompensa, viajero.", "Voc\xC3\xAA" " j\xC3\xA1" " recebeu sua recompensa, viajante." } },
+		{ 218, { "You cannot use /move inside the labyrinth.", "No pod\xC3\xA9" "s usar /move dentro del laberinto.", "Voc\xC3\xAA" " n\xC3\xA3" "o pode usar /move dentro do labirinto." } },
+		{ 219, { "You need level %d to enter the labyrinth.", "Necesit\xC3\xA1" "s nivel %d para entrar al laberinto.", "Voc\xC3\xAA" " precisa do n\xC3\xAD" "vel %d para entrar no labirinto." } },
 	};
 
 	for (const Entry& entry : entries)

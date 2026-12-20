@@ -417,6 +417,7 @@
 #include "stdafx.h"
 #include "ui/BuffBar.h"
 #include "game/combat/Skills098.h"
+#include "game/monster/MonsterSpawnTable.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
 #include "platform/ITimer.h"
@@ -1369,9 +1370,17 @@ static void Attack_Label1585_97k(char* entity, int iType, bool hasTarget)
         // binario. `Teleport` de IDA es 0x05826D14 (Teleport), el mismo flag que
         // limpian ReceiveTeleport, el 0x19/0x0F, ReceiveRevival y CheckGate (no
         // DAT_05826d04, que es otro global).
+        // DESVIACION: si un pedido de teleport o de gate quedó sin respuesta del
+        // server (paquete descartado), Teleport/DAT_07e11dc4 quedaban en 1 hasta
+        // reloguear y el skill no volvía a salir.  Pasados 5 s se dan por perdidos.
+        if ((Teleport || DAT_07e11dc4) && Platform::GetTimer().Ticks() - g_TeleportRequestTick > 5000) {
+            Teleport = 0;
+            DAT_07e11dc4 = 0;
+        }
         if (Teleport || DAT_07e11dc4 || (Platform::GetTimer().Ticks() - DAT_07e11dc8) < 3000)
             return;
         Teleport = 1;                                     // IDA L9307: Teleport = 1
+        g_TeleportRequestTick = Platform::GetTimer().Ticks();
         // IDA Attack @0x49CBF0 arma el buffer con longitud inicial 3 y luego
         // anexa gate=0, TargetX y TargetY: [C1][06][1C][00][TargetX][TargetY].
         // El `05` que aparecia en una lectura anterior era el valor intermedio
@@ -1435,6 +1444,7 @@ static void Attack_Label1585_97k(char* entity, int iType, bool hasTarget)
                 return;
             }
             Teleport = 1;                                   // IDA L9807: Teleport = 1
+            g_TeleportRequestTick = Platform::GetTimer().Ticks();
             Combat_SeedRuntimeState97k(iType, (int)SelectedCharacter);
             Combat_SendPartyRecall97k(entity, (int)SelectedCharacter, (BYTE)x, (BYTE)y);
             // IDA L10084 LABEL_1670 -> LABEL_1763: sub_444B30 = SetPlayerTeleport.
@@ -2159,7 +2169,9 @@ void __cdecl Action(intptr_t c, intptr_t o)
         // puede tener un índice menor a 230 (el tipo del viewport viaja en un byte
         // y los libres están por debajo), así que también se le habla.
         const CatalogMonster* customNpc = gContentCatalog.GetMonster(npcType);
-        bool talkable = npcType >= 230 || (customNpc && customNpc->Kind == 0);
+        // También se habla con un NPC propio marcado `talk = true` en spawn.toml
+        // (0.97.57, los del Laberinto del Minotauro).
+        bool talkable = npcType >= 230 || (customNpc && customNpc->Kind == 0) || MonsterSpawn_Get(npcType).Talk;
 #if MU_VERSION >= MU_VERSION_098
         // 0.98: Marlon (229) es un NPC de quest aunque cae debajo de 230.
         if (npcType == 229) talkable = true;

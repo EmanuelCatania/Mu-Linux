@@ -27,7 +27,7 @@
 233 = ["Interface/Menu04.tga", "nearest", "clamp"]
 # DESVIACION (Fase 4, pantalla ancha; DLL CWideScreen WDecorOld): cabezas de dragón
 # que reemplazan a las de Menu04 en las esquinas de la barra.  Los slots fijos
-# por encima de 1450 tienen que quedar debajo de BITMAP_CLIENT_FIXED_END (1600):
+# por encima de 1450 tienen que quedar debajo de BITMAP_CATALOG_BEGIN (1600):
 # desde ahí asigna el catálogo.
 1520 = ["Interface/WDecorOld.tga", "nearest", "clamp"]
 234 = ["Interface/Menu_Red.jpg", "nearest", "clamp"]

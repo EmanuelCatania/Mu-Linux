@@ -41,6 +41,14 @@ inline std::unordered_map<const void*, std::uint64_t>& Generations()
     static std::unordered_map<const void*, std::uint64_t> generations;
     return generations;
 }
+// Cambia cada vez que se registra o se libera un nodo: RenderSnapshots arma su
+// lista de objetos una vez y la vuelve a armar sólo cuando esto cambia.
+inline std::uint64_t& VersionRef()
+{
+    static std::uint64_t version = 0;
+    return version;
+}
+inline std::uint64_t Version() { return VersionRef(); }
 inline std::uint64_t Generation(const void* node)
 {
     const auto found = Generations().find(node);
@@ -52,7 +60,8 @@ inline void Register(const void* node)
     static std::uint64_t nextGeneration = 0;
     Generations()[node] = ++nextGeneration;
     LiveNodes().insert(node);
+    ++VersionRef();
 }
-inline void Unregister(const void* node) { LiveNodes().erase(node); Generations().erase(node); }
+inline void Unregister(const void* node) { LiveNodes().erase(node); Generations().erase(node); ++VersionRef(); }
 inline bool Contains(const void* node) { return LiveNodes().find(node) != LiveNodes().end(); }
 }

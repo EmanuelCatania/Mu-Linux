@@ -4,6 +4,7 @@
 #include <cstdint>
 #include "stdafx.h"
 #include "game/combat/Skills098.h"
+#include "app/core/ResourceLimits.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
 #include "assets/model/Model_CustomAnim.h"
@@ -1306,7 +1307,12 @@ void __cdecl MoveCharacter(intptr_t p1)
         else if (gMapManager.GetCurrentMap() == MAP_DUNGEON && AsObject(o)->Type == 40) {
             SetAction(AsObject(o), 0);
         }
-        else if (AsObject(o)->Type < 270 || AsObject(o)->Type >= 335) {
+        // DESVIACION: un monstruo con modelo propio (CustomMonster.txt) vive en
+        // un slot dinámico, fuera de 270..334; sin esta excepción se lo trataba
+        // como decorado y al terminar la muerte volvía a reposo, así que el
+        // contador de Dead lo tiraba de nuevo varias veces.
+        else if ((AsObject(o)->Type < 270 || AsObject(o)->Type >= 335)
+                 && !(AsObject(o)->Type >= MODEL_MAX_VANILLA && AsObject(o)->Kind == 2)) {
             // Non-player non-monster (NPCs, props)
             v48 = AsObject(o)->Type;
             if (v48 == 170 || v48 <= 337 || v48 > 339) {
