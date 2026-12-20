@@ -684,6 +684,73 @@ target_include_directories(mu97k PRIVATE
     ${MU_MINIAUDIO_INCLUDE_DIR}
 )
 
+# Server al que apunta el cliente (src/app/config/ServerConfig.h).  Sin estas
+# variables valen los valores del .h; con alguna, se genera
+# <build>/generated/ServerConfigLocal.h y esos campos pisan los del .h.  Así un
+# admin compila su cliente sin editar el código (tools/compile/compile.sh):
+#   -DMU_CONNECT_SERVER=mu.miserver.com:44405   ConnectServer (host:puerto)
+#   -DMU_GAME_SERVER=mu.miserver.com:55901      GameServer directo / de respaldo
+#   -DMU_SERVER_KEY=<64 hex>                    identidad del server (none: sin clave)
+#   -DMU_CUSTOMER_NAME, -DMU_SERVER_SERIAL, -DMU_CLIENT_VERSION
+#                                               los de "GameServerInfo - StartUp.dat"
+set(MU_CONNECT_SERVER "" CACHE STRING "ConnectServer del server (host:puerto); vacío: ServerConfig.h")
+set(MU_GAME_SERVER "" CACHE STRING "GameServer del server (host:puerto); vacío: ServerConfig.h")
+set(MU_SERVER_KEY "" CACHE STRING "Clave pública del server (64 hex); vacía: ServerConfig.h")
+set(MU_CUSTOMER_NAME "" CACHE STRING "CustomerName del server; vacío: ServerConfig.h")
+set(MU_SERVER_SERIAL "" CACHE STRING "ServerSerial del server; vacío: ServerConfig.h")
+set(MU_CLIENT_VERSION "" CACHE STRING "ServerVersion del server (0.97.40); vacía: ServerConfig.h")
+set(_mu_cfg "")
+function(_mu_cfg_string var macro)
+    if(NOT "${${var}}" STREQUAL "")
+        if("${${var}}" MATCHES "[\"\\\\]|[\r\n]")
+            message(FATAL_ERROR "${var} no puede llevar comillas, barras invertidas ni saltos de línea")
+        endif()
+        set(_mu_cfg "${_mu_cfg}#define ${macro} \"${${var}}\"\n" PARENT_SCOPE)
+    endif()
+endfunction()
+function(_mu_cfg_endpoint var host_macro port_macro)
+    if(NOT "${${var}}" STREQUAL "")
+        if(NOT "${${var}}" MATCHES "^([A-Za-z0-9.-]+):([0-9]+)$")
+            message(FATAL_ERROR "${var}=${${var}}: tiene que ser host:puerto (mu.miserver.com:44405)")
+        endif()
+        set(_host "${CMAKE_MATCH_1}")
+        set(_port "${CMAKE_MATCH_2}")
+        if(_port GREATER 65535)
+            message(FATAL_ERROR "${var}=${${var}}: el puerto va de 0 a 65535")
+        endif()
+        set(_mu_cfg "${_mu_cfg}#define ${host_macro} \"${_host}\"\n#define ${port_macro} ${_port}\n" PARENT_SCOPE)
+    endif()
+endfunction()
+_mu_cfg_endpoint(MU_CONNECT_SERVER MU_CFG_CONNECT_SERVER_IP MU_CFG_CONNECT_SERVER_PORT)
+_mu_cfg_endpoint(MU_GAME_SERVER MU_CFG_GAME_SERVER_IP MU_CFG_GAME_SERVER_PORT)
+# "none": sin clave compilada, el cliente fija la del primer contacto (ver
+# ServerConfig.h).  Distinto de vacío, que deja la de ServerConfig.h.
+if(MU_SERVER_KEY STREQUAL "none")
+    set(_mu_cfg "${_mu_cfg}#define MU_CFG_SERVER_PUBLIC_KEY \"\"\n")
+elseif(NOT MU_SERVER_KEY STREQUAL "")
+    string(LENGTH "${MU_SERVER_KEY}" _key_len)
+    if(NOT MU_SERVER_KEY MATCHES "^[0-9A-Fa-f]+$" OR NOT _key_len EQUAL 64)
+        message(FATAL_ERROR "MU_SERVER_KEY: tiene que ser la clave en hex, de 64 dígitos (o none)")
+    endif()
+    _mu_cfg_string(MU_SERVER_KEY MU_CFG_SERVER_PUBLIC_KEY)
+endif()
+_mu_cfg_string(MU_CUSTOMER_NAME MU_CFG_CUSTOMER_NAME)
+_mu_cfg_string(MU_SERVER_SERIAL MU_CFG_SERVER_SERIAL)
+_mu_cfg_string(MU_CLIENT_VERSION MU_CFG_CLIENT_VERSION)
+if(NOT _mu_cfg STREQUAL "")
+    # COPYONLY: sólo se toca (y se recompila) si cambió algún valor.
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/ServerConfigLocal.h.tmp"
+"// Generado por client/CMakeLists.txt desde las variables MU_CONNECT_SERVER y
+// compañía.  No editar: se reescribe al configurar.
+#pragma once
+${_mu_cfg}")
+    configure_file("${CMAKE_CURRENT_BINARY_DIR}/generated/ServerConfigLocal.h.tmp"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated/ServerConfigLocal.h" COPYONLY)
+    target_include_directories(mu97k PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_compile_definitions(mu97k PRIVATE MU_SERVER_CONFIG_LOCAL)
+    message(STATUS "ServerConfig: valores del build en ${CMAKE_CURRENT_BINARY_DIR}/generated/ServerConfigLocal.h")
+endif()
+
 # Modo benchmark (src/app/debug/Benchmark.h): siempre en Debug; en Release sólo si
 # se configura con -DMU_BENCHMARK=ON.  Las Releases publicadas no lo traen.
 option(MU_BENCHMARK "Incluir el modo benchmark tambien en Release" OFF)
@@ -849,6 +916,17 @@ else()
 endif()
 
 set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT mu97k)
+
+# Carpeta del ejecutable, para un build que no tiene que pisar el de desarrollo
+# (bin/Client, build/<preset>/bin o bin/Web): la usa tools/compile/compile.sh.
+set(MU_OUTPUT_DIR "" CACHE PATH "Carpeta donde dejar el ejecutable (vacía: la de siempre)")
+if(NOT MU_OUTPUT_DIR STREQUAL "")
+    set_target_properties(mu97k PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG   "${MU_OUTPUT_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${MU_OUTPUT_DIR}"
+        PDB_OUTPUT_DIRECTORY_DEBUG       "${MU_OUTPUT_DIR}"
+        PDB_OUTPUT_DIRECTORY_RELEASE     "${MU_OUTPUT_DIR}")
+endif()
 
 # DESVIACION: prueba de crecimiento real sin contexto GL, en ambos sistemas.
 find_package(Threads REQUIRED)
