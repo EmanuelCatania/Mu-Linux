@@ -36,6 +36,8 @@
 #include "MonsterSetBase.h"
 #include "Monster.h"
 #include "EventInvasions.h"
+#include "MinotaurEvent.h"
+#include "Utf8Path.h"
 #include "MapSpawns.h"
 #include "MapInfo.h"
 #include "ItemDrops.h"
@@ -275,6 +277,9 @@ void CServerInfo::ReadEventInfo()
 	}
 
 	gGoldenArcherBingo.Load(gPath.GetFullPath("Event\\GoldenArcherBingo.dat"));
+
+	// 0.97.57: Laberinto del Minotauro (Exile).
+	gMinotaurEvent.Load(PathToUtf8(Utf8Path(gPath.GetFullPath("")) / "Events" / "Minotaur" / "Minotaur.toml").c_str());
 
 	LogAdd(LOG_BLUE, "[ServerInfo] Event loaded successfully");
 }

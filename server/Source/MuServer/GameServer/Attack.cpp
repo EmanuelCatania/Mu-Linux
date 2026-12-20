@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Attack.h"
+#include "MinotaurEvent.h"
 #include "Duel.h"
 #include "BattleSoccerManager.h"
 #include "CustomSafeZone.h"
@@ -170,6 +171,14 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 			return true;
 		}
 
+		// Laberinto del Minotauro: los minotauros no se pueden matar.
+		if (gMinotaurEvent.IsEventMonster(lpTarget) != 0)
+		{
+			this->MissSend(lpObj, lpTarget, lpSkill, send, count);
+
+			return true;
+		}
+
 		if (gEffectManager.CheckEffect(lpTarget, EFFECT_MONSTER_PHYSI_DAMAGE_IMMUNITY) != 0 && lpSkill == 0)
 		{
 			return false;
@@ -188,6 +197,14 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 	BYTE miss = 0;
 
 	WORD effect = DAMAGE_TYPE_NORMAL;
+
+	// Los minotauros no fallan: el golpe se resuelve en MonsterHit.
+	const bool minotaur = (damage == 0 && gMinotaurEvent.IsEventMonster(lpObj) != 0 && lpTarget->Type == OBJECT_USER);
+
+	if (minotaur)
+	{
+		damage = 1;
+	}
 
 	if (damage == 0)
 	{
@@ -286,6 +303,11 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 #pragma region DAMAGE_FINISH
 
 	damage = ((damage < 0) ? 0 : damage);
+
+	if (minotaur)
+	{
+		gMinotaurEvent.MonsterHit(lpObj, lpTarget, &damage);
+	}
 
 #pragma endregion
 
@@ -480,6 +502,11 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		lpObj->AttackerKilled = ((lpTarget->Type == OBJECT_USER) ? 1 : 0);
 
 		lpObj->CheckLifeTime = 3;
+	}
+
+	if (minotaur)
+	{
+		gMinotaurEvent.AfterMonsterHit(lpObj, lpTarget);
 	}
 
 #pragma endregion

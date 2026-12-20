@@ -6,4 +6,9 @@
 //Índice	Nombre
 //0	"Bull Fighter"
 220	"Guardián Celestial"
+180	"Minotauro de Hueso"
+181	"Minotauro"
+182	"Asterión"
+221	"Dédalo"
+222	"Teseo"
 end

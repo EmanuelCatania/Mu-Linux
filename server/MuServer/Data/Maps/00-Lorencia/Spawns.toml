@@ -27,6 +27,7 @@ npc = [
   { monster = 249, at = [131, 148], dir = 1, dis = 30 }, # Berdysh Guard
   { monster = 248, at = [183, 137], dir = 2 }, # Harold The Wandering Merchant
   { monster = 250, at = [6, 145], dir = 2 }, # Martin The Wandering Merchant
+  { monster = 221, at = [225, 241], dir = 1 }, # Daedalus (Laberinto del Minotauro)
 ]
 
 area = [

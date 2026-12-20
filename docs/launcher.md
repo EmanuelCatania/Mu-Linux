@@ -68,6 +68,11 @@ No hace falta instalar nada:
 
 Los artefactos se borran a los 90 días: guardá los ejecutables.
 
+## Armarlo con el script
+
+`client/tools/compile/compile.sh` arma el launcher junto con los clientes de tu
+server, con los mismos datos: ver [compilar-clientes.md](compilar-clientes.md).
+
 ## Armarlo a mano
 
 Windows, con Visual Studio 2022 (C++) y CMake:

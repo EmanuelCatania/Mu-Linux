@@ -9,6 +9,7 @@
 #include "InvasionManager.h"
 #include "BonusManager.h"
 #include "GoldenArcherBingo.h"
+#include "MinotaurEvent.h"
 
 CEventTimeManager gEventTimeManager;
 
@@ -99,6 +100,30 @@ void CEventTimeManager::GCEventTimeSend(int aIndex)
 		else
 		{
 			info.status = EVENT_STATE_BLANK;
+		}
+
+		memcpy(&send[size], &info, sizeof(info));
+
+		size += sizeof(info);
+
+		pMsg.count++;
+	}
+
+	if (gMinotaurEvent.GetState() != MINOTAUR_STATE_BLANK)
+	{
+		strcpy_s(info.name, gMinotaurEvent.GetName());
+
+		info.time = 0;
+
+		if (gMinotaurEvent.IsActive())
+		{
+			info.status = EVENT_STATE_START;
+		}
+		else
+		{
+			info.status = EVENT_STATE_STAND;
+
+			info.time = gMinotaurEvent.GetRemainTime();
 		}
 
 		memcpy(&send[size], &info, sizeof(info));

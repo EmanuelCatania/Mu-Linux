@@ -20,3 +20,7 @@ client/bin/Client/Content/audio/sound/Dances/*
 
 # Archivos de la versión web que sirve mu-web en /jugar (MU_WEB_CLIENT_PATH).
 /web-client/
+
+# compile.sh: respuestas del admin y clientes compilados.
+/client/tools/compile/compile.conf
+/dist/

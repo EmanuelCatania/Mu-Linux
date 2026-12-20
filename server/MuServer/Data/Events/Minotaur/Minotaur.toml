@@ -1,0 +1,109 @@
+# Laberinto del Minotauro (0.97.57).
+#
+# Exile es un laberinto: durante el evento hay que llegar desde la entrada hasta
+# Teseo, al final del mapa, antes de que se acabe el tiempo. No se caza: lo
+# cazan a uno. Se entra hablando con Dédalo en Lorencia (sin el nivel de la
+# entrada normal de Exile) y Teseo da el premio. Mientras dura, en Exile no
+# anda /move ni el teleport del mago, y el minimapa no se puede abrir.
+#
+# enabled    false apaga el evento
+# map        mapa del laberinto (5 = Exile)
+# duration   minutos para llegar hasta Teseo
+# warning    avisos a todo el server los últimos N minutos antes de empezar
+# schedule   horarios de inicio "HH:MM:SS" (hora del server)
+# start      [x, y, dir] donde se entra y donde se revive al morir
+# start_safe tiles alrededor de `start` donde los minotauros no persiguen
+# exit_gate  gate al que vuelven todos al terminar (17 = Lorencia)
+# entry_npc  NPC que mete al laberinto (Monster.txt)
+# goal_npc   NPC del final, el que da el premio
+# min_level  nivel mínimo para entrar con el NPC
+#
+# monsters   los monstruos del evento. Ninguno se puede matar.
+#   role     "chaser": persigue; si golpea, muere él y deja al jugador
+#            congelado `freeze` segundos y lento `slow` segundos; vuelve a su
+#            lugar `regen` segundos después. Dónde aparecen va en el
+#            Spawns.toml del mapa, como `event`. Mientras no persigue a
+#            nadie da vueltas cerca de su lugar.
+#            "killer": patrulla su ruta de `patrols`; al morir el jugador se
+#            revive en la entrada sin perder experiencia.
+#            Los dos, si ven a un jugador, lo persiguen rodeando las paredes
+#            hasta que lo alcanzan o se aleja más de `lose` tiles.
+#   damage   killer: % de la vida máxima que saca cada golpe, sin defensa ni
+#            nada que lo reduzca. El golpe que completa el 100% en menos de un
+#            minuto mata aunque el jugador se haya curado (con 50, el
+#            segundo). Sin la clave: mata de un golpe.
+#   detect   tiles a los que ve a un jugador (sin paredes en el medio)
+#   lose     tiles a los que lo deja de perseguir
+#   reach    tiles a los que golpea (sin la clave: el de Monster.txt). Con 2
+#            el que pasa al lado de un minotauro de hueso no se le escapa.
+#   speed    ms por tile al caminar (sin la clave: el de Monster.txt).
+#            Si se cambia, el `speed` del cliente (Content/monster/spawn.toml)
+#            va en proporción: 400 ms = 10.
+#
+# patrols    { monster, route = [[x, y], ...] }: el monstruo aparece en el
+#            primer punto y recorre la ruta ida y vuelta, parando un momento
+#            en las puntas.
+#
+# [reward]   lo que recibe cada personaje que llega a tiempo (una vez por
+#            evento). Los items van al inventario o, si no entran, al baúl;
+#            si no entran en ninguno de los dos no se entrega nada y se puede
+#            volver a hablar con Teseo después de hacer lugar.
+#   levels   niveles que se suben (sin pasar el nivel máximo del server)
+#   items    { item = [sección, índice], level, count }
+
+enabled = true
+map = 5
+duration = 30
+warning = 10
+schedule = ["10:00:00", "22:00:00"]
+start = [11, 245, 3]
+start_safe = 20
+exit_gate = 17
+entry_npc = 221
+goal_npc = 222
+min_level = 1
+
+monsters = [
+  { monster = 180, role = "chaser", freeze = 2, slow = 10, regen = 60, detect = 10, lose = 15, reach = 2, speed = 300 }, # Bone Minotaur
+  { monster = 181, role = "killer", damage = 50, detect = 10, lose = 20, speed = 300 }, # Minotaur
+  { monster = 182, role = "killer", detect = 12, lose = 30, speed = 200 }, # Asterion
+]
+
+patrols = [
+  # Asterión: cinco tramos del camino a Teseo.
+  { monster = 182, route = [[141, 217], [171, 217], [186, 207]] },
+  { monster = 182, route = [[165, 161], [191, 157], [208, 151]] },
+  { monster = 182, route = [[165, 127], [185, 117], [205, 108]] },
+  { monster = 182, route = [[198, 86], [198, 56], [188, 51]] },
+  { monster = 182, route = [[181, 37], [211, 37], [225, 22]] },
+  # Minotauros: zonas del resto del laberinto.
+  { monster = 181, route = [[9, 13], [20, 16], [20, 30]] },
+  { monster = 181, route = [[44, 130], [32, 130], [22, 132]] },
+  { monster = 181, route = [[91, 51], [76, 51], [69, 43]] },
+  { monster = 181, route = [[69, 200], [65, 210], [66, 223]] },
+  { monster = 181, route = [[13, 75], [28, 75], [41, 73]] },
+  { monster = 181, route = [[8, 181], [18, 177], [32, 177]] },
+  { monster = 181, route = [[105, 144], [98, 136], [96, 124]] },
+  { monster = 181, route = [[129, 10], [144, 10], [152, 16]] },
+  { monster = 181, route = [[138, 80], [124, 80], [114, 83]] },
+  { monster = 181, route = [[96, 247], [94, 236], [94, 224]] },
+  { monster = 181, route = [[61, 10], [48, 10], [40, 15]] },
+  { monster = 181, route = [[84, 100], [70, 100], [63, 93]] },
+  { monster = 181, route = [[54, 241], [65, 240], [68, 231]] },
+  { monster = 181, route = [[110, 188], [109, 175], [109, 162]] },
+  { monster = 181, route = [[225, 190], [218, 183], [218, 169]] },
+  { monster = 181, route = [[201, 247], [216, 247], [225, 242]] },
+  { monster = 181, route = [[49, 52], [38, 52], [28, 53]] },
+  { monster = 181, route = [[45, 170], [58, 170], [59, 158]] },
+  { monster = 181, route = [[9, 114], [18, 109], [12, 102]] },
+  { monster = 181, route = [[46, 92], [55, 98], [55, 112]] },
+]
+
+[reward]
+levels = 5
+items = [
+  { item = [14, 11], level = 10, count = 1 }, # Box of Kundun +3
+  { item = [14, 13], count = 5 },             # Jewel of Bless
+  { item = [14, 14], count = 5 },             # Jewel of Soul
+  { item = [14, 16], count = 1 },             # Jewel of Life
+]
