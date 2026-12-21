@@ -157,22 +157,27 @@ bool CEventTimer::ReceiveInvasions(const BYTE* packet, int size)
 // del panel. Acá el título va centrado y el fondo es opaco, de otro tono.
 void CEventTimer::RenderInvasionTooltip(const Proto::PMSG_EVENT_TIME& event, int y) const
 {
-    if (event.status != Start) return;
-    const InvasionDetail* detail = nullptr;
-    for (int i = 0; i < m_InvasionCount && !detail; ++i)
-        if (strcmp(m_Invasions[i].name, event.name) == 0) detail = &m_Invasions[i];
-    if (!detail || !detail->maps) return;
-
-    char lines[25][100];
-    bool empty[25] = {};
+    char lines[26][100];
+    bool empty[26] = {};
     int count = 0;
-    for (int i = 0; i < detail->maps && count < 25; ++i) {
+    // 0.98: entradas que quedan hoy, si el server tiene límite diario (Webzen
+    // 0.98.20 lo mostraba en su agenda de eventos, texto 868).
+    if (event.limitMark == Proto::EVENT_LIMIT_MARK && event.limit) {
+        Platform::TextFormatSecure(lines[count], sizeof(lines[count]), gClientText.Get(ClientTextId::EventEntriesLeft),
+                                   (int)event.left, (int)event.limit);
+        empty[count++] = event.left == 0;
+    }
+    const InvasionDetail* detail = nullptr;
+    for (int i = 0; event.status == Start && i < m_InvasionCount && !detail; ++i)
+        if (strcmp(m_Invasions[i].name, event.name) == 0) detail = &m_Invasions[i];
+    for (int i = 0; detail && i < detail->maps && count < 26; ++i) {
         const Proto::PMSG_INVASION_DETAIL_MAP& m = detail->map[i];
         const char* map = GetMapName(m.map);
         Platform::TextFormatSecure(lines[count], sizeof(lines[count]), gClientText.Get(ClientTextId::InvasionAlive),
                                    map ? map : "?", (int)m.alive, (int)m.total);
         empty[count++] = m.alive == 0;
     }
+    if (!count) return;
 
     // Ancho en el espacio de 640: el más largo de los textos medidos.
     int widest = 0;

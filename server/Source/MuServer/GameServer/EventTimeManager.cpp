@@ -38,6 +38,10 @@ void CEventTimeManager::GCEventTimeSend(int aIndex)
 
 	PMSG_EVENT_TIME info;
 
+	memset(&info, 0, sizeof(info));
+
+	info.limitMark = EVENT_LIMIT_MARK;
+
 	int state;
 
 	int i;
@@ -45,6 +49,18 @@ void CEventTimeManager::GCEventTimeSend(int aIndex)
 	if (gServerInfo.m_DevilSquareEvent)
 	{
 		strcpy_s(info.name, "Devil Square");
+
+		// Límite diario (0.98): cuántas entradas le quedan hoy.
+		if (gServerInfo.m_DevilSquareDailyEnterLimit > 0 && OBJECT_RANGE(aIndex) != 0)
+		{
+			const int limit = (gServerInfo.m_DevilSquareDailyEnterLimit > 255) ? 255 : gServerInfo.m_DevilSquareDailyEnterLimit;
+
+			const int used = gDevilSquare.DailyEnterCount(&gObj[aIndex]);
+
+			info.limit = (BYTE)limit;
+
+			info.left = (BYTE)((used >= limit) ? 0 : (limit - used));
+		}
 
 		info.time = 0;
 
@@ -74,6 +90,10 @@ void CEventTimeManager::GCEventTimeSend(int aIndex)
 		size += sizeof(info);
 
 		pMsg.count++;
+
+		info.limit = 0;
+
+		info.left = 0;
 	}
 
 	if (gServerInfo.m_BloodCastleEvent)

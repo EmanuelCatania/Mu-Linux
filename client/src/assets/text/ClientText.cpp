@@ -380,7 +380,8 @@ const char* const English[] = {
     "Right click to enter.",
     "You can see the personal shop signs.",
     "You no longer see the personal shop signs.",
-    "Sliding help"
+    "Sliding help",
+    "Entries left today: %d of %d"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -501,6 +502,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::WorldWater, "Agua mejorada", "\xC3\x81gua melhorada" },
         { ClientTextId::MountAsPet, "Monturas como pet en zona segura", "Montarias como pet na zona segura" },
         { ClientTextId::SlideHelpOption, "Ayuda deslizante", "Ajuda deslizante" },
+        { ClientTextId::EventEntriesLeft, "Entradas de hoy: %d de %d", "Entradas de hoje: %d de %d" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

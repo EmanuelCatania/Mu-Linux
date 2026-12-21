@@ -742,4 +742,6 @@
 377	"Você não vê mais as placas das lojas pessoais."
 //SlideHelpOption
 378	"Ajuda deslizante"
+//EventEntriesLeft
+379	"Entradas de hoje: %d de %d"
 end

@@ -669,11 +669,17 @@ struct PMSG_EVENT_TIME
 {
     char name[32];
     std::uint8_t status;
+    // 0.98: límite diario de entradas, en lo que era relleno.  Sólo vale con
+    // limitMark == EVENT_LIMIT_MARK (un server anterior manda basura ahí).
+    std::uint8_t limit;      // entradas por día; 0 = sin límite
+    std::uint8_t left;       // las que le quedan hoy al personaje
+    std::uint8_t limitMark;
     std::uint32_t time;
 };
+const std::uint8_t EVENT_LIMIT_MARK = 0x4C;
 static_assert(sizeof(PMSG_EVENT_TIME) == 40, "F3:E6 entrada");
 static_assert(offsetof(PMSG_EVENT_TIME, status) == 32, "F3:E6 status");
-static_assert(offsetof(PMSG_EVENT_TIME, time) == 36, "F3:E6 time");          // padding en +33
+static_assert(offsetof(PMSG_EVENT_TIME, time) == 36, "F3:E6 time");
 
 // ── C2:F3:F2 ─ invasiones en curso, vivos por mapa ── Protocol.h (server) ──
 // Consumido por UI/EventTimer.cpp (tooltip de la fila de la invasión).

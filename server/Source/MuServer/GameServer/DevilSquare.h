@@ -218,11 +218,11 @@ public:
 
 	void GCRequiredLevelsSend(int aIndex);
 
-private:
-
 	// Entradas del día por personaje (DevilSquareDailyEnterLimit).  En
 	// memoria: se reinicia a medianoche y al reiniciar el server.
 	int DailyEnterCount(LPOBJ lpObj);
+
+private:
 
 	void AddDailyEnter(LPOBJ lpObj);
 

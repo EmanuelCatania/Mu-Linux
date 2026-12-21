@@ -742,4 +742,6 @@
 377	"Ya no ves los carteles de las tiendas personales."
 //SlideHelpOption
 378	"Ayuda deslizante"
+//EventEntriesLeft
+379	"Entradas de hoy: %d de %d"
 end

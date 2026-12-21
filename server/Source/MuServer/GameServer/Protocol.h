@@ -645,10 +645,18 @@ struct PMSG_EVENT_TIME_SEND
 	BYTE count;
 };
 
+// Límite diario de entradas (0.98, DevilSquareDailyEnterLimit): va en los tres
+// bytes que eran relleno antes de `time`, así la fila mide lo mismo.  Sólo
+// vale si limitMark es EVENT_LIMIT_MARK (un server anterior manda basura ahí).
+#define EVENT_LIMIT_MARK 0x4C
+
 struct PMSG_EVENT_TIME
 {
 	char name[32];
 	BYTE status;
+	BYTE limit;      // entradas por día; 0 = sin límite
+	BYTE left;       // las que le quedan hoy a este personaje
+	BYTE limitMark;
 	DWORD time;
 };
 
