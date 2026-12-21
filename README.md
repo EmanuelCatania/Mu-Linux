@@ -39,6 +39,7 @@ Cliente y servidor comparten la numeración y salen juntos en cada Release. Hast
    - `Data/Events/Minotaur/` (el evento);
    - `Data/Maps/05-Exile/Spawns.toml` y `Gates.toml`, y `Data/Maps/00-Lorencia/Spawns.toml` (Dédalo);
    - `Data/Monster/Monster.txt` y `Data/Text/*/Monster.txt` (los monstruos y NPC nuevos);
+   - `Data/Custom/Encoder/CustomMonster.txt` (los modelos de los minotauros);
    - `Data/Command.txt` (`/minotaurstart`);
    - `Data/Message_*.txt`, opcional: los mensajes del evento ya vienen incorporados en el server.
 

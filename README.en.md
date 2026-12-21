@@ -39,6 +39,7 @@ Client and server share the version numbers and ship together in each Release. U
    - `Data/Events/Minotaur/` (the event);
    - `Data/Maps/05-Exile/Spawns.toml` and `Gates.toml`, and `Data/Maps/00-Lorencia/Spawns.toml` (Daedalus);
    - `Data/Monster/Monster.txt` and `Data/Text/*/Monster.txt` (the new monsters and NPCs);
+   - `Data/Custom/Encoder/CustomMonster.txt` (the minotaur models);
    - `Data/Command.txt` (`/minotaurstart`);
    - `Data/Message_*.txt`, optional: the event messages are built into the server.
 
