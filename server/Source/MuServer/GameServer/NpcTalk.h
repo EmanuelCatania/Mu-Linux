@@ -65,6 +65,8 @@ public:
 
 	void NpcChaosGoblin(LPOBJ lpNpc, LPOBJ lpObj);
 
+	bool ChaosMixLevelDenied(LPOBJ lpObj);
+
 	void NpcWarehouse(LPOBJ lpNpc, LPOBJ lpObj);
 
 	void NpcGuildMaster(LPOBJ lpNpc, LPOBJ lpObj);

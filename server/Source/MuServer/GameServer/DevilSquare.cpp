@@ -1445,6 +1445,19 @@ void CDevilSquare::CGDevilSquareEnterRecv(PMSG_DEVIL_SQUARE_ENTER_RECV* lpMsg, i
 		return;
 	}
 
+	// Webzen 0.98.10: "no se puede entrar más de %d veces por día".  El
+	// cliente no tiene ese texto (el resultado 6 es el del PK): va como aviso.
+	if (gServerInfo.m_DevilSquareDailyEnterLimit > 0 && this->DailyEnterCount(lpObj) >= gServerInfo.m_DevilSquareDailyEnterLimit)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(126, lpObj->Lang), gServerInfo.m_DevilSquareDailyEnterLimit);
+
+		pMsg.result = 6;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
 	if (this->AddUser(lpLevel, aIndex) == 0)
 	{
 		pMsg.result = 5;
@@ -1452,6 +1465,11 @@ void CDevilSquare::CGDevilSquareEnterRecv(PMSG_DEVIL_SQUARE_ENTER_RECV* lpMsg, i
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
 		return;
+	}
+
+	if (gServerInfo.m_DevilSquareDailyEnterLimit > 0)
+	{
+		this->AddDailyEnter(lpObj);
 	}
 
 	gItemManager.DecreaseItemDur(lpObj, lpMsg->slot, 1);
@@ -1494,6 +1512,38 @@ void CDevilSquare::CGDevilSquareEnterRecv(PMSG_DEVIL_SQUARE_ENTER_RECV* lpMsg, i
 			break;
 		}
 	}
+}
+
+static int DevilSquareToday()
+{
+	SYSTEMTIME now;
+
+	GetLocalTime(&now);
+
+	return now.wYear * 10000 + now.wMonth * 100 + now.wDay;
+}
+
+int CDevilSquare::DailyEnterCount(LPOBJ lpObj)
+{
+	const int today = DevilSquareToday();
+
+	if (this->m_DailyEnterDay != today)
+	{
+		this->m_DailyEnter.clear();
+
+		this->m_DailyEnterDay = today;
+	}
+
+	std::map<std::string, int>::iterator it = this->m_DailyEnter.find(std::string(lpObj->Account) + "/" + lpObj->Name);
+
+	return (it == this->m_DailyEnter.end()) ? 0 : it->second;
+}
+
+void CDevilSquare::AddDailyEnter(LPOBJ lpObj)
+{
+	this->DailyEnterCount(lpObj);
+
+	this->m_DailyEnter[std::string(lpObj->Account) + "/" + lpObj->Name]++;
 }
 
 void CDevilSquare::GCDevilSquareScoreSend(DEVIL_SQUARE_LEVEL* lpLevel)

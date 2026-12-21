@@ -220,6 +220,8 @@ public:
 	int m_DevilSquareEvent;
 	int m_DevilSquareMaxUser;
 	int m_DevilSquareAllowPK;
+	int m_DevilSquareDailyEnterLimit;
+	int m_ChaosMixMinLevel;
 	int m_InvasionManagerSwitch;
 	int m_InvasionKillNotice;
 	int m_InvasionEndWhenCleared;

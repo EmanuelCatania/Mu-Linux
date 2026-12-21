@@ -206,6 +206,8 @@
 123	"You can not enter with transformation rings or mounted on pets!"
 124	"'%s' won %d zen"
 125	"'%s' won the Chaos Castle"
+126	"You cannot enter more than %d times a day."
+127	"Only characters of level %d or higher can mix at the Chaos Goblin."
 
 200	"There is a request to remove the protection of this account: it takes effect in %d hours."
 201	"(If it was not you, type /2fa to cancel it, and change your password.)"

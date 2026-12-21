@@ -103,6 +103,9 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 123, { "You can not enter with transformation rings or mounted on pets!", "\xC2\xA1No puedes ingresar con anillos de transformaci\xC3\xB3n o montado en una mascota!", "Voc\xC3\xAA n\xC3\xA3o pode entrar com an\xC3\xA9is de transforma\xC3\xA7\xC3\xA3o ou montado em um pet!" } },
 		{ 124, { "'%s' won %d zen", "'%s' gan\xC3\xB3 %d zen", "'%s' ganhou %d zen" } },
 		{ 125, { "'%s' won the Chaos Castle", "'%s' gan\xC3\xB3 el Chaos Castle", "'%s' venceu o Chaos Castle" } },
+		// Devil Square y Chaos Goblin (0.98, Webzen 0.98.10).
+		{ 126, { "You cannot enter more than %d times a day.", "No pod\xC3\xA9" "s entrar m\xC3\xA1" "s de %d veces por d\xC3\xAD" "a.", "Voc\xC3\xAA" " n\xC3\xA3" "o pode entrar mais de %d vezes por dia." } },
+		{ 127, { "Only characters of level %d or higher can mix at the Chaos Goblin.", "S\xC3\xB3" "lo los personajes de nivel %d o m\xC3\xA1" "s pueden hacer mezclas en el Chaos Goblin.", "S\xC3\xB3" " personagens de n\xC3\xAD" "vel %d ou mais podem fazer combina\xC3\xA7" "\xC3\xB5" "es no Chaos Goblin." } },
 		// Protección de la cuenta.  Del 200 en adelante: los números que siguen al
 		// 115 ya los usa la 0.98.
 		{ 200, { "There is a request to remove the protection of this account: it takes effect in %d hours.", "Hay un pedido para quitar la protecci\xC3\xB3" "n de esta cuenta: se cumple en %d horas.", "H\xC3\xA1" " um pedido para remover a prote\xC3\xA7" "\xC3\xA3" "o desta conta: ele se cumpre em %d horas." } },

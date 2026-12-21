@@ -212,6 +212,8 @@
 123	"Você não pode entrar com anéis de transformação ou montado em um pet!"
 124	"'%s' ganhou %d zen"
 125	"'%s' venceu o Chaos Castle"
+126	"Você não pode entrar mais de %d vezes por dia."
+127	"Só personagens de nível %d ou mais podem fazer combinações no Chaos Goblin."
 
 // Laberinto del Minotauro (0.97.57)
 206	"[Minotaur Exile] Abre em %d minuto(s): fale com Dédalo em Lorencia."

@@ -53,6 +53,14 @@ DevilSquareMaxUser=15
 ; Devil Square enable PVP? (0 = No / 1 = Yes)
 DevilSquareAllowPK=1
 
+; Entradas por dia a Devil Square por personaje (0 = sin limite).  Webzen
+; 0.98.10 usaba 6.  La cuenta se reinicia a medianoche y al reiniciar el server.
+DevilSquareDailyEnterLimit=0
+
+; Nivel minimo para usar el Chaos Goblin (0 = sin minimo).  Webzen 0.98.10
+; usaba 10.
+ChaosMixMinLevel=0
+
 ;==================================================
 ; Invasion Manager Settings
 ;==================================================

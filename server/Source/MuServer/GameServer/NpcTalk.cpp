@@ -96,6 +96,11 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 
 		case 238:
 		{
+			if (this->ChaosMixLevelDenied(lpObj))
+			{
+				break;
+			}
+
 			this->NpcChaosGoblin(lpNpc, lpObj);
 
 			break;
@@ -131,6 +136,11 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 			if (station == nullptr)
 			{
 				return 0;
+			}
+
+			if (this->ChaosMixLevelDenied(lpObj))
+			{
+				break;
 			}
 
 			gChaosBox.GCChaosStationSend(lpObj->Index, *station);
@@ -186,6 +196,21 @@ void CNpcTalk::NpcGoldenArcher(LPOBJ lpNpc, LPOBJ lpObj)
 void CNpcTalk::NpcCharon(LPOBJ lpNpc, LPOBJ lpObj)
 {
 	gDevilSquare.NpcCharon(lpNpc, lpObj);
+}
+
+// Webzen 0.98.10 (0x004E275B): con nivel menor a 10 el cliente no abre el
+// Chaos Goblin y avisa "sólo desde nivel %d se pueden hacer mezclas".  Acá lo
+// decide el server, con el nivel de ChaosMixMinLevel (0 = sin mínimo).
+bool CNpcTalk::ChaosMixLevelDenied(LPOBJ lpObj)
+{
+	if (gServerInfo.m_ChaosMixMinLevel <= 0 || lpObj->Level >= gServerInfo.m_ChaosMixMinLevel)
+	{
+		return false;
+	}
+
+	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(127, lpObj->Lang), gServerInfo.m_ChaosMixMinLevel);
+
+	return true;
 }
 
 void CNpcTalk::NpcChaosGoblin(LPOBJ lpNpc, LPOBJ lpObj)

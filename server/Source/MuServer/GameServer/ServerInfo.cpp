@@ -1943,6 +1943,12 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 
 	this->m_DevilSquareAllowPK = GetPrivateProfileInt(section, "DevilSquareAllowPK", 1, path);
 
+	// Webzen 0.98.10: entradas por día a Devil Square y nivel mínimo para el
+	// Chaos Goblin.  0 = sin límite (el comportamiento de MuEmu).
+	this->m_DevilSquareDailyEnterLimit = GetPrivateProfileInt(section, "DevilSquareDailyEnterLimit", 0, path);
+
+	this->m_ChaosMixMinLevel = GetPrivateProfileInt(section, "ChaosMixMinLevel", 0, path);
+
 	this->m_InvasionManagerSwitch = GetPrivateProfileInt(section, "InvasionManagerSwitch", 0, path);
 
 	this->m_InvasionKillNotice = GetPrivateProfileInt(section, "InvasionKillNotice", 1, path);

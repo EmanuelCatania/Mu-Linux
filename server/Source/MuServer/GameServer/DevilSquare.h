@@ -1,5 +1,8 @@
 #pragma once
 
+#include <map>
+#include <string>
+
 #include "ProtocolDefines.h"
 #include "User.h"
 
@@ -216,6 +219,16 @@ public:
 	void GCRequiredLevelsSend(int aIndex);
 
 private:
+
+	// Entradas del día por personaje (DevilSquareDailyEnterLimit).  En
+	// memoria: se reinicia a medianoche y al reiniciar el server.
+	int DailyEnterCount(LPOBJ lpObj);
+
+	void AddDailyEnter(LPOBJ lpObj);
+
+	std::map<std::string, int> m_DailyEnter;
+
+	int m_DailyEnterDay = 0;
 
 	DEVIL_SQUARE_LEVEL m_DevilSquareLevel[MAX_DS_LEVEL];
 
