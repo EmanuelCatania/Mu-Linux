@@ -1820,14 +1820,14 @@ LPDIRECTSOUND3DLISTENER g_lpDS3DListener  = NULL;
 void*  wavefile           = NULL;
 DWORD  g_dwBufferBytes    = 0;
 // DirectSound buffer tables
-int                    MaxBufferChannel[420] = {};
-int                    BufferChannel[420]    = {};
-bool                   Enable3DSound[420]    = {};
+int                    MaxBufferChannel[SOUND_SLOT_COUNT] = {};
+int                    BufferChannel[SOUND_SLOT_COUNT]    = {};
+bool                   Enable3DSound[SOUND_SLOT_COUNT]    = {};
 int                    SoundLoadCount         = 0;
-char                   BufferName[420][0x40] = {};
-LPDIRECTSOUNDBUFFER    g_lpDSBuffer[420][4]   = {};
-LPDIRECTSOUND3DBUFFER  g_lpDS3DBuffer[420][4] = {};
-const OBJECT*          Object3DSound[420][4]  = {};
+char                   BufferName[SOUND_SLOT_COUNT][0x40] = {};
+LPDIRECTSOUNDBUFFER    g_lpDSBuffer[SOUND_SLOT_COUNT][4]   = {};
+LPDIRECTSOUND3DBUFFER  g_lpDS3DBuffer[SOUND_SLOT_COUNT][4] = {};
+const OBJECT*          Object3DSound[SOUND_SLOT_COUNT][4]  = {};
 
 // Tabla de nombres NPC/mob: 512 entradas × 0x36 bytes (ver nota en 0x07CF2000).
 BYTE   MonsterScript[512 * 0x36] = {};

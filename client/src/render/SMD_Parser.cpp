@@ -10,6 +10,7 @@
 #include "game/core/ChaosCastle.h"
 #include "assets/model/SmdImport.h"
 #include "render/JointTypes.h"
+#include "game/combat/Skills098.h"
 #include "game/entity/EntityName.h"
 #include "render/BMDDevice.h"
 #include "render/BufferedDraw.h"
@@ -399,7 +400,13 @@ void __cdecl Effect_CollisionCheck(intptr_t Target) {
                 // v36 != 51 and v36 != 52 — generic hit
                 *T = 0;
                 int rs = rand();
+#if MU_VERSION >= MU_VERSION_098
+                // Webzen 0.99 (0x004B4162): la flecha que impacta suena con
+                // un eMissileHit en vez del golpe de arma del 0.97.
+                PlayBuffer(SOUND098_MISSILE_HIT + rs % 4, AsObject(Target), 0);
+#else
                 PlayBuffer(rs % 7 + 50, AsObject(Target), 0);
+#endif
                 if (type != 223 && type != 243) return;
             }
             Effect_SpawnSmokeBurst(posPtr, (char)1);

@@ -1725,7 +1725,7 @@ extern int     m_iMatchTime;      // 0x00559CCC (writers: SetMatchInfo / clearMa
 extern int     m_iMaxKillMonster;
 extern int     m_iKillMonster;
 
-// Sound system (DirectSound8 pipeline — companion-project layout, 420 slots)
+// Sound system (DirectSound8 pipeline — companion-project layout, SOUND_SLOT_COUNT slots)
 extern BOOL    g_EnableSound;                         // DAT_00590ac8 — master on/off
 extern bool    g_Enable3DSound;                       // DAT_00590AC9 — 3D audio enabled
 extern LPDIRECTSOUND          g_lpDS;                 // DAT_00590AD0 — main device
@@ -1733,16 +1733,16 @@ extern LPDIRECTSOUND3DLISTENER g_lpDS3DListener;      // primary-buffer listener
 extern void*   wavefile;                              // DAT_00590AD8 — CWaveFile* currently being loaded
 extern DWORD   g_dwBufferBytes;                       // DAT_00583DA8 — last WAV data chunk size
 
-// Tablas por slot (stride 4, 420 entradas cada una — contiguas en la sección .data original):
-extern int     MaxBufferChannel[420];                 // 0x0058E1C4 — # active channels (>0 means "loaded")
-extern int     BufferChannel[420];                    // rotating channel index (0..MaxBufferChannel-1)
-extern bool    Enable3DSound[420];                    // 0x00590924 — per-slot 3D flag
+// Tablas por slot (stride 4, SOUND_SLOT_COUNT entradas cada una — contiguas en la sección .data original):
+extern int     MaxBufferChannel[SOUND_SLOT_COUNT];                 // 0x0058E1C4 — # active channels (>0 means "loaded")
+extern int     BufferChannel[SOUND_SLOT_COUNT];                    // rotating channel index (0..MaxBufferChannel-1)
+extern bool    Enable3DSound[SOUND_SLOT_COUNT];                    // 0x00590924 — per-slot 3D flag
 extern int     SoundLoadCount;                        // 0x00590ACC — running count of loaded sounds
-extern char    BufferName[420][0x40];                 // per-slot filename (64 bytes)
+extern char    BufferName[SOUND_SLOT_COUNT][0x40];                 // per-slot filename (64 bytes)
 
-extern LPDIRECTSOUNDBUFFER   g_lpDSBuffer  [420][4];  // 0x0058C780 — secondary buffers (up to 4 instances per slot)
-extern LPDIRECTSOUND3DBUFFER g_lpDS3DBuffer[420][4];  // 0x0058EEE4 — parallel 3D-buffer array
-extern const OBJECT* Object3DSound[420][4];          // Entidad ligada a cada canal de audio 3D.
+extern LPDIRECTSOUNDBUFFER   g_lpDSBuffer  [SOUND_SLOT_COUNT][4];  // 0x0058C780 — secondary buffers (up to 4 instances per slot)
+extern LPDIRECTSOUND3DBUFFER g_lpDS3DBuffer[SOUND_SLOT_COUNT][4];  // 0x0058EEE4 — parallel 3D-buffer array
+extern const OBJECT* Object3DSound[SOUND_SLOT_COUNT][4];          // Entidad ligada a cada canal de audio 3D.
 
 // Music
 

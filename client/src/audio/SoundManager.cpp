@@ -215,7 +215,7 @@ void CSound::SetLevels(int soundLevel, int musicLevel)
     m_SoundLevel = clamp(soundLevel);
     m_MusicLevel = clamp(musicLevel);
 
-    for (int buffer = 0; buffer < 420; ++buffer)
+    for (int buffer = 0; buffer < SOUND_SLOT_COUNT; ++buffer)
         ApplySoundVolume(buffer);
     if (m_Music)
         ma_sound_set_volume(static_cast<ma_sound*>(m_Music), LevelToGain(m_MusicLevel));
@@ -223,7 +223,7 @@ void CSound::SetLevels(int soundLevel, int musicLevel)
 
 void CSound::ApplySoundVolume(int buffer)
 {
-    if (!g_EnableSound || buffer < 0 || buffer >= 420) return;
+    if (!g_EnableSound || buffer < 0 || buffer >= SOUND_SLOT_COUNT) return;
     for (int channel = 0; channel < 4; ++channel) {
         Platform::GetAudio().SetVolume(buffer, channel, LevelToDirectSound(m_SoundLevel));
     }

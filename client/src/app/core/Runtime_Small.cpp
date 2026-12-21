@@ -551,10 +551,10 @@ void __fastcall FUN_00406e60(intptr_t param_1) {
 
 // ── 34-byte ─────────────────────────────────────────────────────────────────
 
-// AllStopSound @ 0x00404CA0 (34 bytes) — stop all 420 sound buffers
+// AllStopSound @ 0x00404CA0 (34 bytes) — stop all sound buffers
 void __cdecl AllStopSound(void) {
     if (g_EnableSound) {
-        for (int i = 0; i < 420; i++) StopBuffer(i, 1);
+        for (int i = 0; i < SOUND_SLOT_COUNT; i++) StopBuffer(i, 1);
     }
 }
 
@@ -601,7 +601,7 @@ bool __cdecl getEqualMonster(int addV) {
 void __cdecl FreeDirectSound(void) {
     if (!g_EnableSound) return;
     Platform::GetAudio().Shutdown();
-    for (int slot = 0; slot < 420; ++slot) {
+    for (int slot = 0; slot < SOUND_SLOT_COUNT; ++slot) {
         MaxBufferChannel[slot] = 0;
         BufferChannel[slot] = 0;
         Enable3DSound[slot] = false;

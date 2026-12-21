@@ -7,7 +7,7 @@ HRESULT __cdecl InitDirectSound(HWND window) {
     if (g_EnableSound) return S_OK;
     const HRESULT result = Platform::GetAudio().Initialize(window);
     if (FAILED(result)) return result;
-    for (int slot = 0; slot < 420; ++slot) {
+    for (int slot = 0; slot < SOUND_SLOT_COUNT; ++slot) {
         MaxBufferChannel[slot] = 0;
         BufferChannel[slot] = 0;
         Enable3DSound[slot] = false;
@@ -32,7 +32,7 @@ void __cdecl LoadWaveFile(int Buffer, const char* strFileName,
 {
     if (!g_EnableSound)               return;
     if (Buffer < 0)                   return;
-    if (Buffer >= 420)                return;   // bounds check
+    if (Buffer >= SOUND_SLOT_COUNT)   return;   // bounds check
     if (MaxBufferChannel[Buffer] > 0) return;   // already loaded
 
     if (!g_Enable3DSound) Enable = false;       // global 3D disable

@@ -1,5 +1,6 @@
 #include "platform/IAudio.h"
 #include "platform/IFileSystem.h"
+#include "app/core/ResourceLimits.h"
 #include <miniaudio.h>
 #include <array>
 #include <vector>
@@ -9,7 +10,7 @@
 
 namespace Platform {
 namespace {
-constexpr int kSlots = 420;
+constexpr int kSlots = SOUND_SLOT_COUNT;
 constexpr int32_t kFailure = static_cast<int32_t>(0x80004005u);
 struct Buffer {
     std::vector<unsigned char> bytes;

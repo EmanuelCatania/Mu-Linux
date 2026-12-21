@@ -37,7 +37,7 @@
 // IDA: PlayBuffer (0x00404BC0)
 HRESULT __cdecl PlayBuffer(int Buffer, const OBJECT* Object, BOOL bLooped)
 {
-    if (!g_EnableSound || Buffer < 0 || Buffer >= 420) return S_OK;
+    if (!g_EnableSound || Buffer < 0 || Buffer >= SOUND_SLOT_COUNT) return S_OK;
     if (BufferChannel[Buffer] < 0 || BufferChannel[Buffer] >= 4) BufferChannel[Buffer] = 0;
     const HRESULT result = Platform::GetAudio().Play(Buffer, BufferChannel[Buffer], bLooped != 0);
     if (FAILED(result)) return result;
@@ -78,7 +78,7 @@ void Sound_Update3DPositions(void)
 
     const float unitScale = 0.004f;  // world→DS3D unit conversion
 
-    for (int slot = 0; slot < 420; ++slot) {
+    for (int slot = 0; slot < SOUND_SLOT_COUNT; ++slot) {
         if (!Enable3DSound[slot])          continue;
         if (MaxBufferChannel[slot] <= 0)   continue;
 

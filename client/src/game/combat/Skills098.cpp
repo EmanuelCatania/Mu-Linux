@@ -13,6 +13,7 @@
 #include "functions.h"
 #include "render/EffectIds.h"
 #include "game/combat/Skills098.h"
+#include "assets/data/ContentCatalog.h"
 
 #if MU_VERSION >= MU_VERSION_098
 
@@ -699,6 +700,22 @@ void ReleaseNova(BYTE* caster)
 }
 
 } // namespace
+
+// Webzen 0.99 lee las dos manos del héroe (CharacterMachine, wear slots 0 y 1)
+// sea quien sea el que pega: es el sonido que oye el jugador.  Sección 4 =
+// arcos, ballestas y flechas.
+void SkillFx098_PlayHitSound(const void* object)
+{
+    bool missile = false;
+    if (CharacterMachine) {
+        const BYTE* cm = (const BYTE*)CharacterMachine;
+        const int right = ItemBehaviorType(*(const short*)(cm + 536));
+        const int left  = ItemBehaviorType(*(const short*)(cm + 604));
+        missile = right >= 128 && right < 160 && left >= 128 && left < 160;
+    }
+    if (missile) PlayBuffer(SOUND098_MISSILE_HIT + rand() % 4, (OBJECT*)object, 0);
+    else         PlayBuffer(SOUND098_MELEE_HIT + rand() % 5, (OBJECT*)object, 0);
+}
 
 void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY)
 {

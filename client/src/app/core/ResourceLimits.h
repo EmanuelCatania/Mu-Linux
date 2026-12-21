@@ -17,3 +17,10 @@ constexpr int BITMAP_MAX_VANILLA = 1450;
 // en BITMAP_MAX_VANILLA, con unas 70 texturas agregadas (un par de sets) el
 // contador llegaba a 1520 y pisaba la decoración de la barra.
 constexpr int BITMAP_CATALOG_BEGIN = 1600;
+
+// Slots de sonido.  El binario tiene 420 y libera 120..419 al cambiar de
+// mapa (Terrain_LegacyLoad), así que un sonido global nuevo sólo entra por
+// debajo de 120, donde ya no quedan libres.  Los slots 420..439 son del
+// cliente: se cargan al arrancar y no se liberan con el mapa.
+constexpr int SOUND_MAX_VANILLA = 420;
+constexpr int SOUND_SLOT_COUNT = 440;

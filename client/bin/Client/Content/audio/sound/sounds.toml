@@ -122,6 +122,17 @@
 58 = ["pLevelUp.wav", 1]
 # 0.98: Infinity Arrow (5.2 SOUND_INFINITYARROW).
 64 = ["infinityArrow.wav", 1]
+# 0.98: golpes de Webzen 0.98.10 (en el 0.99, slots 70..78).  420 en adelante
+# son slots del cliente que no se liberan al cambiar de mapa (ResourceLimits.h).
+420 = ["eMeleeHit1.wav", 2]
+421 = ["eMeleeHit2.wav", 2]
+422 = ["eMeleeHit3.wav", 2]
+423 = ["eMeleeHit4.wav", 2]
+424 = ["eMeleeHit5.wav", 2]
+425 = ["eMissileHit1.wav", 2]
+426 = ["eMissileHit2.wav", 2]
+427 = ["eMissileHit3.wav", 2]
+428 = ["eMissileHit4.wav", 2]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

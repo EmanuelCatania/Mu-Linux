@@ -511,7 +511,7 @@ void Client_ClosePortable() {
     gPing.Reset(); gFrameLimiter.Shutdown();
     DAT_055ca018 = 1;
     CWsctlc_Close(reinterpret_cast<uintptr_t>(SocketClient));
-    for (int buffer = 0; buffer < 420; ++buffer) Sound_ReleaseBuffer(buffer);
+    for (int buffer = 0; buffer < SOUND_SLOT_COUNT; ++buffer) Sound_ReleaseBuffer(buffer);
     OpenGL_Release();
 }
 int main(int, [[maybe_unused]] char** argv)

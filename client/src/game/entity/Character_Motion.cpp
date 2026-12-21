@@ -1826,6 +1826,23 @@ void __cdecl MoveCharacter(intptr_t p1)
 
             // L2455-2478: hit-impact "thud" sound for non-buff skills
             unsigned char queuedSkill = AsCharacter(c)->Skill;
+#if MU_VERSION >= MU_VERSION_098
+            // Webzen 0.99 (MoveCharacter 0x0049D72E): lista de skills sin
+            // golpe; Decay e Ice Storm (38, 39) sí suenan y Nova (40) no.
+            // Las invocaciones nuevas de Mu-Linux van en 160..163.
+            switch (queuedSkill) {
+            case 16: case 26: case 27: case 28:
+            case 30: case 31: case 32: case 33: case 34: case 35: case 36:
+            case 40: case 43: case 47: case 48: case 53:
+            case 160: case 161: case 162: case 163:
+                break;
+            default:
+                if (AsCharacter(c)->MonsterIndex < 0x44u || AsCharacter(c)->MonsterIndex > 0x4Bu) {
+                    SkillFx098_PlayHitSound(AsObject(o));
+                }
+                break;
+            }
+#else
             switch (queuedSkill) {
             case 16: case 26: case 27: case 28:
             case 30: case 31: case 32: case 33: case 34: case 35: case 36:
@@ -1838,6 +1855,7 @@ void __cdecl MoveCharacter(intptr_t p1)
                 }
                 break;
             }
+#endif
         }
 
         // L2481-2485: clear queue + state — hash decrypt/encrypt skipped

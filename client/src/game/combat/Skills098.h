@@ -44,6 +44,15 @@ constexpr int SOUND098_PIERCING = 63;
 constexpr int SOUND098_LEVEL_UP = 58;
 constexpr int SOUND098_COMBO = 57;
 constexpr int SOUND098_INFINITY_ARROW = 64;
+// Golpes de Webzen 0.98.10 (eMeleeHit1-5 y eMissileHit1-4).  En el 0.99 van en
+// 70..78; acá en los slots del cliente (SOUND_MAX_VANILLA en adelante).
+constexpr int SOUND098_MELEE_HIT = 420;     // 5 variantes
+constexpr int SOUND098_MISSILE_HIT = 425;   // 4 variantes
+
+// Sonido del golpe que aplica el daño (MoveCharacter de Webzen 0.99,
+// 0x0049D748): con arco o ballesta en las dos manos del héroe suena un
+// eMissileHit, si no un eMeleeHit.
+void SkillFx098_PlayHitSound(const void* object);
 
 // Eco del 0x1E del server para Decay e Ice Storm (le llega también al que castea).
 void SkillFx098_OnAreaCast(BYTE* caster, int skill, int tileX, int tileY);
