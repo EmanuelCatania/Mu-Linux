@@ -62,6 +62,19 @@ DevilSquareDailyEnterLimit=0
 ChaosMixMinLevel=0
 
 ;==================================================
+; Anillos de inicio (Ring of Honor 13,20 +1 y Ring of Warrior 13,20 +2)
+;==================================================
+; Se sueltan al piso desde el nivel indicado y dan el premio de su bolsa
+; (EventItemBag 039 y 040). No se venden, no se comercian ni van al baul.
+; Darlos al crear el personaje (0 = No / 1 = Si). Se entregan la primera vez
+; que el personaje entra al juego.
+StarterRingOnCreate=0
+
+; Nivel para soltar cada anillo (Webzen: 40 y 80)
+StarterRing1Level=40
+StarterRing2Level=80
+
+;==================================================
 ; Invasion Manager Settings
 ;==================================================
 ; Enable Invasions (0 = No / 1 = Yes)

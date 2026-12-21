@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PersonalShop.h"
 #include "DSProtocol.h"
+#include "ItemMove.h"
 #include "Log.h"
 #include "Protocol.h"
 #include "ServerInfo.h"
@@ -123,6 +124,13 @@ void CPersonalShop::CGPShopSetItemPriceRecv(PMSG_PSHOP_SET_ITEM_PRICE_RECV* lpMs
 	if (lpObj->Level <= 5)
 	{
 		this->GCPShopSetItemPriceSend(aIndex, 5, lpMsg->slot);
+		return;
+	}
+
+	// Lo que no se puede comerciar (ItemMove.txt) tampoco se pone a la venta.
+	if (gItemMove.CheckItemMoveAllowTrade(lpObj->Inventory[lpMsg->slot].m_Index) == 0)
+	{
+		this->GCPShopSetItemPriceSend(aIndex, 3, lpMsg->slot);
 		return;
 	}
 

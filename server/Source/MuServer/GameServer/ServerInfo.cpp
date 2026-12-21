@@ -1949,6 +1949,15 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 
 	this->m_ChaosMixMinLevel = GetPrivateProfileInt(section, "ChaosMixMinLevel", 0, path);
 
+	// Anillos de inicio (13,20 +1 y +2, Webzen 0.98.10): se sueltan desde un
+	// nivel y dan el premio de su bolsa.  Darlos al crear el personaje es
+	// opcional; Webzen los entregaba en un evento.
+	this->m_StarterRingOnCreate = GetPrivateProfileInt(section, "StarterRingOnCreate", 0, path);
+
+	this->m_StarterRingLevel[0] = GetPrivateProfileInt(section, "StarterRing1Level", 40, path);
+
+	this->m_StarterRingLevel[1] = GetPrivateProfileInt(section, "StarterRing2Level", 80, path);
+
 	this->m_InvasionManagerSwitch = GetPrivateProfileInt(section, "InvasionManagerSwitch", 0, path);
 
 	this->m_InvasionKillNotice = GetPrivateProfileInt(section, "InvasionKillNotice", 1, path);

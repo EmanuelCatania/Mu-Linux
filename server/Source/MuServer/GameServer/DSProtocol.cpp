@@ -831,6 +831,8 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 
 	gQuest.GCQuestInfoSend(lpObj->Index);
 
+	gItemManager.GiveStarterRings(lpObj);
+
 	gReconnect.GetReconnectInfo(lpObj);
 
 	gSkillManager.SkillChangeUse(lpObj->Index);

@@ -214,6 +214,7 @@
 125	"'%s' venceu o Chaos Castle"
 126	"Você não pode entrar mais de %d vezes por dia."
 127	"Só personagens de nível %d ou mais podem fazer combinações no Chaos Goblin."
+128	"Este anel pode ser solto a partir do nível %d."
 
 // Laberinto del Minotauro (0.97.57)
 206	"[Minotaur Exile] Abre em %d minuto(s): fale com Dédalo em Lorencia."

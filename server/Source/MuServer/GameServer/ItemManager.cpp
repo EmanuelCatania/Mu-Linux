@@ -1046,6 +1046,36 @@ bool CItemManager::CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot
 	return 1;
 }
 
+// Ring of Honor (13,20 +1) y Ring of Warrior (13,20 +2): no se venden al NPC.
+// Comercio y baúl ya los bloquea ItemMove.txt para todo el 13,20.
+bool CItemManager::IsStarterRing(CItem* lpItem)
+{
+	return lpItem->IsItem() != 0 && lpItem->m_Index == GET_ITEM(13, 20) && (lpItem->m_Level == 1 || lpItem->m_Level == 2);
+}
+
+// Entrega los dos anillos la primera vez que un personaje nuevo entra al juego
+// (StarterRingOnCreate).  "Nuevo" = nivel 1 sin experiencia y sin los anillos.
+void CItemManager::GiveStarterRings(LPOBJ lpObj)
+{
+	if (gServerInfo.m_StarterRingOnCreate == 0 || lpObj->Level != 1 || lpObj->Experience != 0)
+	{
+		return;
+	}
+
+	for (int n = 0; n < INVENTORY_SIZE; n++)
+	{
+		if (this->IsStarterRing(&lpObj->Inventory[n]))
+		{
+			return;
+		}
+	}
+
+	for (int level = 1; level <= 2; level++)
+	{
+		GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(13, 20), (BYTE)level, (BYTE)this->GetItemDurability(GET_ITEM(13, 20), level, 0), 0, 0, 0, -1, 0);
+	}
+}
+
 bool CItemManager::CheckItemMoveToTrade(LPOBJ lpObj, CItem* lpItem, BYTE TargetFlag)
 {
 	if (lpItem->IsItem() == 0)
@@ -2875,6 +2905,22 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	// Anillos de inicio (Webzen 0.98.10, textos 923/924): se sueltan desde un
+	// nivel y en lugar del anillo cae el premio de su bolsa.
+	if (lpItem->m_Index == GET_ITEM(13, 20) && (lpItem->m_Level == 1 || lpItem->m_Level == 2))
+	{
+		const int level = gServerInfo.m_StarterRingLevel[lpItem->m_Level - 1];
+
+		if (lpObj->Level < level)
+		{
+			gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(128, lpObj->Lang), level);
+
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+			return;
+		}
+	}
+
 	if (gItemBagManager.DropItemByItemIndex(lpItem->m_Index, lpItem->m_Level, lpObj, lpObj->Map, lpMsg->x, lpMsg->y) != 0)
 	{
 		this->InventoryDelItem(aIndex, lpMsg->slot);
@@ -3568,7 +3614,7 @@ void CItemManager::CGItemSellRecv(PMSG_ITEM_SELL_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (gItemMove.CheckItemMoveAllowSell(lpItem->m_Index) == 0)
+	if (gItemMove.CheckItemMoveAllowSell(lpItem->m_Index) == 0 || this->IsStarterRing(lpItem))
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
