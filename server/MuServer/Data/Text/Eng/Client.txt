@@ -736,4 +736,8 @@
 374	"Chaos Castle Level    Min. Level    Cost"
 //CcTooltipEnter
 375	"Right click to enter."
+//PShopSignsShown
+376	"You can see the personal shop signs."
+//PShopSignsHidden
+377	"You no longer see the personal shop signs."
 end

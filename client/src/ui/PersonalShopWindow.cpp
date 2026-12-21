@@ -75,6 +75,7 @@ int s_TexButton = -1, s_TexShop = -1, s_TexShopOn = -1;
 
 struct SignRect { int x, y, w, h, key; std::string name; };
 std::vector<SignRect> s_SignRects;
+bool s_SignsVisible = true;
 
 void LoadTextures()
 {
@@ -855,10 +856,16 @@ void RenderInventoryButton()
 //   - sin mensaje: "[Tienda] nombre" y abajo el título, en hasta dos renglones;
 //   - con un mensaje o el nombre a la vista: un renglón "[Tienda] título" pegado
 //     arriba de la burbuja.
+void SetSignsVisible(bool visible)
+{
+    s_SignsVisible = visible;
+    if (!visible) s_SignRects.clear();
+}
+
 void RenderSigns()
 {
     s_SignRects.clear();
-    if (!Hero || !CharactersClient) return;
+    if (!s_SignsVisible || !Hero || !CharactersClient) return;
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
     const std::string prefix = T(ClientTextId::PShopSignPrefix);
     const int rowH = (std::max)(1, 480 * gFont.GetHeight() / (int)gWindow.GetHeight());

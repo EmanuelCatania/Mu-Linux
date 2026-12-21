@@ -377,7 +377,9 @@ const char* const English[] = {
     "Monsters killed: %u",
     "Players killed: %u",
     "Chaos Castle Level    Min. Level    Cost",
-    "Right click to enter."
+    "Right click to enter.",
+    "You can see the personal shop signs.",
+    "You no longer see the personal shop signs."
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");

@@ -205,6 +205,14 @@ static bool Chat_TryPersonalShopCommand(const char* text)
         PersonalShopWindow::OpenOwnFromCommand();
         return true;
     }
+    // Webzen 0.98.12: /상점보기 on|off (textos 1136-1139 del Text.bmd).
+    const bool show = Platform::TextCompareIgnoreCase(text, "/shopview on") == 0;
+    if (show || Platform::TextCompareIgnoreCase(text, "/shopview off") == 0) {
+        PersonalShopWindow::SetSignsVisible(show);
+        UIChatLogWindow_AddText("", gClientText.Get(show ? ClientTextId::PShopSignsShown
+                                                          : ClientTextId::PShopSignsHidden), 1);
+        return true;
+    }
     const char* command = "/buy";
     const size_t len = strlen(command);
     if (Platform::TextCompareIgnoreCaseN(text, command, len) != 0 ||

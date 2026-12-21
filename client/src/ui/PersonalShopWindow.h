@@ -75,6 +75,9 @@ bool TooltipPrice(const void* item, char* text, int size, bool* red);
 
 // /personalshop: abre la tienda propia (desde nivel 6).
 void OpenOwnFromCommand();
+// /shopview on|off (Webzen 0.98.12): muestra u oculta los carteles de las
+// tiendas de los demás.  Ocultos tampoco se pueden clickear.
+void SetSignsVisible(bool visible);
 // /buy y el click en un cartel: pide la tienda de ese jugador (0x05).
 void RequestView(int key, const char* name);
 

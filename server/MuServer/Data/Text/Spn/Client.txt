@@ -736,4 +736,8 @@
 374	"Nivel de Chaos Castle    Nivel mín.    Costo"
 //CcTooltipEnter
 375	"Clic derecho para entrar."
+//PShopSignsShown
+376	"Ves los carteles de las tiendas personales."
+//PShopSignsHidden
+377	"Ya no ves los carteles de las tiendas personales."
 end
