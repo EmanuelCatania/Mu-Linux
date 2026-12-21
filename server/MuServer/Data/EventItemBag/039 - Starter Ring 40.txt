@@ -1,4 +1,4 @@
-// Ring of Honor (13,20 +1, 0.98): lo que cae al soltarlo desde el nivel
+// Ring of Warrior (13,20 +1, 0.98): lo que cae al soltarlo desde el nivel
 // StarterRing1Level.  Un arma o pieza +6 con skill, luck y opción
 // (eMU 99b, "Starter Ring 40").
 //======================================

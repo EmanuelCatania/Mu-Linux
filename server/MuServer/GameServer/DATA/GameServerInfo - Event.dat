@@ -62,7 +62,7 @@ DevilSquareDailyEnterLimit=0
 ChaosMixMinLevel=0
 
 ;==================================================
-; Anillos de inicio (Ring of Honor 13,20 +1 y Ring of Warrior 13,20 +2)
+; Anillos de inicio (Ring of Warrior 13,20 +1 y +2)
 ;==================================================
 ; Se sueltan al piso desde el nivel indicado y dan el premio de su bolsa
 ; (EventItemBag 039 y 040). No se venden, no se comercian ni van al baul.

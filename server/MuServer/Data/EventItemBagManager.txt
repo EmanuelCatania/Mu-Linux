@@ -38,6 +38,6 @@
 *		*		*		14		//Golden Archer Bingo
 *		*		135		*		//White Wizard (0.98)
 *		*		*		15		//Chaos Castle (0.98)
-13,020		1		*		*		//Ring of Honor (0.98)
+13,020		1		*		*		//Ring of Warrior (0.98)
 13,020		2		*		*		//Ring of Warrior (0.98)
 end

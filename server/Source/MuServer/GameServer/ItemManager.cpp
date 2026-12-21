@@ -1046,7 +1046,7 @@ bool CItemManager::CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot
 	return 1;
 }
 
-// Ring of Honor (13,20 +1) y Ring of Warrior (13,20 +2): no se venden al NPC.
+// Ring of Warrior (13,20 +1 y +2): no se venden al NPC.
 // Comercio y baúl ya los bloquea ItemMove.txt para todo el 13,20.
 bool CItemManager::IsStarterRing(CItem* lpItem)
 {
