@@ -740,4 +740,6 @@
 376	"You can see the personal shop signs."
 //PShopSignsHidden
 377	"You no longer see the personal shop signs."
+//SlideHelpOption
+378	"Sliding help"
 end

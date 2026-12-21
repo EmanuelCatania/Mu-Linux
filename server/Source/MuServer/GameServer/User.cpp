@@ -43,6 +43,7 @@
 #include "Reconnect.h"
 #include "SerialCheck.h"
 #include "ServerInfo.h"
+#include "SlideHelp.h"
 #include "SkillManager.h"
 #include "Trade.h"
 #include "Util.h"
@@ -2413,6 +2414,8 @@ void gObjSecondProc()
 				gObjCheckMapTile(lpObj, 3);
 
 				gEventTimeManager.GCEventTimeSend(lpObj->Index);
+
+				gSlideHelp.SecondProc(lpObj);
 
 				if (lpObj->ChatLimitTime > 0)
 				{

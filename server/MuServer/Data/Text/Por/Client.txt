@@ -740,4 +740,6 @@
 376	"Você vê as placas das lojas pessoais."
 //PShopSignsHidden
 377	"Você não vê mais as placas das lojas pessoais."
+//SlideHelpOption
+378	"Ajuda deslizante"
 end

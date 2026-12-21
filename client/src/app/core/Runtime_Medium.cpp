@@ -13,6 +13,7 @@
 
 #include "stdafx.h"
 #include "ui/BuffBar.h"
+#include "ui/SlideHelp.h"
 #include "assets/model/SmdImport.h"
 #include "game/physics/ClothTypes.h"
 #include "render/text/TextCore.h"
@@ -61,6 +62,7 @@ void __cdecl RenderInformation(void) {
     RenderHelpWindow(); // RenderHelpWindow / item info
     // DESVIACION (Fase 4): barra de buffs. Va antes del mapa y del menú M
     // para que esas ventanas la tapen.
+    gSlideHelp.Render();  // 0.98: ayuda deslizante, debajo de los buffs
     gBuffBar.Render();
     // DESVIACION (DLL Interface.cpp, hook 0x00525CEC): mapa (Tab) y menú M.
     gMiniMap.Render();

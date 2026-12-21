@@ -405,6 +405,7 @@ set(MU_SOURCES
     src/ui/GoldenArcher.cpp
     src/ui/EventTimer.cpp
     src/ui/BuffBar.cpp
+    src/ui/SlideHelp.cpp
     src/ui/ChatHistory.cpp
     src/app/core/DataPrefetch.cpp
     src/ui/MiniMap.cpp
@@ -540,6 +541,7 @@ set(MU_HEADERS
     src/ui/PanelAnchor.h
     src/ui/EventTimer.h
     src/ui/BuffBar.h
+    src/ui/SlideHelp.h
     src/ui/ChatHistory.h
     src/app/core/DataPrefetch.h
     src/ui/MiniMap.h

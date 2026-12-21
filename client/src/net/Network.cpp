@@ -6,6 +6,7 @@
 #include "game/item/Skins.h"
 #include "game/item/ItemServerInfo.h"
 #include "ui/BuffBar.h"
+#include "ui/SlideHelp.h"
 #include "net/NetText.h"
 #include "platform/Text.h"
 #include "platform/ISocket.h"
@@ -59,6 +60,7 @@ void CNetwork::ResetCharacterData()
     gMoveList.ResetCharacter();
     gEventTimer.Close(); // El calendario pertenece a la misma conexión.
     gBuffBar.Clear();
+    gSlideHelp.Clear();
 }
 
 void CNetwork::ResetSessionData()

@@ -656,6 +656,8 @@ struct OBJECTSTRUCT
 	int LastAutomataRuntime;
 	int LastAutomataDelay;
 	DWORD LastCheckTick;
+	DWORD SlideHelpTick;   // ayuda deslizante: cuándo salió el último texto
+	int SlideHelpLast;     // y cuál fue, para no repetirlo
 };
 
 struct OBJECTSTRUCT_HEADER

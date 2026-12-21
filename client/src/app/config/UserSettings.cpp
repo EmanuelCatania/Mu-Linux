@@ -118,6 +118,7 @@ void CUserSettings::Load(const char* iniPath)
     m_Underwater = ReadOption(Opt::kUnderwater, iniPath);
     m_WorldWater = ReadOption(Opt::kWorldWater, iniPath) != 0;
     m_MountAsPet = ReadOption(Opt::kMountAsPet, iniPath) != 0;
+    m_SlideHelp = ReadOption(Opt::kSlideHelp, iniPath) != 0;
     m_ControlMode = ReadOption(Opt::kControlMode, iniPath);
     Platform::GetInput().SetGamepadEnabled(GetEffectiveControlMode() != CONTROL_CLASSIC);
     m_DrawDistance = ReadOption(Opt::kDrawDistance, iniPath);
@@ -313,6 +314,12 @@ void CUserSettings::SetMountAsPet(bool enabled)
 {
     m_MountAsPet = enabled;
     SaveInt(Opt::kMountAsPet.section, Opt::kMountAsPet.key, enabled ? 1 : 0);
+}
+
+void CUserSettings::SetSlideHelp(bool enabled)
+{
+    m_SlideHelp = enabled;
+    SaveInt(Opt::kSlideHelp.section, Opt::kSlideHelp.key, enabled ? 1 : 0);
 }
 
 void CUserSettings::SetControlMode(int mode)

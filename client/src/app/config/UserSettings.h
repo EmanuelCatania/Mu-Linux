@@ -169,6 +169,9 @@ public:
     // un pet chico en vez de quedar debajo de él.
     bool GetMountAsPet() const { return m_MountAsPet; }
     void SetMountAsPet(bool enabled);
+    // [Window] SlideHelp: la ayuda deslizante (los avisos del server salen igual).
+    bool GetSlideHelp() const { return m_SlideHelp; }
+    void SetSlideHelp(bool enabled);
     // DESVIACION: [Input] ControlMode (ver eControlMode).  Se aplica en
     // caliente: el mando se habilita o no al cambiarlo, y en el navegador la
     // página pasa entre la interfaz táctil y la clásica (WebPage::Tick).
@@ -262,6 +265,7 @@ private:
     int m_Bloom = 1;
     bool m_Sky = true;
     bool m_MountAsPet = true;
+    bool m_SlideHelp = true;
     int m_ControlMode = 0;
     int m_Underwater = 2;
     bool m_WorldWater = true;

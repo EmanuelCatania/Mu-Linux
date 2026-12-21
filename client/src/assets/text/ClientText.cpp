@@ -379,7 +379,8 @@ const char* const English[] = {
     "Chaos Castle Level    Min. Level    Cost",
     "Right click to enter.",
     "You can see the personal shop signs.",
-    "You no longer see the personal shop signs."
+    "You no longer see the personal shop signs.",
+    "Sliding help"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -499,6 +500,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::UnderwaterNoWobble, "Sin ondulaci\xC3\xB3n", "Sem ondula\xC3\xA7\xC3\xA3o" },
         { ClientTextId::WorldWater, "Agua mejorada", "\xC3\x81gua melhorada" },
         { ClientTextId::MountAsPet, "Monturas como pet en zona segura", "Montarias como pet na zona segura" },
+        { ClientTextId::SlideHelpOption, "Ayuda deslizante", "Ajuda deslizante" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

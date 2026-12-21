@@ -3,6 +3,7 @@
 #include "platform/Text.h"
 #include <climits>
 #include "ui/OptionsMenu.h"
+#include "ui/SlideHelp.h"
 #include "app/config/UserSettings.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
@@ -360,6 +361,7 @@ void COptionsMenu::RenderGeneral()
     if (LanguageRowVisible()) RenderLanguage((float)RowY(row++));
     RenderToggle((float)RowY(row++), GlobalText[936], gUserSettings.GetPvPWithoutControl());
     RenderToggle((float)RowY(row++), gClientText.Get(ClientTextId::MountAsPet), gUserSettings.GetMountAsPet());
+    RenderToggle((float)RowY(row++), gClientText.Get(ClientTextId::SlideHelpOption), gUserSettings.GetSlideHelp());
     RenderControlMode((float)RowY(row++));
     RenderToggle((float)RowY(row++), GlobalText[386], m_bAutoAttack != 0);
     RenderToggle((float)RowY(row++), GlobalText[387], m_bWhisperSound != 0);
@@ -390,6 +392,13 @@ bool COptionsMenu::UpdateGeneral()
     }
     if (UpdateToggle(RowY(row++), clicked)) {
         if (clicked) gUserSettings.SetMountAsPet(!gUserSettings.GetMountAsPet());
+        return true;
+    }
+    if (UpdateToggle(RowY(row++), clicked)) {
+        if (clicked) {
+            gUserSettings.SetSlideHelp(!gUserSettings.GetSlideHelp());
+            if (!gUserSettings.GetSlideHelp()) gSlideHelp.Clear();
+        }
         return true;
     }
     {

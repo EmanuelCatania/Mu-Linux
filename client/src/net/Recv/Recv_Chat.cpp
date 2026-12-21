@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "ui/SlideHelp.h"
 #include "platform/Text.h"
 #include "net/Recv/NetRecv.h"
 #include "net/NetText.h"
@@ -154,6 +155,10 @@ void NetRecv_0D(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         } else {
             UI_AddNotice(text, 1);
         }
+    } else if (type == 10 || type == 11) {
+        // 0.98: ayuda deslizante (10) o aviso del server en la misma franja
+        // (11).  En el 5.2 son los tipos 10 a 15 de ReceiveNotice.
+        gSlideHelp.Add(text, type == 11);
     }
 }
 

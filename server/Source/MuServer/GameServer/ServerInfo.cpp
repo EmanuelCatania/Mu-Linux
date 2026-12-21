@@ -2,6 +2,7 @@
 #include "ContentCatalog.h"
 #include "CustomPet.h"
 #include "ServerInfo.h"
+#include "SlideHelp.h"
 #include "SkinSystem.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
@@ -569,6 +570,8 @@ void CServerInfo::ReadUtilInfo()
 	gGameMaster.Load(gPath.GetFullPath("Util\\GameMaster.txt"));
 
 	gNotice.Load(gPath.GetFullPath("Util\\Notice.txt"));
+
+	gSlideHelp.Load(gPath.GetFullPath("Util\\Slide.toml"));
 
 	gResetTable.Load(gPath.GetFullPath("Util\\ResetTable.txt"));
 

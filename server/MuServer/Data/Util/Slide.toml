@@ -1,0 +1,270 @@
+# Ayuda deslizante (0.98): textos que cruzan la franja de arriba de la pantalla.
+#
+# Cada `interval` segundos el server le manda a cada jugador un texto al azar
+# entre los que le tocan por nivel y por tipo de cuenta, en su idioma.
+#
+#   [[message]]
+#   level   = [1, 15]     nivel del personaje (sin la clave, cualquiera)
+#   account = [1, 3]      tipo de cuenta (AccountLevel): 0 gratis, 1 a 3 VIP (sin la clave, cualquiera)
+#   weight  = 5           sale 5 veces más seguido que un texto común (1 a 100; sin la clave, 1)
+#   notice  = true        aviso del server: va en negrita y el jugador no lo puede apagar
+#   text    = { Eng = "...", Spn = "...", Por = "..." }    si falta un idioma sale el de Eng
+#
+# Un texto lleva hasta 255 bytes.  Los cambios se toman al recargar Util.
+#
+# Ejemplos para copiar (sin el # de adelante):
+#
+#   Aviso para todos, que sale seguido:
+# [[message]]
+# notice = true
+# weight = 20
+# text = { Eng = "Maintenance every Tuesday at 10:00.", Spn = "Mantenimiento todos los martes a las 10:00.", Por = "Manutenção todas as terças às 10:00." }
+#
+#   Sólo para las cuentas gratis:
+# [[message]]
+# account = [0, 0]
+# text = { Eng = "VIP accounts get more experience.", Spn = "Las cuentas VIP ganan más experiencia.", Por = "Contas VIP ganham mais experiência." }
+#
+#   Sólo para los VIP 1:
+# [[message]]
+# account = [1, 1]
+# text = { Eng = "VIP 1: you get double experience.", Spn = "VIP 1: tienes el doble de experiencia.", Por = "VIP 1: você ganha experiência em dobro." }
+
+# Segundos entre un texto y el siguiente de cada jugador.  0 = apagado.
+interval = 60
+
+# ---------------------------------------------------------------------------
+# Principiantes (nivel 1 a 15).  Adaptados del slide.bmd de Webzen 0.98.10.
+# ---------------------------------------------------------------------------
+
+[[message]]
+level = [1, 15]
+text = { Eng = "At level 15 you can enter Devias.", Spn = "En el nivel 15 puedes entrar a Devias.", Por = "No nível 15 você pode entrar em Devias." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "The entrance to Devias is in Lorencia, at (7, 40).", Spn = "La entrada a Devias está en Lorencia, en (7, 40).", Por = "A entrada para Devias fica em Lorencia, em (7, 40)." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "The entrance to Noria is in Lorencia, at (214, 244). You need level 10.", Spn = "La entrada a Noria está en Lorencia, en (214, 244). Necesitas nivel 10.", Por = "A entrada para Noria fica em Lorencia, em (214, 244). Você precisa do nível 10." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "From level 10 you can travel with /move or with the M key.", Spn = "Desde el nivel 10 puedes viajar con /move o con la tecla M.", Por = "A partir do nível 10 você pode viajar com /move ou com a tecla M." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "From level 10, dying costs you some experience and zen.", Spn = "Desde el nivel 10, al morir pierdes algo de experiencia y de zen.", Por = "A partir do nível 10, ao morrer você perde um pouco de experiência e zen." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Press Q, W and E to use the potions assigned to those keys.", Spn = "Con Q, W y E usas las pociones asignadas a esas teclas.", Por = "Com Q, W e E você usa as poções atribuídas a essas teclas." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Hover a potion in your inventory and press Ctrl+Q, Ctrl+W or Ctrl+E to assign it to that key.", Spn = "Pasa el mouse sobre una poción del inventario y pulsa Ctrl+Q, Ctrl+W o Ctrl+E para asignarla a esa tecla.", Por = "Passe o mouse sobre uma poção do inventário e pressione Ctrl+Q, Ctrl+W ou Ctrl+E para atribuí-la a essa tecla." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "The vaults of Lorencia are at (146, 110) and (147, 145).", Spn = "Los baúles de Lorencia están en (146, 110) y (147, 145).", Por = "Os baús de Lorencia ficam em (146, 110) e (147, 145)." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "The vault of Noria is at (172, 96).", Spn = "El baúl de Noria está en (172, 96).", Por = "O baú de Noria fica em (172, 96)." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "You can lock your vault with a password to keep it safe.", Spn = "Puedes bloquear tu baúl con una contraseña para tenerlo seguro.", Por = "Você pode trancar seu baú com uma senha para mantê-lo seguro." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Open the skill list and press Ctrl+number over a skill: after that, the number key selects it.", Spn = "Abre la lista de skills y pulsa Ctrl+número sobre un skill: después lo eliges con esa tecla.", Por = "Abra a lista de skills e pressione Ctrl+número sobre um skill: depois você o escolhe com essa tecla." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Press the space bar to pick up the items around you.", Spn = "Con la barra espaciadora recoges los items que tienes cerca.", Por = "Com a barra de espaço você pega os itens ao seu redor." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Hanzo the Blacksmith, in Lorencia at (116, 141), sells weapons and armor for knights.", Spn = "Hanzo el Herrero, en Lorencia (116, 141), vende armas y armaduras para caballeros.", Por = "Hanzo, o Ferreiro, em Lorencia (116, 141), vende armas e armaduras para cavaleiros." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Pasi the Mage, in Lorencia at (118, 113), sells items for wizards.", Spn = "Pasi la Maga, en Lorencia (118, 113), vende items para magos.", Por = "Pasi, a Maga, em Lorencia (118, 113), vende itens para magos." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Harold the Wandering Merchant, in Lorencia at (183, 137), sells items for beginners.", Spn = "Harold el Mercader Errante, en Lorencia (183, 137), vende items para principiantes.", Por = "Harold, o Mercador Errante, em Lorencia (183, 137), vende itens para iniciantes." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Elf Lala, in Noria at (173, 125), sells items for beginners.", Spn = "La elfa Lala, en Noria (173, 125), vende items para principiantes.", Por = "A elfa Lala, em Noria (173, 125), vende itens para iniciantes." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Eo the Craftsman, in Noria at (195, 124), sells items for elves.", Spn = "Eo el Artesano, en Noria (195, 124), vende items para elfas.", Por = "Eo, o Artesão, em Noria (195, 124), vende itens para elfas." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Every level gives you stat points. Open the character window with C to spend them.", Spn = "Cada nivel te da puntos de stats. Abre la ventana del personaje con C para repartirlos.", Por = "Cada nível dá pontos de status. Abra a janela do personagem com C para distribuí-los." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Left-click a monster to hit it with a normal attack.", Spn = "Haz click izquierdo sobre un monstruo para pegarle con el ataque normal.", Por = "Clique com o botão esquerdo em um monstro para atacá-lo com o ataque normal." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Right-click a monster to attack it with the selected skill.", Spn = "Haz click derecho sobre un monstruo para atacarlo con el skill elegido.", Por = "Clique com o botão direito em um monstro para atacá-lo com o skill escolhido." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Right-click a scroll or an orb in your inventory to learn its skill.", Spn = "Haz click derecho sobre un pergamino o un orbe del inventario para aprender su skill.", Por = "Clique com o botão direito em um pergaminho ou orbe do inventário para aprender o skill." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Press F to open your friends list.", Spn = "Con F abres tu lista de amigos.", Por = "Com F você abre sua lista de amigos." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Trade, party, whisper and more are in the command window: press D.", Spn = "Comercio, party, susurro y más están en la ventana de comandos: pulsa D.", Por = "Troca, party, sussurro e mais estão na janela de comandos: pressione D." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "From level 6 you can open a personal shop: press S with the inventory open.", Spn = "Desde el nivel 6 puedes abrir una tienda personal: pulsa S con el inventario abierto.", Por = "A partir do nível 6 você pode abrir uma loja pessoal: pressione S com o inventário aberto." }
+
+[[message]]
+level = [1, 15]
+text = { Eng = "Press H to see when the next events start.", Spn = "Con H ves cuándo empiezan los próximos eventos.", Por = "Com H você vê quando começam os próximos eventos." }
+
+# ---------------------------------------------------------------------------
+# Intermedios (nivel 16 a 30).
+# ---------------------------------------------------------------------------
+
+[[message]]
+level = [16, 30]
+text = { Eng = "At level 20 you can enter the Dungeon.", Spn = "En el nivel 20 puedes entrar al Dungeon.", Por = "No nível 20 você pode entrar na Dungeon." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "The entrance to the Dungeon is in Lorencia, at (122, 232).", Spn = "La entrada al Dungeon está en Lorencia, en (122, 232).", Por = "A entrada da Dungeon fica em Lorencia, em (122, 232)." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "With boots +5 or higher you can run.", Spn = "Con botas +5 o más puedes correr.", Por = "Com botas +5 ou mais você pode correr." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "When you are poisoned your character turns green and takes damage for a while.", Spn = "Cuando te envenenan tu personaje se pone verde y recibe daño por un rato.", Por = "Quando você é envenenado seu personagem fica verde e recebe dano por um tempo." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "An antidote cures the poison.", Spn = "Un antídoto cura el veneno.", Por = "Um antídoto cura o veneno." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "A Town Portal Scroll takes you back to the nearest town.", Spn = "Un Town Portal Scroll te lleva de vuelta al pueblo más cercano.", Por = "Um Town Portal Scroll leva você de volta à cidade mais próxima." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Weapons and armor wear out: with low durability they lose their power.", Spn = "Las armas y armaduras se gastan: con poca durabilidad pierden su poder.", Por = "Armas e armaduras se desgastam: com pouca durabilidade perdem o poder." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Weapon merchants and blacksmiths can repair your weapons and armor.", Spn = "Los mercaderes de armas y los herreros reparan tus armas y armaduras.", Por = "Os mercadores de armas e os ferreiros consertam suas armas e armaduras." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Write '/1 text' to save a chat macro in slot 1 (1 to 9). Alt+number sends it.", Spn = "Escribe '/1 texto' para guardar una macro de chat en el lugar 1 (del 1 al 9). Alt+número la envía.", Por = "Escreva '/1 texto' para salvar uma macro de chat no espaço 1 (de 1 a 9). Alt+número a envia." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Start a message with ~ to talk to your whole party.", Spn = "Empieza el mensaje con ~ para hablarle a todo tu party.", Por = "Comece a mensagem com ~ para falar com todo o seu party." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Start a message with @ to talk to your whole guild.", Spn = "Empieza el mensaje con @ para hablarle a todo tu guild.", Por = "Comece a mensagem com @ para falar com toda a sua guild." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Use /trade facing another character to trade items.", Spn = "Usa /trade frente a otro personaje para comerciar items.", Por = "Use /trade de frente para outro personagem para trocar itens." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Wizard Izabel, in Devias at (225, 41), sells items for mid-level wizards.", Spn = "La maga Izabel, en Devias (225, 41), vende items para magos de nivel medio.", Por = "A maga Izabel, em Devias (225, 41), vende itens para magos de nível médio." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "Weapons Merchant Zienna, in Devias at (186, 47), sells mid-level weapons and armor.", Spn = "Zienna, la mercader de armas de Devias (186, 47), vende armas y armaduras de nivel medio.", Por = "Zienna, a mercadora de armas de Devias (186, 47), vende armas e armaduras de nível médio." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "The vault of Devias is at (218, 63).", Spn = "El baúl de Devias está en (218, 63).", Por = "O baú de Devias fica em (218, 63)." }
+
+[[message]]
+level = [16, 30]
+text = { Eng = "An elf can cast her support skills by clicking a name in the party list.", Spn = "Una elfa puede lanzar sus skills de apoyo haciendo click en un nombre de la lista del party.", Por = "Uma elfa pode lançar seus skills de suporte clicando em um nome da lista do party." }
+
+# ---------------------------------------------------------------------------
+# Avanzados (nivel 31 a 50).
+# ---------------------------------------------------------------------------
+
+[[message]]
+level = [31, 50]
+text = { Eng = "The Jewel of Chaos is used only for combinations.", Spn = "El Jewel of Chaos se usa sólo para las combinaciones.", Por = "O Jewel of Chaos é usado apenas nas combinações." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "A Jewel of Bless raises weapons, armor and wings up to +6.", Spn = "Un Jewel of Bless sube armas, armaduras y alas hasta +6.", Por = "Um Jewel of Bless sobe armas, armaduras e asas até +6." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "A Jewel of Soul raises weapons, armor and wings up to +9.", Spn = "Un Jewel of Soul sube armas, armaduras y alas hasta +9.", Por = "Um Jewel of Soul sobe armas, armaduras e asas até +9." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "A Jewel of Soul can fail. An item with luck has a better chance.", Spn = "Un Jewel of Soul puede fallar. Un item con luck tiene más probabilidad.", Por = "Um Jewel of Soul pode falhar. Um item com luck tem mais chance." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "When a Jewel of Soul fails, the item can lose levels.", Spn = "Cuando un Jewel of Soul falla, el item puede bajar de nivel.", Por = "Quando um Jewel of Soul falha, o item pode perder níveis." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "Use /party facing another character to invite it to your party.", Spn = "Usa /party frente a otro personaje para invitarlo a tu party.", Por = "Use /party de frente para outro personagem para convidá-lo ao seu party." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "Wearing a full set of the same armor raises your defense.", Spn = "Llevar el set completo de la misma armadura sube tu defensa.", Por = "Usar o set completo da mesma armadura aumenta sua defesa." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "Excellent items are better than normal ones: their name is shown in green.", Spn = "Los items excellent son mejores que los normales: su nombre se ve en verde.", Por = "Os itens excellent são melhores que os normais: o nome aparece em verde." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "A critical hit shows its damage in light blue.", Spn = "Un golpe crítico muestra el daño en celeste.", Por = "Um golpe crítico mostra o dano em azul-claro." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "An excellent hit shows its damage in green.", Spn = "Un golpe excellent muestra el daño en verde.", Por = "Um golpe excellent mostra o dano em verde." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "The Chaos Goblin, who combines items, is in Noria at (180, 103).", Spn = "El Chaos Goblin, que combina items, está en Noria (180, 103).", Por = "O Chaos Goblin, que combina itens, fica em Noria (180, 103)." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "At level 100 you can create a guild.", Spn = "En el nivel 100 puedes crear un guild.", Por = "No nível 100 você pode criar uma guild." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "Guilds are created with the Royal Guard Captain, in Devias at (215, 45).", Spn = "Los guilds se crean con el Capitán de la Guardia Real, en Devias (215, 45).", Por = "As guilds são criadas com o Capitão da Guarda Real, em Devias (215, 45)." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "Wandering Merchant Alex, in Lorencia at (62, 130), sells mid-level items.", Spn = "Alex el Mercader Errante, en Lorencia (62, 130), vende items de nivel medio.", Por = "Alex, o Mercador Errante, em Lorencia (62, 130), vende itens de nível médio." }
+
+[[message]]
+level = [31, 50]
+text = { Eng = "At level 50 you can travel to Lost Tower, and at level 70 to Atlans: press M.", Spn = "En el nivel 50 puedes viajar a Lost Tower y en el 70 a Atlans: pulsa M.", Por = "No nível 50 você pode viajar para Lost Tower e no 70 para Atlans: pressione M." }
