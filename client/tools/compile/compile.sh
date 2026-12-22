@@ -109,12 +109,14 @@ SERVER_HOST=""; CS_PORT=44405; GS_PORT=55901; SERVER_KEY=""
 CUSTOMER_NAME=""; SERVER_SERIAL=""; CLIENT_VERSION=""
 BUILD_WINDOWS=""; BUILD_LINUX=""; BUILD_WEB=""
 LAUNCHER_THEME=""; LAUNCHER_TITLE=""
+BASE_REPO=""; BASE_TAG=""; BASE_KEY=""
 if [ -f "$CONF_FILE" ]; then
 	# Sólo claves conocidas, sin ejecutar el archivo.
 	while IFS='=' read -r key value; do
 		case "$key" in
 			SERVER_HOST|CS_PORT|GS_PORT|SERVER_KEY|CUSTOMER_NAME|SERVER_SERIAL|CLIENT_VERSION|\
-			BUILD_WINDOWS|BUILD_LINUX|BUILD_WEB|LAUNCHER_THEME|LAUNCHER_TITLE)
+			BUILD_WINDOWS|BUILD_LINUX|BUILD_WEB|LAUNCHER_THEME|LAUNCHER_TITLE|\
+			BASE_REPO|BASE_TAG|BASE_KEY)
 				printf -v "$key" '%s' "$value" ;;
 		esac
 	done < <(grep -E '^[A-Z_]+=' "$CONF_FILE" | tr -d '\r')
@@ -205,7 +207,21 @@ case "$LAUNCHER_THEME" in
 	*) echo "$THEMES" | grep -qx "$LAUNCHER_THEME" || die "'$LAUNCHER_THEME' no es un diseño. Los que hay: $(echo $THEMES)"
 	   ask LAUNCHER_TITLE "Título de la ventana" "${LAUNCHER_TITLE:-$CUSTOMER_NAME}"
 	   [[ "$LAUNCHER_TITLE" =~ [\"\\] ]] && die "El título no puede llevar comillas ni barras invertidas."
-	   [ -n "$SERVER_KEY" ] || die "El launcher necesita la clave pública del server: verifica con ella los parches." ;;
+	   [ -n "$SERVER_KEY" ] || die "El launcher necesita la clave pública del server: verifica con ella los parches."
+	   # De dónde baja el launcher el cliente completo.  Vacío: los Releases de
+	   # Mu-Linux (el cliente sin tus agregados; esos van como parche).  Con un
+	   # fork que publica su propia base (docs/launcher.md), va su repo y su clave.
+	   echo "  Cliente base: el repo de tu fork (dueño/repo), o \"no\" para el de Mu-Linux."
+	   ask BASE_REPO "Repo de la base" "${BASE_REPO:-no}"
+	   case "$BASE_REPO" in no|n) BASE_REPO="" ;; esac
+	   if [ -n "$BASE_REPO" ]; then
+		   [[ "$BASE_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "El repo de la base va como dueño/repo."
+		   ask BASE_TAG "Tag de la base (Enter: el de este cliente)" "$BASE_TAG"
+		   ask BASE_KEY "Clave pública que firma la base (64 hex)" "$BASE_KEY"
+		   [[ "$BASE_KEY" =~ ^[0-9a-fA-F]{64}$ ]] || die "La clave de la base son 64 caracteres hexadecimales."
+	   else
+		   BASE_TAG=""; BASE_KEY=""
+	   fi ;;
 esac
 
 if [ "$BUILD_WINDOWS$BUILD_LINUX$BUILD_WEB" = nnn ] && [ "$LAUNCHER_THEME" = no ]; then
@@ -226,6 +242,9 @@ BUILD_LINUX=$BUILD_LINUX
 BUILD_WEB=$BUILD_WEB
 LAUNCHER_THEME=$LAUNCHER_THEME
 LAUNCHER_TITLE=$LAUNCHER_TITLE
+BASE_REPO=$BASE_REPO
+BASE_TAG=$BASE_TAG
+BASE_KEY=$BASE_KEY
 EOF
 [ "$DELEGATED" = 0 ] && ok "Respuestas guardadas en ${CONF_FILE#$REPO_DIR/}"
 
@@ -495,7 +514,8 @@ fi
 
 LAUNCHER_DEFS=(-DCMAKE_BUILD_TYPE=Release
 	"-DMU_LAUNCHER_THEME=$LAUNCHER_THEME" "-DMU_LAUNCHER_TITLE=$LAUNCHER_TITLE"
-	"-DMU_CONNECT_SERVER=$SERVER_HOST:$CS_PORT" "-DMU_OVERLAY_KEY=$SERVER_KEY")
+	"-DMU_CONNECT_SERVER=$SERVER_HOST:$CS_PORT" "-DMU_OVERLAY_KEY=$SERVER_KEY"
+	"-DMU_BASE_REPO=$BASE_REPO" "-DMU_BASE_TAG=$BASE_TAG" "-DMU_BASE_KEY=$BASE_KEY")
 if [ "$LAUNCHER_WIN" = 1 ]; then
 	title "Launcher de Windows ($LAUNCHER_THEME)"
 	if [ "$HOST_OS" = windows ]; then
@@ -557,6 +577,9 @@ BUILD_LINUX=$BUILD_LINUX
 BUILD_WEB=n
 LAUNCHER_THEME=$([ "$LAUNCHER_LINUX" = 1 ] && echo "$LAUNCHER_THEME" || echo no)
 LAUNCHER_TITLE=$LAUNCHER_TITLE
+BASE_REPO=$BASE_REPO
+BASE_TAG=$BASE_TAG
+BASE_KEY=$BASE_KEY
 EOF
 	to_wsl() { wsl.exe -e wslpath -a "$(cygpath -m "$1")" | tr -d '\r'; }
 	w_tar="$(to_wsl "$REPO_DIR/$tar_rel")"; w_conf="$(to_wsl "$stage/compile.conf")"; w_dist="$(to_wsl "$DIST")"

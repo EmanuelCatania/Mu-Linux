@@ -50,6 +50,7 @@ consola donde corre el script.
 | CustomerName, ServerSerial, ServerVersion | Tienen que ser iguales a los de `GameServerInfo - StartUp.dat`. Si no, el cliente se queda en "conectando" o el server responde "versión incorrecta". |
 | Clientes | Windows, Linux y web. |
 | Launcher | Uno de los cinco diseños (fotos en [launcher.md](launcher.md)) y el título de la ventana, o `no`. |
+| Cliente base | De dónde baja el launcher el cliente completo. `no`: los Releases de Mu-Linux, sin tus agregados (esos van como parche, ver [parches-del-launcher.md](parches-del-launcher.md)). Con un fork que publica su propia base: su repo (`dueño/repo`), el tag y la clave pública que la firma ([launcher.md](launcher.md)). |
 
 Si el script corre en la carpeta del server con Docker (el VPS), toma de ahí los
 valores por defecto: la IP de `PUBLIC_IP` del `.env`, la clave del log del

@@ -54,6 +54,8 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         param_5 = 0;
     }
     ItemLevelFx = (int)param_5;
+    // Nivel del item antes de que los casos de abajo lo conviertan en brillo.
+    const int itemLevel = ItemLevelFx;
     // 0.97.20: un modelo del catálogo usa el brillo por nivel del vanilla que
     // imita (las alas, por ejemplo, no brillan).
     const int fxType = gContentCatalog.LogicModel(param_2);
@@ -203,9 +205,11 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         return;
     }
     else if (effectType == 958) {
+        // La Friendship Stone (14,21 +2) es la Stone con otro tono.
+        const bool friendship = (itemLevel == 2);
         *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = 1.0f;
-        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = 1.0f;
-        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = 1.0f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = friendship ? 0.55f : 1.0f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = friendship ? 0.7f : 1.0f;
         BMD__RenderBody(this_, 2, *(float *)&((OBJECT*)(uintptr_t)(param_1))->Alpha, *(int *)(param_1 + 100),
                      *(float *)(param_1 + 0x68), *(float *)(param_1 + 0x6c),
                      *(float *)(param_1 + 0x70), -1, -1);

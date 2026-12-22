@@ -182,7 +182,11 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
     case 957: snprintf(String, sizeof(String), "%s +%d", GlobalText[115], v6 - 7); goto renderLabel;
     case 958:
         Gfx::Color3f(1.0f, 0.8f, 0.1f);
-        snprintf(String, sizeof(String), "%s", GlobalText[810]);
+        // La Friendship Stone (+2) comparte el modelo y trae su nombre del server.
+        if (const char* name = gContentCatalog.GetItemLevelName(469, v6))
+            snprintf(String, sizeof(String), "%s", name);
+        else
+            snprintf(String, sizeof(String), "%s", GlobalText[810]);
         goto renderLabel;
 #if MU_VERSION >= MU_VERSION_098
     case 959:                                   // Ring of Glory
