@@ -107,6 +107,7 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 126, { "You cannot enter more than %d times a day.", "No pod\xC3\xA9" "s entrar m\xC3\xA1" "s de %d veces por d\xC3\xAD" "a.", "Voc\xC3\xAA" " n\xC3\xA3" "o pode entrar mais de %d vezes por dia." } },
 		{ 127, { "Only characters of level %d or higher can mix at the Chaos Goblin.", "S\xC3\xB3" "lo los personajes de nivel %d o m\xC3\xA1" "s pueden hacer mezclas en el Chaos Goblin.", "S\xC3\xB3" " personagens de n\xC3\xAD" "vel %d ou mais podem fazer combina\xC3\xA7" "\xC3\xB5" "es no Chaos Goblin." } },
 		{ 128, { "You can drop this ring from level %d.", "Este anillo se puede soltar desde el nivel %d.", "Este anel pode ser solto a partir do n\xC3\xAD" "vel %d." } },
+		{ 129, { "Happy Friendship Day!", "\xC2\xA1" "Feliz d\xC3\xAD" "a del amigo!", "Feliz dia do amigo!" } },
 		// Protección de la cuenta.  Del 200 en adelante: los números que siguen al
 		// 115 ya los usa la 0.98.
 		{ 200, { "There is a request to remove the protection of this account: it takes effect in %d hours.", "Hay un pedido para quitar la protecci\xC3\xB3" "n de esta cuenta: se cumple en %d horas.", "H\xC3\xA1" " um pedido para remover a prote\xC3\xA7" "\xC3\xA3" "o desta conta: ele se cumpre em %d horas." } },

@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "GoldenArcher.h"
+#include "FriendshipStone.h"
+#include "ServerInfo.h"
 #include "GoldenArcherBingo.h"
 #include "GameMain.h"
 #include "ItemBagManager.h"
@@ -259,6 +261,17 @@ void CGoldenArcher::CGGoldenArcherRegisterRecv(PMSG_GOLDEN_ARCHER_REGISTER_RECV*
 
 	int Slot = gItemManager.GetInventoryItemSlot(lpObj, GET_ITEM(14, 21), lpMsg->Type);
 
+	int Value = 1;
+
+	// Sin Stone comunes, el coleccionista de Stone toma una Friendship Stone,
+	// que vale por varias.
+	if (Slot == -1 && lpMsg->Type == GOLDEN_ARCHER_STONE_COLLECTOR && gServerInfo.m_FriendshipStoneValue > 0)
+	{
+		Slot = gItemManager.GetInventoryItemSlot(lpObj, GET_ITEM(14, 21), FRIENDSHIP_STONE_LEVEL);
+
+		Value = gServerInfo.m_FriendshipStoneValue;
+	}
+
 	if (Slot == -1)
 	{
 		this->GCGoldenArcherRegisterSend(lpObj->Index, -1);
@@ -268,7 +281,7 @@ void CGoldenArcher::CGGoldenArcherRegisterRecv(PMSG_GOLDEN_ARCHER_REGISTER_RECV*
 
 	gItemManager.DecreaseItemDur(lpObj, Slot, 1);
 
-	lpObj->ArcherCoinCount[lpMsg->Type]++;
+	lpObj->ArcherCoinCount[lpMsg->Type] += Value;
 
 	this->GCGoldenArcherRegisterSend(lpObj->Index, lpObj->ArcherCoinCount[lpMsg->Type]);
 

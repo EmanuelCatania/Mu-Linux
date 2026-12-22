@@ -144,7 +144,7 @@ int ItemMaterials_ResolvePreviewModel(int itemType, int Level, int *adjustedLeve
             break;
         }
         case 469: { // ITEM_POTION+21
-            if ((Level >> 3) == 1) modelId = 958;
+            if ((Level >> 3) == 1 || (Level >> 3) == 2) modelId = 958; // Stone y Friendship Stone
             break;
         }
         case 471:   // ITEM_POTION+23 / +24: 0.98, 5.2 RenderItem3D

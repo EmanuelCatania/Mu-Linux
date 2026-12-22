@@ -224,6 +224,14 @@ public:
 	int m_ChaosMixMinLevel;
 	int m_StarterRingOnCreate;
 	int m_StarterRingLevel[2];
+	int m_FriendshipStoneEvent;
+	int m_FriendshipStoneMonsterLevel;
+	int m_FriendshipStonePartyRate;
+	int m_FriendshipStoneMonth;
+	int m_FriendshipStoneMonthRate;
+	int m_FriendshipStoneDay;
+	int m_FriendshipStoneDayRate;
+	int m_FriendshipStoneValue;
 	int m_InvasionManagerSwitch;
 	int m_InvasionKillNotice;
 	int m_InvasionEndWhenCleared;

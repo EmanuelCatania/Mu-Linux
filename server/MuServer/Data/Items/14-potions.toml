@@ -135,6 +135,9 @@ stack = 255
 value = [
 	{ level = 0, buy = 9000 },
 ]
+levels = [
+	{ level = 2, name = { Eng = "Friendship Stone", Spn = "Piedra de la Amistad", Por = "Pedra da Amizade" }, tooltip = { Eng = ["The Golden Archer counts it as many Stones"], Spn = ["El Golden Archer la cuenta como muchas Stone"], Por = ["O Golden Archer a conta como muitas Stones"] } },
+]
 
 # Jewel of Creation
 [022]

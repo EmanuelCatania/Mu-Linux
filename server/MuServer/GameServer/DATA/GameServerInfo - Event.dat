@@ -75,6 +75,33 @@ StarterRing1Level=40
 StarterRing2Level=80
 
 ;==================================================
+; Friendship Stone (14,21 +2)
+;==================================================
+; Evento propio (Webzen la uso en febrero y marzo de 2004). El Golden Archer
+; de las Stone la cuenta como varias Stone comunes. La fecha es la del server.
+; Las chances son de 1.000.000 por monstruo muerto (10000 = 1%); 0 apaga ese
+; caso. Si valen varios a la vez se usa el mas alto.
+FriendshipStoneEvent=1
+
+; Nivel minimo del monstruo para que pueda caer
+FriendshipStoneMonsterLevel=20
+
+; Todo el ano: party de 5 con todos los miembros cerca del monstruo
+FriendshipStonePartyRate=5000
+
+; Mes del evento (1..12, 0 = ninguno) y su chance, con o sin party
+FriendshipStoneMonth=7
+FriendshipStoneMonthRate=30000
+
+; Dia especial dentro de ese mes (0 = ninguno) y su chance. Ese dia, quien
+; levanta una recibe el saludo (mensaje 129).
+FriendshipStoneDay=20
+FriendshipStoneDayRate=150000
+
+; Cuantas Stone comunes vale una al registrarla (0 = el Golden Archer no la toma)
+FriendshipStoneValue=50
+
+;==================================================
 ; Invasion Manager Settings
 ;==================================================
 ; Enable Invasions (0 = No / 1 = Yes)

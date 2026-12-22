@@ -914,7 +914,7 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                             *(WORD*)(ip + 74) = 957; break;
                 }
             } else if (itemType == 469) {
-                if (lvl == 1) *(WORD*)(ip + 74) = 958;
+                if (lvl == 1 || lvl == 2) *(WORD*)(ip + 74) = 958; // Stone y Friendship Stone
             } else if (itemType == 435) {              // fruit
                 if (lvl == 0)      { *(WORD*)(ip + 74) = 570; *(int*)(ip + 8) = 0; }
                 else if (lvl == 1) { *(WORD*)(ip + 74) = 419; *(int*)(ip + 8) = 0; }

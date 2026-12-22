@@ -89,6 +89,14 @@ static int GA_CountChips(int level)
     return count;
 }
 
+// El coleccionista de Stone toma también la Friendship Stone (14,21 +2) cuando
+// no quedan Stone comunes; cuánto vale lo decide el server.
+static int GA_StoneSlot(void)
+{
+    const int slot = GetItemSlot(kItemRena, 1);
+    return slot != -1 ? slot : GetItemSlot(kItemRena, 2);
+}
+
 static void GA_ClearInputFields(void)
 {
     ClearInput(0);                // ClearInput(0)
@@ -354,7 +362,7 @@ static void GA_Ida_Check(void)
             // Registrar un chip.
             if (GA_In(GA_X(35), 231, 120, 22) && GA_MouseLButtonPop) {
                 GA_MouseLButtonPop = 0;
-                const int slot = GetItemSlot(kItemRena, mode - 1);
+                const int slot = (mode == 2) ? GA_StoneSlot() : GetItemSlot(kItemRena, mode - 1);
                 if (slot != -1) {
                     const BYTE pkt[5] = { 0xC1, 0x05, 0x95, (BYTE)(mode - 1), (BYTE)slot };
                     gNetwork.SendC1(pkt, sizeof(pkt));
@@ -710,7 +718,7 @@ static void RenderStone(void)
     RenderBox((float)x + 35, (float)y, 120, 22, GlobalText[218]); y += 45;
     RenderCollectedRegistered(y, 891, 892, GA_CountChips(1)); y += 25;
     y += 15;
-    RenderBox((float)x + 35, (float)y, 120, 22, GlobalText[893], GetItemSlot(kItemRena, 1) != -1);
+    RenderBox((float)x + 35, (float)y, 120, 22, GlobalText[893], GA_StoneSlot() != -1);
     y += 30;
     GL_DrawTexture(279, (float)x, (float)y, 190, 10, 0, 0, 190.0f / 256, 10.0f / 16, 1, 1);
     y += 20;
@@ -764,7 +772,7 @@ static bool CheckStone(void)
     int y = kStartY + 80;
     if (CheckExplanation(x, y)) return true;
     y += 85;
-    if (GetItemSlot(kItemRena, 1) != -1 && IsWorkZone(x, y, 120, 22)) {
+    if (GA_StoneSlot() != -1 && IsWorkZone(x, y, 120, 22)) {
         if (ConsumeClick()) { PlayBuffer(25, 0, 0); SendRegister(1); }
         return true;
     }

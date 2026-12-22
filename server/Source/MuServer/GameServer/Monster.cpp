@@ -25,6 +25,7 @@
 #include "QuestObjective.h"
 #include "ServerInfo.h"
 #include "ShopManager.h"
+#include "FriendshipStone.h"
 #include "SkillManager.h"
 #include "Util.h"
 #include "Viewport.h"
@@ -60,6 +61,11 @@ void gObjMonsterDieGiveItem(LPOBJ lpObj, LPOBJ lpTarget)
 	}
 
 	if (gQuestObjective.MonsterItemDrop(lpObj) != 0)
+	{
+		return;
+	}
+
+	if (gFriendshipStone.MonsterDrop(lpObj, lpTarget) != false)
 	{
 		return;
 	}

@@ -215,6 +215,7 @@
 126	"No podés entrar más de %d veces por día."
 127	"Sólo los personajes de nivel %d o más pueden hacer mezclas en el Chaos Goblin."
 128	"Este anillo se puede soltar desde el nivel %d."
+129	"¡Feliz día del amigo!"
 
 // Laberinto del Minotauro (0.97.57)
 206	"[Minotaur Exile] Abre en %d minuto(s): hablá con Dédalo en Lorencia."

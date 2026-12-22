@@ -1961,6 +1961,23 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 
 	this->m_StarterRingLevel[1] = GetPrivateProfileInt(section, "StarterRing2Level", 80, path);
 
+	// Friendship Stone (14,21 +2): evento propio.  Las chances son de 1.000.000.
+	this->m_FriendshipStoneEvent = GetPrivateProfileInt(section, "FriendshipStoneEvent", 0, path);
+
+	this->m_FriendshipStoneMonsterLevel = GetPrivateProfileInt(section, "FriendshipStoneMonsterLevel", 20, path);
+
+	this->m_FriendshipStonePartyRate = GetPrivateProfileInt(section, "FriendshipStonePartyRate", 5000, path);
+
+	this->m_FriendshipStoneMonth = GetPrivateProfileInt(section, "FriendshipStoneMonth", 7, path);
+
+	this->m_FriendshipStoneMonthRate = GetPrivateProfileInt(section, "FriendshipStoneMonthRate", 30000, path);
+
+	this->m_FriendshipStoneDay = GetPrivateProfileInt(section, "FriendshipStoneDay", 20, path);
+
+	this->m_FriendshipStoneDayRate = GetPrivateProfileInt(section, "FriendshipStoneDayRate", 150000, path);
+
+	this->m_FriendshipStoneValue = GetPrivateProfileInt(section, "FriendshipStoneValue", 50, path);
+
 	this->m_InvasionManagerSwitch = GetPrivateProfileInt(section, "InvasionManagerSwitch", 0, path);
 
 	this->m_InvasionKillNotice = GetPrivateProfileInt(section, "InvasionKillNotice", 1, path);

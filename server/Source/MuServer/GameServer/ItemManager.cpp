@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ItemManager.h"
+#include "FriendshipStone.h"
 #include "Duel.h"
 #include "AccountSecurity.h"
 #include "BloodCastle.h"
@@ -2779,6 +2780,11 @@ void CItemManager::CGItemGetRecv(PMSG_ITEM_GET_RECV* lpMsg, int aIndex)
 	{
 		gMap[lpObj->Map].ItemGive(aIndex, index);
 
+		if (gFriendshipStone.IsStone(&item) != false)
+		{
+			gFriendshipStone.OnPickup(lpObj);
+		}
+
 		pMsg.result = 0xFD;
 
 		this->ItemByteConvert(pMsg.ItemInfo, item);
@@ -2804,6 +2810,11 @@ void CItemManager::CGItemGetRecv(PMSG_ITEM_GET_RECV* lpMsg, int aIndex)
 	this->ItemByteConvert(pMsg.ItemInfo, item);
 
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+	if (gFriendshipStone.IsStone(&item) != false)
+	{
+		gFriendshipStone.OnPickup(lpObj);
+	}
 
 	if (BC_MAP_RANGE(lpObj->Map) != false)
 	{
