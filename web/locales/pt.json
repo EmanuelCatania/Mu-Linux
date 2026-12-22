@@ -1163,5 +1163,7 @@
   "Detalle (opcional)": "Detalhe (opcional)",
   "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "As linhas com título e valor aparecem na página inicial em uma linha que desliza. Sem linhas, não aparece.",
   "Quitar fila": "Remover linha",
-  "Hasta": "Até"
+  "Hasta": "Até",
+  "no va en el parche": "não vai no patch",
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Os .toml marcados não são publicados com o patch: copie-os para Data/ClientContent do servidor, com o mesmo caminho sem \"Content/\", e remova-os daqui."
 }
