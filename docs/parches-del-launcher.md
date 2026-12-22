@@ -161,6 +161,10 @@ docker compose cp ./19112026-2 mu-server:/opt/mu/Data/Patches/
   que el cliente borre algo que agregó un parche anterior o vuelva al de la base.
 - Los `.toml` de `Content` no van en un parche: los manda el server al conectar
   (`Data/ClientContent`).
+  Cada carpeta de set o de item trae el suyo (`set.toml`, `item.toml`): si sube con
+  el resto, el server lo deja afuera, avisa en el log y publica lo demás, y el
+  panel lo marca en la lista. Para un item o set agregado hay que copiarlo a
+  `Data/ClientContent` con la misma ruta sin `Content/`; sin eso el cliente no lo ve.
 - Un nombre que no cumple el formato se ignora y se avisa en el log.
 
 A los pocos segundos de que la carpeta deja de cambiar, el server publica una

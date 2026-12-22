@@ -1169,5 +1169,7 @@
   "Detalle (opcional)": "Деталь (необов'язково)",
   "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "Рядки з назвою та значенням показуються на головній сторінці в рядку, що прокручується. Без рядків не показується.",
   "Quitar fila": "Прибрати рядок",
-  "Hasta": "До"
+  "Hasta": "До",
+  "no va en el parche": "не входить до патча",
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Позначені .toml не публікуються з патчем: скопіюйте їх до Data/ClientContent на сервері за тим самим шляхом без \"Content/\" і приберіть звідси."
 }

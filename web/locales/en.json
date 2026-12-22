@@ -1163,5 +1163,7 @@
   "Detalle (opcional)": "Detail (optional)",
   "Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.": "Rows with a title and a value are shown on the home page in a line that slides. With no rows, it is not shown.",
   "Quitar fila": "Remove row",
-  "Hasta": "Up to"
+  "Hasta": "Up to",
+  "no va en el parche": "not part of the patch",
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "The marked .toml files are not published with the patch: copy them to Data/ClientContent on the server, with the same path without \"Content/\", and remove them from here."
 }
