@@ -118,3 +118,23 @@ glow = [63, 153, 204]
 [024]
 model = { folder = "Player/Custom/24/", name = "PantMale25" }
 glow = [204, 63, 63]
+
+# Light Plate Pants
+[025]
+model = { folder = "Player/Custom/25/", name = "PantMale26" }
+glow = [204, 204, 153]
+
+# Adamantine Pants
+[026]
+model = { folder = "Player/Custom/26/", name = "PantMale27" }
+glow = [102, 178, 204]
+
+# Dark Steel Pants
+[027]
+model = { folder = "Player/Custom/27/", name = "PantMale28" }
+glow = [127, 127, 153]
+
+# Dark Master Pants
+[028]
+model = { folder = "Player/Custom/28/", name = "PantMale29" }
+glow = [204, 153, 63]

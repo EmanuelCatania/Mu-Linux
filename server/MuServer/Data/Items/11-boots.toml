@@ -118,3 +118,23 @@ glow = [63, 153, 204]
 [024]
 model = { folder = "Player/Custom/24/", name = "BootMale25" }
 glow = [204, 63, 63]
+
+# Light Plate Boots
+[025]
+model = { folder = "Player/Custom/25/", name = "BootMale26" }
+glow = [204, 204, 153]
+
+# Adamantine Boots
+[026]
+model = { folder = "Player/Custom/26/", name = "BootMale27" }
+glow = [102, 178, 204]
+
+# Dark Steel Boots
+[027]
+model = { folder = "Player/Custom/27/", name = "BootMale28" }
+glow = [127, 127, 153]
+
+# Dark Master Boots
+[028]
+model = { folder = "Player/Custom/28/", name = "BootMale29" }
+glow = [204, 153, 63]

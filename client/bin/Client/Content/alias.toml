@@ -93,6 +93,11 @@
 "Player/Custom/22" = "set/22-DarkSoul"
 "Player/Custom/23" = "set/23-Hurricane"
 "Player/Custom/24" = "set/24-RedSpirit"
+# Sets del Dark Lord (0.99.10), habilitados en la 0.98 para DW y DK.
+"Player/Custom/25" = "set/25-LightPlate"
+"Player/Custom/26" = "set/26-Adamantine"
+"Player/Custom/27" = "set/27-DarkSteel"
+"Player/Custom/28" = "set/28-DarkMaster"
 
 # BMD identicos byte a byte (mismo modelo para varios items u objetos): queda
 # un solo archivo y las demas rutas apuntan a el.

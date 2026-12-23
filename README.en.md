@@ -32,6 +32,9 @@ still available with `MU_VERSION_097`.
 - **0.99 sets:** Dark Soul, Hurricane and Red Spirit, with the Dark Reign
   Blade, the Arrow Viper Bow and the Staff of Kundun. Also the Great Reign
   Crossbow and the four-arrow Triple Shot with the large crossbows.
+- **Dark Lord sets for DW and DK:** Light Plate, Adamantine, Dark Steel and
+  Dark Master can be worn by wizards and knights. Dark Master needs the second
+  class and is not a monster drop.
 - **White Wizard event:** an invasion every 4 hours in Lorencia, Devias or
   Noria with destructive ogres; the wizard drops the Wizard's Ring.
 - **Friends and mail (F key or the bar button):** Webzen's 0.99 windows, with

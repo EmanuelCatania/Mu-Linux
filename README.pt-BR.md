@@ -32,6 +32,9 @@ continua disponível com `MU_VERSION_097`.
 - **Sets da 0.99:** Dark Soul, Hurricane e Red Spirit, com a Dark Reign Blade,
   o Arrow Viper Bow e o Staff of Kundun. Também a Great Reign Crossbow e o
   Triple Shot de quatro flechas com as bestas grandes.
+- **Sets do Dark Lord para DW e DK:** Light Plate, Adamantine, Dark Steel e
+  Dark Master podem ser usados pelo mago e pelo cavaleiro. Dark Master pede a
+  segunda classe e não cai de monstros.
 - **Evento do White Wizard:** invasão a cada 4 horas em Lorencia, Devias ou
   Noria com ogros destrutivos; o mago deixa cair o Wizard's Ring.
 - **Amigos e correio (tecla F ou o botão da barra):** as janelas da 0.99 da
