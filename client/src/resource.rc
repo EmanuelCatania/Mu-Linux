@@ -11,11 +11,14 @@ IDI_MAIN_ICON ICON "icon.ico"
 // al fallback de config.ini [LOGIN]/Version, que en nuestro bin/Client no
 // existe (el Config.ini de ahi es el del DLL de inyeccion) -> quedaba vacio.
 //
-// DESVIACION (0.98): la letra ya no es el número de parche de Webzen sino la
-// de la línea: "0.98e" (5) mientras se desarrolla y "0.98p" (16) al cerrarla.
-// No depende del tag de la Release (MU_RELEASE en Release.h).
+// 0.99: la letra vuelve a ser la de Webzen, el número de parche que cubre lo
+// implementado.  Empieza sin letra ("0.99", parche 0) y sube con las etapas:
+// "0.99o" (15) con el Dark Lord y "0.99u" (21) con Kalima.  En la 0.98 era la
+// de la línea ("0.98e" en desarrollo, "0.98p" al cerrarla).  No depende del
+// tag de la Release (MU_RELEASE en Release.h).  Fuera de Windows el mismo valor
+// está en platform/ClientSettings.h.
 1 VERSIONINFO
- FILEVERSION 0,98,5,0
+ FILEVERSION 0,99,0,0
  PRODUCTVERSION 1,0,0,1
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
@@ -28,7 +31,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription", "Mu"
-            VALUE "FileVersion", "0, 98, 5, 0"
+            VALUE "FileVersion", "0, 99, 0, 0"
             VALUE "InternalName", "Mu"
             VALUE "OriginalFilename", "main.exe"
             VALUE "ProductName", "Mu"

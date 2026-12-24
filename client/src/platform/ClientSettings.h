@@ -3,6 +3,7 @@
 #include "platform/PlatformHeaders.h"
 #include "platform/IFileSystem.h"
 #include "platform/Text.h"
+#include "app/config/MuVersion.h"
 #include <cstdlib>
 namespace Platform {
 namespace ClientSettingsDetail {
@@ -88,8 +89,15 @@ public:
         char path[MAX_PATH]{};
         return Path_GetBasename(path, GetCommandLineA()) && FileVersion_Get(path, words);
 #else
-        // Versión de este cliente, equivalente al FILEVERSION de resource.rc.
+        // Versión de este cliente, equivalente al FILEVERSION de resource.rc
+        // (ver ahí qué letra lleva cada línea).
+#if MU_VERSION >= MU_VERSION_099
+        words[0] = 0; words[1] = 99; words[2] = 0; words[3] = 0;
+#elif MU_VERSION >= MU_VERSION_098
+        words[0] = 0; words[1] = 98; words[2] = 5; words[3] = 0;
+#else
         words[0] = 0; words[1] = 97; words[2] = 11; words[3] = 0;
+#endif
         return true;
 #endif
     }

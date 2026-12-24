@@ -22,6 +22,8 @@
 // Valores de un build: el CMake los genera desde -DMU_CONNECT_SERVER y
 // compañía (ver client/CMakeLists.txt y tools/compile/compile.sh).  Cada uno
 // que traiga pisa el de abajo; los que no, quedan como están acá.
+#include "MuVersion.h"
+
 #ifdef MU_SERVER_CONFIG_LOCAL
 #include "ServerConfigLocal.h"
 #endif
@@ -40,8 +42,12 @@
 #ifndef MU_CFG_SERVER_SERIAL
 #define MU_CFG_SERVER_SERIAL       "TbYehR2hFUPBKgZj"
 #endif
+// La versión de login sale de la línea que se compila (MuVersion.h): "0.99.00"
+// con MU_VERSION_099, "0.98.00" con MU_VERSION_098.  El GameServer de la misma
+// línea usa esa versión aunque su StartUp.dat traiga la de otra
+// (ServerInfo.cpp, ReadStartupInfo).
 #ifndef MU_CFG_CLIENT_VERSION
-#define MU_CFG_CLIENT_VERSION      "0.98.00"
+#define MU_CFG_CLIENT_VERSION      MU_VERSION_NAME ".00"
 #endif
 #ifndef MU_CFG_SERVER_PUBLIC_KEY
 #define MU_CFG_SERVER_PUBLIC_KEY   "833f46a15d5868668ad59a817b4a470fb212e0defdfc5431c32a75e60fc1a528"

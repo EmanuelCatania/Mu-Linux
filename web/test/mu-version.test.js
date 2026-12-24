@@ -29,6 +29,7 @@ test('el editor usa la misma versión por defecto', (t) => {
 test('versionName y parseVersion', () => {
   assert.strictEqual(muVersion.versionName(9700), '0.97');
   assert.strictEqual(muVersion.versionName(9800), '0.98');
+  assert.strictEqual(muVersion.versionName(9900), '0.99');
   assert.strictEqual(muVersion.versionName(10100), '1.01');
   assert.strictEqual(muVersion.parseVersion('9700'), 9700);
   assert.strictEqual(muVersion.parseVersion('basura'), muVersion.DEFAULT_VERSION);

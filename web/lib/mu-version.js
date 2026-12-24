@@ -11,7 +11,7 @@ const MU_VERSION_097 = 9700;
 const MU_VERSION_098 = 9800;
 const MU_VERSION_099 = 9900;
 
-const DEFAULT_VERSION = MU_VERSION_098;
+const DEFAULT_VERSION = MU_VERSION_099;
 
 function parseVersion(value) {
   const n = Number(value);
