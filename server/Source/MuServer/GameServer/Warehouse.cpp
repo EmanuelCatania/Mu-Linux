@@ -9,6 +9,9 @@
 #include "ServerInfo.h"
 #include "Shop.h"
 #include "Util.h"
+#include "EquipRescue.h"
+#include "Message.h"
+#include "Notice.h"
 
 CWarehouse gWarehouse;
 
@@ -76,6 +79,20 @@ void CWarehouse::CGWarehouseMoneyRecv(PMSG_WAREHOUSE_MONEY_RECV* lpMsg, int aInd
 
 	if (lpMsg->type == 0)
 	{
+#if MU_VERSION >= MU_VERSION_099
+
+		// El baúl temporal es sólo para retirar.
+		if (CEquipRescue::IsTempWarehouse(lpObj))
+		{
+			gNotice.GCNoticeSend(aIndex, 1, "%s", gMessage.GetTextMessage(232, lpObj->Lang));
+
+			this->GCWarehouseMoneySend(aIndex, 0, 0, 0);
+
+			return;
+		}
+
+#endif
+
 		if (lpMsg->money <= 0 || lpMsg->money > MAX_WAREHOUSE_MONEY)
 		{
 			this->GCWarehouseMoneySend(aIndex, 0, 0, 0);
@@ -184,6 +201,19 @@ void CWarehouse::CGWarehouseClose(int aIndex)
 	GDInventoryItemSaveSend(aIndex);
 
 	this->GDWarehouseItemSaveSend(aIndex);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// Al cerrar el baúl temporal se vuelve al común: el temporal se elige
+	// cada vez, con las flechas de la ventana.
+	if (CEquipRescue::IsTempWarehouse(lpObj))
+	{
+		gEquipRescue.OnWarehouseUnload(lpObj);
+
+		lpObj->WarehouseNumber = 0;
+	}
+
+#endif
 
 	memset(lpObj->WarehouseMap, 0xFF, WAREHOUSE_SIZE);
 
@@ -308,10 +338,24 @@ void CWarehouse::CGWarehouseNumberRecv(PMSG_WAREHOUSE_NUMBER_RECV* lpMsg, int aI
 		return;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+
+	// El 255 es el baúl temporal: sólo si la cuenta tiene uno.
+	const bool temp = (lpMsg->number == TEMP_WAREHOUSE_NUMBER && lpObj->TempWarehouseDays >= 0);
+
+	if ((temp == false && lpMsg->number >= this->GetWarehouseCount(lpObj)) || lpMsg->number == lpObj->WarehouseNumber)
+	{
+		return;
+	}
+
+#else
+
 	if (lpMsg->number >= this->GetWarehouseCount(lpObj) || lpMsg->number == lpObj->WarehouseNumber)
 	{
 		return;
 	}
+
+#endif
 
 	// Cada cambio guarda y carga un baÃºl entero en el DataServer.
 	if ((GetTickCount() - lpObj->WarehouseSwitchTime) < 1000)
@@ -324,6 +368,10 @@ void CWarehouse::CGWarehouseNumberRecv(PMSG_WAREHOUSE_NUMBER_RECV* lpMsg, int aI
 	GDInventoryItemSaveSend(aIndex);
 
 	this->GDWarehouseItemSaveSend(aIndex);
+
+#if MU_VERSION >= MU_VERSION_099
+	gEquipRescue.OnWarehouseUnload(lpObj);
+#endif
 
 	memset(lpObj->WarehouseMap, 0xFF, WAREHOUSE_SIZE);
 
@@ -361,6 +409,10 @@ void CWarehouse::GCWarehouseNumberSend(int aIndex)
 	pMsg.number = (BYTE)gObj[aIndex].WarehouseNumber;
 
 	pMsg.count = (BYTE)this->GetWarehouseCount(&gObj[aIndex]);
+
+#if MU_VERSION >= MU_VERSION_099
+	pMsg.temp = (BYTE)((gObj[aIndex].TempWarehouseDays < 0) ? 0 : ((gObj[aIndex].TempWarehouseDays >= 254) ? 255 : (gObj[aIndex].TempWarehouseDays + 1)));
+#endif
 
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 }
@@ -472,7 +524,15 @@ void CWarehouse::DGWarehouseItemRecv(SDHP_WAREHOUSE_ITEM_RECV* lpMsg)
 	LPOBJ lpObj = &gObj[lpMsg->index];
 
 	// Premio del Laberinto del Minotauro: el baúl se carga sin abrirse.
-	if (gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
+#if MU_VERSION >= MU_VERSION_099
+	// Y el de EquipRescue, que le busca lugar al equipo que la clase ya no usa.
+	// (Sólo si la respuesta es del baúl que pidió: una vieja se descarta.)
+	const bool rescue = gEquipRescue.IsLoadingWarehouse(lpObj) && lpMsg->WarehouseNumber == (UINT)lpObj->WarehouseNumber;
+#else
+	const bool rescue = false;
+#endif
+
+	if (rescue || gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
 	{
 		if (lpObj->LoadWarehouse == 0)
 		{
@@ -496,6 +556,17 @@ void CWarehouse::DGWarehouseItemRecv(SDHP_WAREHOUSE_ITEM_RECV* lpMsg)
 
 			lpObj->LoadWarehouse = 1;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+
+		if (rescue)
+		{
+			gEquipRescue.OnWarehouseLoaded(lpObj);
+
+			return;
+		}
+
+#endif
 
 		gMinotaurEvent.OnWarehouseLoaded(lpObj);
 
@@ -567,7 +638,15 @@ void CWarehouse::DGWarehouseFreeRecv(SDHP_WAREHOUSE_FREE_RECV* lpMsg)
 	LPOBJ lpObj = &gObj[lpMsg->index];
 
 	// Premio del Laberinto del Minotauro con el baúl todavía sin crear.
-	if (gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
+#if MU_VERSION >= MU_VERSION_099
+	// Y el de EquipRescue, que le busca lugar al equipo que la clase ya no usa.
+	// (Sólo si la respuesta es del baúl que pidió: una vieja se descarta.)
+	const bool rescue = gEquipRescue.IsLoadingWarehouse(lpObj) && lpMsg->WarehouseNumber == (UINT)lpObj->WarehouseNumber;
+#else
+	const bool rescue = false;
+#endif
+
+	if (rescue || gMinotaurEvent.IsLoadingWarehouse(lpObj) != 0)
 	{
 		if (lpObj->LoadWarehouse == 0)
 		{
@@ -582,6 +661,17 @@ void CWarehouse::DGWarehouseFreeRecv(SDHP_WAREHOUSE_FREE_RECV* lpMsg)
 
 			lpObj->LoadWarehouse = 1;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+
+		if (rescue)
+		{
+			gEquipRescue.OnWarehouseLoaded(lpObj);
+
+			return;
+		}
+
+#endif
 
 		gMinotaurEvent.OnWarehouseLoaded(lpObj);
 
@@ -682,6 +772,10 @@ void CWarehouse::GDWarehouseItemSaveSend(int aIndex)
 	pMsg.WarehousePassword = lpObj->WarehousePW;
 
 	pMsg.WarehouseNumber = lpObj->WarehouseNumber;
+
+#if MU_VERSION >= MU_VERSION_099
+	pMsg.TempWarehouseDays = (UINT)gServerInfo.m_TempWarehouseDays;
+#endif
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
 }

@@ -51,6 +51,7 @@
 #include "Warehouse.h"
 #if MU_VERSION >= MU_VERSION_098
 #include "PersonalShop.h"
+#include "EquipRescue.h"
 #endif
 
 int gObjCount;
@@ -620,6 +621,12 @@ void gObjCharZeroSet(int aIndex)
 	lpObj->WarehouseNumber = 0;
 
 	lpObj->WarehouseSwitchTime = 0;
+
+	lpObj->TempWarehouseDays = -1;
+
+#if MU_VERSION >= MU_VERSION_099
+	gEquipRescue.Clear(aIndex);
+#endif
 
 	lpObj->AutoAddPointCount = 0;
 

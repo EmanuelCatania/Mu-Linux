@@ -132,6 +132,20 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 217, { "You already have your reward, traveler.", "Ya te di tu recompensa, viajero.", "Voc\xC3\xAA" " j\xC3\xA1" " recebeu sua recompensa, viajante." } },
 		{ 218, { "You cannot use /move inside the labyrinth.", "No pod\xC3\xA9" "s usar /move dentro del laberinto.", "Voc\xC3\xAA" " n\xC3\xA3" "o pode usar /move dentro do labirinto." } },
 		{ 219, { "You need level %d to enter the labyrinth.", "Necesit\xC3\xA1" "s nivel %d para entrar al laberinto.", "Voc\xC3\xAA" " precisa do n\xC3\xAD" "vel %d para entrar no labirinto." } },
+		// Equipo que la clase ya no puede usar y baul temporal (0.99).
+		{ 220, { "Your Dark Lord set was unequipped", "Se desequip\xC3\xB3 tu set del Dark Lord", "Seu set do Dark Lord foi desequipado" } },
+		{ 221, { "With the 0.99 update, the Light Plate, Adamantine, Dark Steel and Dark Master sets", "Con la actualizaci\xC3\xB3n a la 0.99, los sets Light Plate, Adamantine, Dark Steel y Dark Master", "Com a atualiza\xC3\xA7\xC3\xA3o para a 0.99, os sets Light Plate, Adamantine, Dark Steel e Dark Master" } },
+		{ 222, { "can only be worn by the Dark Lord.", "pasan a ser exclusivos del Dark Lord.", "passam a ser exclusivos do Dark Lord." } },
+		{ 223, { "These pieces were unequipped from your character:", "Estas piezas se desequiparon de tu personaje:", "Estas pe\xC3\xA7" "as foram desequipadas do seu personagem:" } },
+		{ 224, { "They are now in your inventory.", "Ya est\xC3\xA1n en tu inventario.", "Elas j\xC3\xA1 est\xC3\xA3o no seu invent\xC3\xA1rio." } },
+		{ 225, { "Your inventory was full, so they are in your vault.", "Tu inventario estaba lleno, as\xC3\xAD que est\xC3\xA1n en tu ba\xC3\xBAl.", "Seu invent\xC3\xA1rio estava cheio, ent\xC3\xA3o elas est\xC3\xA3o no seu ba\xC3\xBA." } },
+		{ 226, { "Your inventory was full, so they are in your vault number %d.", "Tu inventario estaba lleno, as\xC3\xAD que est\xC3\xA1n en tu ba\xC3\xBAl n\xC3\xBAmero %d.", "Seu invent\xC3\xA1rio estava cheio, ent\xC3\xA3o elas est\xC3\xA3o no seu ba\xC3\xBA n\xC3\xBAmero %d." } },
+		{ 227, { "Your inventory and vaults were full, so they are in a temporary vault.", "Tu inventario y tus ba\xC3\xBAles estaban llenos, as\xC3\xAD que est\xC3\xA1n en un ba\xC3\xBAl temporal.", "Seu invent\xC3\xA1rio e seus ba\xC3\xBAs estavam cheios, ent\xC3\xA3o elas est\xC3\xA3o em um ba\xC3\xBA tempor\xC3\xA1rio." } },
+		{ 228, { "Open it at the vault keeper. It expires in %d days: take your items out before then.", "Abrilo con el guardi\xC3\xA1n del ba\xC3\xBAl. Vence en %d d\xC3\xAD" "as: retir\xC3\xA1 tus \xC3\xADtems antes.", "Abra-o com o guardi\xC3\xA3o do ba\xC3\xBA. Ele vence em %d dias: retire seus itens antes disso." } },
+		{ 229, { "Anything left inside when it expires is deleted.", "Lo que quede adentro al vencer se borra.", "O que restar dentro ao vencer \xC3\xA9 apagado." } },
+		{ 230, { "You can still trade them, sell them or hand them to a Dark Lord.", "Pod\xC3\xA9s comerciarlas, venderlas o pas\xC3\xA1rselas a un Dark Lord.", "Voc\xC3\xAA ainda pode troc\xC3\xA1-las, vend\xC3\xAA-las ou entreg\xC3\xA1-las a um Dark Lord." } },
+		{ 231, { "Your temporary vault expires in %d days.", "Tu ba\xC3\xBAl temporal vence en %d d\xC3\xAD" "as.", "Seu ba\xC3\xBA tempor\xC3\xA1rio vence em %d dias." } },
+		{ 232, { "The temporary vault is only for taking items out.", "El ba\xC3\xBAl temporal es s\xC3\xB3lo para retirar.", "O ba\xC3\xBA tempor\xC3\xA1rio \xC3\xA9 s\xC3\xB3 para retirar." } },
 	};
 
 	for (const Entry& entry : entries)

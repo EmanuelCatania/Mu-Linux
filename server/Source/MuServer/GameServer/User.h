@@ -590,6 +590,7 @@ struct OBJECTSTRUCT
 	DWORD ClockClientStart; // y el reloj del cliente en ese momento
 	int WarehouseNumber;
 	DWORD WarehouseSwitchTime; // el último cambio de baúl con el baúl abierto (C1:F3:DD)
+	int TempWarehouseDays; // 0.99: días que le quedan al baúl temporal de la cuenta (-1: no tiene)
 	int AccountLevel;
 	char AccountExpireDate[20];
 	char AutoPartyPassword[11];

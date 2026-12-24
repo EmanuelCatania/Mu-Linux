@@ -217,6 +217,46 @@ void CFriend::CGMailRecv(PMSG_FRIEND_MAIL_RECV* lpMsg, int aIndex, int size)
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sendSize);
 }
 
+void CFriend::SendSystemMail(const char* target, const char* subject, const char* body)
+{
+	SDHP_FRIEND_MAIL_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	// Sin personaje que espere el resultado: el índice no es de nadie y
+	// DGMailResultRecv lo descarta.
+	pMsg.user.index = 0xFFFF;
+
+	TextField::CopyString(pMsg.user.name, "Admin");
+
+	TextField::CopyString(pMsg.target, target);
+
+	strncpy(pMsg.subject, subject, sizeof(pMsg.subject));
+
+	size_t size = strlen(body);
+
+	if (size > FRIEND_MAIL_BODY_SIZE)
+	{
+		size = FRIEND_MAIL_BODY_SIZE;
+
+		// No cortar un carácter UTF-8 por la mitad.
+		while (size > 0 && ((BYTE)body[size] & 0xC0) == 0x80)
+		{
+			size--;
+		}
+	}
+
+	pMsg.size = (WORD)size;
+
+	memcpy(pMsg.body, body, size);
+
+	const int sendSize = (int)(sizeof(pMsg) - sizeof(pMsg.body)) + pMsg.size;
+
+	pMsg.header.set(0x09, 0x05, sendSize);
+
+	gDataServerConnection.DataSend((BYTE*)&pMsg, sendSize);
+}
+
 void CFriend::CGMailReadRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex)
 {
 	if (gObjIsConnectedGP(aIndex) == 0)

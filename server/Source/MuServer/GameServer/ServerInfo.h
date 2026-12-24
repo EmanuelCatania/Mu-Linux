@@ -179,6 +179,8 @@ public:
 	int m_CharacterCreateSwitch;
 	int m_MGCreateLevel[MAX_ACCOUNT_LEVEL];
 	int m_DLCreateLevel[MAX_ACCOUNT_LEVEL];
+
+	int m_TempWarehouseDays;
 	int m_CharacterDeleteSwitch;
 	int m_CharacterDeleteMaxLevel[MAX_ACCOUNT_LEVEL];
 	int m_PartyLevelDifference;

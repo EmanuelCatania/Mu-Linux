@@ -36,6 +36,7 @@
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
+#include "EquipRescue.h"
 
 void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 {
@@ -101,6 +102,17 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 
 					break;
 				}
+
+#if MU_VERSION >= MU_VERSION_099
+
+				case 0x05:
+				{
+					gEquipRescue.DGTempWarehouseInfoRecv((SDHP_TEMP_WAREHOUSE_INFO_RECV*)lpMsg);
+
+					break;
+				}
+
+#endif
 			}
 
 			break;
@@ -893,6 +905,11 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(40, lpObj->Lang), lpObj->Reset, lpObj->GrandReset);
 
 	//LogAdd(LOG_USER, "[ObjectManager][%d] AddCharacterInfo (%s)", lpObj->Index, lpObj->Name);
+
+#if MU_VERSION >= MU_VERSION_099
+	// Equipo que la clase ya no puede usar y aviso del baul temporal.
+	gEquipRescue.OnEnter(lpObj);
+#endif
 
 	gLog.Output(LOG_CONNECT, "[ObjectManager][%d] AddCharacterInfo (%s)", lpObj->Index, lpObj->Name);
 }

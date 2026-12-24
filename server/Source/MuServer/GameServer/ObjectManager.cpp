@@ -39,6 +39,7 @@
 #include "SkillManager.h"
 #include "Trade.h"
 #include "Util.h"
+#include "EquipRescue.h"
 
 CObjectManager gObjectManager;
 
@@ -2982,8 +2983,28 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 			continue;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+
+		// Una pieza puesta que la clase ya no puede usar (en la 0.99 los sets
+		// 25 a 28 pasan a ser del Dark Lord).  Antes se perdia en silencio;
+		// ahora queda puesta y EquipRescue le busca lugar.
+		if (gItemManager.InventoryAddItem(aIndex, item, n) == 0xFF && INVENTORY_WEAR_RANGE(n) != 0 && lpObj->Inventory[n].IsItem() == 0 && gItemManager.GetInfoPtr(item.m_Index) != 0 && gItemManager.CheckItemRequireClass(lpObj, item.m_Index) == 0)
+		{
+			lpObj->Inventory[n] = item;
+
+			gEquipRescue.AddMisfit(aIndex, n);
+		}
+
+#else
+
 		gItemManager.InventoryAddItem(aIndex, item, n);
+
+#endif
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	gEquipRescue.OnInventoryLoaded(aIndex);
+#endif
 
 	this->CharacterMakePreviewCharSet(aIndex);
 

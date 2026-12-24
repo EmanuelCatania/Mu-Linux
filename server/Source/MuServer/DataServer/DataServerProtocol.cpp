@@ -119,6 +119,17 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 
 					break;
 				}
+
+#if MU_VERSION >= MU_VERSION_099 && defined(MYSQL)
+
+				case 0x05:
+				{
+					gWarehouse.GDTempWarehouseInfoRecv((SDHP_TEMP_WAREHOUSE_INFO_RECV*)lpMsg, index);
+
+					break;
+				}
+
+#endif
 			}
 
 			break;
@@ -1626,4 +1637,42 @@ void DataServerMigrateLeadership()
 		gQueryManager.Close();
 	}
 }
+void DataServerMigrateTempWarehouse()
+{
+	// 0.99: el baúl temporal es una fila de ExtWarehouse con vencimiento.
+	// ExpireNotice lleva la cuenta de las cartas de aviso que ya salieron
+	// (bit 0: faltan 7 días; bit 1: faltan 2).
+	struct Migration { const char* check; const char* alter; };
+
+	static const Migration kColumns[] =
+	{
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ExtWarehouse' AND COLUMN_NAME = 'ExpireDate'",
+			"ALTER TABLE `ExtWarehouse` ADD COLUMN `ExpireDate` DATETIME NULL",
+		},
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ExtWarehouse' AND COLUMN_NAME = 'ExpireNotice'",
+			"ALTER TABLE `ExtWarehouse` ADD COLUMN `ExpireNotice` TINYINT UNSIGNED NOT NULL DEFAULT 0",
+		},
+	};
+
+	for (const Migration& column : kColumns)
+	{
+		bool found = (gQueryManager.ExecResultQuery(column.check) && gQueryManager.Fetch());
+
+		gQueryManager.Close();
+
+		if (!found)
+		{
+			gQueryManager.ExecUpdateQuery(column.alter);
+
+			gQueryManager.Close();
+		}
+	}
+
+#if defined(MYSQL)
+	gWarehouse.PurgeExpiredTemp(0);
+#endif
+}
+
 #endif

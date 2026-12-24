@@ -1953,6 +1953,14 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_DLCreateLevel[3] = GetPrivateProfileInt(section, "DLCreateLevel_AL3", 220, path);
 
+	// 0.99: días que dura el baúl temporal (EquipRescue.h).
+	this->m_TempWarehouseDays = GetPrivateProfileInt(section, "TempWarehouseDays", 30, path);
+
+	if (this->m_TempWarehouseDays < 1 || this->m_TempWarehouseDays > 3650)
+	{
+		this->m_TempWarehouseDays = 30;
+	}
+
 	this->m_CharacterDeleteSwitch = GetPrivateProfileInt(section, "CharacterDeleteSwitch", 0, path);
 
 	this->m_CharacterDeleteMaxLevel[0] = GetPrivateProfileInt(section, "CharacterDeleteMaxLevel_AL0", 0, path);

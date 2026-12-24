@@ -111,6 +111,10 @@ int main()
 #if MU_VERSION >= MU_VERSION_099
 			// Stat Liderazgo (0.99): columna en Character y DefaultClassType.
 			DataServerMigrateLeadership();
+
+			// Baúl temporal (0.99): columnas de vencimiento en ExtWarehouse y
+			// borrado de los que vencieron con el server apagado.
+			DataServerMigrateTempWarehouse();
 #endif
 
 			// Versión de MU de este server, para la web y el editor (0.98).

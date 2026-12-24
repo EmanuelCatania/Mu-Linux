@@ -406,6 +406,7 @@ void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
 void DataServerMigrateInventory();
 #if MU_VERSION >= MU_VERSION_099
 void DataServerMigrateLeadership();
+void DataServerMigrateTempWarehouse();
 #endif
 #endif
 struct SDHP_RANKING_DUEL_SAVE;

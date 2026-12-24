@@ -232,4 +232,18 @@
 217	"Ya te di tu recompensa, viajero."
 218	"No podés usar /move dentro del laberinto."
 219	"Necesitás nivel %d para entrar al laberinto."
+// Sets del Dark Lord y baúl temporal (0.99): equipo que la clase ya no puede usar.
+220	"Se desequipó tu set del Dark Lord"
+221	"Con la actualización a la 0.99, los sets Light Plate, Adamantine, Dark Steel y Dark Master"
+222	"pasan a ser exclusivos del Dark Lord."
+223	"Estas piezas se desequiparon de tu personaje:"
+224	"Ya están en tu inventario."
+225	"Tu inventario estaba lleno, así que están en tu baúl."
+226	"Tu inventario estaba lleno, así que están en tu baúl número %d."
+227	"Tu inventario y tus baúles estaban llenos, así que están en un baúl temporal."
+228	"Abrilo con el guardián del baúl. Vence en %d días: retirá tus ítems antes."
+229	"Lo que quede adentro al vencer se borra."
+230	"Podés comerciarlas, venderlas o pasárselas a un Dark Lord."
+231	"Tu baúl temporal vence en %d días."
+232	"El baúl temporal es sólo para retirar."
 end

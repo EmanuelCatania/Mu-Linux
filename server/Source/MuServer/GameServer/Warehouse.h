@@ -66,6 +66,11 @@ struct PMSG_WAREHOUSE_NUMBER_SEND
 	PSBMSG_HEAD header; // C1:F3:DD
 	BYTE number;
 	BYTE count;
+#if MU_VERSION >= MU_VERSION_099
+	// Baúl temporal de la cuenta (EquipRescue.h): 0 si no tiene; si no, los
+	// días que le quedan + 1.  Es el número 255 y sólo deja retirar.
+	BYTE temp;
+#endif
 };
 
 //**********************************************//
@@ -80,6 +85,9 @@ struct SDHP_WAREHOUSE_ITEM_RECV
 	BYTE WarehouseItem[WAREHOUSE_SIZE][MAX_ITEM_BYTE_SIZE];
 	UINT WarehouseMoney;
 	WORD WarehousePassword;
+#if MU_VERSION >= MU_VERSION_099
+	UINT WarehouseNumber; // de qué baúl es la respuesta
+#endif
 };
 
 struct SDHP_WAREHOUSE_FREE_RECV
@@ -87,6 +95,9 @@ struct SDHP_WAREHOUSE_FREE_RECV
 	PSBMSG_HEAD header; // C1:02:03
 	WORD index;
 	char account[11];
+#if MU_VERSION >= MU_VERSION_099
+	UINT WarehouseNumber; // de qué baúl es la respuesta
+#endif
 };
 
 //**********************************************//
@@ -110,6 +121,9 @@ struct SDHP_WAREHOUSE_ITEM_SAVE_SEND
 	UINT WarehouseMoney;
 	UINT WarehousePassword;
 	UINT WarehouseNumber;
+#if MU_VERSION >= MU_VERSION_099
+	UINT TempWarehouseDays; // lo que dura el baúl temporal si este guardado lo crea
+#endif
 };
 
 //**********************************************//

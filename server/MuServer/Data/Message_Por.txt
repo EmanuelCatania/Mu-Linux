@@ -232,4 +232,18 @@
 217	"Você já recebeu sua recompensa, viajante."
 218	"Você não pode usar /move dentro do labirinto."
 219	"Você precisa do nível %d para entrar no labirinto."
+// Sets do Dark Lord e baú temporário (0.99): equipamento que a classe não pode mais usar.
+220	"Seu set do Dark Lord foi desequipado"
+221	"Com a atualização para a 0.99, os sets Light Plate, Adamantine, Dark Steel e Dark Master"
+222	"passam a ser exclusivos do Dark Lord."
+223	"Estas peças foram desequipadas do seu personagem:"
+224	"Elas já estão no seu inventário."
+225	"Seu inventário estava cheio, então elas estão no seu baú."
+226	"Seu inventário estava cheio, então elas estão no seu baú número %d."
+227	"Seu inventário e seus baús estavam cheios, então elas estão em um baú temporário."
+228	"Abra-o com o guardião do baú. Ele vence em %d dias: retire seus itens antes disso."
+229	"O que restar dentro ao vencer é apagado."
+230	"Você ainda pode trocá-las, vendê-las ou entregá-las a um Dark Lord."
+231	"Seu baú temporário vence em %d dias."
+232	"O baú temporário é só para retirar."
 end

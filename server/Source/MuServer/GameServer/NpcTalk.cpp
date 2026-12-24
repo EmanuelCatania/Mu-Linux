@@ -22,6 +22,7 @@
 #include "Trade.h"
 #include "Util.h"
 #include "Warehouse.h"
+#include "EquipRescue.h"
 
 CNpcTalk gNpcTalk;
 
@@ -239,6 +240,15 @@ void CNpcTalk::NpcWarehouse(LPOBJ lpNpc, LPOBJ lpObj)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// EquipRescue está recorriendo los baúles de la cuenta (dura un instante,
+	// justo después de entrar).
+	if (gEquipRescue.IsBusy(lpObj->Index))
+	{
+		return;
+	}
+#endif
 
 	lpObj->Interface.use = 1;
 	lpObj->Interface.type = INTERFACE_WAREHOUSE;

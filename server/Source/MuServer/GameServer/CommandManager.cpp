@@ -29,6 +29,7 @@
 #include "GoldenArcherBingo.h"
 #include <cerrno>
 #include <cstdlib>
+#include "EquipRescue.h"
 
 CCommandManager gCommandManager;
 
@@ -1704,6 +1705,17 @@ void CCommandManager::CommandWare(LPOBJ lpObj, char* arg)
 
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	if (gEquipRescue.IsBusy(lpObj->Index))
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(97, lpObj->Lang));
+
+		return;
+	}
+
+#endif
 
 	int number = this->GetNumber(arg, 0);
 

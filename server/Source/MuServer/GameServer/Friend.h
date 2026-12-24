@@ -153,6 +153,10 @@ public:
 	void CGGiftRecv(PMSG_FRIEND_MAIL_ID_RECV* lpMsg, int aIndex);
 	void GDPhotoSend(const char* name, const BYTE* charSet);
 
+	// Carta del sistema, sin costo ni foto, con el remitente de las cartas del
+	// admin.  El cuerpo va en UTF-8 y se corta a FRIEND_MAIL_BODY_SIZE.
+	void SendSystemMail(const char* target, const char* subject, const char* body);
+
 	// DataServer -> GameServer (cabecera 0x09).
 	void DGRecv(BYTE* lpMsg, int size);
 

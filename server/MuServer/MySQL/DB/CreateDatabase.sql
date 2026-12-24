@@ -96,7 +96,10 @@ CREATE TABLE `ExtWarehouse` (
 	`AccountID` VARCHAR(10) NOT NULL,
 	`Number` INT UNSIGNED NULL,
 	`Items` VARBINARY(1920) NULL,
-	`Money` INT UNSIGNED NULL
+	`Money` INT UNSIGNED NULL,
+	-- 0.99: el baúl temporal (Number 255) vence; ExpireNotice son las cartas de aviso ya enviadas.
+	`ExpireDate` DATETIME NULL,
+	`ExpireNotice` TINYINT UNSIGNED NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IX_ExtWarehouse_AccountID ON ExtWarehouse (AccountID);

@@ -29,6 +29,7 @@
 #include "Util.h"
 #include "Viewport.h"
 #include "Warehouse.h"
+#include "EquipRescue.h"
 
 CItemManager gItemManager;
 
@@ -2533,6 +2534,18 @@ BYTE CItemManager::MoveItemToTradeFromTrade(LPOBJ lpObj, BYTE SourceSlot, BYTE T
 
 BYTE CItemManager::MoveItemToWarehouseFromInventory(LPOBJ lpObj, BYTE SourceSlot, BYTE TargetSlot, BYTE TargetFlag)
 {
+#if MU_VERSION >= MU_VERSION_099
+
+	// El baúl temporal es sólo para retirar.
+	if (CEquipRescue::IsTempWarehouse(lpObj))
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, "%s", gMessage.GetTextMessage(232, lpObj->Lang));
+
+		return 0xFF;
+	}
+
+#endif
+
 	if (INVENTORY_FULL_RANGE(SourceSlot) == 0)
 	{
 		return 0xFF;

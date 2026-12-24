@@ -305,6 +305,11 @@ DLCreateLevel_AL1=220
 DLCreateLevel_AL2=220
 DLCreateLevel_AL3=220
 
+; Days a temporary vault lasts (0.99). It is created when a character logs in
+; wearing items its class can no longer use and there is no room for them in
+; the inventory or in the vaults. Withdraw only; deleted when it expires.
+TempWarehouseDays=30
+
 ;==================================================
 ; Delete Character Settings
 ;==================================================

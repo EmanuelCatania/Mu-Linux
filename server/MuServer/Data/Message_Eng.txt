@@ -232,4 +232,18 @@
 217	"You already have your reward, traveler."
 218	"You cannot use /move inside the labyrinth."
 219	"You need level %d to enter the labyrinth."
+// Dark Lord sets and temporary vault (0.99): gear the class can no longer wear.
+220	"Your Dark Lord set was unequipped"
+221	"With the 0.99 update, the Light Plate, Adamantine, Dark Steel and Dark Master sets"
+222	"can only be worn by the Dark Lord."
+223	"These pieces were unequipped from your character:"
+224	"They are now in your inventory."
+225	"Your inventory was full, so they are in your vault."
+226	"Your inventory was full, so they are in your vault number %d."
+227	"Your inventory and vaults were full, so they are in a temporary vault."
+228	"Open it at the vault keeper. It expires in %d days: take your items out before then."
+229	"Anything left inside when it expires is deleted."
+230	"You can still trade them, sell them or hand them to a Dark Lord."
+231	"Your temporary vault expires in %d days."
+232	"The temporary vault is only for taking items out."
 end
