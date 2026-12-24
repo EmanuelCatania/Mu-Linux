@@ -50,6 +50,13 @@ public:
 	// comillas se quitan.  Devuelve la cantidad.
 	static int SplitColumns(char* line, char** columns, int max);
 
+	// Columna opcional con nombre (`DL=1`, `ReqLead=120`) en lo que queda de
+	// una fila: si está, deja el número en `value`, la borra de la línea (así
+	// las columnas posicionales que sigan no se corren) y devuelve true.  El
+	// nombre no distingue mayúsculas.  Así entran las columnas que agrega una
+	// versión sin romper los archivos de las anteriores.
+	static bool TakeNamedColumn(char* line, const char* name, int* value);
+
 private:
 
 	int m_lastChar;

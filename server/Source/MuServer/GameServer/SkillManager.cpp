@@ -95,10 +95,9 @@ void CSkillManager::Load(const char* path)
 
 			info.RequireEnergy = lpReadScript->GetAsNumber();
 
-			for (int n = 0; n < MAX_CLASS; n++)
-			{
-				info.RequireClass[n] = lpReadScript->GetAsNumber();
-			}
+			char rest[128];
+
+			ReadClassColumns(lpReadScript, info.RequireClass, rest, sizeof(rest));
 
 			this->m_SkillInfo.insert(std::pair<int, SKILL_INFO>(info.Index, info));
 		}

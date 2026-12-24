@@ -5,6 +5,36 @@
 
 CDefaultClassInfo gDefaultClassInfo;
 
+void ReadClassColumns(CReadScript* lpReadScript, int* RequireClass, char* rest, int restSize, bool openToAll)
+{
+	for (int n = 0; n < MAX_CLASS_COLUMNS; n++)
+	{
+		RequireClass[n] = lpReadScript->GetAsNumber();
+	}
+
+	lpReadScript->ReadRestOfLine(rest, restSize);
+
+	int darkLord = 0;
+
+	if (openToAll)
+	{
+		darkLord = RequireClass[0];
+
+		for (int n = 1; n < MAX_CLASS_COLUMNS; n++)
+		{
+			darkLord = ((RequireClass[n] < darkLord) ? RequireClass[n] : darkLord);
+		}
+	}
+
+	CReadScript::TakeNamedColumn(rest, "DL", &darkLord);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	RequireClass[CLASS_DL] = darkLord;
+
+#endif
+}
+
 CDefaultClassInfo::CDefaultClassInfo()
 {
 	this->Init();

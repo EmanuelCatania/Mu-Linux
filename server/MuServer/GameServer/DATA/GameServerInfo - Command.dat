@@ -53,6 +53,7 @@ CommandResetPointRateDW=100
 CommandResetPointRateDK=100
 CommandResetPointRateFE=100
 CommandResetPointRateMG=100
+CommandResetPointRateDL=100
 
 ; Amount of resets gain after utilizing "/reset"
 CommandResetCount_AL0=1
@@ -158,6 +159,7 @@ CommandGrandResetPointRateDW=100
 CommandGrandResetPointRateDK=100
 CommandGrandResetPointRateFE=100
 CommandGrandResetPointRateMG=100
+CommandGrandResetPointRateDL=100
 
 ; Amount of grandresets gain after utilizing "/grandreset"
 CommandGrandResetCount_AL0=1

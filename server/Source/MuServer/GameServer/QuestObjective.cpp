@@ -88,10 +88,9 @@ void CQuestObjective::Load(const char* path)
 
 			info.RequireState = lpReadScript->GetAsNumber();
 
-			for (int n = 0; n < MAX_CLASS; n++)
-			{
-				info.RequireClass[n] = lpReadScript->GetAsNumber();
-			}
+			char rest[128];
+
+			ReadClassColumns(lpReadScript, info.RequireClass, rest, sizeof(rest));
 
 			this->SetInfo(info);
 		}

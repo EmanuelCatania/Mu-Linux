@@ -282,6 +282,7 @@ DWLevelUpPoint=5
 DKLevelUpPoint=5
 FELevelUpPoint=5
 MGLevelUpPoint=7
+DLLevelUpPoint=7
 
 ; Additional points gained per reset if character is 2nd class (SM, BK, ME, MG)
 PlusStatPoint=1

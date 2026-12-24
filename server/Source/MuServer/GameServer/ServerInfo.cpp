@@ -1158,6 +1158,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_DamageRatePvP[3] = GetPrivateProfileInt(section, "MGDamageRatePvP", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageRatePvP[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageRatePvP", 100, path);
+
+#endif
+
 	this->m_DamageRatePvM[0] = GetPrivateProfileInt(section, "DWDamageRatePvM", 0, path);
 
 	this->m_DamageRatePvM[1] = GetPrivateProfileInt(section, "DKDamageRatePvM", 0, path);
@@ -1165,6 +1171,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 	this->m_DamageRatePvM[2] = GetPrivateProfileInt(section, "FEDamageRatePvM", 0, path);
 
 	this->m_DamageRatePvM[3] = GetPrivateProfileInt(section, "MGDamageRatePvM", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageRatePvM[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageRatePvM", 100, path);
+
+#endif
 
 	this->m_DamageRateTo[0][0] = GetPrivateProfileInt(section, "DWDamageRateToDW", 0, path);
 
@@ -1198,6 +1210,28 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_DamageRateTo[3][3] = GetPrivateProfileInt(section, "MGDamageRateToMG", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageRateTo[0][CLASS_DL] = GetPrivateProfileInt(section, "DWDamageRateToDL", 100, path);
+
+	this->m_DamageRateTo[1][CLASS_DL] = GetPrivateProfileInt(section, "DKDamageRateToDL", 100, path);
+
+	this->m_DamageRateTo[2][CLASS_DL] = GetPrivateProfileInt(section, "FEDamageRateToDL", 100, path);
+
+	this->m_DamageRateTo[3][CLASS_DL] = GetPrivateProfileInt(section, "MGDamageRateToDL", 100, path);
+
+	this->m_DamageRateTo[CLASS_DL][0] = GetPrivateProfileInt(section, "DLDamageRateToDW", 100, path);
+
+	this->m_DamageRateTo[CLASS_DL][1] = GetPrivateProfileInt(section, "DLDamageRateToDK", 100, path);
+
+	this->m_DamageRateTo[CLASS_DL][2] = GetPrivateProfileInt(section, "DLDamageRateToFE", 100, path);
+
+	this->m_DamageRateTo[CLASS_DL][3] = GetPrivateProfileInt(section, "DLDamageRateToMG", 100, path);
+
+	this->m_DamageRateTo[CLASS_DL][4] = GetPrivateProfileInt(section, "DLDamageRateToDL", 100, path);
+
+#endif
+
 	this->m_PetUniriaEnableStuck = GetPrivateProfileInt(section, "PetUniriaEnableStuck", 0, path);
 
 	this->m_PetDinorantEnableStuck = GetPrivateProfileInt(section, "PetDinorantEnableStuck", 0, path);
@@ -1210,6 +1244,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_DamageStuckRate[3] = GetPrivateProfileInt(section, "MGDamageStuckRate", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageStuckRate[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageStuckRate", 10, path);
+
+#endif
+
 	this->m_DamageMultiplierConstA[0] = GetPrivateProfileInt(section, "DWDamageMultiplierConstA", 0, path);
 
 	this->m_DamageMultiplierConstA[1] = GetPrivateProfileInt(section, "DKDamageMultiplierConstA", 0, path);
@@ -1218,6 +1258,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_DamageMultiplierConstA[3] = GetPrivateProfileInt(section, "MGDamageMultiplierConstA", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageMultiplierConstA[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageMultiplierConstA", 10, path);
+
+#endif
+
 	this->m_DamageMultiplierMaxRate[0] = GetPrivateProfileInt(section, "DWDamageMultiplierMaxRate", 0, path);
 
 	this->m_DamageMultiplierMaxRate[1] = GetPrivateProfileInt(section, "DKDamageMultiplierMaxRate", 0, path);
@@ -1225,6 +1271,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 	this->m_DamageMultiplierMaxRate[2] = GetPrivateProfileInt(section, "FEDamageMultiplierMaxRate", 0, path);
 
 	this->m_DamageMultiplierMaxRate[3] = GetPrivateProfileInt(section, "MGDamageMultiplierMaxRate", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_DamageMultiplierMaxRate[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageMultiplierMaxRate", 500, path);
+
+#endif
 
 	this->m_SatanIncDamageConstA = GetPrivateProfileInt(section, "SatanIncDamageConstA", 0, path);
 
@@ -1244,6 +1296,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_HPRecoveryRate[3] = GetPrivateProfileInt(section, "MGHPRecoveryRate", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_HPRecoveryRate[CLASS_DL] = GetPrivateProfileInt(section, "DLHPRecoveryRate", 0, path);
+
+#endif
+
 	this->m_MPRecoveryRate[0] = GetPrivateProfileInt(section, "DWMPRecoveryRate", 0, path);
 
 	this->m_MPRecoveryRate[1] = GetPrivateProfileInt(section, "DKMPRecoveryRate", 0, path);
@@ -1252,6 +1310,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_MPRecoveryRate[3] = GetPrivateProfileInt(section, "MGMPRecoveryRate", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_MPRecoveryRate[CLASS_DL] = GetPrivateProfileInt(section, "DLMPRecoveryRate", 4, path);
+
+#endif
+
 	this->m_BPRecoveryRate[0] = GetPrivateProfileInt(section, "DWBPRecoveryRate", 0, path);
 
 	this->m_BPRecoveryRate[1] = GetPrivateProfileInt(section, "DKBPRecoveryRate", 0, path);
@@ -1259,6 +1323,12 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 	this->m_BPRecoveryRate[2] = GetPrivateProfileInt(section, "FEBPRecoveryRate", 0, path);
 
 	this->m_BPRecoveryRate[3] = GetPrivateProfileInt(section, "MGBPRecoveryRate", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_BPRecoveryRate[CLASS_DL] = GetPrivateProfileInt(section, "DLBPRecoveryRate", 3, path);
+
+#endif
 
 	this->m_DWPhysiDamageMinConstA = GetPrivateProfileInt(section, "DWPhysiDamageMinConstA", 0, path);
 
@@ -1429,6 +1499,12 @@ void CServerInfo::ReadCommandInfo(const char* section, const char* path)
 
 	this->m_CommandResetPointRate[3] = GetPrivateProfileInt(section, "CommandResetPointRateMG", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_CommandResetPointRate[CLASS_DL] = GetPrivateProfileInt(section, "CommandResetPointRateDL", 100, path);
+
+#endif
+
 	this->m_CommandResetCount[0] = GetPrivateProfileInt(section, "CommandResetCount_AL0", 0, path);
 
 	this->m_CommandResetCount[1] = GetPrivateProfileInt(section, "CommandResetCount_AL1", 0, path);
@@ -1564,6 +1640,12 @@ void CServerInfo::ReadCommandInfo(const char* section, const char* path)
 	this->m_CommandGrandResetPointRate[2] = GetPrivateProfileInt(section, "CommandGrandResetPointRateFE", 0, path);
 
 	this->m_CommandGrandResetPointRate[3] = GetPrivateProfileInt(section, "CommandGrandResetPointRateMG", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_CommandGrandResetPointRate[CLASS_DL] = GetPrivateProfileInt(section, "CommandGrandResetPointRateDL", 100, path);
+
+#endif
 
 	this->m_CommandGrandResetCount[0] = GetPrivateProfileInt(section, "CommandGrandResetCount_AL0", 0, path);
 
@@ -1802,6 +1884,12 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 	this->m_LevelUpPoint[2] = GetPrivateProfileInt(section, "FELevelUpPoint", 0, path);
 
 	this->m_LevelUpPoint[3] = GetPrivateProfileInt(section, "MGLevelUpPoint", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_LevelUpPoint[CLASS_DL] = GetPrivateProfileInt(section, "DLLevelUpPoint", 7, path);
+
+#endif
 
 	this->m_PlusStatPoint = GetPrivateProfileInt(section, "PlusStatPoint", 0, path);
 
@@ -2062,6 +2150,12 @@ void CServerInfo::ReadSkillInfo(const char* section, const char* path)
 
 	this->m_ManaShieldRate[3] = GetPrivateProfileInt(section, "ManaShieldRateMG", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_ManaShieldRate[CLASS_DL] = GetPrivateProfileInt(section, "ManaShieldRateDL", 100, path);
+
+#endif
+
 	this->m_ManaShieldTime = GetPrivateProfileInt(section, "ManaShieldTime", 0, path);
 
 	this->m_ManaShieldMaxRate = GetPrivateProfileInt(section, "ManaShieldMaxRate", 0, path);
@@ -2086,6 +2180,12 @@ void CServerInfo::ReadSkillInfo(const char* section, const char* path)
 
 	this->m_GreaterDefenseRate[3] = GetPrivateProfileInt(section, "GreaterDefenseRateMG", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_GreaterDefenseRate[CLASS_DL] = GetPrivateProfileInt(section, "GreaterDefenseRateDL", 100, path);
+
+#endif
+
 	this->m_GreaterDefenseTime = GetPrivateProfileInt(section, "GreaterDefenseTime", 0, path);
 
 	this->m_GreaterDamageConstA = GetPrivateProfileInt(section, "GreaterDamageConstA", 0, path);
@@ -2099,6 +2199,12 @@ void CServerInfo::ReadSkillInfo(const char* section, const char* path)
 	this->m_GreaterDamageRate[2] = GetPrivateProfileInt(section, "GreaterDamageRateFE", 0, path);
 
 	this->m_GreaterDamageRate[3] = GetPrivateProfileInt(section, "GreaterDamageRateMG", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_GreaterDamageRate[CLASS_DL] = GetPrivateProfileInt(section, "GreaterDamageRateDL", 100, path);
+
+#endif
 
 	this->m_GreaterDamageTime = GetPrivateProfileInt(section, "GreaterDamageTime", 0, path);
 
@@ -2151,6 +2257,12 @@ void CServerInfo::ReadSkillInfo(const char* section, const char* path)
 	this->m_GreaterLifeRate[2] = GetPrivateProfileInt(section, "GreaterLifeRateFE", 0, path);
 
 	this->m_GreaterLifeRate[3] = GetPrivateProfileInt(section, "GreaterLifeRateMG", 0, path);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->m_GreaterLifeRate[CLASS_DL] = GetPrivateProfileInt(section, "GreaterLifeRateDL", 100, path);
+
+#endif
 
 	this->m_GreaterLifeTime = GetPrivateProfileInt(section, "GreaterLifeTime", 0, path);
 

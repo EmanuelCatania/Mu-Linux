@@ -71,7 +71,7 @@ bool IsSafeModelPath(const char* path)
 // Columnas opcionales al final de la fila (0.97.20), en orden y con '*' para
 // "el valor vanilla":
 //   Behavior (sección,sub)   "Carpeta"   "Modelo"   GlowR GlowG GlowB
-static void ReadItemDisplayColumns(CReadScript* lpReadScript, ITEM_INFO* info)
+static void ReadItemDisplayColumns(char* line, ITEM_INFO* info)
 {
 	info->Behavior = -1;
 
@@ -82,10 +82,6 @@ static void ReadItemDisplayColumns(CReadScript* lpReadScript, ITEM_INFO* info)
 	info->EntityName[0] = 0;
 
 	info->UseGate = -1;
-
-	char line[384];
-
-	lpReadScript->ReadRestOfLine(line, sizeof(line));
 
 	char* columns[12];
 
@@ -393,15 +389,20 @@ void CItemManager::Load(const char* path)
 					lpReadScript->GetAsNumber();
 				}
 
+				// Lo que queda de la fila: las columnas con nombre de la 0.99
+				// (DL=) y después las opcionales de modelo y brillo.
+				char rest[384];
+
 				if (section != 14)
 				{
-					for (int n = 0; n < MAX_CLASS; n++)
-					{
-						info.RequireClass[n] = lpReadScript->GetAsNumber();
-					}
+					ReadClassColumns(lpReadScript, info.RequireClass, rest, sizeof(rest));
+				}
+				else
+				{
+					lpReadScript->ReadRestOfLine(rest, sizeof(rest));
 				}
 
-				ReadItemDisplayColumns(lpReadScript, &info);
+				ReadItemDisplayColumns(rest, &info);
 
 				this->m_ItemInfo.insert(std::pair<int, ITEM_INFO>(info.Index, info));
 

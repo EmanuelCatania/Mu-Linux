@@ -380,3 +380,52 @@ int CReadScript::SplitColumns(char* line, char** columns, int max)
 
 	return count;
 }
+
+bool CReadScript::TakeNamedColumn(char* line, const char* name, int* value)
+{
+	size_t length = strlen(name);
+
+	bool quoted = false;
+
+	for (char* p = line; *p != 0; p++)
+	{
+		if (*p == '"')
+		{
+			quoted = !quoted;
+
+			continue;
+		}
+
+		if (quoted || (p != line && p[-1] != ' ' && p[-1] != '\t' && p[-1] != ','))
+		{
+			continue;
+		}
+
+		size_t n = 0;
+
+		while (n < length && tolower((unsigned char)p[n]) == tolower((unsigned char)name[n]))
+		{
+			n++;
+		}
+
+		if (n != length || p[length] != '=')
+		{
+			continue;
+		}
+
+		char* end = p + length + 1;
+
+		(*value) = atoi(end);
+
+		while (*end != 0 && *end != ' ' && *end != '\t' && *end != ',')
+		{
+			end++;
+		}
+
+		memset(p, ' ', end - p);
+
+		return true;
+	}
+
+	return false;
+}

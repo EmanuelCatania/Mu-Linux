@@ -92,10 +92,9 @@ void CItemBagEx::Load(const char* path)
 
 					info.OptionValue = lpReadScript->GetAsNumber();
 
-					for (int n = 0; n < MAX_CLASS; n++)
-					{
-						info.RequireClass[n] = lpReadScript->GetAsNumber();
-					}
+					char rest[128];
+
+					ReadClassColumns(lpReadScript, info.RequireClass, rest, sizeof(rest), true);
 
 					std::map<int, ITEM_BAG_EX_INFO>::iterator it = this->m_ItemBagInfo.find(info.Index);
 
