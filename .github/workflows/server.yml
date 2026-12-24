@@ -67,12 +67,19 @@ jobs:
           "$bin/mu-guard" build "$bin/ConnectServer" "$RUNNER_TEMP/cs.guardbuild"
           test "$(head -c 5 "$RUNNER_TEMP/cs.guardbuild")" = MUGB1
 
-  # La línea 0.97 (MU_VERSION_097) se sigue manteniendo: compilarla con lo que
-  # agrega cada versión nueva gateado por MU_VERSION.
-  build-097:
+  # Las líneas 0.97 (MU_VERSION_097) y 0.98 (MU_VERSION_098) se siguen
+  # manteniendo: compilarlas con lo que agrega cada versión nueva gateado por
+  # MU_VERSION.
+  build-lines:
     needs: changes
     if: needs.changes.outputs.server == 'true'
-    name: Linux x64 (0.97)
+    name: Linux x64 (${{ matrix.line.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        line:
+          - { name: "0.97", version: 9700 }
+          - { name: "0.98", version: 9800 }
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -82,7 +89,7 @@ jobs:
       - name: Instalar la API en C de MySQL
         run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
       - name: Configurar
-        run: cmake --preset linux-x64-release -DCMAKE_CXX_FLAGS=-DMU_VERSION=9700 -DCMAKE_C_FLAGS=-DMU_VERSION=9700
+        run: cmake --preset linux-x64-release -DCMAKE_CXX_FLAGS=-DMU_VERSION=${{ matrix.line.version }} -DCMAKE_C_FLAGS=-DMU_VERSION=${{ matrix.line.version }}
       - name: Compilar
         run: cmake --build --preset linux-x64-release --parallel 2
 
@@ -129,7 +136,7 @@ jobs:
     # MinGW queda fuera: depende de bajar paquetes de apt y si los mirrors de
     # Ubuntu no responden (2026-11-11) tumbaba el check obligatorio. Sigue
     # corriendo y se ve en el PR, pero no bloquea el merge.
-    needs: [changes, build, build-097]
+    needs: [changes, build, build-lines]
     runs-on: ubuntu-24.04
     defaults:
       run:

@@ -258,12 +258,16 @@ jobs:
         run: cmake --preset mingw-x64-release
       - name: Compilar
         run: cmake --build --preset mingw-x64-release --target mu97k --parallel 4
-      # La línea 0.97 (MU_VERSION_097) se sigue manteniendo: lo que agrega
-      # cada versión nueva va gateado por MU_VERSION.
+      # Las líneas 0.97 (MU_VERSION_097) y 0.98 (MU_VERSION_098) se siguen
+      # manteniendo: lo que agrega cada versión nueva va gateado por MU_VERSION.
       - name: Compilar la línea 0.97
         run: |
           cmake --preset mingw-x64-release -B build/mingw-x64-097 -DCMAKE_CXX_FLAGS=-DMU_VERSION=9700 -DCMAKE_C_FLAGS=-DMU_VERSION=9700
           cmake --build build/mingw-x64-097 --target mu97k --parallel 4
+      - name: Compilar la línea 0.98
+        run: |
+          cmake --preset mingw-x64-release -B build/mingw-x64-098 -DCMAKE_CXX_FLAGS=-DMU_VERSION=9800 -DCMAKE_C_FLAGS=-DMU_VERSION=9800
+          cmake --build build/mingw-x64-098 --target mu97k --parallel 4
       - name: Verificar que no dependa de las DLL de MinGW
         run: |
           set -e
