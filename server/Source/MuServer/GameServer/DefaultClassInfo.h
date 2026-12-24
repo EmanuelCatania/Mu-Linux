@@ -34,6 +34,10 @@ enum eDBClassNumber
 	DB_CLASS_DL = 64,
 };
 
+// Bits de OBJECTSTRUCT::ClassCode, lo que la cuenta puede crear (C1:DE).
+#define CLASS_CODE_MAGIC_GLADIATOR 0x01
+#define CLASS_CODE_DARK_LORD 0x04
+
 struct DEFAULT_CLASS_INFO
 {
 	int Class;
@@ -41,6 +45,7 @@ struct DEFAULT_CLASS_INFO
 	int Dexterity;
 	int Vitality;
 	int Energy;
+	int Leadership; // 0.99: columna con nombre `Lead=` al final de la fila
 	float MaxLife;
 	float MaxMana;
 	float LevelLife;

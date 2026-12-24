@@ -1821,6 +1821,34 @@ void CGCharacterCreateRecv(PMSG_CHARACTER_CREATE_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+
+	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_MG && lpMsg->Class != DB_CLASS_DL)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	// La clase pedida, no la del objeto (que en la lista de personajes todavia
+	// no tiene clase): el MG y el Dark Lord piden un personaje de cierto nivel
+	// en la cuenta (MGCreateLevel / DLCreateLevel).
+	if (lpMsg->Class == DB_CLASS_MG && (lpObj->ClassCode & CLASS_CODE_MAGIC_GLADIATOR) == 0)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	if (lpMsg->Class == DB_CLASS_DL && (lpObj->ClassCode & CLASS_CODE_DARK_LORD) == 0)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+#else
+
 	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_MG)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
@@ -1834,6 +1862,8 @@ void CGCharacterCreateRecv(PMSG_CHARACTER_CREATE_RECV* lpMsg, int aIndex)
 
 		return;
 	}
+
+#endif
 
 	char name[CHARACTER_NAME_BUFFER] = { 0 };
 

@@ -550,6 +550,17 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 		gObj[lpMsg->index].ClassCode = 3;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+
+	// 0.99: el bit 4 habilita al Dark Lord.  Viaja en el mismo C1:DE; los
+	// clientes anteriores sólo miran el 3 del MG.
+	if (CharacterCreationLevel >= gServerInfo.m_DLCreateLevel[gObj[lpMsg->index].AccountLevel])
+	{
+		gObj[lpMsg->index].ClassCode |= CLASS_CODE_DARK_LORD;
+	}
+
+#endif
+
 	pMsg.header.size[0] = SET_NUMBERHB(size);
 
 	pMsg.header.size[1] = SET_NUMBERLB(size);

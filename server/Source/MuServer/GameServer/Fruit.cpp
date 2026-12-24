@@ -45,7 +45,8 @@ int CFruit::GetMaxFruitPoint(LPOBJ lpObj)
 		return 0;
 	}
 
-	if (lpObj->Class == CLASS_MG)
+	// MG y Dark Lord comparten la tabla (7 puntos por nivel).
+	if (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 	{
 		return this->m_MGMaxFruitPointTable[lpObj->Level - 1];
 	}

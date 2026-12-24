@@ -870,8 +870,8 @@ int CDevilSquare::GetUserCount(DEVIL_SQUARE_LEVEL* lpLevel)
 
 int CDevilSquare::GetUserAbleLevel(LPOBJ lpObj)
 {
-	int MinLevelIndex = (lpObj->Class == CLASS_MG) ? 2 : 0;
-	int MaxLevelIndex = (lpObj->Class == CLASS_MG) ? 3 : 1;
+	int MinLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 2 : 0;
+	int MaxLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 3 : 1;
 
 	for (int Level = 0; Level < MAX_DS_LEVEL; Level++)
 	{
@@ -1681,8 +1681,8 @@ void CDevilSquare::GCRequiredLevelsSend(int aIndex)
 
 	pMsg.header.set(0x8E, sizeof(pMsg));
 
-	int MinLevelIndex = (lpObj->Class == CLASS_MG) ? 2 : 0;
-	int MaxLevelIndex = (lpObj->Class == CLASS_MG) ? 3 : 1;
+	int MinLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 2 : 0;
+	int MaxLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 3 : 1;
 
 	for (int Level = 0; Level < MAX_DS_LEVEL; Level++)
 	{

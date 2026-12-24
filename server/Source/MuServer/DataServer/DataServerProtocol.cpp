@@ -729,6 +729,18 @@ void GDCharacterCreateRecv(SDHP_CHARACTER_CREATE_RECV* lpMsg, int index)
 			#endif
 
 				gQueryManager.Close();
+
+			#if MU_VERSION >= MU_VERSION_099 && defined(MYSQL)
+
+				// 0.99: Liderazgo inicial de la clase.  WZ_CreateCharacter no
+				// copia la columna (el procedimiento es el de la 0.97), asi que
+				// se completa aca y no hay que recrearlo en las bases que ya
+				// existen.
+				gQueryManager.ExecUpdateQuery("UPDATE `Character` SET Leadership = COALESCE((SELECT d.Leadership FROM DefaultClassType d WHERE d.Class = %d), 0) WHERE Name = '%s'", lpMsg->Class, lpMsg->name);
+
+				gQueryManager.Close();
+
+			#endif
 			}
 		}
 	}
@@ -1593,6 +1605,25 @@ void DataServerMigrateLeadership()
 
 			gQueryManager.Close();
 		}
+	}
+
+	// Fila del Dark Lord (clase 64): sin ella WZ_CreateCharacter no inserta
+	// nada.  Valores de Webzen; el inventario, los skills, las quests y los
+	// efectos van vacios, con el largo que tenga la fila del Dark Wizard (el
+	// inventario pudo haber crecido con una migracion anterior).  Si el admin
+	// ya la cargo, no se toca.
+	bool hasDarkLord = (gQueryManager.ExecResultQuery("SELECT 1 AS found FROM DefaultClassType WHERE Class = 64") && gQueryManager.Fetch());
+
+	gQueryManager.Close();
+
+	if (!hasDarkLord)
+	{
+		gQueryManager.ExecUpdateQuery(
+		    "INSERT INTO DefaultClassType (Class, Level, LevelUpPoint, Strength, Dexterity, Vitality, Energy, Leadership, Inventory, MagicList, Life, MaxLife, Mana, MaxMana, MapNumber, MapPosX, MapPosY, Quest, EffectList) "
+		    "SELECT 64, 1, 0, 26, 20, 20, 15, 25, REPEAT(UNHEX('FF'), LENGTH(Inventory)), REPEAT(UNHEX('FF'), LENGTH(MagicList)), 90, 90, 40, 40, 0, 125, 125, REPEAT(UNHEX('FF'), LENGTH(Quest)), REPEAT(UNHEX('FF'), LENGTH(EffectList)) "
+		    "FROM DefaultClassType WHERE Class = 0");
+
+		gQueryManager.Close();
 	}
 }
 #endif

@@ -1395,6 +1395,13 @@ bool gObjCheckMapTile(LPOBJ lpObj, int type)
 
 			break;
 		}
+
+		case CLASS_DL:
+		{
+			gObjMoveGate(lpObj->Index, 17);
+
+			break;
+		}
 	}
 
 	return 1;

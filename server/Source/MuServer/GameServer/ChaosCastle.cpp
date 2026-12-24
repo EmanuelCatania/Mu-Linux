@@ -967,9 +967,9 @@ int CChaosCastle::GetUserCount(CHAOS_CASTLE_LEVEL* lpLevel)
 
 int CChaosCastle::GetUserAbleLevel(LPOBJ lpObj)
 {
-	int MinLevelIndex = (lpObj->Class == CLASS_MG) ? 2 : 0;
+	int MinLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 2 : 0;
 
-	int MaxLevelIndex = (lpObj->Class == CLASS_MG) ? 3 : 1;
+	int MaxLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 3 : 1;
 
 	for (int Level = 0; Level < MAX_CC_LEVEL; Level++)
 	{

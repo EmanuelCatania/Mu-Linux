@@ -64,6 +64,14 @@
 
 CServerInfo gServerInfo;
 
+// Clave que se usa como divisor: si falta o viene en 0 queda el valor de fábrica.
+static int ReadDivisor(const char* section, const char* key, int def, const char* path)
+{
+	int value = GetPrivateProfileInt(section, key, def, path);
+
+	return ((value > 0) ? value : def);
+}
+
 CServerInfo::CServerInfo()
 {
 
@@ -1260,7 +1268,7 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 #if MU_VERSION >= MU_VERSION_099
 
-	this->m_DamageMultiplierConstA[CLASS_DL] = GetPrivateProfileInt(section, "DLDamageMultiplierConstA", 10, path);
+	this->m_DamageMultiplierConstA[CLASS_DL] = ReadDivisor(section, "DLDamageMultiplierConstA", 20, path);
 
 #endif
 
@@ -1374,6 +1382,20 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_MGMagicDamageMaxConstA = GetPrivateProfileInt(section, "MGMagicDamageMaxConstA", 0, path);
 
+	// 0.99: Dark Lord.  Son divisores: si la clave falta se usa el valor de
+	// Webzen, nunca 0.
+	this->m_DLPhysiDamageMinConstA = ReadDivisor(section, "DLPhysiDamageMinConstA", 7, path);
+
+	this->m_DLPhysiDamageMinConstB = ReadDivisor(section, "DLPhysiDamageMinConstB", 14, path);
+
+	this->m_DLPhysiDamageMaxConstA = ReadDivisor(section, "DLPhysiDamageMaxConstA", 5, path);
+
+	this->m_DLPhysiDamageMaxConstB = ReadDivisor(section, "DLPhysiDamageMaxConstB", 10, path);
+
+	this->m_DLMagicDamageMinConstA = ReadDivisor(section, "DLMagicDamageMinConstA", 9, path);
+
+	this->m_DLMagicDamageMaxConstA = ReadDivisor(section, "DLMagicDamageMaxConstA", 4, path);
+
 	this->m_DWAttackSuccessRateConstA = GetPrivateProfileInt(section, "DWAttackSuccessRateConstA", 0, path);
 
 	this->m_DWAttackSuccessRateConstB = GetPrivateProfileInt(section, "DWAttackSuccessRateConstB", 0, path);
@@ -1406,6 +1428,16 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_MGAttackSuccessRateConstD = GetPrivateProfileInt(section, "MGAttackSuccessRateConstD", 0, path);
 
+	this->m_DLAttackSuccessRateConstA = GetPrivateProfileInt(section, "DLAttackSuccessRateConstA", 5, path);
+
+	this->m_DLAttackSuccessRateConstB = GetPrivateProfileInt(section, "DLAttackSuccessRateConstB", 6, path);
+
+	this->m_DLAttackSuccessRateConstC = ReadDivisor(section, "DLAttackSuccessRateConstC", 2, path);
+
+	this->m_DLAttackSuccessRateConstD = ReadDivisor(section, "DLAttackSuccessRateConstD", 4, path);
+
+	this->m_DLAttackSuccessRateConstE = ReadDivisor(section, "DLAttackSuccessRateConstE", 10, path);
+
 	this->m_DWPhysiSpeedConstA = GetPrivateProfileInt(section, "DWPhysiSpeedConstA", 0, path);
 
 	this->m_DWMagicSpeedConstA = GetPrivateProfileInt(section, "DWMagicSpeedConstA", 0, path);
@@ -1422,6 +1454,10 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_MGMagicSpeedConstA = GetPrivateProfileInt(section, "MGMagicSpeedConstA", 0, path);
 
+	this->m_DLPhysiSpeedConstA = ReadDivisor(section, "DLPhysiSpeedConstA", 10, path);
+
+	this->m_DLMagicSpeedConstA = ReadDivisor(section, "DLMagicSpeedConstA", 10, path);
+
 	this->m_DWDefenseSuccessRateConstA = GetPrivateProfileInt(section, "DWDefenseSuccessRateConstA", 0, path);
 
 	this->m_DKDefenseSuccessRateConstA = GetPrivateProfileInt(section, "DKDefenseSuccessRateConstA", 0, path);
@@ -1430,6 +1466,8 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 
 	this->m_MGDefenseSuccessRateConstA = GetPrivateProfileInt(section, "MGDefenseSuccessRateConstA", 0, path);
 
+	this->m_DLDefenseSuccessRateConstA = ReadDivisor(section, "DLDefenseSuccessRateConstA", 7, path);
+
 	this->m_DWDefenseConstA = GetPrivateProfileInt(section, "DWDefenseConstA", 0, path);
 
 	this->m_DKDefenseConstA = GetPrivateProfileInt(section, "DKDefenseConstA", 0, path);
@@ -1437,6 +1475,8 @@ void CServerInfo::ReadCharacterInfo(const char* section, const char* path)
 	this->m_FEDefenseConstA = GetPrivateProfileInt(section, "FEDefenseConstA", 0, path);
 
 	this->m_MGDefenseConstA = GetPrivateProfileInt(section, "MGDefenseConstA", 0, path);
+
+	this->m_DLDefenseConstA = ReadDivisor(section, "DLDefenseConstA", 7, path);
 }
 
 void CServerInfo::ReadCommandInfo(const char* section, const char* path)
@@ -1902,6 +1942,16 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 	this->m_MGCreateLevel[2] = GetPrivateProfileInt(section, "MGCreateLevel_AL2", 0, path);
 
 	this->m_MGCreateLevel[3] = GetPrivateProfileInt(section, "MGCreateLevel_AL3", 0, path);
+
+	// 0.99: nivel que tiene que tener algún personaje de la cuenta para crear
+	// un Dark Lord.  Clave propia, por defecto igual a la del MG.
+	this->m_DLCreateLevel[0] = GetPrivateProfileInt(section, "DLCreateLevel_AL0", 220, path);
+
+	this->m_DLCreateLevel[1] = GetPrivateProfileInt(section, "DLCreateLevel_AL1", 220, path);
+
+	this->m_DLCreateLevel[2] = GetPrivateProfileInt(section, "DLCreateLevel_AL2", 220, path);
+
+	this->m_DLCreateLevel[3] = GetPrivateProfileInt(section, "DLCreateLevel_AL3", 220, path);
 
 	this->m_CharacterDeleteSwitch = GetPrivateProfileInt(section, "CharacterDeleteSwitch", 0, path);
 

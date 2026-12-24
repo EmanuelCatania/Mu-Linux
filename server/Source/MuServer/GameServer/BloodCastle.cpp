@@ -1074,8 +1074,8 @@ int CBloodCastle::GetUserCount(BLOOD_CASTLE_LEVEL* lpLevel)
 
 int CBloodCastle::GetUserAbleLevel(LPOBJ lpObj)
 {
-	int MinLevelIndex = (lpObj->Class == CLASS_MG) ? 2 : 0;
-	int MaxLevelIndex = (lpObj->Class == CLASS_MG) ? 3 : 1;
+	int MinLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 2 : 0;
+	int MaxLevelIndex = (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL) ? 3 : 1;
 
 	for (int Level = 0; Level < MAX_BC_LEVEL; Level++)
 	{

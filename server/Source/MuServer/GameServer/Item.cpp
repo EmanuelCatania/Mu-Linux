@@ -1143,6 +1143,14 @@ bool CItem::ArmorDurabilityDown(int aIndex, int damage)
 
 		defense += this->m_AddOption * 4;
 	}
+#if MU_VERSION >= MU_VERSION_099
+	else if (ItemInfo.RequireClass[CLASS_DL] != 0)
+	{
+		defense *= 7;
+
+		defense += this->m_AddOption * 4;
+	}
+#endif
 
 	this->m_DurabilitySmall += ((defense == 0) ? 0 : (damage / defense));
 

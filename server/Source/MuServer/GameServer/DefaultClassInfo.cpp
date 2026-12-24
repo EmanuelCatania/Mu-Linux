@@ -109,6 +109,15 @@ void CDefaultClassInfo::Load(const char* path)
 
 			info.EnergyToMana = lpReadScript->GetAsFloatNumber();
 
+			// 0.99: Liderazgo inicial, columna opcional con nombre (`Lead=25`).
+			char rest[256];
+
+			lpReadScript->ReadRestOfLine(rest, sizeof(rest));
+
+			info.Leadership = 0;
+
+			CReadScript::TakeNamedColumn(rest, "Lead", &info.Leadership);
+
 			this->SetInfo(info);
 		}
 	}
@@ -157,6 +166,11 @@ int CDefaultClassInfo::GetCharacterDefaultStat(int Class, int stat)
 		case 3:
 		{
 			return this->m_DefaultClassInfo[Class].Energy;
+		}
+
+		case 4:
+		{
+			return this->m_DefaultClassInfo[Class].Leadership;
 		}
 	}
 

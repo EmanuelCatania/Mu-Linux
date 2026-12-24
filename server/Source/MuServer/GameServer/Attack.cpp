@@ -1140,7 +1140,7 @@ int CAttack::GetAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD*
 	}
 	else
 	{
-		if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG)
+		if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 		{
 			if (Right->GetKind() >= GET_ITEM(0, 0) && Right->GetKind() < GET_ITEM(4, 0) && Left->GetKind() >= GET_ITEM(0, 0) && Left->GetKind() < GET_ITEM(4, 0))
 			{
@@ -1360,7 +1360,7 @@ void CAttack::GetPreviewPhysiDamage(LPOBJ lpObj, DWORD* DamageMin, DWORD* Damage
 
 	bool DualHandWeapon = false;
 
-	if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG)
+	if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 	{
 		if (Right->GetKind() >= GET_ITEM(0, 0) && Right->GetKind() < GET_ITEM(4, 0) && Left->GetKind() >= GET_ITEM(0, 0) && Left->GetKind() < GET_ITEM(4, 0))
 		{

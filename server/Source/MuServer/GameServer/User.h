@@ -347,7 +347,7 @@ struct OBJECTSTRUCT
 	BYTE CatalogCacheCount; // secciones del catálogo que el cliente tiene en caché (F1:06)
 	BYTE CatalogCacheSub[32];     // CATALOG_CACHE_MAX (ContentCatalog.h)
 	BYTE CatalogCacheHash[32][8];
-	BYTE ClassCode;
+	BYTE ClassCode; // 2, o 3 si puede crear un MG; desde la 0.99, |4 si puede crear un Dark Lord
 	BYTE ClassFlag;
 	DWORD AutoSaveTime;
 	DWORD ConnectTickCount;

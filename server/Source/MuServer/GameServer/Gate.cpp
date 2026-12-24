@@ -191,7 +191,8 @@ int CGate::GetGateMap(int index)
 
 int CGate::GetMoveLevel(LPOBJ lpObj, int map, int level)
 {
-	if (lpObj->Class == CLASS_MG)
+	// El Dark Lord entra a los mapas con la regla del MG (2/3 del nivel).
+	if (lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 	{
 		return ((level * 2) / 3);
 	}

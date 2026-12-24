@@ -299,6 +299,12 @@ MGCreateLevel_AL1=220
 MGCreateLevel_AL2=220
 MGCreateLevel_AL3=220
 
+; Minimum Level required to create a Dark Lord (0.99)
+DLCreateLevel_AL0=220
+DLCreateLevel_AL1=220
+DLCreateLevel_AL2=220
+DLCreateLevel_AL3=220
+
 ;==================================================
 ; Delete Character Settings
 ;==================================================

@@ -178,6 +178,7 @@ public:
 	int m_PlusStatPoint;
 	int m_CharacterCreateSwitch;
 	int m_MGCreateLevel[MAX_ACCOUNT_LEVEL];
+	int m_DLCreateLevel[MAX_ACCOUNT_LEVEL];
 	int m_CharacterDeleteSwitch;
 	int m_CharacterDeleteMaxLevel[MAX_ACCOUNT_LEVEL];
 	int m_PartyLevelDifference;
@@ -326,6 +327,14 @@ public:
 	int m_MGPhysiDamageMaxConstB;
 	int m_MGMagicDamageMinConstA;
 	int m_MGMagicDamageMaxConstA;
+	// 0.99: Dark Lord.  Mismas fórmulas que el MG (fuerza + energía) con sus
+	// propios divisores; el Liderazgo entra en la tasa de ataque y en el AG.
+	int m_DLPhysiDamageMinConstA;
+	int m_DLPhysiDamageMinConstB;
+	int m_DLPhysiDamageMaxConstA;
+	int m_DLPhysiDamageMaxConstB;
+	int m_DLMagicDamageMinConstA;
+	int m_DLMagicDamageMaxConstA;
 	int m_DWAttackSuccessRateConstA;
 	int m_DWAttackSuccessRateConstB;
 	int m_DWAttackSuccessRateConstC;
@@ -342,6 +351,11 @@ public:
 	int m_MGAttackSuccessRateConstB;
 	int m_MGAttackSuccessRateConstC;
 	int m_MGAttackSuccessRateConstD;
+	int m_DLAttackSuccessRateConstA;
+	int m_DLAttackSuccessRateConstB;
+	int m_DLAttackSuccessRateConstC;
+	int m_DLAttackSuccessRateConstD;
+	int m_DLAttackSuccessRateConstE;
 	int m_DWPhysiSpeedConstA;
 	int m_DWMagicSpeedConstA;
 	int m_DKPhysiSpeedConstA;
@@ -350,14 +364,18 @@ public:
 	int m_FEMagicSpeedConstA;
 	int m_MGPhysiSpeedConstA;
 	int m_MGMagicSpeedConstA;
+	int m_DLPhysiSpeedConstA;
+	int m_DLMagicSpeedConstA;
 	int m_DWDefenseSuccessRateConstA;
 	int m_DKDefenseSuccessRateConstA;
 	int m_FEDefenseSuccessRateConstA;
 	int m_MGDefenseSuccessRateConstA;
+	int m_DLDefenseSuccessRateConstA;
 	int m_DWDefenseConstA;
 	int m_DKDefenseConstA;
 	int m_FEDefenseConstA;
 	int m_MGDefenseConstA;
+	int m_DLDefenseConstA;
 	// Command
 	int m_CommandPostType;
 	int m_CommandAddPointAutoEnable[MAX_ACCOUNT_LEVEL];

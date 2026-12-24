@@ -91,7 +91,7 @@ DWDamageMultiplierConstA=10
 DKDamageMultiplierConstA=10
 FEDamageMultiplierConstA=10
 MGDamageMultiplierConstA=10
-DLDamageMultiplierConstA=10
+DLDamageMultiplierConstA=20
 
 ; Set a maximum value for DamageMultiplierRate
 DWDamageMultiplierMaxRate=500
@@ -212,6 +212,20 @@ MGMagicDamageMinConstA=9
 ; MagicDamageMax = Energy / MGMagicDamageMaxConstA
 MGMagicDamageMaxConstA=4
 
+; PhysiDamageMin = (Strength / DLPhysiDamageMinConstA) + (Energy / DLPhysiDamageMinConstB)
+DLPhysiDamageMinConstA=7
+DLPhysiDamageMinConstB=14
+
+; PhysiDamageMax = (Strength / DLPhysiDamageMaxConstA) + (Energy / DLPhysiDamageMaxConstB);
+DLPhysiDamageMaxConstA=5
+DLPhysiDamageMaxConstB=10
+
+; MagicDamageMin = Energy / DLMagicDamageMinConstA
+DLMagicDamageMinConstA=9
+
+; MagicDamageMax = Energy / DLMagicDamageMaxConstA
+DLMagicDamageMaxConstA=4
+
 ;==================================================
 ; Character Attack Success Rate Settings
 ; AttackSuccessRate is used to check the Miss against the target DefenseSuccessRate
@@ -240,6 +254,13 @@ MGAttackSuccessRateConstB=3
 MGAttackSuccessRateConstC=2
 MGAttackSuccessRateConstD=4
 
+; AttackSuccessRate = (PlayerLevel * DLAttackSuccessRateConstA) + ((Dexterity * DLAttackSuccessRateConstB) / DLAttackSuccessRateConstC) + (Strength / DLAttackSuccessRateConstD) + (Leadership / DLAttackSuccessRateConstE)
+DLAttackSuccessRateConstA=5
+DLAttackSuccessRateConstB=6
+DLAttackSuccessRateConstC=2
+DLAttackSuccessRateConstD=4
+DLAttackSuccessRateConstE=10
+
 ;==================================================
 ; Character Speed Settings
 ;==================================================
@@ -267,6 +288,12 @@ MGPhysiSpeedConstA=30
 ; MagicSpeed = Dexterity / MGMagicSpeedConstA
 MGMagicSpeedConstA=20
 
+; PhysiSpeed = Dexterity / DLPhysiSpeedConstA
+DLPhysiSpeedConstA=10
+
+; MagicSpeed = Dexterity / DLMagicSpeedConstA
+DLMagicSpeedConstA=10
+
 ;==================================================
 ; Character Defense Success Rate Settings
 ; DefenseSuccessRate is used to check the Miss against the attacker's AttackSuccessRate
@@ -283,6 +310,9 @@ FEDefenseSuccessRateConstA=4
 ; DefenseSuccessRate = Dexterity / MGDefenseSuccessRateConstA
 MGDefenseSuccessRateConstA=3
 
+; DefenseSuccessRate = Dexterity / DLDefenseSuccessRateConstA
+DLDefenseSuccessRateConstA=7
+
 ;==================================================
 ; Character Defense Settings
 ; Defense is used to reduce the attacker's damage
@@ -298,3 +328,6 @@ FEDefenseConstA=10
 
 ; Defense = Dexterity / MGDefenseConstA
 MGDefenseConstA=4
+
+; Defense = Dexterity / DLDefenseConstA
+DLDefenseConstA=7

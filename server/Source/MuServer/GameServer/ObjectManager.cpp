@@ -2042,6 +2042,13 @@ void CObjectManager::CharacterCalcBP(LPOBJ lpObj)
 
 			break;
 		}
+
+		case CLASS_DL:
+		{
+			lpObj->MaxBP = (int)((lpObj->Strength * 0.30) + (lpObj->Dexterity * 0.20) + (lpObj->Vitality * 0.10) + (lpObj->Energy * 0.15) + (lpObj->Leadership * 0.15));
+
+			break;
+		}
 	}
 }
 
@@ -2238,6 +2245,21 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 
 		lpObj->MagicDamageMax = Energy / gServerInfo.m_MGMagicDamageMaxConstA;
 	}
+	else if (lpObj->Class == CLASS_DL)
+	{
+		// 0.99 (Webzen): mínimo Fuerza/7 + Energía/14, máximo Fuerza/5 + Energía/10.
+		lpObj->PhysiDamageMinRight = (Strength / gServerInfo.m_DLPhysiDamageMinConstA) + (Energy / gServerInfo.m_DLPhysiDamageMinConstB);
+
+		lpObj->PhysiDamageMaxRight = (Strength / gServerInfo.m_DLPhysiDamageMaxConstA) + (Energy / gServerInfo.m_DLPhysiDamageMaxConstB);
+
+		lpObj->PhysiDamageMinLeft = (Strength / gServerInfo.m_DLPhysiDamageMinConstA) + (Energy / gServerInfo.m_DLPhysiDamageMinConstB);
+
+		lpObj->PhysiDamageMaxLeft = (Strength / gServerInfo.m_DLPhysiDamageMaxConstA) + (Energy / gServerInfo.m_DLPhysiDamageMaxConstB);
+
+		lpObj->MagicDamageMin = Energy / gServerInfo.m_DLMagicDamageMinConstA;
+
+		lpObj->MagicDamageMax = Energy / gServerInfo.m_DLMagicDamageMaxConstA;
+	}
 
 	lpObj->DamageMultiplierRate = 200 + (Energy / gServerInfo.m_DamageMultiplierConstA[lpObj->Class]);
 
@@ -2273,6 +2295,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	{
 		lpObj->AttackSuccessRate = ((lpObj->Level) * gServerInfo.m_MGAttackSuccessRateConstA) + ((Dexterity * gServerInfo.m_MGAttackSuccessRateConstB) / gServerInfo.m_MGAttackSuccessRateConstC) + (Strength / gServerInfo.m_MGAttackSuccessRateConstD);
 	}
+	else if (lpObj->Class == CLASS_DL)
+	{
+		// 0.99 (Webzen): Nivel*5 + Agilidad*6/2 + Fuerza/4 + Liderazgo/10.
+		lpObj->AttackSuccessRate = ((lpObj->Level) * gServerInfo.m_DLAttackSuccessRateConstA) + ((Dexterity * gServerInfo.m_DLAttackSuccessRateConstB) / gServerInfo.m_DLAttackSuccessRateConstC) + (Strength / gServerInfo.m_DLAttackSuccessRateConstD) + (lpObj->Leadership / gServerInfo.m_DLAttackSuccessRateConstE);
+	}
 
 	if (lpObj->Class == CLASS_DW)
 	{
@@ -2297,6 +2324,12 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		lpObj->PhysiSpeed = Dexterity / gServerInfo.m_MGPhysiSpeedConstA;
 
 		lpObj->MagicSpeed = Dexterity / gServerInfo.m_MGMagicSpeedConstA;
+	}
+	else if (lpObj->Class == CLASS_DL)
+	{
+		lpObj->PhysiSpeed = Dexterity / gServerInfo.m_DLPhysiSpeedConstA;
+
+		lpObj->MagicSpeed = Dexterity / gServerInfo.m_DLMagicSpeedConstA;
 	}
 
 	lpObj->PhysiSpeed += lpObj->DrinkSpeed;
@@ -2378,6 +2411,10 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	else if (lpObj->Class == CLASS_MG)
 	{
 		lpObj->DefenseSuccessRate = Dexterity / gServerInfo.m_MGDefenseSuccessRateConstA;
+	}
+	else if (lpObj->Class == CLASS_DL)
+	{
+		lpObj->DefenseSuccessRate = Dexterity / gServerInfo.m_DLDefenseSuccessRateConstA;
 	}
 
 	lpObj->DefenseSuccessRate += lpObj->Inventory[1].GetDefenseSuccessRate();
@@ -2515,6 +2552,10 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	{
 		lpObj->Defense = Dexterity / gServerInfo.m_MGDefenseConstA;
 	}
+	else if (lpObj->Class == CLASS_DL)
+	{
+		lpObj->Defense = Dexterity / gServerInfo.m_DLDefenseConstA;
+	}
 
 	lpObj->Defense += lpObj->Inventory[1].GetDefense();
 
@@ -2631,7 +2672,7 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		}
 	}
 
-	if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG)
+	if (lpObj->Class == CLASS_DK || lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 	{
 		if (Right->IsItem() != 0 && Left->IsItem() != 0)
 		{
@@ -2720,7 +2761,11 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 		return 0;
 	}
 
-	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_SM && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_BK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_ME && lpMsg->Class != DB_CLASS_MG)
+	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_SM && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_BK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_ME && lpMsg->Class != DB_CLASS_MG
+#if MU_VERSION >= MU_VERSION_099
+	    && lpMsg->Class != DB_CLASS_DL
+#endif
+	)
 	{
 		return 0;
 	}
@@ -2781,6 +2826,10 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 		result = gGate.GetGate(27, &gate, &map, &x, &y, &dir, &level);
 	}
 	else if (lpObj->Level < 6 && lpObj->Class == CLASS_MG && gMap[lpObj->Map].CheckAttr(lpObj->X, lpObj->Y, 1) == 0 && lpObj->Map != MAP_LORENCIA)
+	{
+		result = gGate.GetGate(17, &gate, &map, &x, &y, &dir, &level);
+	}
+	else if (lpObj->Level < 6 && lpObj->Class == CLASS_DL && gMap[lpObj->Map].CheckAttr(lpObj->X, lpObj->Y, 1) == 0 && lpObj->Map != MAP_LORENCIA)
 	{
 		result = gGate.GetGate(17, &gate, &map, &x, &y, &dir, &level);
 	}
