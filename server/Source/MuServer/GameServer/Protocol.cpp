@@ -2717,6 +2717,12 @@ void gObjFillViewStats(LPOBJ lpObj, VIEW_CHARACTER_STATS* lpStats)
 
 	lpStats->Energy = (DWORD)(lpObj->Energy);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	lpStats->Leadership = (DWORD)(lpObj->Leadership);
+
+#endif
+
 	lpStats->Life = (DWORD)(lpObj->Life);
 
 	lpStats->MaxLife = (DWORD)(lpObj->MaxLife + lpObj->AddLife);

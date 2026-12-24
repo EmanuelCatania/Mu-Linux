@@ -897,6 +897,12 @@ void GDCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg, int index)
 
 		pMsg.Energy = gQueryManager.GetAsInteger("Energy");
 
+#if MU_VERSION >= MU_VERSION_099
+
+		pMsg.Leadership = gQueryManager.GetAsInteger("Leadership");
+
+#endif
+
 		gQueryManager.GetAsBinary("Inventory", pMsg.Inventory[0], sizeof(pMsg.Inventory));
 
 		gQueryManager.GetAsBinary("MagicList", pMsg.Skill[0], sizeof(pMsg.Skill));
@@ -989,6 +995,15 @@ void GDCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg, int index)
 	gSocketManager.DataSend(index, (BYTE*)&pMsg, sizeof(pMsg));
 }
 
+// 0.99: el Liderazgo se guarda junto con los otros cuatro stats.
+#if MU_VERSION >= MU_VERSION_099
+#define SQL_SAVE_LEADERSHIP "Leadership=%u,"
+#define ARG_SAVE_LEADERSHIP(message) (message)->Leadership,
+#else
+#define SQL_SAVE_LEADERSHIP ""
+#define ARG_SAVE_LEADERSHIP(message)
+#endif
+
 void GDCharacterInfoSaveRecv(SDHP_CHARACTER_INFO_SAVE_RECV* lpMsg)
 {
 #ifndef MYSQL
@@ -1001,14 +1016,14 @@ void GDCharacterInfoSaveRecv(SDHP_CHARACTER_INFO_SAVE_RECV* lpMsg)
 
 	gQueryManager.BindParameterAsBinary(4, lpMsg->Effect[0], sizeof(lpMsg->Effect));
 
-	gQueryManager.ExecQuery("UPDATE Character SET cLevel=%d,Class=%d,LevelUpPoint=%d,Experience=%d,Strength=%d,Dexterity=%d,Vitality=%d,Energy=%d,Inventory=?,MagicList=?,Money=%d,Life=%d,MaxLife=%d,Mana=%d,MaxMana=%d,BP=%d,MaxBP=%d,MapNumber=%d,MapPosX=%d,MapPosY=%d,MapDir=%d,PkCount=%d,PkLevel=%d,PkTime=%d,Quest=?,EffectList=?,FruitAddPoint=%d,FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'", lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name);
+	gQueryManager.ExecQuery("UPDATE Character SET cLevel=%d,Class=%d,LevelUpPoint=%d,Experience=%d,Strength=%d,Dexterity=%d,Vitality=%d,Energy=%d," SQL_SAVE_LEADERSHIP "Inventory=?,MagicList=?,Money=%d,Life=%d,MaxLife=%d,Mana=%d,MaxMana=%d,BP=%d,MaxBP=%d,MapNumber=%d,MapPosX=%d,MapPosY=%d,MapDir=%d,PkCount=%d,PkLevel=%d,PkTime=%d,Quest=?,EffectList=?,FruitAddPoint=%d,FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'", lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, ARG_SAVE_LEADERSHIP(lpMsg) lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name);
 
 #else
 
 	gQueryManager.PrepareQuery
 	(
-		"UPDATE `Character` SET cLevel=%u, Class=%d, LevelUpPoint=%u, Experience=%u, Strength=%u, Dexterity=%u, Vitality=%u, Energy=%u, Inventory=?, MagicList=?, Money=%u, Life=%u, MaxLife=%u, Mana=%u, MaxMana=%u, BP=%u, MaxBP=%u, MapNumber=%d, MapPosX=%d, MapPosY=%d, MapDir=%d, PkCount=%u, PkLevel=%d, PkTime=%u, Quest=?, EffectList=?, FruitAddPoint=%d, FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'",
-		lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name
+		"UPDATE `Character` SET cLevel=%u, Class=%d, LevelUpPoint=%u, Experience=%u, Strength=%u, Dexterity=%u, Vitality=%u, Energy=%u, " SQL_SAVE_LEADERSHIP " Inventory=?, MagicList=?, Money=%u, Life=%u, MaxLife=%u, Mana=%u, MaxMana=%u, BP=%u, MaxBP=%u, MapNumber=%d, MapPosX=%d, MapPosY=%d, MapDir=%d, PkCount=%u, PkLevel=%d, PkTime=%u, Quest=?, EffectList=?, FruitAddPoint=%d, FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'",
+		lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, ARG_SAVE_LEADERSHIP(lpMsg) lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name
 	);
 
 	gQueryManager.SetAsBinary(1, lpMsg->Inventory[0], sizeof(lpMsg->Inventory));
@@ -1546,3 +1561,38 @@ void GDRankingDuelSaveRecv(SDHP_RANKING_DUEL_SAVE* lpMsg)
 	gQueryManager.Close();
 #endif
 }
+
+#if MU_VERSION >= MU_VERSION_099
+void DataServerMigrateLeadership()
+{
+	// 0.99: stat Liderazgo.  Vale 0 para todo personaje que ya existía; el
+	// valor inicial de cada clase sale de DefaultClassType, como los otros.
+	// Consultas literales: el QueryManager no deja nombres de tabla con %s.
+	struct Migration { const char* check; const char* alter; };
+	static const Migration kTables[] =
+	{
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Character' AND COLUMN_NAME = 'Leadership'",
+			"ALTER TABLE `Character` ADD COLUMN `Leadership` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `Energy`",
+		},
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'DefaultClassType' AND COLUMN_NAME = 'Leadership'",
+			"ALTER TABLE `DefaultClassType` ADD COLUMN `Leadership` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `Energy`",
+		},
+	};
+
+	for (const Migration& table : kTables)
+	{
+		bool found = (gQueryManager.ExecResultQuery(table.check) && gQueryManager.Fetch());
+
+		gQueryManager.Close();
+
+		if (!found)
+		{
+			gQueryManager.ExecUpdateQuery(table.alter);
+
+			gQueryManager.Close();
+		}
+	}
+}
+#endif

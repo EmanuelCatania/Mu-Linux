@@ -108,6 +108,11 @@ int main()
 			DataServerMigrateInventory();
 #endif
 
+#if MU_VERSION >= MU_VERSION_099
+			// Stat Liderazgo (0.99): columna en Character y DefaultClassType.
+			DataServerMigrateLeadership();
+#endif
+
 			// Versión de MU de este server, para la web y el editor (0.98).
 			MuServerInfo::Write();
 

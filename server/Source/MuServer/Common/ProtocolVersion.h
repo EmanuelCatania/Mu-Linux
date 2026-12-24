@@ -35,9 +35,14 @@
 //     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
 // 17 (sólo 0.98): Chaos Castle (C1:AF:01/02, tipo 4 del C1:91, estados 5..10
 //     del C1:9B y flag 0xFE del C1:93).  La 0.97 sigue en 16.
+// 18 (sólo 0.99): Liderazgo al final de la cola de stats (F3:03, F3:05 y
+//     F3:06) y como tipo 4 del pedido F3:06; requisito de liderazgo en la
+//     respuesta F3:EB (40 bytes por ítem).
 #include "MuVersion.h"
 
-#if MU_VERSION >= MU_VERSION_098
+#if MU_VERSION >= MU_VERSION_099
+#define MU_PROTOCOL_VERSION 18
+#elif MU_VERSION >= MU_VERSION_098
 #define MU_PROTOCOL_VERSION 17
 #else
 #define MU_PROTOCOL_VERSION 16

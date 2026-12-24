@@ -369,6 +369,8 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->Energy = 0;
 
+	lpObj->Leadership = 0;
+
 	lpObj->Life = 0;
 
 	lpObj->MaxLife = 0;

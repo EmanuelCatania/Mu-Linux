@@ -379,6 +379,7 @@ struct OBJECTSTRUCT
 	int Dexterity;
 	int Vitality;
 	int Energy;
+	int Leadership; // 0.99: stat del Dark Lord; 0 en las demás clases
 	float Life;
 	float MaxLife;
 	float ScriptMaxLife;

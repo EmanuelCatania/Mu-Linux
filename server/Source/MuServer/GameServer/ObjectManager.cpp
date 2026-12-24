@@ -1168,6 +1168,23 @@ bool CObjectManager::CharacterLevelUpPointAdd(LPOBJ lpObj, int type, int amount)
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+
+		case 4:
+		{
+			// Liderazgo: sólo lo sube el Dark Lord.
+			if (lpObj->Class != CLASS_DL)
+			{
+				return 0;
+			}
+
+			stat = &lpObj->Leadership;
+
+			break;
+		}
+
+#endif
+
 		default:
 		{
 			return 0;
@@ -2816,6 +2833,12 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 	lpObj->Vitality = lpMsg->Vitality;
 
 	lpObj->Energy = lpMsg->Energy;
+
+#if MU_VERSION >= MU_VERSION_099
+
+	lpObj->Leadership = lpMsg->Leadership;
+
+#endif
 
 	lpObj->Life = (float)lpMsg->Life;
 

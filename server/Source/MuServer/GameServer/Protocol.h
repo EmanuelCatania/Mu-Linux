@@ -132,7 +132,7 @@ struct PMSG_CHARACTER_INFO_RECV
 struct PMSG_LEVEL_UP_POINT_RECV
 {
 	PSBMSG_HEAD header; // C1:F3:06
-	BYTE type;
+	BYTE type; // 0 Fuerza, 1 Agilidad, 2 Vitalidad, 3 Energía, 4 Liderazgo (0.99)
 };
 
 struct PMSG_OPTION_DATA_RECV
@@ -468,9 +468,17 @@ struct VIEW_CHARACTER_STATS
 	DWORD ViewDamageMultiplier;
 	DWORD ViewDefense;
 	DWORD ViewDefenseSuccessRate;
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99 (protocolo 18): al final, para no correr los campos anteriores.
+	DWORD Leadership;
+#endif
 };
 
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 144, "VIEW_CHARACTER_STATS");
+#else
 static_assert(sizeof(VIEW_CHARACTER_STATS) == 140, "VIEW_CHARACTER_STATS");
+#endif
 
 struct PMSG_CHARACTER_INFO_SEND
 {

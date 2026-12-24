@@ -76,6 +76,9 @@ struct SDHP_CHARACTER_INFO_SAVE_RECV
 	DWORD Dexterity;
 	DWORD Vitality;
 	DWORD Energy;
+#if MU_VERSION >= MU_VERSION_099
+	DWORD Leadership;
+#endif
 	DWORD Life;
 	DWORD MaxLife;
 	DWORD Mana;
@@ -265,6 +268,9 @@ struct SDHP_CHARACTER_INFO_SEND
 	DWORD Dexterity;
 	DWORD Vitality;
 	DWORD Energy;
+#if MU_VERSION >= MU_VERSION_099
+	DWORD Leadership;
+#endif
 	DWORD Life;
 	DWORD MaxLife;
 	DWORD Mana;
@@ -398,6 +404,9 @@ void GDRankingDevilSquareSaveRecv(SDHP_RANKING_SAVE_RECV* lpMsg);
 // 0.98: el inventario pasa de 76 a 108 slots (tienda personal).  Agranda la
 // columna y rellena con slots vacíos lo guardado antes.
 void DataServerMigrateInventory();
+#if MU_VERSION >= MU_VERSION_099
+void DataServerMigrateLeadership();
+#endif
 #endif
 struct SDHP_RANKING_DUEL_SAVE;
 

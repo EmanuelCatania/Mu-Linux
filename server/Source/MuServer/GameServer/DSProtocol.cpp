@@ -891,6 +891,12 @@ void GDCharacterInfoSaveSend(int aIndex)
 
 	pMsg.Energy = lpObj->Energy;
 
+#if MU_VERSION >= MU_VERSION_099
+
+	pMsg.Leadership = lpObj->Leadership;
+
+#endif
+
 	pMsg.Life = (DWORD)lpObj->Life;
 
 	pMsg.MaxLife = (DWORD)lpObj->MaxLife;

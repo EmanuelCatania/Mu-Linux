@@ -61,6 +61,9 @@ struct SDHP_CHARACTER_INFO_RECV
 	DWORD Dexterity;
 	DWORD Vitality;
 	DWORD Energy;
+#if MU_VERSION >= MU_VERSION_099
+	DWORD Leadership;
+#endif
 	DWORD Life;
 	DWORD MaxLife;
 	DWORD Mana;
@@ -208,6 +211,9 @@ struct SDHP_CHARACTER_INFO_SAVE_SEND
 	DWORD Dexterity;
 	DWORD Vitality;
 	DWORD Energy;
+#if MU_VERSION >= MU_VERSION_099
+	DWORD Leadership;
+#endif
 	DWORD Life;
 	DWORD MaxLife;
 	DWORD Mana;
