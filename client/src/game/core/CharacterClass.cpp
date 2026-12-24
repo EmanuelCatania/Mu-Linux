@@ -88,7 +88,10 @@ void ItemHelp_RequireClassAll(int type, const BYTE* attributeRow)
     // el original listó clases, una más con el mismo color.
     const int before = TextNum;
     ItemHelp_RequireClass(attributeRow);
-    if (usable && TextNum > before && others < 3 && TextNum < kRowMax - 1) {
+    // El Magic Gladiator ve una sola línea, la suya: no se le agrega otra.
+    const BYTE* ca = (const BYTE*)(uintptr_t)CharacterAttribute;
+    const bool gladiator = ca && CharacterClass_Base(ca[11]) == 3;
+    if (usable && !gladiator && TextNum > (DWORD)before && others < 3 && TextNum < kRowMax - 1) {
         crt_sprintf(TextList + TextNum * 100, GlobalText[61], gClientText.Get(ClientTextId::ClassDarkLord));
         TextListColor[TextNum] = TextListColor[TextNum - 1];
         TextBold[TextNum] = 0;
