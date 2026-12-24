@@ -334,6 +334,8 @@
           dk: tokens[6] || '0',
           fe: tokens[7] || '0',
           mg: tokens[8] || '0',
+          // 0.99: columnas con nombre al final (DL=1): se guardan tal cual.
+          extra: tokens.slice(9).join(' '),
           comment
         });
         continue;
@@ -428,7 +430,7 @@
       const comment = String(row.comment || '').trim();
       const suffix = comment ? `  //${comment}` : '';
       lines.push(
-        `${row.index}  ${row.section}  ${row.sectionRate}  ${row.moneyAmount}  ${row.optionValue}  ${row.dw}  ${row.dk}  ${row.fe}  ${row.mg}${suffix}`
+        `${row.index}  ${row.section}  ${row.sectionRate}  ${row.moneyAmount}  ${row.optionValue}  ${row.dw}  ${row.dk}  ${row.fe}  ${row.mg}${row.extra ? '  ' + row.extra : ''}${suffix}`
       );
     });
     lines.push('end');
