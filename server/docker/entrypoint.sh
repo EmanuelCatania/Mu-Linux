@@ -195,6 +195,18 @@ fi
 
 export MU_DATA_PATH
 
+# Datos de la versión: Data/ y GameServer/Data son volúmenes, así que lo nuevo
+# de una versión no llega solo.  mu-data upgrade trae los archivos, filas y
+# claves nuevas sin pisar lo que editaste (deja copia de lo que cambia en
+# .mu-data/backup y el detalle en .mu-data/upgrade.log).  MU_DATA_UPGRADE=0 lo
+# apaga.  Si falla, el server arranca igual con los datos como estaban.
+if [ "${MU_DATA_UPGRADE:-1}" = "1" ] && [ -d /opt/mu/Factory/Data ]; then
+  /opt/mu/mu-data upgrade /opt/mu/Factory/Data "${MU_DATA_PATH%/}" --base /opt/mu/Factory/Baseline/0.98-Data.txt \
+    || echo "AVISO: no se pudieron actualizar los datos de ${MU_DATA_PATH}"
+  /opt/mu/mu-data upgrade /opt/mu/Factory/GameServer /opt/mu/GameServer/Data --base /opt/mu/Factory/Baseline/0.98-GameServer.txt \
+    || echo "AVISO: no se pudo actualizar la configuración de /opt/mu/GameServer/Data"
+fi
+
 # Logs en el volumen de GameServer/LOG, que el panel web lee en vivo (editor):
 # los del ConnectServer, JoinServer y DataServer, y los LOG_* del GameServer
 # (chat, comandos, trade...), cada uno en su subcarpeta.  Los que ya estaban en

@@ -60,8 +60,19 @@
 //       Zones.toml, el Invasions.toml y los ChaosMix/Recipes.toml y Npcs.toml y avisa del
 //       primer error, con archivo y
 //       lÃ­nea. TambiÃ©n avisa de las gates que llevan a una que no existe.
+//
+//   mu-data upgrade <Fábrica> <Destino> [--base <manifiesto>] [--dry-run]
+//       Trae a <Destino> (los datos del admin) lo nuevo de <Fábrica> (los de
+//       esta versión) sin pisar lo editado: archivos, filas y claves nuevas,
+//       y las filas que cambiaron y el admin no tocó. Reglas y formatos en
+//       Common/DataUpgrade.h. --base es el manifiesto de la versión anterior,
+//       para un destino que nunca pasó por este paso. --dry-run sólo informa.
+//
+//   mu-data manifest <Data> <salida>
+//       Escribe el manifiesto de una carpeta de datos (la base de una línea).
 
 #include "ChaosRecipes.h"
+#include "DataUpgrade.h"
 #include "EventInvasions.h"
 #include "ItemDrops.h"
 #include "ItemExtras.h"
@@ -808,11 +819,60 @@ static int Validate(const std::string& dataDir)
 	return 0;
 }
 
+static int Upgrade(const std::string& factory, const std::string& target, const std::string& baseline, bool dryRun)
+{
+	DataUpgradeOptions options;
+
+	options.Factory = factory;
+
+	options.Target = target;
+
+	options.Baseline = baseline;
+
+	options.DryRun = dryRun;
+
+	DataUpgradeReport report;
+
+	std::string error;
+
+	if (!DataUpgradeRun(options, report, error))
+	{
+		return Fail(error);
+	}
+
+	for (const std::string& line : report.Lines)
+	{
+		std::printf("  %s\n", line.c_str());
+	}
+
+	if (report.Lines.empty())
+	{
+		std::printf("mu-data upgrade: %s al día\n", target.c_str());
+
+		return 0;
+	}
+
+	std::printf("mu-data upgrade%s: %s: %d archivo(s) nuevos, %d actualizados, %d con filas mezcladas (%d fila(s) nuevas, %d actualizadas), %d conflicto(s), %d archivo(s) para revisar (.nuevo)%s\n",
+		dryRun ? " (simulado)" : "", target.c_str(), report.FilesAdded, report.FilesReplaced, report.FilesMerged, report.RowsAdded, report.RowsUpdated, report.Conflicts, report.FilesPending,
+		report.NoBaseline ? "; sin base: sólo se agregó lo que faltaba" : "");
+
+	if (!dryRun)
+	{
+		std::printf("mu-data upgrade: detalle en %s/.mu-data/upgrade.log; copias de lo cambiado en %s/.mu-data/backup\n", target.c_str(), target.c_str());
+	}
+
+	return 0;
+}
+
 int main(int argc, char** argv)
 {
 	std::vector<std::string> args(argv + 1, argv + argc);
 
 	bool force = false;
+
+	bool dryRun = false;
+
+	std::string baseline;
 
 	for (size_t n = 0; n < args.size(); n++)
 	{
@@ -822,6 +882,32 @@ int main(int argc, char** argv)
 
 			args.erase(args.begin() + n--);
 		}
+		else if (args[n] == "--dry-run")
+		{
+			dryRun = true;
+
+			args.erase(args.begin() + n--);
+		}
+		else if (args[n] == "--base" && n + 1 < args.size())
+		{
+			baseline = args[n + 1];
+
+			args.erase(args.begin() + n, args.begin() + n + 2);
+
+			n--;
+		}
+	}
+
+	if (args.size() == 3 && args[0] == "upgrade")
+	{
+		return Upgrade(args[1], args[2], baseline, dryRun);
+	}
+
+	if (args.size() == 3 && args[0] == "manifest")
+	{
+		std::string error;
+
+		return DataUpgradeWriteManifest(args[1], args[2], error) ? 0 : Fail(error);
 	}
 
 	if (args.size() == 4 && args[0] == "import-spawns")
@@ -915,7 +1001,9 @@ int main(int argc, char** argv)
 		"  mu-data check-zones <CustomSafeZone.txt> <CustomPkFree.txt> <CustomNpcMove.txt> <Data>\n"
 		"  mu-data import-items <Data> [--force]\n"
 		"  mu-data check-items <Data>\n"
-		"  mu-data validate <Data>\n");
+		"  mu-data validate <Data>\n"
+		"  mu-data upgrade <Fabrica> <Destino> [--base <manifiesto>] [--dry-run]\n"
+		"  mu-data manifest <Data> <salida>\n");
 
 	return 2;
 }

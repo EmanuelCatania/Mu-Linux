@@ -76,6 +76,12 @@ COPY MuServer/MySQL/DataServer/BadSyntax.txt /opt/mu/DataServer/
 
 COPY MuServer/GameServer/DATA /opt/mu/GameServer/DATA
 COPY MuServer/Data /opt/mu/Data
+# Datos de fábrica de esta versión, fuera de los volúmenes: `mu-data upgrade`
+# los compara con los del admin al arrancar (docker/entrypoint.sh).  Baseline/
+# es el manifiesto de la línea anterior, para un volumen que viene de ella.
+COPY MuServer/GameServer/DATA /opt/mu/Factory/GameServer
+COPY MuServer/Data /opt/mu/Factory/Data
+COPY MuServer/Baseline /opt/mu/Factory/Baseline
 
 COPY docker/entrypoint.sh /opt/mu/entrypoint.sh
 
