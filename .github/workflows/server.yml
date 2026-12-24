@@ -63,6 +63,9 @@ jobs:
       - name: Verificar la actualización de datos (mu-data upgrade)
         if: matrix.config == 'release'
         run: python -B tests/data_upgrade.py
+      - name: Verificar las columnas con nombre (DL=, ReqLead=)
+        if: matrix.config == 'release'
+        run: python -B tests/named_columns.py
       - name: Verificar el manifiesto de MU-Guard (mu-guard build)
         if: runner.os == 'Linux' && matrix.config == 'release'
         run: |
