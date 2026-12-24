@@ -42,6 +42,7 @@ enum eCommandNumber
 	COMMAND_GM_INVASIONSTART = 34,
 	COMMAND_GM_MINOTAURSTART = 35,
 	COMMAND_GM_CCSTART = 36, // 0.98: /ccstart
+	COMMAND_ADD_CMD = 37, // 0.99: /cmd, puntos de Liderazgo del Dark Lord
 };
 
 //**********************************************//

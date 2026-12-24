@@ -377,6 +377,15 @@ bool CCommandManager::ManagementCore(LPOBJ lpObj, char* message)
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+		case COMMAND_ADD_CMD:
+		{
+			this->CommandAddPoint(lpObj, argument, 4);
+
+			break;
+		}
+#endif
+
 		case COMMAND_RESET:
 		{
 			this->CommandReset(lpObj, argument);
@@ -753,6 +762,14 @@ void CCommandManager::GCPostMessageGreen(char* name, char* serverName, int messa
 
 void CCommandManager::CommandAddPoint(LPOBJ lpObj, char* arg, int type)
 {
+	// 0.99: el tipo 4 es el Liderazgo, que sólo tiene el Dark Lord.
+	if (type == 4 && lpObj->Class != CLASS_DL)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(57, lpObj->Lang));
+
+		return;
+	}
+
 	char mode[5] = { 0 };
 
 	this->GetString(arg, mode, sizeof(mode), 0);
@@ -861,6 +878,8 @@ void CCommandManager::CommandAddPointAuto(LPOBJ lpObj, char* arg, int type)
 
 		lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[3] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
+		lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[4] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
+
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(73, lpObj->Lang), amount);
 
 		gLog.Output(LOG_COMMAND, "[CommandAddPointAuto][%s][%s] - (Type: %d, Amount: %d)", lpObj->Account, lpObj->Name, type, amount);
@@ -879,6 +898,8 @@ void CCommandManager::CommandAddPointAuto(LPOBJ lpObj, char* arg, int type)
 
 		lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[3] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
+		lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[4] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
+
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(74, lpObj->Lang));
 	}
 }
@@ -892,9 +913,10 @@ void CCommandManager::CommandAddPointAutoProc(LPOBJ lpObj)
 
 	int AddStatCount = lpObj->AutoAddPointCount;
 
-	int* stat[4] = { &lpObj->Strength, &lpObj->Dexterity, &lpObj->Vitality, &lpObj->Energy };
+	// 0.99: el quinto es el Liderazgo; sólo un Dark Lord llega a cargarlo.
+	int* stat[5] = { &lpObj->Strength, &lpObj->Dexterity, &lpObj->Vitality, &lpObj->Energy, &lpObj->Leadership };
 
-	for (int n = 0; n < 4; n++)
+	for (int n = 0; n < 5; n++)
 	{
 		if (lpObj->AutoAddPointStats[n] > 0)
 		{
@@ -928,6 +950,8 @@ void CCommandManager::CommandAddPointAutoProc(LPOBJ lpObj)
 			lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[2] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
 			lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[3] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
+
+			lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[4] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 		}
 	}
 
@@ -1029,6 +1053,8 @@ void CCommandManager::CommandResetAuto(LPOBJ lpObj, char* arg)
 
 		lpObj->AutoResetStats[3] = this->GetNumber(arg, 4);
 
+		lpObj->AutoResetStats[4] = ((lpObj->Class == CLASS_DL) ? this->GetNumber(arg, 5) : 0); // Liderazgo (0.99)
+
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(82, lpObj->Lang));
 	}
 	else
@@ -1042,6 +1068,8 @@ void CCommandManager::CommandResetAuto(LPOBJ lpObj, char* arg)
 		lpObj->AutoResetStats[2] = 0;
 
 		lpObj->AutoResetStats[3] = 0;
+
+		lpObj->AutoResetStats[4] = 0;
 
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(83, lpObj->Lang));
 	}
@@ -1166,6 +1194,8 @@ void CCommandManager::DGCommandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 
 	lpObj->AutoAddPointStats[3] = 0;
 
+	lpObj->AutoAddPointStats[4] = 0;
+
 	if (gServerInfo.m_CommandResetQuest[lpObj->AccountLevel] != 0)
 	{
 		lpObj->DBClass = ((lpObj->DBClass / 16) * 16);
@@ -1239,6 +1269,8 @@ void CCommandManager::DGCommandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 		lpObj->Vitality = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Vitality;
 
 		lpObj->Energy = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Energy;
+
+		lpObj->Leadership = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Leadership;
 	}
 
 	gObjectManager.CharacterCalcAttribute(lpObj->Index);
@@ -1292,6 +1324,13 @@ void CCommandManager::DGCommandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 
 					break;
 				}
+
+				case CLASS_DL:
+				{
+					gObjMoveGate(lpObj->Index, 17);
+
+					break;
+				}
 			}
 		}
 	}
@@ -1304,6 +1343,8 @@ void CCommandManager::DGCommandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 
 	lpObj->AutoAddPointStats[3] = lpObj->AutoResetStats[3];
 
+	lpObj->AutoAddPointStats[4] = ((lpObj->Class == CLASS_DL) ? lpObj->AutoResetStats[4] : 0); // Liderazgo (0.99)
+
 	lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[0] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
 	lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[1] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
@@ -1311,6 +1352,8 @@ void CCommandManager::DGCommandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 	lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[2] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
 	lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[3] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
+
+	lpObj->AutoAddPointCount = ((lpObj->AutoAddPointStats[4] > 0) ? (lpObj->AutoAddPointCount + 1) : lpObj->AutoAddPointCount);
 
 	this->CommandAddPointAutoProc(lpObj);
 
@@ -1497,6 +1540,8 @@ void CCommandManager::DGCommandGrandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 		lpObj->Vitality = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Vitality;
 
 		lpObj->Energy = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Energy;
+
+		lpObj->Leadership = gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Leadership;
 	}
 
 	gObjectManager.CharacterCalcAttribute(lpObj->Index);
@@ -1545,6 +1590,13 @@ void CCommandManager::DGCommandGrandResetRecv(SDHP_COMMAND_RESET_RECV* lpMsg)
 				}
 
 				case CLASS_MG:
+				{
+					gObjMoveGate(lpObj->Index, 17);
+
+					break;
+				}
+
+				case CLASS_DL:
 				{
 					gObjMoveGate(lpObj->Index, 17);
 
@@ -1613,7 +1665,7 @@ void CCommandManager::CommandSubMoney(LPOBJ lpObj, char* arg)
 
 void CCommandManager::CommandChange(LPOBJ lpObj, char* arg)
 {
-	if (lpObj->ChangeUp >= 1 || lpObj->Class == CLASS_MG)
+	if (lpObj->ChangeUp >= 1 || lpObj->Class == CLASS_MG || lpObj->Class == CLASS_DL)
 	{
 		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(95, lpObj->Lang));
 
@@ -1624,7 +1676,7 @@ void CCommandManager::CommandChange(LPOBJ lpObj, char* arg)
 	{
 		if (gQuest.CheckQuestListState(lpObj, n, QUEST_FINISH) == 0)
 		{
-			if (lpObj->Class != CLASS_MG)
+			if (lpObj->Class != CLASS_MG && lpObj->Class != CLASS_DL)
 			{
 				gQuest.AddQuestList(lpObj, n, QUEST_ACCEPT);
 
