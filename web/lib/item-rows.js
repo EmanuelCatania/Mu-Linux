@@ -6,6 +6,7 @@
 // El formato es el que lee GameServer/ItemManager.cpp:
 //
 //   Índice Slot Skill Ancho Alto Serial Opción Drop "Nombre"  <columnas de la sección>
+//   [DL=1] [ReqLead=N]   (0.99: columnas con nombre; si faltan valen 0)
 //   [Comportamiento] ["Carpeta"] ["Modelo"] [Brillo R G B] ["Carpeta puesto"] ["Modelo puesto"] [Gate]
 //
 // Las columnas de la sección dependen del número de sección (armas, escudos, alas,
@@ -74,6 +75,29 @@ const pad = (value, width) => String(value).padStart(width, '0');
 // Misma regla que IsSafeModelPath del server.
 function safePath(text) {
   return typeof text === 'string' && text.length > 0 && !text.includes('..') && /^[A-Za-z0-9\\/_\-. ]+$/.test(text);
+}
+
+// ── Columnas con nombre (0.99) ───────────────────────────────────────────────
+
+// `DL=1` (lo usa el Dark Lord) y `ReqLead=N` (liderazgo que pide) van después
+// de las columnas de la sección y antes de las opcionales de modelo. El server
+// las saca de la fila antes de leer el resto (CReadScript::TakeNamedColumn).
+const NAMED = /^([A-Za-z][A-Za-z0-9]*)=(-?\d+)$/;
+
+// Separa las columnas con nombre de las posicionales. Devuelve { named, rest }.
+function splitNamed(tokens) {
+  const named = {};
+  const rest = [];
+  for (const token of tokens) {
+    const match = token.quoted ? null : NAMED.exec(token.text);
+    if (match) named[match[1]] = Number(match[2]);
+    else rest.push(token);
+  }
+  return { named, rest };
+}
+
+function namedTokens(named) {
+  return Object.entries(named || {}).filter(([, value]) => value !== 0).map(([name, value]) => `${name}=${value}`);
 }
 
 // ── Columnas opcionales ──────────────────────────────────────────────────────
@@ -153,6 +177,7 @@ function parseItemFile(content) {
       return;
     }
     const stats = tokens.slice(1 + PREFIX.length + 1, need).map((token) => token.text);
+    const { named, rest } = splitNamed(tokens.slice(need));
     current.rows.push({
       lineIndex,
       line: raw,
@@ -167,7 +192,8 @@ function parseItemFile(content) {
       drop: Number(tokens[7].text),
       name: tokens[8].text,
       stats,
-      tail: parseTail(tokens.slice(need))
+      named,
+      tail: parseTail(rest)
     });
   });
   return { lines, eol, sections };
@@ -191,6 +217,7 @@ function rowModel(section, row) {
     option: row.option,
     drop: row.drop,
     stats: row.stats.map(Number),
+    named: row.named,
     tail: row.tail
   };
 }
@@ -222,6 +249,9 @@ function validateRow(model) {
   } else {
     model.stats.forEach((value, n) => { if (!isInt(value)) errors.push(`${columns[n]}: tiene que ser un número entero`); });
   }
+  for (const [name, value] of Object.entries(model.named || {})) {
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(name) || !isInt(value)) errors.push(`${name}: tiene que ser un número entero`);
+  }
   const tail = model.tail || {};
   if (tail.behavior) {
     if (!Array.isArray(tail.behavior) || tail.behavior.length !== 2 || !isInt(tail.behavior[0]) || !isInt(tail.behavior[1]) || tail.behavior[0] < 0 || tail.behavior[0] > MAX_SECTION || tail.behavior[1] < 0 || tail.behavior[1] > MAX_INDEX) {
@@ -250,6 +280,7 @@ function buildRowLine(model, comment) {
     String(model.key[1]), String(model.slot), String(model.skill), String(model.width), String(model.height),
     String(model.serial), String(model.option), String(model.drop), q(model.name),
     ...model.stats.map(String),
+    ...namedTokens(model.named),
     ...tailTokens(model.tail || {})
   ];
   return parts.join('\t') + (comment ? `\t${comment}` : '');
@@ -285,7 +316,9 @@ function replaceRow(content, model) {
   const row = findRow(file, model.key);
   if (!row) return { errors: [`El item ${model.key[0]},${model.key[1]} no existe`] };
   const lines = file.lines.slice();
-  lines[row.lineIndex] = buildRowLine(model, row.comment);
+  // Un formulario que no conoce las columnas con nombre no las borra.
+  const merged = model.named === undefined ? { ...model, named: row.named } : model;
+  lines[row.lineIndex] = buildRowLine(merged, row.comment);
   return { content: lines.join(file.eol) + file.eol };
 }
 
@@ -296,6 +329,8 @@ module.exports = {
   statColumns,
   baseCount,
   tokenize,
+  splitNamed,
+  namedTokens,
   parseTail,
   tailTokens,
   parseItemFile,

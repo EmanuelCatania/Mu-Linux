@@ -171,3 +171,26 @@ test('con el Item.txt real: agregar y volver a leer', () => {
     assert.equal(back.sections[number].rows.length, section.rows.length + (Number(number) === 0 ? 1 : 0));
   }
 });
+
+test('las columnas con nombre de la 0.99 (DL=, ReqLead=) se leen y se conservan', () => {
+  const line = '9\t0\t0\t1\t3\t1\t1\t1\t"Great Scepter"\t40\t40\t50\t40\t40\t0\t0\t0\t80\t20\t0\t0\t1\t0\t0\t0\t0\tDL=1\tReqLead=120\t02,000\t"Item\\Custom\\9\\"\t"Mace09"';
+  const content = ['2', line, 'end', ''].join('\n');
+  const file = rows.parseItemFile(content);
+  const row = rows.findRow(file, [2, 9]);
+  assert.ok(row && !row.malformed);
+  assert.deepEqual(row.named, { DL: 1, ReqLead: 120 });
+  assert.deepEqual(row.tail.behavior, [2, 0]);
+  assert.equal(row.tail.model, 'Mace09');
+
+  const model = rows.rowModel(2, row);
+  assert.deepEqual(rows.validateRow(model), []);
+  const rebuilt = rows.buildRowLine(model);
+  assert.deepEqual(rows.tokenize(rebuilt).tokens.map((t) => t.text), rows.tokenize(line).tokens.map((t) => t.text));
+
+  // Un formulario que no manda `named` no las borra; uno que las manda en 0, sí.
+  const { named, ...withoutNamed } = model;
+  let result = rows.replaceRow(content, { ...withoutNamed, name: 'Otro nombre' });
+  assert.match(result.content, /"Otro nombre".*\tDL=1\tReqLead=120\t/);
+  result = rows.replaceRow(content, { ...model, named: { DL: 0, ReqLead: 0 } });
+  assert.doesNotMatch(result.content, /DL=|ReqLead=/);
+});
