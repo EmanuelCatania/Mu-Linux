@@ -77,7 +77,8 @@ void ItemHelp_RequireClassAll(int type, const BYTE* attributeRow)
         ++TextNum; ++DAT_07eaa158;
         crt_sprintf(TextList + TextNum * 100, GlobalText[(hero && !usable) ? 60 : 61],
                     gClientText.Get(ClientTextId::ClassDarkLord));
-        TextListColor[TextNum] = (hero && usable) ? 0 : (hero ? 5 : 2);
+        // Como el original: 0 si el héroe lo puede usar; 5 si su clase no figura.
+        TextListColor[TextNum] = (hero && usable) ? 0 : 5;
         TextBold[TextNum] = 0;
         ++TextNum;
         return;
