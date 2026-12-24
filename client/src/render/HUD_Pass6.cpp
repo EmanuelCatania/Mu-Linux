@@ -45,6 +45,7 @@ void HUD_BeginGridPass(int pass);
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/HeroVitals.h"
+#include "game/core/CharacterClass.h"
 #include "game/item/ChaosMixRates.h"
 #include "assets/text/ClientText.h"
 #include "ui/BuffBar.h"
@@ -781,12 +782,8 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     //   GlobalText[4*(CA[11]>>3)+20][300*(CA[11]&7)]
     // which (for 300-byte rows) collapses to row index 4*(upper)+20+(lower).
     sprintf(Buffer, "%s", (const char*)CA);
-    int classRow = 4 * (CA[11] >> 3) + 20 + (CA[11] & 7);
-    if (classRow >= 0 && classRow < 1000) {
-        sprintf(String, "(%s)", GlobalText[classRow]);
-    } else {
-        String[0] = 0;
-    }
+    // 0.99: el Dark Lord (clase 4) no entra en esa tabla; ver CharacterClass.h.
+    sprintf(String, "(%s)", CharacterClass_Name(CA[11]));
 
     m_dwBackColor = 0xFF141414u;
     SetPlayerColor(AsCharacter((char*)Hero)->PK);
@@ -1199,6 +1196,23 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
         // MG: fixed 200
         sprintf(Buffer, GlobalText[582], 200);
         RenderText(iPosX + 24, iPosY + 350, Buffer, 130 * (int)gWindow.GetWidth() / 0x280, 0, 0);
+    }
+
+    // ── 0.99: Liderazgo, el quinto stat (sólo el Dark Lord) ─────────────────
+    // Una fila más con el mismo paso de 60 px: fondo en y+356, texto en y+360
+    // y el [+] en y+355 (el hit-test está en CharacterInfo_HitTest).
+    if (Hero_IsDarkLord()) {
+        GL_DrawTexture(245, (float)iPosX + 13.0f, (float)iPosY + 356.0f,
+                     75.0f, 21.0f, 0.0f, 0.0f, 0.5859375f, 0.65625f, 1, 1);
+        gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));
+        draw_plus_button(4, 4);
+        Platform::TextFormatSecure(Buffer, gClientText.Get(ClientTextId::StatLeadership), (int)gHeroLeadership);
+        m_dwBackColor = 0;
+        m_dwTextColor = 0xFF67BFDFu;
+        RenderText(iPosX + 14, iPosY + 360, Buffer, 70 * (int)gWindow.GetWidth() / 0x280, 1, 0);
+        gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
+        m_dwBackColor = 0x80000000u;
+        m_dwTextColor = 0xFFFFFFFFu;
     }
 
     // The original IDA function ends here; close button is NOT drawn by

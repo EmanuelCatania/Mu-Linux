@@ -10,6 +10,8 @@
 #include "assets/text/ClientText.h"
 #include "game/item/PersonalShop.h"
 #include "ui/PersonalShopWindow.h"
+#include "game/core/CharacterClass.h"
+#include "game/core/HeroVitals.h"
 
 // RenderItemInfo.cpp  @0x004C4650 / 0x004C8D70
 // Populates the item info tooltip string buffer (TextList, stride 100, ~0x18 slots)
@@ -269,6 +271,16 @@ static void RII_RequireLine(int textIdx, int required, int have)
     // IDA: linea del requisito en color 0 si se cumple; si no, color 2 y una
     // linea extra GlobalText[74] con lo que falta, tambien en color 2.
     RII_ADD(0, 0, GlobalText[textIdx], required);
+    if (have < required) {
+        RII_Color(TextNum - 1, 2);
+        RII_ADD(2, 0, GlobalText[74], required - have);
+    }
+}
+
+// 0.99: igual que RII_RequireLine con un texto propio del cliente.
+static void RII_RequireLineText(const char* format, int required, int have)
+{
+    RII_ADD(0, 0, format, required);
     if (have < required) {
         RII_Color(TextNum - 1, 2);
         RII_ADD(2, 0, GlobalText[74], required - have);
@@ -710,9 +722,13 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     // deja ver; se usa RequireEnergy, que es lo que imprime la linea.
     if (type == 395 || ip->RequireEnergy)
         RII_RequireLine(77, ip->RequireEnergy, *(const WORD*)(CA + 26));
+    // 0.99: liderazgo (ítems del Dark Lord).
+    if (const int leadership = Item_RequireLeadership(ip))
+        RII_RequireLineText(gClientText.Get(ClientTextId::RequireLeadership), leadership, (int)gHeroLeadership);
 
+    // 0.99: la línea del Dark Lord va aparte (RequireClass es de cuatro clases).
     if (type != 435)
-        ItemHelp_RequireClass(reinterpret_cast<const BYTE*>(p));
+        ItemHelp_RequireClassAll(type, reinterpret_cast<const BYTE*>(p));
 
     // ── Lineas de botas / guantes / bastones ────────────────────────────────
     if (type >= 352 && type < 384 && Level >= 5) {

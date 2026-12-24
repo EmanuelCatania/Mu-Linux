@@ -16,6 +16,7 @@ struct ItemServerValues
     std::uint16_t RequireEnergy = 0;
     std::uint16_t RequireLevel = 0;
     std::uint16_t MaxDurability = 0;
+    std::uint16_t RequireLeadership = 0;  // 0.99
     std::uint32_t BuyMoney = 0;
     std::uint32_t SellMoney = 0;
     std::uint32_t RepairMoney = 0;       // en el NPC

@@ -164,6 +164,10 @@ public:
     // Wear slot (0..11) de un agregado sin comportamiento vanilla (columna
     // Slot de Item.txt), o -1.
     int GetItemSlot(int type) const;
+    // 0.99: clase Dark Lord del ítem (0 = no lo usa; 1 = sí) y el liderazgo
+    // base que pide, que no entran en ITEM_ATTRIBUTE.
+    int GetItemRequireClassDL(int type) const;
+    int GetItemRequireLeadership(int type) const;
 
     // Pet custom del item, o nullptr.  Para un bug, por su modelo.
     const Proto::CATALOG_PET* GetPet(int itemType) const;
@@ -193,6 +197,8 @@ public:
     // Daño de un skill que mandó el server (F3/F4), o -1: entonces vale el
     // byte +0x21 de SkillAttribute (un server viejo que no lo manda).
     int GetSkillDamage(int index) const;
+    // 0.99: liderazgo que pide el skill (0 = no pide).
+    int GetSkillRequireLeadership(int index) const;
 
     // Niebla del mapa: colores de día y de noche (0..1).  false = sin fila.
     bool GetMapFog(int map, float day[3], float night[3]) const;

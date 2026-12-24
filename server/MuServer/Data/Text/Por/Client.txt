@@ -744,4 +744,10 @@
 378	"Ajuda deslizante"
 //EventEntriesLeft
 379	"Entradas de hoje: %d de %d"
+//ClassDarkLord
+380	"Dark Lord"
+//StatLeadership
+381	"Liderança: %d"
+//RequireLeadership
+382	"Liderança necessária: %d"
 end

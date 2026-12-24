@@ -71,11 +71,13 @@ WORD s_GateLevel[MAX_CATALOG_GATE];
 constexpr int MAX_CATALOG_SKILL = MAX_SKILL_TYPES;   // SkillAttribute (0.97k: 64 x 0x28)
 constexpr int SKILL_RECORD = 0x28;
 int s_SkillDamage[MAX_CATALOG_SKILL];           // -1 = sin dato del server
+WORD s_SkillLeadership[MAX_CATALOG_SKILL];      // 0.99: liderazgo que pide el skill
 bool s_SkillDamageInit = false;
 
 void ClearSkillDamage()
 {
     for (int& damage : s_SkillDamage) damage = -1;
+    memset(s_SkillLeadership, 0, sizeof(s_SkillLeadership));
     s_SkillDamageInit = true;
 }
 PendingSection s_PendingSkills;
@@ -197,6 +199,10 @@ struct ItemExtraData
     CatalogWing Wing = {};
     int   EntityModel = -1;
     int   Slot = -1;
+    // 0.99: ITEM_ATTRIBUTE no tiene lugar para la quinta clase ni para el
+    // liderazgo (RequireClass es de cuatro y el registro es de tamaño fijo).
+    BYTE  RequireClassDL = 0;
+    WORD  RequireLeadership = 0;
 };
 
 // Piezas puestas: por entidad, modelo lógico -> modelo propio.
@@ -697,6 +703,7 @@ void CContentCatalog::ApplySkills()
         memcpy(entry + 0x24, &row.BP, sizeof(row.BP));
         entry[0x26] = row.Range;
         if (hasDamage) {
+            s_SkillLeadership[row.Index] = row.RequireLeadership;   // en 0 con un server anterior
             s_SkillDamage[row.Index] = row.Damage;
             entry[0x21] = (BYTE)(std::min)((int)row.Damage, 255);
         }
@@ -1384,6 +1391,10 @@ void CContentCatalog::ApplyItem(const BYTE* record, int recordSize)
     extra.Skill = row.Skill;
     extra.Behavior = (row.Behavior < ITEM_MAX_EX) ? row.Behavior : row.Index;
     extra.Slot = (row.Slot < 12) ? row.Slot : -1;
+    extra.RequireClassDL = row.RequireClassDL;
+#if MU_VERSION >= MU_VERSION_099
+    extra.RequireLeadership = row.RequireLeadership;
+#endif
     if (row.Flags & Proto::CATALOG_ITEM_HAS_GLOW) {
         extra.HasGlow = true;
         extra.Glow[0] = ((row.GlowColor >> 16) & 0xFF) / 255.0f;
@@ -1729,6 +1740,12 @@ int CContentCatalog::GetSkillDamage(int index) const
     return s_SkillDamage[index];
 }
 
+int CContentCatalog::GetSkillRequireLeadership(int index) const
+{
+    if (index < 0 || index >= MAX_CATALOG_SKILL) return 0;
+    return s_SkillLeadership[index];
+}
+
 const char* CContentCatalog::GetItemName(int type) const
 {
     if (const char* name = GetLongItemName(type)) return name;
@@ -1884,6 +1901,18 @@ int CContentCatalog::GetItemSlot(int type) const
 {
     if (type < 0 || type >= ITEM_MAX_EX || !s_Items[type].Present) return -1;
     return s_Items[type].Slot;
+}
+
+int CContentCatalog::GetItemRequireClassDL(int type) const
+{
+    if (type < 0 || type >= ITEM_MAX_EX || !s_Items[type].Present) return 0;
+    return s_Items[type].RequireClassDL;
+}
+
+int CContentCatalog::GetItemRequireLeadership(int type) const
+{
+    if (type < 0 || type >= ITEM_MAX_EX || !s_Items[type].Present) return 0;
+    return s_Items[type].RequireLeadership;
 }
 
 const Proto::CATALOG_PET* CContentCatalog::GetPet(int itemType) const

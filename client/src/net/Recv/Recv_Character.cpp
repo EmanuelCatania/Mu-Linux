@@ -119,17 +119,28 @@ void Recv_NewCharacterCalc(const BYTE* Msg, int Size)
 // Bloque de stats (Fase 5, C2, protocolo 8): VIEW_CHARACTER_STATS del server, 35
 // DWORD al final de F3:03, F3:05 y F3:06.  Los primeros 18 son lo que traía el
 // F3:E0 y los 17 siguientes lo del F3:E1: se aplican con los mismos handlers.
-constexpr int kViewStatsSize = 35 * 4;
+// 0.99 (protocolo 18): un DWORD más al final, el Liderazgo.
 constexpr int kViewInfoSize  = 18 * 4;
+constexpr int kViewCalcSize  = 17 * 4;
+#if MU_VERSION >= MU_VERSION_099
+constexpr int kViewStatsSize = kViewInfoSize + kViewCalcSize + 4;
+#else
+constexpr int kViewStatsSize = kViewInfoSize + kViewCalcSize;
+#endif
 
 static void ApplyViewStats(const BYTE* block)
 {
     BYTE info[4 + kViewInfoSize] = { 0xC1, (BYTE)sizeof(info), 0xF3, 0xE0 };
     memcpy(info + 4, block, kViewInfoSize);
     Recv_NewCharacterInfo(info, (int)sizeof(info));
-    BYTE calc[4 + kViewStatsSize - kViewInfoSize] = { 0xC1, (BYTE)sizeof(calc), 0xF3, 0xE1 };
-    memcpy(calc + 4, block + kViewInfoSize, kViewStatsSize - kViewInfoSize);
+    BYTE calc[4 + kViewCalcSize] = { 0xC1, (BYTE)sizeof(calc), 0xF3, 0xE1 };
+    memcpy(calc + 4, block + kViewInfoSize, kViewCalcSize);
     Recv_NewCharacterCalc(calc, (int)sizeof(calc));
+#if MU_VERSION >= MU_VERSION_099
+    DWORD leadership = 0;
+    memcpy(&leadership, block + kViewInfoSize + kViewCalcSize, sizeof(leadership));
+    gHeroLeadership = leadership;
+#endif
 }
 
 // ── Globals del state machine de login (mapping IDA → nuestro codebase) ────
@@ -992,7 +1003,7 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 break;
             }
             BYTE* CA = (BYTE*)CharacterAttribute;
-            int slot = result & 0x0F;    // 0=Str 1=Agi 2=Vit 3=Ene
+            int slot = result & 0x0F;    // 0=Str 1=Agi 2=Vit 3=Ene 4=Liderazgo (0.99, llega en la cola de stats)
 
             if (Size >= 44) {
                 // Server con GAMESERVER_EXTRA: usamos los DWORD View*.

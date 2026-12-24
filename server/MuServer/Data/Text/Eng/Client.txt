@@ -744,4 +744,10 @@
 378	"Sliding help"
 //EventEntriesLeft
 379	"Entries left today: %d of %d"
+//ClassDarkLord
+380	"Dark Lord"
+//StatLeadership
+381	"Leadership: %d"
+//RequireLeadership
+382	"Required leadership: %d"
 end

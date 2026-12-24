@@ -22,6 +22,8 @@ void Terrain_BeginBufferedPass();
 #include "game/item/RightClickMove.h"
 #include "app/config/UserSettings.h"
 #include "game/core/MapManager.h"
+#include "game/core/CharacterClass.h"
+#include "game/core/HeroVitals.h"
 #include "structs.h"
 #include "globals.h"
 #include "functions.h"
@@ -59,7 +61,9 @@ bool Equip_CanPlace(const ITEM* item, int a5)
     const BYTE* req   = IA[item->Type].RequireClass;
     bool ok = true;
 
-    if ((*(BYTE*)&((CHARACTER*)(uintptr_t)(Hero))->Class & 7) == 3) {       // Magic Gladiator
+    if (Hero_IsDarkLord()) {                                // 0.99: columna propia, fuera de RequireClass[4]
+        if (!Item_UsableByDarkLord(item->Type)) ok = false;
+    } else if ((*(BYTE*)&((CHARACTER*)(uintptr_t)(Hero))->Class & 7) == 3) {       // Magic Gladiator
         if (!req[3] && !req[0] && !req[1]) ok = false;
     } else if (!req[*(BYTE*)&((CHARACTER*)(uintptr_t)(Hero))->Class & 7]) {
         ok = false;
@@ -99,6 +103,7 @@ bool Equip_CanPlace(const ITEM* item, int a5)
     if (item->RequireStrength  > *(WORD*)(CA + 20)) ok = false;
     if (item->RequireDexterity > *(WORD*)(CA + 22)) ok = false;
     if (item->RequireEnergy    > *(WORD*)(CA + 26)) ok = false;
+    if ((DWORD)Item_RequireLeadership(item) > gHeroLeadership) ok = false;   // 0.99
     const BYTE part = item->Part;
     if ((part >= 7 && part <= 11) && item->RequireLevel > *(WORD*)(CA + 14)) ok = false;
 

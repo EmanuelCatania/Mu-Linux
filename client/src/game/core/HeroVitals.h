@@ -31,3 +31,8 @@ private:
 };
 
 extern CHeroVitals gHeroVitals;
+
+// 0.99: Liderazgo del héroe, el quinto stat (sólo lo sube el Dark Lord).  Llega
+// al final de la cola de stats del server.  CharacterAttribute no tiene lugar
+// para él: los otros cuatro van seguidos y después viene la vida.
+extern DWORD gHeroLeadership;

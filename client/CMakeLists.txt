@@ -83,6 +83,7 @@ set(MU_SOURCES
     src/game/core/RenderFxSnapshots.cpp
     src/game/core/SimulationPreparation.cpp
     src/game/core/Game_MainLoop.cpp
+    src/game/core/CharacterClass.cpp
     src/game/core/HeroVitals.cpp
     src/game/core/AutoWalk.cpp
     src/game/core/Player_InputTick.cpp
@@ -561,6 +562,7 @@ set(MU_HEADERS
     src/assets/model/NpcModelTable.h
     src/render/InventoryPoseTable.h
     src/game/core/MapInfoTable.h
+    src/game/core/CharacterClass.h
     src/game/core/HeroVitals.h
     src/net/Network.h
     src/net/NetChannel.h

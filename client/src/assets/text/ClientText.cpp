@@ -381,7 +381,10 @@ const char* const English[] = {
     "You can see the personal shop signs.",
     "You no longer see the personal shop signs.",
     "Sliding help",
-    "Entries left today: %d of %d"
+    "Entries left today: %d of %d",
+    "Dark Lord",
+    "Leadership: %d",
+    "Required leadership: %d"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -503,6 +506,9 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::MountAsPet, "Monturas como pet en zona segura", "Montarias como pet na zona segura" },
         { ClientTextId::SlideHelpOption, "Ayuda deslizante", "Ajuda deslizante" },
         { ClientTextId::EventEntriesLeft, "Entradas de hoy: %d de %d", "Entradas de hoje: %d de %d" },
+        { ClientTextId::ClassDarkLord, "Dark Lord", "Dark Lord" },
+        { ClientTextId::StatLeadership, "Liderazgo: %d", "Lideran\xC3\xA7" "a: %d" },
+        { ClientTextId::RequireLeadership, "Liderazgo requerido: %d", "Lideran\xC3\xA7" "a necess\xC3\xA1ria: %d" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

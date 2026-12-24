@@ -3,6 +3,7 @@
 // miembros de party, PIN del baúl, trade, cambio de server y grillas.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "ui/PersonalShopWindow.h"
 #include "game/item/PersonalShop.h"
 #include "ui/ChatListBox.h"
@@ -366,8 +367,10 @@ void __cdecl CharacterInfo_HitTest(void) {
     //   3. No usar `send()` crudo: sin serial ni CSM el server cierra el socket
     //      ("Protocol size error").
     // Gate `*(short*)(CharacterAttribute + 0x54) != 0` = LevelUpPoint, fiel.
+    // 0.99: el Dark Lord tiene una quinta fila, Liderazgo (tipo 4 del F3:06).
+    const int statRowsEnd = Hero_IsDarkLord() ? 300 : 240;
     if (*(short *)((BYTE*)CharacterAttribute + 0x54) != 0) {
-        while (iRowAccum < 240) {
+        while (iRowAccum < statRowsEnd) {
             int rowY = iRowAccum + (int)CharacterInfoStartY + 115;
             if (iX >= (int)(CharacterInfoStartX + 125) &&
                 iX <  (int)(CharacterInfoStartX + 149) &&

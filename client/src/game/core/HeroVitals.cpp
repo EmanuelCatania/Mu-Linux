@@ -3,6 +3,8 @@
 
 CHeroVitals gHeroVitals;
 
+DWORD gHeroLeadership = 0;
+
 namespace {
 // Offsets en CharacterAttribute (actual / máximo): vida, mana, AG.
 constexpr int CurrentOffset[MAX_HERO_VITAL] = { 0x1C, 0x1E, 0x24 };
@@ -18,6 +20,7 @@ WORD ReadWord(int offset)
 void CHeroVitals::Reset()
 {
     *this = CHeroVitals{};
+    gHeroLeadership = 0;
 }
 
 void CHeroVitals::SetCurrent(eHeroVital vital, DWORD value)

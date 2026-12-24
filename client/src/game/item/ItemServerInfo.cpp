@@ -38,11 +38,18 @@ struct Answer
 {
     Query Item;
     std::uint16_t RequireStrength, RequireDexterity, RequireVitality, RequireEnergy, RequireLevel, MaxDurability;
+#if MU_VERSION >= MU_VERSION_099
+    std::uint16_t RequireLeadership, Reserved;   // protocolo 18
+#endif
     std::uint32_t BuyMoney, SellMoney, RepairMoney, RepairMoneySelf;
 };
 #pragma pack(pop)
 static_assert(sizeof(Query) == 8, "ITEM_INFO_QUERY");
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(Answer) == 40, "ITEM_INFO_ANSWER");
+#else
 static_assert(sizeof(Answer) == 36, "ITEM_INFO_ANSWER");
+#endif
 constexpr int kHeader = 8;   // C1 size F3 EB, count, 3 de relleno
 
 // Respuestas; Valid = false si el server no conoce el item (no se vuelve a pedir).
@@ -168,6 +175,9 @@ void ItemServerInfo::Receive(const std::uint8_t* msg, int size)
         v.RequireEnergy = answer.RequireEnergy;
         v.RequireLevel = answer.RequireLevel;
         v.MaxDurability = answer.MaxDurability;
+#if MU_VERSION >= MU_VERSION_099
+        v.RequireLeadership = answer.RequireLeadership;
+#endif
         v.BuyMoney = answer.BuyMoney;
         v.SellMoney = answer.SellMoney;
         v.RepairMoney = answer.RepairMoney;

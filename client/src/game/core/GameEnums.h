@@ -212,6 +212,7 @@ enum eClasses
     CLASS_DARK_KNIGHT    = 1,
     CLASS_FAIRY_ELF      = 2,
     CLASS_MAGIC_GLADIATOR = 3,
+    CLASS_DARK_LORD      = 4   // 0.99
 };
 
 /* PK Level */

@@ -13,6 +13,7 @@
 #pragma once
 
 #include "net/Protocol/ProtocolBase.h"
+#include "app/config/MuVersion.h"
 
 namespace Proto {
 
@@ -832,7 +833,7 @@ struct CATALOG_ITEM
     char ModelFolder[40];
     char ModelName[28];
     std::uint8_t CustomWing;        // índice + 1 de CustomWing.txt (0 = no es ala custom)
-    std::uint8_t Reserved;
+    std::uint8_t RequireClassDL;    // 0.99: quinta clase (antes reservado, en 0); RequireClass sigue de cuatro
     std::uint16_t WingDefenseConstA;
     std::uint16_t WingIncDamageConstA;
     std::uint16_t WingIncDamageConstB;
@@ -842,8 +843,20 @@ struct CATALOG_ITEM
     // mismo del inventario.
     char EntityFolder[40];
     char EntityName[28];
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: liderazgo que pide el ítem (base, como RequireStrength).  Al final:
+    // un server anterior manda 264 bytes y el campo queda en 0.
+    std::uint16_t RequireLeadership;
+    std::uint16_t Reserved2;
+#endif
 };
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(CATALOG_ITEM) == 268, "F3:E7 entrada");
+static_assert(offsetof(CATALOG_ITEM, RequireLeadership) == 264, "F3:E7 RequireLeadership");
+#else
 static_assert(sizeof(CATALOG_ITEM) == 264, "F3:E7 entrada");
+#endif
+static_assert(offsetof(CATALOG_ITEM, RequireClassDL) == 185, "F3:E7 RequireClassDL");
 static_assert(offsetof(CATALOG_ITEM, EntityFolder) == 196, "F3:E7 EntityFolder");
 static_assert(offsetof(CATALOG_ITEM, CustomWing) == 184, "F3:E7 CustomWing");
 static_assert(offsetof(CATALOG_ITEM, WingDefenseConstA) == 186, "F3:E7 WingDefenseConstA");
@@ -978,7 +991,7 @@ struct CATALOG_SKILL
     std::uint8_t Range;         // en casillas
     std::uint8_t Reserved;
     std::uint16_t Damage;       // 0.97.50: el de Skill.txt (un server anterior manda 8 bytes)
-    std::uint16_t Reserved2;
+    std::uint16_t RequireLeadership; // 0.99: liderazgo que pide el skill (antes reservado, en 0)
     char Name[32];              // 0.98: el de Skill.txt (un server anterior manda 12 bytes)
 };
 static_assert(sizeof(CATALOG_SKILL) == 44, "F3:F4 entrada");

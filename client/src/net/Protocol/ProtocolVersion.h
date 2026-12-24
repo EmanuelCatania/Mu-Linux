@@ -31,4 +31,16 @@
 //     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
 // 17: Chaos Castle (0.98): 0x9B estados 5..10, 0x91 tipo 4, 0x92 tipos 10..13,
 //     0x93 con flag 0xFE y el opcode 0xAF (entrada y reubicación).
+// 18 (sólo 0.99): Liderazgo al final de la cola de stats (F3:03, F3:05 y
+//     F3:06) y como tipo 4 del pedido F3:06; requisito de liderazgo en la
+//     respuesta F3:EB (40 bytes por ítem).
+// Cada línea usa el suyo, igual que el server (Common/ProtocolVersion.h).
+#include "app/config/MuVersion.h"
+
+#if MU_VERSION >= MU_VERSION_099
+constexpr unsigned short MU_PROTOCOL_VERSION = 18;
+#elif MU_VERSION >= MU_VERSION_098
 constexpr unsigned short MU_PROTOCOL_VERSION = 17;
+#else
+constexpr unsigned short MU_PROTOCOL_VERSION = 16;
+#endif

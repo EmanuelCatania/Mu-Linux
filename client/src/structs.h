@@ -45,7 +45,8 @@ constexpr int ITEM_BASE_MODEL = ITEM_MODEL_BASE;
 #define GET_ITEM_OPT_EXC(x)     ((x) & 0x3F)
 
 /* Character / Monster */
-#define MAX_CLASS               4
+#define MAX_CLASS               4   // columnas de clase de ITEM_ATTRIBUTE (DW DK ELF MG); el
+                                    // Dark Lord (0.99) va aparte: ver game/core/CharacterClass.h
 #define MAX_RESISTANCE          4
 #define MAX_CHARACTER_LEVEL     1000
 #define MAX_CHARACTER_ZEN       2000000000
@@ -97,7 +98,8 @@ enum eClasses
     CLASS_DARK_WIZARD    = 0,
     CLASS_DARK_KNIGHT    = 1,
     CLASS_FAIRY_ELF      = 2,
-    CLASS_MAGIC_GLADIATOR = 3
+    CLASS_MAGIC_GLADIATOR = 3,
+    CLASS_DARK_LORD      = 4   // 0.99
 };
 
 enum ePkLevel
