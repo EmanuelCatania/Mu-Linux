@@ -226,6 +226,7 @@ struct SKILL_INFO
 	int Effect;
 	int RequireLevel;
 	int RequireEnergy;
+	int RequireLeadership; // 0.99: columna opcional ReqLead= de Skill.txt
 	int RequireClass[MAX_CLASS];
 };
 
@@ -292,6 +293,8 @@ public:
 	bool CheckSkillRequireLevel(LPOBJ lpObj, int index);
 
 	bool CheckSkillRequireEnergy(LPOBJ lpObj, int index);
+
+	bool CheckSkillRequireLeadership(LPOBJ lpObj, int index);
 
 	bool CheckSkillRequireClass(LPOBJ lpObj, int index);
 

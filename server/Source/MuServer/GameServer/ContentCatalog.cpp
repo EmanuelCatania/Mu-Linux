@@ -33,7 +33,11 @@ CContentCatalog gContentCatalog;
 #define CATALOG_MAX_PACKET_SIZE 4096
 
 static_assert(sizeof(PMSG_CATALOG_HEAD) == 14, "catalog head");
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(CATALOG_ITEM) == 268, "catalog item");
+#else
 static_assert(sizeof(CATALOG_ITEM) == 264, "catalog item");
+#endif
 static_assert(sizeof(CATALOG_MONSTER) == 96, "catalog monster");
 static_assert(sizeof(CATALOG_MAP_FOG) == 12, "catalog map fog");
 static_assert(sizeof(PMSG_CATALOG_END_SEND) == 12, "catalog end");
@@ -643,6 +647,14 @@ void CContentCatalog::Build()
 			entry.Resistance[n] = ClampByte(info.Resistance[n]);
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+
+		entry.RequireClassDL = ClampByte(info.RequireClass[CLASS_DL]);
+
+		entry.RequireLeadership = ClampWord(info.RequireLeadership);
+
+#endif
+
 		entry.Value = (DWORD)info.Value;
 
 		entry.BuyMoney = (DWORD)info.BuyMoney;
@@ -852,6 +864,12 @@ void CContentCatalog::Build()
 		entry.Range = (BYTE)((info.Range < 0) ? 0 : ((info.Range > 255) ? 255 : info.Range));
 
 		entry.Damage = (WORD)((info.Damage < 0) ? 0 : ((info.Damage > 65535) ? 65535 : info.Damage));
+
+#if MU_VERSION >= MU_VERSION_099
+
+		entry.RequireLeadership = (WORD)((info.RequireLeadership < 0) ? 0 : ((info.RequireLeadership > 65535) ? 65535 : info.RequireLeadership));
+
+#endif
 
 		CopyText(entry.Name, info.Name);
 

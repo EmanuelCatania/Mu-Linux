@@ -1,3 +1,7 @@
+// 0.99: columnas opcionales con nombre, al final de la fila:
+//   DL=1       lo puede usar el Dark Lord (las columnas de clase siguen siendo DW DK FE MG)
+//   ReqLead=N  liderazgo que pide
+// Si faltan valen 0.  Las versiones anteriores las leen y las descartan.
 //Index	Name				Damage	MP	BP	Range	Radio	Delay	Attrib	Effect	ReqLvl	ReqEne	DW	DK	FE	MG
 1	"Poison"			12	42	0	6	0	0	1	55	0	0	1	0	0	1
 2	"Meteorite"			21	12	0	6	0	0	4	0	0	0	1	0	0	1

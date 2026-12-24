@@ -578,7 +578,10 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 
 			const bool empty = piece[0] == 0xFF && (piece[2] & 0x80) == 0x80 && (piece[4] & 0xF0) == 0xF0;
 
-			glowInfo.glow[i] = (!empty && piece[3] <= ITEM_GLOW_MAX) ? piece[3] : (BYTE)ITEM_GLOW_NONE;
+			// Los tres bits altos son la opción de set (ITEM_SET_STORED_SHIFT).
+			const BYTE glow = piece[3] & ITEM_GLOW_STORED_MASK;
+
+			glowInfo.glow[i] = (!empty && glow <= ITEM_GLOW_MAX) ? glow : (BYTE)ITEM_GLOW_NONE;
 
 			any = any || glowInfo.glow[i] != ITEM_GLOW_NONE;
 		}

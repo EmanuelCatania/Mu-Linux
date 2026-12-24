@@ -1352,6 +1352,11 @@ bool CObjectManager::CharacterUseScroll(LPOBJ lpObj, CItem* lpItem)
 		return 0;
 	}
 
+	if (lpObj->Leadership < lpItem->m_RequireLeadership)
+	{
+		return 0;
+	}
+
 	if (lpItem->GetKind() >= GET_ITEM(12, 8) && lpItem->GetKind() <= GET_ITEM(12, 24))
 	{
 		if (lpObj->Level < lpItem->m_RequireLevel)

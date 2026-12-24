@@ -42,6 +42,21 @@ enum eSpecialNumber
 // sin las flechas y las saetas: los items que tienen el brillo de los +N.
 bool ItemGlow_Supports(int index);
 
+// 0.99: opción de set de un ítem ancient (CItem::m_SetOption), con los valores
+// de Webzen: 0 = no es ancient; si no, bits 0-1 = a cuál de los dos sets del
+// ítem pertenece (1 o 2) y bits 2-3 = el bono de stat (1 = +5, 2 = +10).  O sea
+// 5, 6, 9 o 10.  Al cliente viaja tal cual en el byte 4 del ítem.  En la base
+// el ítem no tiene un byte libre: se guarda como un código de 0 a 4 en los
+// tres bits altos del byte del brillo (el brillo usa los cinco bajos).
+#define ITEM_GLOW_STORED_MASK 0x1F
+#define ITEM_SET_STORED_SHIFT 5
+
+static_assert(ITEM_GLOW_MAX <= ITEM_GLOW_STORED_MASK, "el brillo guardado tiene que entrar en cinco bits");
+
+BYTE ItemSetOption_Pack(BYTE setOption);    // m_SetOption -> código guardado (0..4)
+
+BYTE ItemSetOption_Unpack(BYTE code);       // código guardado -> m_SetOption
+
 class CItem
 {
 public:
@@ -146,6 +161,8 @@ public:
 
 	WORD m_RequireVitality;
 
+	WORD m_RequireLeadership;
+
 	BYTE m_Resistance[MAX_RESISTANCE_TYPE];
 
 	DWORD m_SellMoney;
@@ -185,4 +202,8 @@ public:
 	// Color del brillo de los +N teñido con un Glow Crystal (ITEM_GLOW_*): 0 =
 	// el del item.  Va en el byte 8 del item en la base y en el 6 por la red.
 	BYTE m_Glow;
+
+	// Opción de set (ancient): ver ITEM_SET_STORED_SHIFT.  Todavía nada la
+	// genera ni la usa; se lee y se guarda (los sets son la etapa 6).
+	BYTE m_SetOption;
 };

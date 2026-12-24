@@ -92,7 +92,7 @@ struct CATALOG_ITEM
 	// Ala custom (CustomWing.txt): índice + 1 que viaja en el CharSet (0 = no
 	// es ala custom) y las constantes de defensa y daño para el tooltip.
 	BYTE CustomWing;
-	BYTE Reserved;
+	BYTE RequireClassDL; // 0.99: quinta clase (antes reservado, en 0); RequireClass sigue de cuatro
 	WORD WingDefenseConstA;
 	WORD WingIncDamageConstA;
 	WORD WingIncDamageConstB;
@@ -102,6 +102,13 @@ struct CATALOG_ITEM
 	// mismo del inventario.
 	char EntityFolder[40];
 	char EntityName[28];
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: liderazgo que pide el ítem (base, como RequireStrength).  Va al
+	// final: el cliente lee el registro por prefijo y el hash de la sección
+	// renueva su caché.
+	WORD RequireLeadership;
+	WORD Reserved2;
+#endif
 };
 
 struct CATALOG_MONSTER
@@ -240,7 +247,7 @@ struct CATALOG_SKILL
 	BYTE Range;         // en casillas
 	BYTE Reserved;
 	WORD Damage;
-	WORD Reserved2;
+	WORD RequireLeadership; // 0.99: liderazgo que pide el skill (antes reservado, en 0)
 	// 0.98: nombre de Skill.txt, el único que tiene el cliente (no carga
 	// skill.bmd).
 	char Name[32];

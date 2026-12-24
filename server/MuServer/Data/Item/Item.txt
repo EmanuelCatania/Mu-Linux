@@ -1,3 +1,7 @@
+// 0.99: columnas opcionales con nombre, al final de la fila (antes de las de modelo y brillo):
+//   DL=1       lo puede usar el Dark Lord (las columnas de clase siguen siendo DW DK ELF MG)
+//   ReqLead=N  liderazgo que pide (base, como ReqStr)
+// Si faltan valen 0.  Las versiones anteriores las leen y las descartan.
 //=====================================
 //	SWORDS
 //=====================================

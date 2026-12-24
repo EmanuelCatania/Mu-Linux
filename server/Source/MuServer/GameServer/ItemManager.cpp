@@ -402,6 +402,9 @@ void CItemManager::Load(const char* path)
 					lpReadScript->ReadRestOfLine(rest, sizeof(rest));
 				}
 
+				// 0.99: liderazgo que pide el ítem (base, como ReqStr).
+				CReadScript::TakeNamedColumn(rest, "ReqLead", &info.RequireLeadership);
+
 				ReadItemDisplayColumns(rest, &info);
 
 				this->m_ItemInfo.insert(std::pair<int, ITEM_INFO>(info.Index, info));
@@ -709,6 +712,12 @@ void CItemManager::CGItemInfoQueryRecv(PMSG_ITEM_INFO_QUERY_RECV* lpMsg, int siz
 
 		answer.RequireLevel = (WORD)item.m_RequireLevel;
 
+#if MU_VERSION >= MU_VERSION_099
+
+		answer.RequireLeadership = (WORD)item.m_RequireLeadership;
+
+#endif
+
 		// Un pergamino u orbe también pide el nivel y la energía del skill
 		// que enseña (Skill.txt, CSkillManager::AddSkill): se muestra el mayor.
 		SKILL_INFO skillInfo;
@@ -720,6 +729,12 @@ void CItemManager::CGItemInfoQueryRecv(PMSG_ITEM_INFO_QUERY_RECV* lpMsg, int siz
 			answer.RequireLevel = (WORD)((skillInfo.RequireLevel > (int)answer.RequireLevel) ? skillInfo.RequireLevel : answer.RequireLevel);
 
 			answer.RequireEnergy = (WORD)((skillInfo.RequireEnergy > (int)answer.RequireEnergy) ? skillInfo.RequireEnergy : answer.RequireEnergy);
+
+#if MU_VERSION >= MU_VERSION_099
+
+			answer.RequireLeadership = (WORD)((skillInfo.RequireLeadership > (int)answer.RequireLeadership) ? skillInfo.RequireLeadership : answer.RequireLeadership);
+
+#endif
 		}
 
 		answer.MaxDurability = (WORD)item.m_BaseDurability;
@@ -868,6 +883,11 @@ bool CItemManager::CheckItemRequireEnergy(LPOBJ lpObj, CItem* lpItem)
 	}
 }
 
+bool CItemManager::CheckItemRequireLeadership(LPOBJ lpObj, CItem* lpItem)
+{
+	return (lpObj->Leadership >= lpItem->m_RequireLeadership);
+}
+
 bool CItemManager::CheckItemRequireClass(LPOBJ lpObj, int index)
 {
 	ITEM_INFO ItemInfo;
@@ -930,6 +950,11 @@ bool CItemManager::CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot
 	}
 
 	if (this->CheckItemRequireEnergy(lpObj, lpItem) == 0)
+	{
+		return 0;
+	}
+
+	if (this->CheckItemRequireLeadership(lpObj, lpItem) == 0)
 	{
 		return 0;
 	}
@@ -1897,7 +1922,8 @@ void CItemManager::ItemByteConvert(BYTE* lpMsg, CItem item)
 	lpMsg[3] |= ((item.m_AddOption > 3) ? 64 : 0);
 	lpMsg[3] |= item.m_ExceOption;
 
-	lpMsg[4] = 0;
+	// 0.99: la opción de set (ancient); 0 en todo ítem que no lo es.
+	lpMsg[4] = item.m_SetOption;
 
 	lpMsg[5] = ((item.m_Index >> 9) & 0x0F) << 4;
 
@@ -1941,7 +1967,9 @@ void CItemManager::DBItemByteConvert(BYTE* lpMsg, CItem* lpItem)
 	lpMsg[7] |= ((lpItem->m_AddOption > 3) ? 64 : 0);
 	lpMsg[7] |= lpItem->m_ExceOption;
 
-	lpMsg[8] = lpItem->m_Glow;   // el color del Glow Crystal (antes siempre 0)
+	// El color del Glow Crystal en los cinco bits bajos y, desde la 0.99, la
+	// opción de set en los tres altos (ITEM_SET_STORED_SHIFT).
+	lpMsg[8] = (lpItem->m_Glow & ITEM_GLOW_STORED_MASK) | (ItemSetOption_Pack(lpItem->m_SetOption) << ITEM_SET_STORED_SHIFT);
 
 	// Nibble alto: bits 9-12 del índice (los lee ConvertItemByte y la lista de
 	// personajes).  Nibble bajo: la sección, como siempre (la lee el editor web).
@@ -1983,7 +2011,11 @@ bool CItemManager::ConvertItemByte(CItem* lpItem, BYTE* lpMsg)
 
 	// Byte 8: el color del Glow Crystal.  Un valor fuera de la paleta (de una
 	// base que usaba el byte para otra cosa) se descarta.
-	lpItem->m_Glow = (lpMsg[8] <= ITEM_GLOW_MAX && ItemGlow_Supports(lpItem->m_Index)) ? lpMsg[8] : ITEM_GLOW_NONE;
+	const BYTE glow = lpMsg[8] & ITEM_GLOW_STORED_MASK;
+
+	lpItem->m_Glow = (glow <= ITEM_GLOW_MAX && ItemGlow_Supports(lpItem->m_Index)) ? glow : ITEM_GLOW_NONE;
+
+	lpItem->m_SetOption = ItemSetOption_Unpack(lpMsg[8] >> ITEM_SET_STORED_SHIFT);
 
 	return 1;
 }
@@ -2021,6 +2053,11 @@ bool CItemManager::IsValidItem(LPOBJ lpObj, CItem* lpItem)
 	}
 
 	if (this->CheckItemRequireEnergy(lpObj, lpItem) == 0)
+	{
+		return 0;
+	}
+
+	if (this->CheckItemRequireLeadership(lpObj, lpItem) == 0)
 	{
 		return 0;
 	}

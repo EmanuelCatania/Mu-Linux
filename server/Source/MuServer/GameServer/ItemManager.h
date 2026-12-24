@@ -92,11 +92,21 @@ struct ITEM_INFO_ANSWER
 	WORD RequireEnergy;
 	WORD RequireLevel;
 	WORD MaxDurability;
+#if MU_VERSION >= MU_VERSION_099
+	WORD RequireLeadership; // protocolo 18: el registro pasa de 36 a 40 bytes
+	WORD Reserved;
+#endif
 	DWORD BuyMoney;
 	DWORD SellMoney;
 	DWORD RepairMoney;	  // en el NPC
 	DWORD RepairMoneySelf;  // reparación propia (x2.5)
 };
+
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(ITEM_INFO_ANSWER) == 40, "ITEM_INFO_ANSWER");
+#else
+static_assert(sizeof(ITEM_INFO_ANSWER) == 36, "ITEM_INFO_ANSWER");
+#endif
 
 struct PMSG_ITEM_INFO_ANSWER_SEND
 {
@@ -315,6 +325,7 @@ struct ITEM_INFO
 	int RequireDexterity;
 	int RequireEnergy;
 	int RequireVitality;
+	int RequireLeadership; // 0.99: columna opcional ReqLead= de Item.txt
 	int RequireClass[MAX_CLASS];
 	// Columnas opcionales (0.97.20).  Ver ContentCatalog.h.
 	int Behavior;          // vanilla cuyo comportamiento usa; -1 = el propio
@@ -386,6 +397,8 @@ public:
 	bool CheckItemRequireVitality(LPOBJ lpObj, CItem* lpItem);
 
 	bool CheckItemRequireEnergy(LPOBJ lpObj, CItem* lpItem);
+
+	bool CheckItemRequireLeadership(LPOBJ lpObj, CItem* lpItem);
 
 	bool CheckItemRequireClass(LPOBJ lpObj, int index);
 

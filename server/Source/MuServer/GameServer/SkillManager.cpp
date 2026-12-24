@@ -99,6 +99,11 @@ void CSkillManager::Load(const char* path)
 
 			ReadClassColumns(lpReadScript, info.RequireClass, rest, sizeof(rest));
 
+			// 0.99: liderazgo que pide el skill.
+			info.RequireLeadership = 0;
+
+			CReadScript::TakeNamedColumn(rest, "ReqLead", &info.RequireLeadership);
+
 			this->m_SkillInfo.insert(std::pair<int, SKILL_INFO>(info.Index, info));
 		}
 	}
@@ -557,6 +562,18 @@ bool CSkillManager::CheckSkillRequireEnergy(LPOBJ lpObj, int index)
 	}
 }
 
+bool CSkillManager::CheckSkillRequireLeadership(LPOBJ lpObj, int index)
+{
+	SKILL_INFO SkillInfo;
+
+	if (!this->GetInfo(index, &SkillInfo))
+	{
+		return false;
+	}
+
+	return (lpObj->Leadership >= SkillInfo.RequireLeadership);
+}
+
 bool CSkillManager::CheckSkillRequireClass(LPOBJ lpObj, int index)
 {
 	SKILL_INFO SkillInfo;
@@ -658,7 +675,7 @@ int CSkillManager::DelSkillWeapon(LPOBJ lpObj, int index, int level)
 
 int CSkillManager::AddSkill(LPOBJ lpObj, int index, int level)
 {
-	if (lpObj->Type == OBJECT_USER && (!this->CheckSkillRequireLevel(lpObj, index) || !this->CheckSkillRequireEnergy(lpObj, index) || !this->CheckSkillRequireClass(lpObj, index)))
+	if (lpObj->Type == OBJECT_USER && (!this->CheckSkillRequireLevel(lpObj, index) || !this->CheckSkillRequireEnergy(lpObj, index) || !this->CheckSkillRequireLeadership(lpObj, index) || !this->CheckSkillRequireClass(lpObj, index)))
 	{
 		return -1;
 	}

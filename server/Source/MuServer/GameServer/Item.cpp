@@ -14,6 +14,26 @@ CItem::CItem()
 	this->Clear();
 }
 
+static const BYTE kSetOptionStored[5] = { 0, 5, 6, 9, 10 };
+
+BYTE ItemSetOption_Pack(BYTE setOption)
+{
+	for (BYTE code = 1; code < 5; code++)
+	{
+		if (kSetOptionStored[code] == setOption)
+		{
+			return code;
+		}
+	}
+
+	return 0;
+}
+
+BYTE ItemSetOption_Unpack(BYTE code)
+{
+	return (code < 5) ? kSetOptionStored[code] : 0;
+}
+
 bool ItemGlow_Supports(int index)
 {
 	const int section = GET_ITEM_SECTION(index);
@@ -85,6 +105,8 @@ void CItem::Clear()
 	this->m_OptionsQuant = 0;
 
 	this->m_Glow = 0;
+
+	this->m_SetOption = 0;
 }
 
 bool CItem::IsItem()
@@ -273,6 +295,13 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 	this->m_RequireLevel = 0;
 
 	this->m_RequireVitality = 0;
+
+	this->m_RequireLeadership = 0;
+
+	if (ItemInfo.RequireLeadership != 0)
+	{
+		this->m_RequireLeadership = (((ItemInfo.RequireLeadership * ((this->m_Level * 3) + ItemLevel)) * 3) / 100) + 20;
+	}
 
 	if (ItemInfo.RequireStrength != 0)
 	{
