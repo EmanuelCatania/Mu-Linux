@@ -15,6 +15,7 @@ from GatePointer import PREAMBLE
 from SceneObjectPointer import build_and_run, function, read_source
 from X86Views import CLOTH_MODEL_MESH, model_view
 from LegacyEntityLayout import opaque_cloth_fields
+from CharacterClassSupport import class_support
 
 
 def optional_definition(match):
@@ -209,6 +210,7 @@ def harness(revision=None):
     catalog = re.search(r"struct CatalogMonster\s*\{.*?\};", read_source("src/assets/data/ContentCatalog.h", revision), re.S).group()
     prefix += SERVICES.replace("RECORDS", records).replace("CONSTANTS", constants).replace("GLOBALS", definitions).replace("CATALOG_RECORD", catalog)
     prefix += function(read_source("src/game/entity/Entity_ActionLegacy.cpp", revision), "SetAction")
+    prefix += class_support(revision)
     prefix += function(read_source("src/render/SMD_Parser.cpp", revision), "SetCharacterScale")
     monster = read_source("src/game/monster/Monster.cpp", revision)
     factory = monster[monster.index("// IDA: CreateCharacter (0x0045BFA0)"):]

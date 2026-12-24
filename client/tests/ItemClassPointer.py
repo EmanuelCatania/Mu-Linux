@@ -29,7 +29,10 @@ std::uint64_t Run(BYTE* itemMem,BYTE* heroMem){
   char expected[3200];int color[32],bold[32],row=start,blanks=17;std::memcpy(expected,lpString_07e90798,sizeof(expected));std::memcpy(color,TextListColor,sizeof(color));std::memcpy(bold,TextBold,sizeof(bold));
   if(start<=24){
    color[start+2]=color[start+3]=0;unsigned eligible[4],n=0;for(unsigned c=0;c<4;++c)if(item[56+c])eligible[n++]=c;
-   const unsigned cls=skin%8,level=skin/8;const int unmet=item[56+cls]?2:5;
+   const unsigned cls=skin%8,level=skin/8;
+   // 0.99: la tabla es de cuatro clases; con la clase 4 (Dark Lord) el binario
+   // leía item[60], fuera de RequireClass.  Fuera de la tabla la clase no figura: 5.
+   const int unmet=(cls<4&&item[56+cls])?2:5;
    if(n && (cls==3 || n<4)){
     std::strcpy(expected+100*row,"\n");++row;++blanks;
     if(cls==3){const bool ok=item[59] && level>=static_cast<unsigned>(item[59]-1);std::sprintf(expected+100*row,"%s:%s",ok?"ok":"no",GlobalText[23]);color[row]=ok?0:unmet;bold[row++]=0;}

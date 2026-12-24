@@ -38,6 +38,7 @@
 //   DAT_055ca038   — "select" button confirm flag
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "net/NetText.h"
 #include "game/entity/EntityName.h"
 #include "render/text/TextCore.h"
@@ -502,35 +503,35 @@ void Game_EnterWorldTick(void)
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
-            if ((char)DAT_07abf20c == '\0') {
+            // DESVIACION (0.99): la clase anterior y la siguiente salen de
+            // CharacterCreate_Prev/Next, que conocen al Dark Lord y lo que el
+            // server deja crear.  En el 0.97k era clase - 1 / clase + 1 con
+            // tope 2, o 3 con un personaje de nivel 220.
+            const int prev = CharacterCreate_Prev((int)(DAT_07abf20c & 0xff));
+            if (prev < 0) {
                 PlayBuffer(0x1a, 0, 0);
             } else {
-                BYTE b = (BYTE)((char)DAT_07abf20c - 1);
+                BYTE b = (BYTE)prev;
                 DAT_07abf20c = (DAT_07abf20c & 0xffffff00) | b;
-                CreateCharacterPointer((unsigned char*)&CharacterView, b + 0xaa, 0, 0, 0.0f);
+                CreateCharacterPointer((unsigned char*)&CharacterView, CharacterCreate_FaceModel(b), 0, 0, 0.0f);
                 DAT_07abf0d4 = 0;
                 PlayBuffer(0x19, 0, 0);
             }
-        }
-        unsigned maxPage = 2;   // rotate limit: 3 si algún char >= lvl 220
-        {
-            char* e = (char*)CharactersClient;
-            for (int i = 0; i < 5; i++, e += CHARACTER_STRIDE)
-                if (*e != '\0' && *(ushort*)&((CHARACTER*)(uintptr_t)(e))->Level > 0xdb) { maxPage = 3; break; }
         }
         if (mouseX > 0x17f && mouseX < 0x194 &&
             MouseY >= (DWORD)(dialogY + 0xc4) && MouseY < (DWORD)(dialogY + 0xd7) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
-            if ((DAT_07abf20c & 0xff) >= maxPage) {
+            const int next = CharacterCreate_Next((int)(DAT_07abf20c & 0xff));
+            if (next < 0) {
                 // Tope de rotacion: sonido de "bloqueado". Faltaba — IDA
                 // Game_EnterWorldTick L635-638 tiene las dos ramas.
                 PlayBuffer(0x1a, 0, 0);   // PlayBuffer(26)
             } else {
-                BYTE b = (BYTE)((char)DAT_07abf20c + 1);
+                BYTE b = (BYTE)next;
                 DAT_07abf20c = (DAT_07abf20c & 0xffffff00) | b;
-                CreateCharacterPointer((unsigned char*)&CharacterView, b + 0xaa, 0, 0, 0.0f);
+                CreateCharacterPointer((unsigned char*)&CharacterView, CharacterCreate_FaceModel(b), 0, 0, 0.0f);
                 DAT_07abf0d4 = 0;
                 PlayBuffer(0x19, 0, 0);
             }

@@ -2,6 +2,7 @@
 // Entrada a los gates (portales) del mapa.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "ui/ChatListBox.h"
 extern "C" const char* Guild_GetMarkName(int row);
 #include "render/text/TextCore.h"
@@ -63,7 +64,7 @@ void __cdecl CheckGate(void)
 
         // DESVIACION (Fase 5): con gates del server el nivel viene en 16 bits.
         unsigned int requiredLevel = (unsigned int)gContentCatalog.GetGateLevel(gateIndex, gate[8]);
-        if ((AsCharacter(hero)->Class & 7) == 3) // Magic Gladiator: dos tercios.
+        if (CharacterClass_IsHighClass(AsCharacter(hero)->Class)) // Magic Gladiator (y Dark Lord, 0.99): dos tercios.
             requiredLevel = (requiredLevel * 2) / 3;
 
         // El gate 28 no entra a la rama comun si no llega al nivel.

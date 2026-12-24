@@ -5,6 +5,7 @@
 // que Blood Castle.
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "structs.h"
 #include "globals.h"
 #include "functions.h"
@@ -307,6 +308,7 @@ void ChangeUnit(CHARACTER* c)
     switch (c->Class & 7) {
     case 1:   // Dark Knight
     case 3:   // Magic Gladiator
+    case 4:   // Dark Lord (0.99; 5.2 lo arma como al caballero)
         c->Weapon[0].Type = MODEL_SWORD_OF_DESTRUCTION;
         c->Weapon[1].Type = MODEL_SWORD_OF_DESTRUCTION;
         break;

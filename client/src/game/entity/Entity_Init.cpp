@@ -9,6 +9,7 @@
 // Max slots: 0x59740 / 0x394 = 640
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "platform/IFileSystem.h"
 
 
@@ -44,12 +45,12 @@ CreateHero(int Index, int Class, int Skin, float x, float y, float Rotate)
 
   // BodyPart[1..5].Type and Weapon/Wing/Helper types
   uVar2 = (unsigned short)Class & 7;
-  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[1].Type = uVar2 + 0x390;  // BodyPart[1]
-  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[2].Type = uVar2 + 0x397;  // BodyPart[2]
+  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[1].Type = (unsigned short)CharacterClass_BodyModel(uVar2, 0, 0);  // BodyPart[1]
+  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[2].Type = (unsigned short)CharacterClass_BodyModel(uVar2, 0, 1);  // BodyPart[2]
   *(short *)&AsCharacter(puVar1)->Key = (short)Index;
-  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[5].Type   = uVar2 + 0x3ac;  // BodyPart[5]
-  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[3].Type = uVar2 + 0x39e;  // BodyPart[3]
-  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[4].Type = uVar2 + 0x3a5;  // BodyPart[4]
+  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[5].Type   = (unsigned short)CharacterClass_BodyModel(uVar2, 0, 4);  // BodyPart[5]
+  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[3].Type = (unsigned short)CharacterClass_BodyModel(uVar2, 0, 2);  // BodyPart[3]
+  *(unsigned short *)&AsCharacter(puVar1)->BodyPart[4].Type = (unsigned short)CharacterClass_BodyModel(uVar2, 0, 3);  // BodyPart[4]
   *(unsigned short *)&AsCharacter(puVar1)->Weapon[0].Type = 0xffff;         // Weapon[0].Type
   *(unsigned short *)&AsCharacter(puVar1)->Weapon[1].Type = 0xffff;         // Weapon[1].Type
   *(unsigned short *)&AsCharacter(puVar1)->Wing.Type = 0xffff;         // Wing.Type

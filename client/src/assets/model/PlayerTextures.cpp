@@ -27,6 +27,9 @@ void __cdecl Model_LoadPlayerEquipmentTextures(void)
     TextureCurrent++;
     OpenJPG("Player\\skin_special_01.jpg",   0x133, 0x2600, 0x2900, 0, '\x01');
     TextureCurrent++;
+    // 0.99: la piel del Dark Lord.  El índice de piel es clase * 2 + evolución
+    // (8), o sea la textura 0x135 (5.2 BITMAP_SKIN + 8).  La 0x134 queda libre.
+    OpenJPG("Player\\level_man02.jpg",       0x135, 0x2600, 0x2900, 0, '\x01');
 
     // Texturas de los modelos del personaje y de la capa del Magic Gladiator:
     // [textures] de Content/player/models.toml.

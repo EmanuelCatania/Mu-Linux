@@ -153,6 +153,15 @@
 # 0.98: en Chaos Castle los jugadores se dibujan con Angel.bmd (5.2 MODEL_ANGEL).
 # Va en un slot del cliente (963..999); su textura es la de los NPC.
 965 = ["Data/Player/", "Angel", -1]
+# 0.99: el cuerpo sin armadura del Dark Lord (*Class05).  La cuenta del 0.97k
+# (912 + clase + 4 * evolución) lo mandaría sobre el Soul Master, así que va en
+# slots del cliente (CharacterClass_BodyModel): casco, armadura, pantalón,
+# guantes y botas.
+969 = ["Data/Player/", "HelmClass", 5]
+970 = ["Data/Player/", "ArmorClass", 5]
+971 = ["Data/Player/", "PantClass", 5]
+972 = ["Data/Player/", "GloveClass", 5]
+973 = ["Data/Player/", "BootClass", 5]
 
 [textures]
 912 = "Player/"
@@ -297,6 +306,13 @@
 # Angel (Chaos Castle): sus texturas están con las de los NPC (ng01 del
 # Archangel), como en 5.2.  Va al final para no correr los slots del 0.97k.
 965 = "Npc/"
+# Dark Lord (0.99): su piel es level_man02 (textura 309, PlayerTextures.cpp) y
+# el pelo, hair_R; las dos están con el set Bronze, que también las usa.
+969 = "Player/"
+970 = "Player/"
+971 = "Player/"
+972 = "Player/"
+973 = "Player/"
 490 = ["Player/Robe01.jpg", "nearest", "clamp"]
 491 = ["Player/Robe02.jpg", "nearest", "clamp"]
 492 = ["Player/Robe03.tga", "nearest", "clamp"]

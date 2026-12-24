@@ -11,6 +11,7 @@ import tempfile
 
 from PlayerStopPointer import harness as stop_harness
 from SceneObjectPointer import build_and_run, function, read_source
+from CharacterClassSupport import class_support
 
 SERVICES = r'''
 CHARACTER* activeCharacter;
@@ -160,7 +161,7 @@ def harness(revision=None):
     action = function(read_source("src/game/entity/Entity_ActionLegacy.cpp", revision), "SetAction").replace("SetAction(", "SetActionReal(", 1)
     walk = function(read_source("src/game/entity/Character_Motion.cpp", revision), "SetPlayerWalk").replace("rand()", "NextRandom()")
     arg = "character" if "CHARACTER* param_1" in walk else "static_cast<int>(reinterpret_cast<std::uintptr_t>(character))"
-    return prefix + action + SERVICES + walk + MAIN.replace("CALL_WALK", f"SetPlayerWalk({arg})")
+    return prefix + class_support(revision) + action + SERVICES + walk + MAIN.replace("CALL_WALK", f"SetPlayerWalk({arg})")
 
 
 def main():

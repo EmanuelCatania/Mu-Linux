@@ -6,6 +6,7 @@
 // hash-table anti-tamper (líneas 1-480 del decompile); acá se escriben directo.
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/item/Skins.h"
 #include "game/core/RenderSnapshots.h"
 #include "game/entity/EntityTypes.h"
@@ -79,8 +80,9 @@ void __cdecl CreateCharacterPointer(unsigned char *param_1, int Type,
     *(int *)&o->ShadowScale    = 0;
     AsObject(param_1)->HurtByOneToOne = 0;
 
-    // Class: se limpia salvo para los tipos 0xaa..0xad
-    if ((int)entity_type < 0xaa || 0xad < (int)entity_type) {
+    // Class: se limpia salvo para los tipos 0xaa..0xad (las caras de la
+    // creación de personaje; la del Dark Lord va en otro slot).
+    if (!CharacterCreate_IsFaceModel((int)entity_type)) {
         c->Class = 0;
     }
 

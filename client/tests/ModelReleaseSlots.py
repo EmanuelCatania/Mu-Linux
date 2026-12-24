@@ -4,10 +4,11 @@ import argparse,os,tempfile
 from pathlib import Path
 from ModelReleaseLifecycle import prefix
 from SceneObjectPointer import function,read_source,build_and_run
+from CharacterClassSupport import class_support
 SERVICES=r'''
-std::vector<std::pair<int,int>> events;static BMD table[380];uintptr_t Models=reinterpret_cast<uintptr_t>(table);
+std::vector<std::pair<int,int>> events;static BMD table[1000];uintptr_t Models=reinterpret_cast<uintptr_t>(table);
 BMD* AsModel(uintptr_t p){return reinterpret_cast<BMD*>(p);}
-void BMD__Release(BMD* p){auto n=reinterpret_cast<uintptr_t>(p)-Models;Require(n%sizeof(BMD)==0&&n/sizeof(BMD)<380);events.push_back({1,int(n/sizeof(BMD))});}
+void BMD__Release(BMD* p){auto n=reinterpret_cast<uintptr_t>(p)-Models;Require(n%sizeof(BMD)==0&&n/sizeof(BMD)<1000);events.push_back({1,int(n/sizeof(BMD))});}
 void BMD__Release(uintptr_t p){BMD__Release(reinterpret_cast<BMD*>(p));}
 void UnloadImage(int n){events.push_back({2,n});}
 void DeleteObjects(){events.push_back({3,0});}
@@ -30,17 +31,17 @@ int main(){
  DeleteNpcs();for(int i=335;i<380;++i)expected.push_back({1,i});for(int i=120;i<170;++i)expected.push_back({5,i});Check(expected);expected.clear();
  DeleteMonsters();for(int i=270;i<335;++i)expected.push_back({1,i});for(int i=170;i<420;++i)expected.push_back({5,i});Check(expected);expected.clear();
  ReleaseWorldModels();for(int i=0;i<160;++i)expected.push_back({1,i});Check(expected);expected.clear();
- selectBackdropTextures={600,601};ReleaseCharacterSceneData();Require(selectBackdropTextures.empty());expected={{2,600},{2,601}};for(int i=12;i<30;++i)expected.push_back({2,i});for(int i=1386;i<1450;++i)expected.push_back({2,i});expected.push_back({3,0});for(int i=170;i<174;++i)expected.push_back({1,i});expected.push_back({4,-1});Check(expected);expected.clear();
+ selectBackdropTextures={600,601};ReleaseCharacterSceneData();Require(selectBackdropTextures.empty());expected={{2,600},{2,601}};for(int i=12;i<30;++i)expected.push_back({2,i});for(int i=1386;i<1450;++i)expected.push_back({2,i});expected.push_back({3,0});for(int i=170;i<174;++i)expected.push_back({1,i});expected.push_back({1,974});expected.push_back({4,-1});Check(expected);expected.clear();
  static short textures[]={301,302,301,303};table[164].NumMeshs=4;table[164].IndexTexture=textures;
  selectBackdropWide=false;gWindow.wide=false;std::memset(g_BitmapsRaw,0,sizeof(g_BitmapsRaw));
  for(unsigned trial=0;trial<16;++trial){gWindow.wide=trial%2;Scene_RefreshCharSelectBackdrop();if(trial)expected={{6,0},{1,164},{7,164},{8,164}};Check(expected);expected.clear();for(int id:{301,302,303})Require(g_BitmapsRaw[id*56+48]==BYTE(trial?1:0));Require(selectBackdropTextures.size()==(trial?3u:0u));}
- std::printf("ModelReleaseSlots: 274 slots, sonidos/texturas y 16 alternancias, orden %016llx\n",(unsigned long long)hash);
+ std::printf("ModelReleaseSlots: 275 slots, sonidos/texturas y 16 alternancias, orden %016llx\n",(unsigned long long)hash);
 }
 '''
 def harness(revision=None):
  terrain=read_source('src/game/terrain/Terrain_LegacyLoad.cpp',revision);scene=read_source('src/scenes/Scene_Resources.cpp',revision)
  world=function(read_source('src/render/SMD_Parser.cpp',revision),'DeleteObjects');world=world[:world.index('SceneObjectCell* puVar5')]+"}\n";world=world.replace('DeleteObjects(','ReleaseWorldModels(',1)
- return prefix()+SERVICES+function(terrain,'DeleteNpcs')+function(terrain,'DeleteMonsters')+world+function(scene,'ReleaseCharacterSceneData')+function(scene,'Scene_RefreshCharSelectBackdrop')+MAIN
+ return prefix()+class_support(revision)+SERVICES+function(terrain,'DeleteNpcs')+function(terrain,'DeleteMonsters')+world+function(scene,'ReleaseCharacterSceneData')+function(scene,'Scene_RefreshCharSelectBackdrop')+MAIN
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--architecture',choices=('Win32','x64'),default='x64');p.add_argument('--generator');p.add_argument('--reference-ref');a=p.parse_args()

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
 #include "game/item/ItemDefines.h"
@@ -225,7 +226,7 @@ const ContentSkin& Content(const std::string& key, bool load)
 short HeadForHelm(const CHARACTER* c, short helm)
 {
     if (helm == 0x270 || helm == 0x272 || (helm > 0x279 && helm < 0x27e))
-        return (short)((c->Class & 7) + 0x390 + (c->Class >> 3) * 4);
+        return (short)CharacterClass_BodyModel(c->Class, 0);
     return -1;
 }
 

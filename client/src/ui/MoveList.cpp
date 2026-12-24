@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "net/NetText.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
@@ -111,7 +112,7 @@ int CMoveList::MinLevelFor(const Proto::MOVE_LIST_INFO& map) const
 {
     if (map.MinLevel == -1) return -1;
     const BYTE* attr = (const BYTE*)(uintptr_t)CharacterAttribute;
-    if (attr && (attr[11] & 7) == 3) return (map.MinLevel * 2) / 3;
+    if (attr && CharacterClass_IsHighClass(attr[11])) return (map.MinLevel * 2) / 3;
     return map.MinLevel;
 }
 

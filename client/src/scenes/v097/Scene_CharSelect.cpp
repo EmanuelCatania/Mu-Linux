@@ -178,6 +178,7 @@
 //   GL_SetBlendAdditive   → Frame_UpdateTimer()
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/entity/EntityName.h"
 #include "render/Gfx.h"
 #include "app/config/UserSettings.h"
@@ -415,7 +416,7 @@ int Scene_CharSelect(void)
                             /* 7 */ "",
                             /* 8.. */ "", "", "", "", "", "", "", ""
                         };
-                        const char* cn = kClassNames[cidx & 0xF];
+                        const char* cn = CharacterClass_IsDarkLord(klass) ? CharacterClass_Name(klass) : kClassNames[cidx & 0xF];
                         crt_sprintf(aCStack_50, "%s %d", cn, (int)lvl);
                     }
                     iVar4 = Platform::TextLength(aCStack_50);
@@ -491,7 +492,7 @@ int Scene_CharSelect(void)
             {
                 GL_DrawTexture(0x1a, 363.0f, (float)(int)fVar1, 20.0f, 19.0f, 0.0f, 0.0f, 0.625f, 0.59375f, '\x01', '\x01');
             }
-            if ((char)DAT_07abf20c == '\0') {
+            if (CharacterCreate_Prev((int)(DAT_07abf20c & 0xff)) < 0) {
                 // 0x3f4ccccd son los bits de 0.8f (pasado como int sería 1062836429.0f).
                 Gfx::Color4f(0.0f, 0.0f, 0.0f, 0.8f);
                 GL_DrawRect(364.0f, (float)(int)local_70, 20.0f, 19.0f);
@@ -503,7 +504,8 @@ int Scene_CharSelect(void)
             {
                 GL_DrawTexture(0x1b, 384.0f, (float)(int)fVar1, 20.0f, 19.0f, 0.0f, 0.0f, 0.625f, 0.59375f, '\x01', '\x01');
             }
-            if (uVar8 <= (DAT_07abf20c & 0xff)) {
+            (void)uVar8;   // el tope del 0.97k: ahora lo decide CharacterCreate_Next
+            if (CharacterCreate_Next((int)(DAT_07abf20c & 0xff)) < 0) {
                 // IDA RenderColor(384, dialogY+196, ...): el overlay de "flecha derecha
                 // bloqueada" usa la misma Y que la izquierda.
                 Gfx::Color4f(0.0f, 0.0f, 0.0f, 0.8f);
@@ -548,7 +550,7 @@ int Scene_CharSelect(void)
             // con signo, `-1 < DAT_005616b0` sería siempre falso.
             if ((int)DAT_005616b0 >= 0)
                 UI_RenderInputField(0x11d, iVar9 + 0xb4, 0);
-            UI_RenderText(0x11d, iVar9 + 200, GlobalText[20 + (DAT_07abf20c & 0xff)], (LPSIZE)0x0, '\0', 0);
+            UI_RenderText(0x11d, iVar9 + 200, CharacterClass_Name((BYTE)(DAT_07abf20c & 0xff)), (LPSIZE)0x0, '\0', 0);
 
             GL_End2D();
             GL_PopMatrixAll();

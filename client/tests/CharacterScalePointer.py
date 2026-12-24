@@ -13,6 +13,7 @@ import tempfile
 from GatePointer import PREAMBLE
 from SceneObjectPointer import build_and_run, function, read_source
 from LegacyEntityLayout import opaque_cloth_fields
+from CharacterClassSupport import class_support
 
 SUPPORT = r'''
 struct OBJECT {
@@ -64,11 +65,15 @@ std::uint64_t Run(CHARACTER* character) {
         if(!change) {
             // Valores y límites de IDA SetCharacterScale 0x0045C050.
             const bool head = armor == 624 || armor == 626 || (armor >= 634 && armor <= 637);
-            expected.BodyPart[0].Type = head ? short((classId & 7) + 4 * (classId >> 3) + 912) : short(-1);
+            // 0.99: la clase 4 (Dark Lord) tiene su propia cabeza (969) y su
+            // escala (0.92, 5.2); el resto, la cuenta del 0.97k.
+            const short body = (classId & 7) == 4 ? short(969) : short((classId & 7) + 4 * (classId >> 3) + 912);
+            expected.BodyPart[0].Type = head ? body : short(-1);
             DWORD bits = scale;
             if((classId & 7) <= 1) bits = skin ? 0x3f6e147b : 0x3f666666;
             else if((classId & 7) == 2) bits = skin ? 0x3f5c28f6 : 0x3f6147ae;
             else if((classId & 7) == 3) bits = 0x3f733333;
+            else if((classId & 7) == 4) bits = 0x3f6b851f;
             std::memcpy(&expected.Object.Scale, &bits, 4);
         }
         Call(character);
@@ -101,7 +106,7 @@ def harness(revision=None):
     support = support.replace("BODY_FIELD", re.search(r"PART_t\s+BodyPart\[6\]\s*;", types).group())
     scale = function(read_source("src/render/SMD_Parser.cpp", revision), "SetCharacterScale")
     call = "SetCharacterScale(character)" if "CHARACTER* param_1" in scale else "SetCharacterScale(static_cast<int>(reinterpret_cast<std::uintptr_t>(character)))"
-    return PREAMBLE.split("BYTE* reservation;")[0] + support + scale + MAIN.replace("CALL_SCALE", call)
+    return PREAMBLE.split("BYTE* reservation;")[0] + support + class_support(revision) + scale + MAIN.replace("CALL_SCALE", call)
 
 
 def main():

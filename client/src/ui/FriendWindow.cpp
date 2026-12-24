@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "platform/ITimer.h"
 #include "ui/FriendWindow.h"
 #include "ui/SkinWindow.h"
@@ -538,21 +539,20 @@ void DecodeCharSet(Photo& photo, const BYTE* cs)
     photo.cls = cls;
     const BYTE* e = cs + 1;                   // Equipment[] de ChangeCharacterExt
     const int level = e[7] + ((e[6] + (e[5] << 8)) << 8);
-    const int defaults[5] = { 912, 919, 926, 933, 940 };
     const int bases[5] = { 624, 656, 688, 720, 752 };
     const int types[5] = { e[2] >> 4, e[2] & 0xF, e[3] >> 4, e[3] & 0xF, e[4] >> 4 };
     const int high[5] = { e[8] >> 7, (e[8] & 0x40) != 0, (e[8] & 0x20) != 0, (e[8] & 0x10) != 0, (e[8] & 8) != 0 };
     const int excellent[5] = { e[9] >> 7, (e[9] & 0x40) != 0, (e[9] & 0x20) != 0, (e[9] & 0x10) != 0, (e[9] & 8) != 0 };
     for (int n = 0; n < 5; ++n) {
         const int type = types[n] + 16 * high[n];
-        photo.pieces[n].model = type == 31 ? (cls & 7) + 4 * (cls >> 3) + defaults[n] : type + bases[n];
+        photo.pieces[n].model = type == 31 ? CharacterClass_BodyModel(cls, n) : type + bases[n];
         photo.pieces[n].level = LevelConvert((BYTE)((level >> (6 + 3 * n)) & 7));
         photo.pieces[n].option = excellent[n];
     }
     // La cabeza: sólo con los cascos que la dejan ver (Skins::HeadForHelm).
     const int helm = photo.pieces[0].model;
     if (helm == 0x270 || helm == 0x272 || (helm > 0x279 && helm < 0x27e))
-        photo.pieces[Skins::kPreviewHead].model = (cls & 7) + 0x390 + (cls >> 3) * 4;
+        photo.pieces[Skins::kPreviewHead].model = CharacterClass_BodyModel(cls, 0);
     // Las alas.
     int wing = -1;
     if (((e[4] >> 2) & 3) == 3) {

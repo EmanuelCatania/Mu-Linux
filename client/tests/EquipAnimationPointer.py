@@ -8,6 +8,7 @@ import tempfile
 from GatePointer import PREAMBLE
 from SceneObjectPointer import build_and_run, function, read_source
 from LegacyEntityLayout import opaque_cloth_fields
+from CharacterClassSupport import class_support
 
 SERVICES=r'''
 CHARACTER* active;
@@ -28,15 +29,17 @@ std::uint64_t Run(BYTE* memory){
         active->Class=static_cast<BYTE>(trial);active->Object.CurrentAction=static_cast<BYTE>(trial/256);
         active->Object.Type=trial%17?390:static_cast<short>((trial/17)%3==0?0:(trial/17)%3==1?391:-1);
         const unsigned mask=(trial*7+(trial/256)*13)%32;const int cls=active->Class&7,second=active->Class>>3;
+        // 0.99: el Dark Lord (clase 4) tiene sus partes en 969..973, sin escalón de evolución.
+        const auto body=[cls](int step,unsigned gate,const int* table){return cls==4?969+static_cast<int>(gate):cls+4*step+table[gate];};
         for(unsigned part=0;part<6;++part){active->BodyPart[part].Type=-1;active->BodyPart[part].Level=static_cast<BYTE>(trial+part);active->BodyPart[part].Option1=static_cast<BYTE>(trial*7+part);}
         active->Weapon[0].Type=-1;
-        for(unsigned gate=0;gate<5;++gate)if(mask&(1u<<gate)){if(checked[gate]==6)active->Weapon[0].Type=static_cast<short>(cls+bases[gate]);else active->BodyPart[checked[gate]].Type=static_cast<short>(cls+bases[gate]);}
+        for(unsigned gate=0;gate<5;++gate)if(mask&(1u<<gate)){if(checked[gate]==6)active->Weapon[0].Type=static_cast<short>(body(0,gate,bases));else active->BodyPart[checked[gate]].Type=static_cast<short>(body(0,gate,bases));}
         alignas(CHARACTER) BYTE expected[948];std::memcpy(expected,memory,948);beforeStop=expected+16;
         const BYTE action=active->Object.CurrentAction;const bool expectedStop=active->Object.Type==390 && !(action>=133 && action<=140) && (action<34 || action>91);
         stopCalls=scaleCalls=0;Update(active);
         // Las condiciones leen slots que aún no fueron escritos; el destino es1..5.
         if(reinterpret_cast<CHARACTER*>(expected+16)->Object.Type==390)for(unsigned gate=0;gate<5;++gate)if(mask&(1u<<gate)){
-            BYTE* target=expected+16+480+(gate+1)*24;const short type=static_cast<short>(cls+4*second+bases[gate]);std::memcpy(target,&type,2);target[2]=target[3]=0;
+            BYTE* target=expected+16+480+(gate+1)*24;const short type=static_cast<short>(body(second,gate,bases));std::memcpy(target,&type,2);target[2]=target[3]=0;
         }
         const bool player=reinterpret_cast<CHARACTER*>(expected+16)->Object.Type==390;
         Require(stopCalls==static_cast<unsigned>(expectedStop) && scaleCalls==static_cast<unsigned>(player) && std::memcmp(memory,expected,948)==0);
@@ -59,7 +62,7 @@ def harness(revision=None):
     prefix+='\n'.join(re.findall(r'^inline (?:const )?CHARACTER\* AsCharacter[^\n]+',header,re.M))+SERVICES
     code=function(read_source('src/scenes/Scene_CharSelect_Nav.cpp',revision),'Character_UpdateEquipSlotAnimations')
     arg='character' if 'CHARACTER* param_1' in code else 'static_cast<int>(reinterpret_cast<uintptr_t>(character))'
-    return prefix+code+MAIN.replace('ARG',arg)
+    return prefix+class_support(revision)+code+MAIN.replace('ARG',arg)
 
 
 def main():

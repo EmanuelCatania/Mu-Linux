@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/item/QuestItemVariant.h"
 #include "game/item/Skins.h"
 #include "render/GmSign.h"
@@ -139,7 +140,7 @@ void Recv_ChangePlayer(const BYTE* Msg, int Size)
     // Modelo por defecto de la clase cuando la pieza se saca:
     //   912/919/926/933/940 + (skin & 7) + 4 * (skin >> 3)
     const BYTE  skin   = AsCharacter(c)->Class;
-    const int   klass  = (skin & 7) + 4 * (skin >> 3);
+    // (0.99: el Dark Lord tiene los suyos; CharacterClass_BodyModel.)
 
     NetLog("NET:  -> 0x25 ChangePlayer key=%d idx=%d slot=%d type=%d lvl=%u%s",
            key, idx, slot, type, (unsigned)level, empty ? " (vacio)" : "");
@@ -162,27 +163,27 @@ void Recv_ChangePlayer(const BYTE* Msg, int Size)
                          AsCharacter(c)->Weapon[1].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->Weapon[1].Option1 = option; }
             break;
         case 2:   // casco
-            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[1].Type = (WORD)(klass + 912); AsCharacter(c)->BodyPart[1].Level = 0; AsCharacter(c)->BodyPart[1].Option1 = 0; }
+            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[1].Type = (WORD)CharacterClass_BodyModel(skin, 0); AsCharacter(c)->BodyPart[1].Level = 0; AsCharacter(c)->BodyPart[1].Option1 = 0; }
             else       { *(WORD *)&AsCharacter(c)->BodyPart[1].Type = (WORD)ItemEntityModel(type);
                          AsCharacter(c)->BodyPart[1].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->BodyPart[1].Option1 = option; }
             break;
         case 3:   // armadura
-            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)(klass + 919); AsCharacter(c)->BodyPart[2].Level = 0; AsCharacter(c)->BodyPart[2].Option1 = 0; }
+            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)CharacterClass_BodyModel(skin, 1); AsCharacter(c)->BodyPart[2].Level = 0; AsCharacter(c)->BodyPart[2].Option1 = 0; }
             else       { *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)ItemEntityModel(type);
                          AsCharacter(c)->BodyPart[2].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->BodyPart[2].Option1 = option; }
             break;
         case 4:   // pantalones
-            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)(klass + 926); AsCharacter(c)->BodyPart[3].Level = 0; AsCharacter(c)->BodyPart[3].Option1 = 0; }
+            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)CharacterClass_BodyModel(skin, 2); AsCharacter(c)->BodyPart[3].Level = 0; AsCharacter(c)->BodyPart[3].Option1 = 0; }
             else       { *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)ItemEntityModel(type);
                          AsCharacter(c)->BodyPart[3].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->BodyPart[3].Option1 = option; }
             break;
         case 5:   // guantes
-            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)(klass + 933); AsCharacter(c)->BodyPart[4].Level = 0; AsCharacter(c)->BodyPart[4].Option1 = 0; }
+            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)CharacterClass_BodyModel(skin, 3); AsCharacter(c)->BodyPart[4].Level = 0; AsCharacter(c)->BodyPart[4].Option1 = 0; }
             else       { *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)ItemEntityModel(type);
                          AsCharacter(c)->BodyPart[4].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->BodyPart[4].Option1 = option; }
             break;
         case 6:   // botas
-            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)(klass + 940); AsCharacter(c)->BodyPart[5].Level = 0; AsCharacter(c)->BodyPart[5].Option1 = 0; }
+            if (empty) { *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)CharacterClass_BodyModel(skin, 4); AsCharacter(c)->BodyPart[5].Level = 0; AsCharacter(c)->BodyPart[5].Option1 = 0; }
             else       { *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)ItemEntityModel(type);
                          AsCharacter(c)->BodyPart[5].Level = (BYTE)Net_LevelConvert(level); AsCharacter(c)->BodyPart[5].Option1 = option; }
             break;

@@ -7,6 +7,7 @@
 // IDA: ReleaseCharacterSceneData (0x005102C0)
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "assets/data/AssetList.h"
 #include "render/MeshDraw.h"
 #include <vector>
@@ -99,6 +100,10 @@ void Scene_LoadCharSelectResources(void)
     iVar1 = iVar2 + -0xa9;
     iVar2 = iVar2 + 1;
   } while (iVar1 < 4);
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99: la cara del Dark Lord (Face05), en un slot del cliente.
+  AccessModel(MODEL_FACE_DARK_LORD,"Data\\Logo\\",(const char*)&DAT_005607c0,5);
+#endif
   SetMaxTextures(0x56a);
   OpenTexture(0xa4,"Logo\\",0x2601,'\x01');
   iVar2 = 0;
@@ -106,6 +111,15 @@ void Scene_LoadCharSelectResources(void)
     OpenTexture(iVar2 + 0xaa,"Logo\\",0x2600,'\x01');
     iVar2 = iVar2 + 1;
   } while (iVar2 < 4);
+#if MU_VERSION >= MU_VERSION_099
+  OpenTexture(MODEL_FACE_DARK_LORD,"Logo\\",0x2600,'\x01');
+  // (Con un pack sin Face05 el modelo queda vacío: no hay acciones que tocar.)
+  if (AsModel(Models + BMD_STRIDE * MODEL_FACE_DARK_LORD)->NumActions >= 2 &&
+      AsModel(Models + BMD_STRIDE * MODEL_FACE_DARK_LORD)->Actions) {
+    ModelActionSpeed(AsModel(Models + BMD_STRIDE * MODEL_FACE_DARK_LORD)->Actions, 0) = 0.3f;
+    ModelActionSpeed(AsModel(Models + BMD_STRIDE * MODEL_FACE_DARK_LORD)->Actions, 1) = 0.3f;
+  }
+#endif
   iVar2 = 0;
   do {
     iVar1 = iVar2 + 0xbc;
@@ -166,6 +180,9 @@ void ReleaseCharacterSceneData(void)
   DeleteObjects();
   for (int slot = 0xaa; slot < 0xae; ++slot)
     BMD__Release(AsModel(Models) + slot);
+#if MU_VERSION >= MU_VERSION_099
+  BMD__Release(AsModel(Models) + MODEL_FACE_DARK_LORD);
+#endif
   ClearCharacters(-1);
   return;
 }

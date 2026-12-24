@@ -6,6 +6,7 @@
 // MoveHumming, BMD__RenderBody, CheckAttack, Net_Connect, ...).
 
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/core/MapManager.h"
 #include "game/core/ChaosCastle.h"
 #include "assets/model/SmdImport.h"
@@ -120,8 +121,7 @@ void __cdecl SetCharacterScale(CHARACTER* param_1) {
         short sVar1 = AsCharacter(param_1)->BodyPart[1].Type;
         if (((sVar1 == 0x270) || (sVar1 == 0x272)) || ((0x279 < sVar1 && (sVar1 < 0x27e)))) {
             *(unsigned short *)&AsCharacter(param_1)->BodyPart[0].Type =
-                (AsCharacter(param_1)->Class & 7) + 0x390 +
-                (unsigned short)(AsCharacter(param_1)->Class >> 3) * 4;
+                (unsigned short)CharacterClass_BodyModel(AsCharacter(param_1)->Class, 0);
         } else {
             *(unsigned short *)&AsCharacter(param_1)->BodyPart[0].Type = 0xffff;
         }
@@ -130,6 +130,7 @@ void __cdecl SetCharacterScale(CHARACTER* param_1) {
             case 0: case 1: AsCharacter(param_1)->Object.Scale = 0.93f; return; // 0.93f
             case 2:         AsCharacter(param_1)->Object.Scale = 0.86f; return; // 0.86f
             case 3:         goto case3;
+            case 4:         AsCharacter(param_1)->Object.Scale = 0.92f; return; // Dark Lord (5.2)
             default:        return;
             }
         }
@@ -138,6 +139,7 @@ void __cdecl SetCharacterScale(CHARACTER* param_1) {
         case 2:         AsCharacter(param_1)->Object.Scale = 0.88f; return; // 0.88f
         case 3:
         case3:          AsCharacter(param_1)->Object.Scale = 0.95f; return; // 0.95f
+        case 4:         AsCharacter(param_1)->Object.Scale = 0.92f; return; // Dark Lord (5.2)
         }
     }
 }

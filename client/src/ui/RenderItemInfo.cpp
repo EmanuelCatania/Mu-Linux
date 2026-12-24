@@ -634,7 +634,7 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
                 { { 15, 29 }, { 30, 99 }, { 100, 159 }, { 160, 219 }, { 220, 279 }, { 280, 400 } },
             };
             static const int kZen[6] = { 25, 80, 150, 250, 400, 650 };
-            const int table = ((CA[11] & 7) == 3) ? 1 : 0;   // Magic Gladiator
+            const int table = CharacterClass_IsHighClass(CA[11]) ? 1 : 0;   // Magic Gladiator (y Dark Lord, 0.99)
             const int heroLevel = *(const WORD*)(CA + 14);
             RII_Color(TextNum, 0);
             sprintf(RII_Line(TextNum), "%s", gClientText.Get(ClientTextId::CcTooltipHeader));

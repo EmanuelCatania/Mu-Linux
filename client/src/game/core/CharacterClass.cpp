@@ -19,6 +19,38 @@ bool Hero_IsDarkLord()
 #endif
 }
 
+// El server manda en el 0xDE qué clases puede crear la cuenta: bit 0 Magic
+// Gladiator, bit 2 Dark Lord (0.99); el bit 1 va siempre, y dice que el dato
+// llegó.  Sin él vale la regla del 0.97k: Magic Gladiator con algún personaje
+// de nivel 220.
+bool CharacterCreate_Allowed(int cls)
+{
+    if (cls < 0 || cls > 4) return false;
+    if (cls < 3) return true;
+#if MU_VERSION >= MU_VERSION_099
+    if (g_CharCreationEnable & 2) return (g_CharCreationEnable & (cls == 3 ? 1 : 4)) != 0;
+#endif
+    if (cls != 3) return false;
+    const char* e = (const char*)CharactersClient;
+    for (int i = 0; e && i < 5; i++, e += CHARACTER_STRIDE)
+        if (*e != '\0' && ((const CHARACTER*)(uintptr_t)e)->Level > 0xdb) return true;
+    return false;
+}
+
+int CharacterCreate_Next(int cls)
+{
+    for (int next = cls + 1; next <= 4; next++)
+        if (CharacterCreate_Allowed(next)) return next;
+    return -1;
+}
+
+int CharacterCreate_Prev(int cls)
+{
+    for (int prev = cls - 1; prev >= 0; prev--)
+        if (CharacterCreate_Allowed(prev)) return prev;
+    return -1;
+}
+
 const char* CharacterClass_Name(BYTE classByte)
 {
 #if MU_VERSION >= MU_VERSION_099

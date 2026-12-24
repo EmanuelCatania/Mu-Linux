@@ -490,7 +490,9 @@ void __cdecl ItemHelp_RequireClass(const BYTE* pItem)
     auto line      = [](int i) { return TextList + i * 100; };
 
     // v6: 2 si la clase del heroe figura en la tabla, 5 si no.
-    const int notMetColor = pItem[56 + heroClass] ? 2 : 5;
+    // (0.99: la tabla es de cuatro clases; la línea del Dark Lord la agrega
+    // ItemHelp_RequireClassAll.)
+    const int notMetColor = (heroClass < 4 && pItem[56 + heroClass]) ? 2 : 5;
 
     int count = 0, cls[4], step[4];
     for (int c = 0; c < 4; ++c) {

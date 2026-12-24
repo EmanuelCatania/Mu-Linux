@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/core/CharacterClass.h"
 #include "game/combat/Skills098.h"
 #include "app/core/ResourceLimits.h"
 #include "game/item/Skins.h"
@@ -259,7 +260,7 @@ void __cdecl SetPlayerWalk(CHARACTER* param_1) {
             // 1) move_type bit = 3 (running): always increment.
             // 2) World 7 (Atlans): si c+0x240 (Wings1) != -1 Y c+0x242 (Wings1.lvl) > 4, incrementa.
             // 3) Si no, si c+0x258 (Helper) != -1 Y c+0x25a > 4, incrementa.
-            if ((AsCharacter(param_1)->Class & 7) == 3) {
+            if (CharacterClass_IsHighClass(AsCharacter(param_1)->Class)) {   // 0.99: también el Dark Lord (5.2)
                 AsCharacter(param_1)->Run = v2 + 1;
             } else if (gMapManager.IsSwimmable(gMapManager.GetCurrentMap())) {   // IDA: World == 7
                 if (AsCharacter(param_1)->BodyPart[4].Type != -1 &&
@@ -649,27 +650,27 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
 
     short v17 = *(short*)(v7 + 136);
     AsCharacter(c)->BodyPart[1].Type = (v17 == -1)
-        ? (short)(skinLo + 4 * skinHi + 912)
+        ? (short)CharacterClass_BodyModel(skinLo, skinHi, 0)
         : (short)ItemEntityModel(v17);
 
     short v21 = *(short*)(v7 + 204);
     AsCharacter(c)->BodyPart[2].Type = (v21 == -1)
-        ? (short)(skinLo + 4 * skinHi + 919)
+        ? (short)CharacterClass_BodyModel(skinLo, skinHi, 1)
         : (short)ItemEntityModel(v21);
 
     short v22 = *(short*)(v7 + 272);
     AsCharacter(c)->BodyPart[3].Type = (v22 == -1)
-        ? (short)(skinLo + 4 * skinHi + 926)
+        ? (short)CharacterClass_BodyModel(skinLo, skinHi, 2)
         : (short)ItemEntityModel(v22);
 
     short v26 = *(short*)(v7 + 340);
     AsCharacter(c)->BodyPart[4].Type = (v26 == -1)
-        ? (short)(skinLo + 4 * skinHi + 933)
+        ? (short)CharacterClass_BodyModel(skinLo, skinHi, 3)
         : (short)ItemEntityModel(v26);
 
     short v27 = *(short*)(v7 + 408);
     AsCharacter(c)->BodyPart[5].Type = (v27 == -1)
-        ? (short)(skinLo + 4 * skinHi + 940)
+        ? (short)CharacterClass_BodyModel(skinLo, skinHi, 4)
         : (short)ItemEntityModel(v27);
 
     AsCharacter(c)->BodyPart[1].Level = (unsigned char)((*(int*)(v7 + 140) >> 3) & 0xF);

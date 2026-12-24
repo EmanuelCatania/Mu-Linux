@@ -624,7 +624,7 @@ void __cdecl EventEntrance_HitTest(void) {
         if (!MouseLButtonPush) return;
 
         const WORD charLevel = *(WORD*)((BYTE*)CharacterAttribute + 14);
-        const int mgOffset = ((AsCharacter(Hero)->Class & 7) == 3) ? 6 : 0;
+        const int mgOffset = CharacterClass_IsHighClass(AsCharacter(Hero)->Class) ? 6 : 0;
 
         int row = 0;
         for (; row < 6; ++row) {
@@ -670,7 +670,7 @@ void __cdecl EventEntrance_HitTest(void) {
     if (pPickedItemKey) return;
 
     int playerLevel = *(WORD*)((BYTE*)CharacterAttribute + 14);
-    if ((*((BYTE*)CharacterAttribute + 11) & 7) == 3)   // Magic Gladiator
+    if (CharacterClass_IsHighClass(*((BYTE*)CharacterAttribute + 11)))   // Magic Gladiator (y Dark Lord, 0.99)
         playerLevel = 3 * ((playerLevel + 1) / 2);
 
     if (playerLevel > m_iDevilSquareLimitLevel[row][1]) {
