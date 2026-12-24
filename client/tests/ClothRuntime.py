@@ -19,6 +19,32 @@ SOURCES = {
     "src/render/Render_LegacyBillboards.cpp": "DeleteCloth",
     "src/game/math/Math_3D.cpp": "Vector_Transform BMD_TransformPosition",
 }
+# Con la capa puesta el Dark Lord tiene una tela; sin ella (o si se la saca), no.
+# Las otras clases con la misma capa equipada tampoco.
+LORD_CAPE = r'''
+    for(int kind:{4,12}){
+        ResetArena();OwnerReset();owner.MonsterIndex=0;owner.Class=BYTE(kind);owner.Wing.Type=short(MODEL_CAPE_OF_LORD);
+        MoveSceneFrame=0;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth!=nullptr);
+        {auto* w=static_cast<ClothWidget*>(owner.Object.Cloth);State(w);Draw(w);}
+        const unsigned before=freed;
+        owner.Wing.Type=-1;MoveSceneFrame=1;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth==nullptr&&freed>before);
+        MoveSceneFrame=2;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth==nullptr);
+        DELETE_OWNER
+        ResetArena();
+    }
+    for(int kind:{0,1,2}){
+        ResetArena();OwnerReset();owner.MonsterIndex=0;owner.Class=BYTE(kind);owner.Wing.Type=short(MODEL_CAPE_OF_LORD);
+        MoveSceneFrame=0;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth==nullptr);
+        DELETE_OWNER
+        ResetArena();
+    }
+    Require(allocated==freed);
+    std::puts("Capa del Lord: tela con la capa puesta, sin ella no");
+'''
 
 def function(source,name):
     source=re.sub(r'//[^\n]*|/\*.*?\*/','',source,flags=re.S)
@@ -191,6 +217,7 @@ int main(){
     Require(cases==79&&vertices==78096&&binds==492&&digest==0x0c7414cc038659adull);
     Require(allocated==1046&&freed==1046&&lifetimeDigest==0x6ae9aaf04bc62ea5ull);
     std::printf("ClothRuntime: %u ciclos reales, vertices=%u binds=%u, eventos/estado %016llx, altas/bajas=%u/%u orden=%016llx\n",cases,vertices,binds,(unsigned long long)digest,allocated,freed,(unsigned long long)lifetimeDigest);
+    LORD_CAPE
 }
 '''
 
@@ -229,7 +256,16 @@ def harness(revision=None):
         text=read_source(path,revision)
         for name in names:
             tables+=re.search(r'(?:static\s+)?void\s*\*\s*'+name+r'\[[^\]]*\]\s*=\s*\{.*?\};',text,re.S).group()+"\n"
-    main=MAIN.replace("Widget_CheckState(w,","Widget_CheckState(reinterpret_cast<int*>(w),")
+    # 0.99: la Capa del Lord es una tela del Dark Lord (clase 4) con el ala 13,30.
+    # Va después del oráculo x86: no cambia ni los contadores ni la línea impresa.
+    lord=""
+    if "MODEL_CAPE_OF_LORD" in code:
+        for path,name in (("src/game/item/ItemDefines.h","MODEL_CAPE_OF_LORD"),("src/render/EffectIds.h","BITMAP_ROBE_DARK_LORD")):
+            value=re.search(r'constexpr int '+name+r'\s*=\s*([^;]+);',read_source(path,revision)).group(1)
+            value=value.replace("MODEL_HELPER","816")
+            constants+=f"constexpr int {name} = {value};\n"
+        lord=LORD_CAPE
+    main=MAIN.replace("LORD_CAPE",lord).replace("Widget_CheckState(w,","Widget_CheckState(reinterpret_cast<int*>(w),")
     main=main.replace("CREATE_GRID","GridSpring_Create(w,&owner.Object,2,10.f,0.f,5,6,45.f,85.f,1276,1276,int(flags));")
     # Las rutas de liberación usan un patrón de flags fijo cuando no pertenecen al primer bucle.
     main=main.replace("for(int route=0;route<3;++route){","for(int route=0;route<3;++route){ const unsigned flags=0x1400;")

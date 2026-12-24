@@ -577,7 +577,9 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     // daño del ala custom con sus constantes.
     if (const CatalogWing* wing = gContentCatalog.GetItemWing(ip->Type)) {
         RII_ADD(0, 0, GlobalText[577], wing->IncDamageConstA + Level * wing->IncDamageConstB);
-        RII_ADD(0, 0, GlobalText[578], wing->DecDamageConstA + Level * wing->DecDamageConstB);
+        // (La Capa del Lord no absorbe daño: sin esa línea.)
+        if (wing->DecDamageConstA || wing->DecDamageConstB)
+            RII_ADD(0, 0, GlobalText[578], wing->DecDamageConstA + Level * wing->DecDamageConstB);
         RII_TXT(0, 0, 579);
     } else if (type >= 384 && type <= 386) {               // alas de primera
         RII_ADD(0, 0, GlobalText[577], rates ? rates->Wing1IncBase + Level * rates->Wing1IncLevel : 2 * Level + 12);

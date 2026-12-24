@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "game/item/ItemDefines.h"
+#include "render/EffectIds.h"
 #include "game/physics/ClothTypes.h"
 #include "game/entity/CharacterCloth.h"
 #include "game/entity/ObjectPose.h"
@@ -176,6 +178,11 @@ void CharacterCloth_Tick(CHARACTER* entity)
         if (AsCharacter(cb)->MonsterIndex == 55)
             bCape = true;
 
+        // 0.99: el Dark Lord con la Capa del Lord puesta (5.2 pCloth[2]).
+        const bool lordCape = ((AsCharacter(cb)->Class & 7) == 4) && character->Wing.Type == MODEL_CAPE_OF_LORD;
+        if (lordCape)
+            bCape = true;
+
         // IDA RenderCharacter: Soccer gives the standard cloth cape to
         // both participating guilds.  The observer branch is also kept
         // because it is part of the same original predicate, even though
@@ -207,6 +214,18 @@ void CharacterCloth_Tick(CHARACTER* entity)
                     VerletNode_AddToSystem(cloth, -10.0f, -10.0f, -10.0f, 35.0f, 17);
                     VerletNode_AddToSystem(cloth,  10.0f, -10.0f, -10.0f, 35.0f, 17);
                     VerletNode_AddToSystem(cloth,   0.0f, -10.0f, -20.0f, 50.0f, 19);
+                } else if (lordCape) {
+                    // 5.2: Create(o, 19, 0, 8, 10, 10, 10, 180, 180, BITMAP_ROBE+7,
+                    // BITMAP_ROBE+7, PCT_CURVED | PCT_SHORT_SHOULDER | PCT_MASK_ALPHA).
+                    // Las banderas son las del 0.97k: curva y hombro corto de la
+                    // capa del Magic Gladiator (1029 sin el 0x400 de "pesada") y
+                    // la máscara alfa de la capa del evento (0x1000).
+                    GridSpring_Create(cloth, &character->Object, 19, 8.0f, 10.0f,
+                                 10, 10, 180.0f, 180.0f, BITMAP_ROBE_DARK_LORD, BITMAP_ROBE_DARK_LORD, 0x1005);
+                    VerletNode_AddToSystem(cloth, -10.0f, -10.0f, -10.0f, 25.0f, 17);
+                    VerletNode_AddToSystem(cloth,  10.0f, -10.0f, -10.0f, 25.0f, 17);
+                    VerletNode_AddToSystem(cloth, -10.0f, -10.0f,  20.0f, 27.0f, 17);
+                    VerletNode_AddToSystem(cloth,  10.0f, -10.0f,  20.0f, 27.0f, 17);
                 } else {
                     GridSpring_Create(cloth, &character->Object, 19, 10.0f, 0.0f,
                                  10, 10, 75.0f, 120.0f, 490, 491, 1029);
@@ -225,6 +244,9 @@ void CharacterCloth_Tick(CHARACTER* entity)
                     DeleteCloth(character, &character->Object, nullptr);
                 }
             }
+        } else if (((AsCharacter(cb)->Class & 7) == 4) && character->Object.Cloth != 0) {
+            // El Dark Lord se sacó la capa: la tela se va con ella.
+            DeleteCloth(character, &character->Object, nullptr);
         }
     }
 }

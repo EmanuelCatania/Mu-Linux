@@ -30,6 +30,8 @@
 # por encima de 1450 tienen que quedar debajo de BITMAP_CATALOG_BEGIN (1600):
 # desde ahí asigna el catálogo.
 1520 = ["Interface/WDecorOld.tga", "nearest", "clamp"]
+# 0.99: la tela de la Capa del Lord (5.2 BITMAP_ROBE + 7).
+1521 = ["Player/DarklordRobe.tga", "nearest", "clamp"]
 234 = ["Interface/Menu_Red.jpg", "nearest", "clamp"]
 235 = ["Interface/Menu_Blue.jpg", "nearest", "clamp"]
 236 = ["Interface/Menu_Party.jpg", "nearest", "clamp"]

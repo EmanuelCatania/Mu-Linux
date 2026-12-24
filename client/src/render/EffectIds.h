@@ -99,3 +99,6 @@ constexpr int BITMAP_SKULL          = 1274;
 constexpr int BITMAP_FLARE_BLUE     = 1277;
 constexpr int BITMAP_ADV_SMOKE      = 1381;
 constexpr int BITMAP_POUNDING_BALL  = 1383;
+// Slot fijo del cliente (Content/interface/textures.toml): la tela de la Capa
+// del Lord (0.99).
+constexpr int BITMAP_ROBE_DARK_LORD = 1521;

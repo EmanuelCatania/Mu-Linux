@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/item/ItemDefines.h"
 #include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
 #include "render/Gfx.h"
@@ -145,6 +146,9 @@ const MonsterBodyPass* FindBodyPass(BYTE id)
 // (acciones 30/31).
 void RenderWing(int* c, int* o)
 {
+    // 0.99: la Capa del Lord es una tela, no un modelo colgado de la espalda
+    // (5.2 RenderLinkObject: `if (Type == MODEL_HELPER+30) return;`).
+    if (AsCharacter((char *)c)->Wing.Type == MODEL_CAPE_OF_LORD) return;
     *(BYTE *)((int*)&AsCharacter((char *)c)->Wing.LinkBone) = 0x2f;
     BYTE bAnim = *(BYTE *)&((OBJECT*)(uintptr_t)(o))->CurrentAction;
     *(int*)&((CHARACTER*)(uintptr_t)c)->Wing.PlaySpeed = ((bAnim == 0x1e) || (bAnim == 0x1f)) ? 0x3f800000 : 0x3e800000;

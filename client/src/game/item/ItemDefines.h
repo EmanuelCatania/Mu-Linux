@@ -54,6 +54,9 @@ constexpr int MODEL_GLOVES = ITEM_MODEL_BASE + ITEM_GLOVES_BASE;
 constexpr int MODEL_BOOTS = ITEM_MODEL_BASE + ITEM_BOOTS_BASE;
 constexpr int MODEL_WING = ITEM_MODEL_BASE + ITEM_WING_BASE;
 constexpr int MODEL_HELPER = ITEM_MODEL_BASE + ITEM_HELPER_BASE;
+// 0.99: Capa del Lord (13,30).  Va en el slot del ala; puesta no se dibuja su
+// modelo sino una tela (CharacterCloth.cpp), como en 5.2.
+constexpr int MODEL_CAPE_OF_LORD = MODEL_HELPER + 30;
 constexpr int MODEL_POTION = ITEM_MODEL_BASE + ITEM_POTION_BASE;
 constexpr int MODEL_ETC = ITEM_MODEL_BASE + ITEM_ETC_BASE;
 constexpr int MODEL_EVENT = 947;
