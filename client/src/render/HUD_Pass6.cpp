@@ -1640,21 +1640,31 @@ void WarehouseTax_Reset()
 // DESVIACION 0.97.51: los baúles del comando /ware (C1:F3:DD).  El server
 // dice cuál está abierto y cuántos tiene la cuenta; con más de uno el título
 // lleva el número y dos flechas a los lados para pasar de uno a otro.
+//
+// 0.99: el baúl temporal de la cuenta (server EquipRescue.h).  Es el número
+// 255, sólo deja retirar y vence; el paquete trae un byte más con los días que
+// le quedan + 1 (0: no tiene).  Con las flechas es una parada más, después del
+// último baúl.
+static constexpr int kWarehouseTemp = 255;
 static int s_WarehouseNumber = 0;
 static int s_WarehouseCount = 1;
+static int s_WarehouseTempDays = -1;   // -1: la cuenta no tiene baúl temporal
 static DWORD s_WarehouseSwitchTime = 0;
 
 void WarehouseNumber_Receive(const BYTE* msg, int size)
 {
     if (size < 6) return;   // C1:F3:DD + número + cantidad
     s_WarehouseCount = msg[5] < 1 ? 1 : msg[5];
-    s_WarehouseNumber = msg[4] < s_WarehouseCount ? msg[4] : 0;
+    s_WarehouseTempDays = (size >= 7 && msg[6] != 0) ? msg[6] - 1 : -1;
+    if (msg[4] == kWarehouseTemp && s_WarehouseTempDays >= 0) s_WarehouseNumber = kWarehouseTemp;
+    else s_WarehouseNumber = msg[4] < s_WarehouseCount ? msg[4] : 0;
 }
 
 void WarehouseNumber_Reset()
 {
     s_WarehouseNumber = 0;
     s_WarehouseCount = 1;
+    s_WarehouseTempDays = -1;
 }
 
 // Las flechas: a los lados del título, en la barra de arriba del panel.
@@ -1663,7 +1673,7 @@ static constexpr int kWareArrowLeft = 15, kWareArrowRight = 155;
 
 static bool WarehouseArrowsShown()
 {
-    return WarehouseOpened && s_WarehouseCount > 1;
+    return WarehouseOpened && (s_WarehouseCount > 1 || s_WarehouseTempDays >= 0);
 }
 
 static bool InWarehouseArrow(int left)
@@ -1685,7 +1695,11 @@ bool WarehouseNumber_Click()
     const DWORD now = Platform::GetTimer().Ticks();
     if (now - s_WarehouseSwitchTime < 1000) return true;   // el server tampoco deja más seguido
     s_WarehouseSwitchTime = now;
-    const int number = (s_WarehouseNumber + (left ? s_WarehouseCount - 1 : 1)) % s_WarehouseCount;
+    // Paradas: los baúles 0..cantidad-1 y, si la cuenta lo tiene, el temporal.
+    const int stops = s_WarehouseCount + (s_WarehouseTempDays >= 0 ? 1 : 0);
+    const int current = s_WarehouseNumber == kWarehouseTemp ? s_WarehouseCount : s_WarehouseNumber;
+    const int stop = (current + (left ? stops - 1 : 1)) % stops;
+    const int number = stop >= s_WarehouseCount ? kWarehouseTemp : stop;
     BYTE pkt[5] = { 0xC1, 5, 0xF3, 0xDD, (BYTE)number };
     gNetwork.SendC1(pkt, sizeof(pkt));
     PlayBuffer(25, 0, 0);
@@ -1887,7 +1901,9 @@ extern "C" void __cdecl RenderWarehouse(void)
     const int lock = (DAT_00559f5f != 0) ? 1 : 0;
     if (lock) BufferedDraw::Color3f(1.0f, 1.0f, 0.0f);
     CHAR Title[128];
-    if (s_WarehouseCount > 1)   // DESVIACION 0.97.51: cuál de los baúles de /ware
+    if (s_WarehouseNumber == kWarehouseTemp)   // 0.99: baúl temporal y los días que le quedan
+        Platform::TextFormat(Title, gClientText.Get(ClientTextId::WarehouseTemporary), s_WarehouseTempDays < 0 ? 0 : s_WarehouseTempDays);
+    else if (s_WarehouseCount > 1)   // DESVIACION 0.97.51: cuál de los baúles de /ware
         Platform::TextFormat(Title, "%s %d (%s)", GlobalText[234], s_WarehouseNumber + 1, GlobalText[240 + lock]);
     else
         Platform::TextFormat(Title, "%s (%s)", GlobalText[234], GlobalText[240 + lock]);
