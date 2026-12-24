@@ -516,6 +516,30 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 			info.CharSet[9] |= (gCustomWing.GetCustomWingIndex(GET_ITEM(12, TempInventory[7])) + 1);
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+
+		// 0.99: un ala que no es de la seccion 12 (la Capa del Lord, 13,30).
+		// TempInventory[7] es el indice dentro de la seccion: aca hace falta
+		// el item entero.
+		{
+			const BYTE* wing = &lpInfo->Inventory[7 * 5];
+
+			const bool empty = (wing[0] == 0xFF && (wing[2] & 0x80) == 0x80 && (wing[4] & 0xF0) == 0xF0);
+
+			const int WingItem = wing[0] + ((wing[2] & 0x80) * 2) + ((wing[4] & 0xF0) * 32);
+
+			if (!empty && GET_ITEM_SECTION(WingItem) != 12 && gCustomWing.CheckCustomWingByItem(WingItem))
+			{
+				info.CharSet[5] &= ~12;
+
+				info.CharSet[9] &= ~7;
+
+				info.CharSet[9] |= (gCustomWing.GetCustomWingIndex(WingItem) + 1);
+			}
+		}
+
+#endif
+
 		if (TempInventory[8] == (MAX_ITEM_TYPE - 1))
 		{
 			info.CharSet[5] |= 3;

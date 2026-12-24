@@ -405,6 +405,10 @@ void CItemManager::Load(const char* path)
 				// 0.99: liderazgo que pide el ítem (base, como ReqStr).
 				CReadScript::TakeNamedColumn(rest, "ReqLead", &info.RequireLeadership);
 
+				// 0.99: defensa base para una fila de una sección que no trae
+				// esa columna (la Capa del Lord, 13,30).
+				CReadScript::TakeNamedColumn(rest, "Def", &info.Defense);
+
 				ReadItemDisplayColumns(rest, &info);
 
 				this->m_ItemInfo.insert(std::pair<int, ITEM_INFO>(info.Index, info));

@@ -101,3 +101,7 @@ blendMesh = 0
 movement = { height = 20, period = 4000, radius = 50, type = "orbit" }
 scale = 1
 
+# Cape of Lord (0.99): la capa del Dark Lord. Suma 20 % de daño (+2 % por nivel)
+# y no absorbe; defensa 15 (Item.txt, Def=) + 2 por nivel.
+[030]
+wing = { defense = 2, inc_damage = [20, 2], dec_damage = [0, 0] }

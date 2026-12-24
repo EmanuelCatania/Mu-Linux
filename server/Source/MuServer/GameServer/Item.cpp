@@ -760,7 +760,7 @@ void CItem::Value()
 			}
 		}
 
-		if ((GET_ITEM_SECTION(this->m_Index) == 12 && this->GetKind() > GET_ITEM(12, 6) && !gCustomWing.CheckCustomWingByItem(this->m_Index)) || GET_ITEM_SECTION(this->m_Index) == 13 || GET_ITEM_SECTION(this->m_Index) == 15)
+		if ((GET_ITEM_SECTION(this->m_Index) == 12 && this->GetKind() > GET_ITEM(12, 6) && !gCustomWing.CheckCustomWingByItem(this->m_Index)) || (GET_ITEM_SECTION(this->m_Index) == 13 && !gCustomWing.CheckCustomWingByItem(this->m_Index)) || GET_ITEM_SECTION(this->m_Index) == 15)
 		{
 			price = ((ItemLevel * ItemLevel) * ItemLevel) + 100;
 

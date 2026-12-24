@@ -52,3 +52,24 @@ glow = [255, 127, 0]
 model = { name = "Mace72" }
 glow = [255, 127, 0]
 
+# 0.99: cetros del Dark Lord. Los modelos son fijos del cliente (item/models.toml).
+# Master Scepter
+[009]
+glow = [255, 127, 0]
+
+# Great Scepter
+[010]
+glow = [255, 127, 0]
+
+# Lord Scepter
+[011]
+glow = [255, 127, 0]
+
+# Great Lord Scepter
+[012]
+glow = [255, 127, 0]
+
+# Battle Scepter (el 2,8 de Webzen)
+[014]
+glow = [255, 127, 0]
+

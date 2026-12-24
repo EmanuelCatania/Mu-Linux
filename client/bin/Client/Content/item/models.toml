@@ -168,6 +168,15 @@
 843 = ["Data/Item/", "waternecklace", -1]
 844 = ["Data/Item/", "agnecklace", -1]
 845 = ["Data/Item/", "EventChaosCastle", -1]
+# 0.99 (Webzen 0.99.15): cetros del Dark Lord (2,9-2,12; el Battle Scepter,
+# Mace09, va en el 2,14 porque el 2,8 es el Mace of the King) y la Capa del
+# Lord (13,30).
+473 = ["Data/Item/", "Mace", 10]
+474 = ["Data/Item/", "Mace", 11]
+475 = ["Data/Item/", "Mace", 12]
+476 = ["Data/Item/", "Mace", 13]
+478 = ["Data/Item/", "Mace", 9]
+846 = ["Data/Item/", "DarkLordRobe", -1]
 871 = ["Data/Item/", "Quest", 0]
 872 = ["Data/Item/", "Quest", 1]
 873 = ["Data/Item/", "Quest", 2]
@@ -232,6 +241,12 @@
 843 = "Item/"
 844 = "Item/"
 845 = "Npc/"
+473 = "Item/"
+474 = "Item/"
+475 = "Item/"
+476 = "Item/"
+478 = "Item/"
+846 = "Item/"
 787 = "Item/"
 788 = "Item/"
 789 = "Item/"

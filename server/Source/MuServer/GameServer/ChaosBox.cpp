@@ -2235,6 +2235,13 @@ void CChaosBox::Wing2Mix(LPOBJ lpObj)
 				continue;
 			}
 
+			// Un ala que no es de la seccion 12 (la Capa del Lord, 13,30) no
+			// sale de la mezcla de alas: tiene la suya.
+			if (GET_ITEM_SECTION(lpInfo->ItemIndex) != 12)
+			{
+				continue;
+			}
+
 			RandomManager.AddElement(lpInfo->ItemIndex, gServerInfo.m_Wing2CustomMixRate[lpObj->AccountLevel]);
 		}
 

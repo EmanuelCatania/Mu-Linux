@@ -1765,7 +1765,9 @@ bool CObjectManager::CharacterUseJewelOfLife(LPOBJ lpObj, int SourceSlot, int Ta
 
 	if ((GetLargeRand() % 100) < gServerInfo.m_JewelOfLifeSuccessRate[lpObj->AccountLevel])
 	{
-		if (lpItem->m_AddOption == 0 && ((gItemManager.GetBehavior(lpItem->m_Index) >= GET_ITEM(12, 3) && gItemManager.GetBehavior(lpItem->m_Index) <= GET_ITEM(12, 6)) || gCustomWing.CheckCustomWingByItem(lpItem->m_Index)))
+		// La Capa del Lord (un ala fuera de la seccion 12) solo trae la opcion
+		// de dano: no sortea la de recuperacion de vida.
+		if (lpItem->m_AddOption == 0 && GET_ITEM_SECTION(lpItem->m_Index) == 12 && ((gItemManager.GetBehavior(lpItem->m_Index) >= GET_ITEM(12, 3) && gItemManager.GetBehavior(lpItem->m_Index) <= GET_ITEM(12, 6)) || gCustomWing.CheckCustomWingByItem(lpItem->m_Index)))
 		{
 			lpItem->m_ExceOption &= 0xDF;
 
