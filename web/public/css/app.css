@@ -1209,6 +1209,7 @@ textarea.invalid {
 .preview-classic { background-image: url('/assets/images/background.jpg'); background-size: cover; }
 .preview-daedalus-elf { background-color: #eaf4fc; background-image: url('/themes/daedalus/elf.jpeg'), url('/themes/daedalus/elf-sanctuary.png'); background-size: auto 100%, cover; }
 .preview-daedalus-dk { background-image: url('/themes/daedalus/dk.png'); }
+.preview-daedalus-dl { background-image: url('/themes/daedalus/dark-lord.jpg'); background-size: 380% auto; background-position: 21% 6%; }
 .preview-daedalus-dw { background-color: #070f25; background-image: url('/themes/daedalus/dw.png'), url('/themes/daedalus/wizard-observatory.png'); background-size: auto 100%, cover; }
 
 /* Editor de traducciones */

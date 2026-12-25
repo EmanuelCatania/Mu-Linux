@@ -3,7 +3,7 @@ const { translator, locales } = require('./i18n');
 const { MAX_ITEMS, EXAMPLES } = require('./site-info');
 
 const languages = Object.freeze({ es: 'Español', en: 'English', pt: 'Português', uk: 'Українська' });
-const themes = Object.freeze({ classic: 'Clásico', 'daedalus-elf': 'Daedalus · Elf', 'daedalus-dk': 'Daedalus · Dark Knight', 'daedalus-dw': 'Daedalus · Dark Wizard' });
+const themes = Object.freeze({ classic: 'Clásico', 'daedalus-elf': 'Daedalus · Elf', 'daedalus-dk': 'Daedalus · Dark Knight', 'daedalus-dw': 'Daedalus · Dark Wizard', 'daedalus-dl': 'Daedalus · Dark Lord' });
 
 function validSettings(body) {
   return typeof body.language === 'string' && typeof body.theme === 'string' && Object.hasOwn(languages, body.language) && Object.hasOwn(themes, body.theme);
