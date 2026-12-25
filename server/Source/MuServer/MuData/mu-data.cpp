@@ -61,12 +61,15 @@
 //       primer error, con archivo y
 //       lÃ­nea. TambiÃ©n avisa de las gates que llevan a una que no existe.
 //
-//   mu-data upgrade <Fábrica> <Destino> [--base <manifiesto>] [--dry-run]
+//   mu-data upgrade <Fábrica> <Destino> [--base <manifiesto>]... [--dry-run]
 //       Trae a <Destino> (los datos del admin) lo nuevo de <Fábrica> (los de
 //       esta versión) sin pisar lo editado: archivos, filas y claves nuevas,
 //       y las filas que cambiaron y el admin no tocó. Reglas y formatos en
 //       Common/DataUpgrade.h. --base es el manifiesto de la versión anterior,
-//       para un destino que nunca pasó por este paso. --dry-run sólo informa.
+//       para un destino que nunca pasó por este paso; con varias (una por
+//       línea: 0.97, 0.98) se usa la que más se parece al destino.  Avisa de
+//       los índices de monstruo, ítem o skill que el admin tiene ocupados con
+//       otra cosa.  --dry-run sólo informa.
 //
 //   mu-data manifest <Data> <salida>
 //       Escribe el manifiesto de una carpeta de datos (la base de una línea).
@@ -839,7 +842,7 @@ static int Validate(const std::string& dataDir)
 	return 0;
 }
 
-static int Upgrade(const std::string& factory, const std::string& target, const std::string& baseline, bool dryRun)
+static int Upgrade(const std::string& factory, const std::string& target, const std::string& baseline, const std::vector<std::string>& baselines, bool dryRun)
 {
 	DataUpgradeOptions options;
 
@@ -848,6 +851,8 @@ static int Upgrade(const std::string& factory, const std::string& target, const 
 	options.Target = target;
 
 	options.Baseline = baseline;
+
+	options.Baselines = baselines;
 
 	options.DryRun = dryRun;
 
@@ -863,6 +868,26 @@ static int Upgrade(const std::string& factory, const std::string& target, const 
 	for (const std::string& line : report.Lines)
 	{
 		std::printf("  %s\n", line.c_str());
+	}
+
+	if (!report.BaselineUsed.empty())
+	{
+		std::printf("mu-data upgrade: %s viene de la linea de %s\n", target.c_str(), report.BaselineUsed.c_str());
+	}
+
+	if (!report.KeyClashes.empty())
+	{
+		// Va en cada arranque hasta que se resuelve.
+		std::printf("mu-data upgrade: ATENCION, %d indice(s) ocupados en %s:\n", (int)report.KeyClashes.size(), target.c_str());
+
+		for (const std::string& line : report.KeyClashes)
+		{
+			std::printf("  %s\n", line.c_str());
+		}
+
+		std::printf("  Los spawns, bolsas y configuraciones de esta version que nombran esos indices van a usar TU fila.\n"
+			"  Move la tuya a un indice libre (del 900 en adelante no los usa ninguna version) junto con lo que la nombre,\n"
+			"  y pone en ese indice la fila de la version (esta en los datos de fabrica, en el mismo archivo).\n");
 	}
 
 	if (report.Lines.empty())
@@ -894,6 +919,8 @@ int main(int argc, char** argv)
 
 	std::string baseline;
 
+	std::vector<std::string> baselines;
+
 	for (size_t n = 0; n < args.size(); n++)
 	{
 		if (args[n] == "--force")
@@ -910,7 +937,16 @@ int main(int argc, char** argv)
 		}
 		else if (args[n] == "--base" && n + 1 < args.size())
 		{
-			baseline = args[n + 1];
+			// Se puede repetir: una por línea anterior; se usa la que más se
+			// parece al destino.
+			if (!baseline.empty())
+			{
+				baselines.push_back(args[n + 1]);
+			}
+			else
+			{
+				baseline = args[n + 1];
+			}
 
 			args.erase(args.begin() + n, args.begin() + n + 2);
 
@@ -920,7 +956,7 @@ int main(int argc, char** argv)
 
 	if (args.size() == 3 && args[0] == "upgrade")
 	{
-		return Upgrade(args[1], args[2], baseline, dryRun);
+		return Upgrade(args[1], args[2], baseline, baselines, dryRun);
 	}
 
 	if (args.size() == 3 && args[0] == "manifest")
@@ -1022,7 +1058,7 @@ int main(int argc, char** argv)
 		"  mu-data import-items <Data> [--force]\n"
 		"  mu-data check-items <Data>\n"
 		"  mu-data validate <Data>\n"
-		"  mu-data upgrade <Fabrica> <Destino> [--base <manifiesto>] [--dry-run]\n"
+		"  mu-data upgrade <Fabrica> <Destino> [--base <manifiesto>]... [--dry-run]\n"
 		"  mu-data manifest <Data> <salida>\n");
 
 	return 2;

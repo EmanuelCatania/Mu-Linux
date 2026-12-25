@@ -1034,6 +1034,38 @@ namespace
 		return std::vector<std::string>(doc.Lines.begin() + first, doc.Lines.begin() + std::min(last + 1, doc.Lines.size()));
 	}
 
+	// Tablas donde la clave es un índice que otros archivos nombran.
+	bool IsIndexTable(const std::string& rel)
+	{
+		// Por ruta completa: Text/<idioma>/Item.txt son traducciones, con
+		// varias filas por ítem.
+		std::string path = rel;
+
+		std::replace(path.begin(), path.end(), '\\', '/');
+
+		return path == "Monster/Monster.txt" || path == "Item/Item.txt" || path == "Skill/Skill.txt";
+	}
+
+	// El nombre de una fila: su primer texto entre comillas.
+	std::string RowName(const Doc& doc, const Row& row)
+	{
+		for (size_t i = row.First; i <= row.Last && i < doc.Lines.size(); i++)
+		{
+			const std::string& line = doc.Lines[i];
+
+			size_t open = line.find('"');
+
+			size_t close = (open == std::string::npos) ? std::string::npos : line.find('"', open + 1);
+
+			if (close != std::string::npos)
+			{
+				return line.substr(open + 1, close - open - 1);
+			}
+		}
+
+		return "";
+	}
+
 	std::string Preview(const Doc& doc, const Row& row)
 	{
 		std::string out;
@@ -1168,6 +1200,7 @@ namespace
 			{
 				continue;
 			}
+
 
 			if (!inBase)
 			{
@@ -1393,6 +1426,69 @@ namespace
 	}
 }
 
+// Índices ocupados (ver DataUpgradeReport::KeyClashes).  Se mira en cada
+// corrida, haya o no algo que traer, comparando la fábrica con el destino.
+// `base` es la base de esta corrida (nullptr si la fábrica es la misma de la
+// última vez): una fila del admin que es la de la base no es suya, es la de la
+// versión anterior y se actualiza sola (un ítem que cambió de nombre).
+static void CheckIndexTables(const fs::path& factoryDir, const fs::path& targetDir, const std::vector<std::string>& files, const Base* base, DataUpgradeReport& report)
+{
+	for (const std::string& rel : files)
+	{
+		if (!IsIndexTable(rel))
+		{
+			continue;
+		}
+
+		std::string factoryBytes, targetBytes;
+
+		if (!ReadFile(factoryDir / Utf8Path(rel), factoryBytes) || !ReadFile(targetDir / Utf8Path(rel), targetBytes))
+		{
+			continue;
+		}
+
+		Doc factory, target;
+
+		ParseDoc(rel, factoryBytes, factory);
+
+		ParseDoc(rel, targetBytes, target);
+
+		for (const Row& fr : factory.Rows)
+		{
+			auto found = target.Index.find(fr.Key);
+
+			if (found == target.Index.end())
+			{
+				continue;
+			}
+
+			if (base != nullptr)
+			{
+				auto baseFile = base->Rows.find(rel);
+
+				if (baseFile != base->Rows.end())
+				{
+					auto baseRow = baseFile->second.find(fr.Key);
+
+					if (baseRow != baseFile->second.end() && baseRow->second == target.Rows[found->second].Hash)
+					{
+						continue;
+					}
+				}
+			}
+
+			// La misma clave con otro nombre: el índice está ocupado por otra
+			// cosa (un monstruo o un ítem propio del admin).
+			const std::string mine = RowName(target, target.Rows[found->second]), theirs = RowName(factory, fr);
+
+			if (!mine.empty() && !theirs.empty() && mine != theirs)
+			{
+				report.KeyClashes.push_back(rel + ": el índice " + fr.Key + " es \"" + mine + "\" en tus datos y \"" + theirs + "\" en esta versión");
+			}
+		}
+	}
+}
+
 bool DataUpgradeRun(const DataUpgradeOptions& options, DataUpgradeReport& report, std::string& error)
 {
 	Run run;
@@ -1430,6 +1526,13 @@ bool DataUpgradeRun(const DataUpgradeOptions& options, DataUpgradeReport& report
 		return false;
 	}
 
+	std::vector<std::string> factoryFiles;
+
+	for (const auto& file : current.Files)
+	{
+		factoryFiles.push_back(file.first);
+	}
+
 	fs::path state = run.Target / kStateDir;
 
 	fs::path manifestPath = state / "manifest.txt";
@@ -1439,13 +1542,93 @@ bool DataUpgradeRun(const DataUpgradeOptions& options, DataUpgradeReport& report
 	if (ReadFile(manifestPath, stored) && stored == manifest)
 	{
 		// Los datos de fábrica son los mismos de la última vez: nada que traer.
+		CheckIndexTables(run.Factory, run.Target, factoryFiles, nullptr, report);
+
 		return true;
 	}
 
-	if (!LoadManifest(manifestPath, run.Old) && !options.Baseline.empty())
+	if (!LoadManifest(manifestPath, run.Old))
 	{
-		LoadManifest(Utf8Path(options.Baseline), run.Old);
+		std::vector<std::string> candidates;
+
+		if (!options.Baseline.empty())
+		{
+			candidates.push_back(options.Baseline);
+		}
+
+		candidates.insert(candidates.end(), options.Baselines.begin(), options.Baselines.end());
+
+		if (candidates.size() == 1)
+		{
+			LoadManifest(Utf8Path(candidates[0]), run.Old);
+		}
+		else if (candidates.size() > 1)
+		{
+			// Varias líneas posibles: gana la que más archivos y filas tiene
+			// iguales a los del destino (en un empate, la primera).
+			Base mine;
+
+			std::string unused;
+
+			if (!BuildManifest(run.Target, mine, unused, error))
+			{
+				return false;
+			}
+
+			size_t best = 0;
+
+			bool any = false;
+
+			for (const std::string& candidate : candidates)
+			{
+				Base base;
+
+				if (!LoadManifest(Utf8Path(candidate), base))
+				{
+					continue;
+				}
+
+				size_t score = 0;
+
+				for (const auto& file : mine.Files)
+				{
+					auto same = base.Files.find(file.first);
+
+					score += (same != base.Files.end() && same->second == file.second) ? 1 : 0;
+				}
+
+				for (const auto& file : mine.Rows)
+				{
+					auto rows = base.Rows.find(file.first);
+
+					if (rows == base.Rows.end())
+					{
+						continue;
+					}
+
+					for (const auto& row : file.second)
+					{
+						auto same = rows->second.find(row.first);
+
+						score += (same != rows->second.end() && same->second == row.second) ? 1 : 0;
+					}
+				}
+
+				if (!any || score > best)
+				{
+					any = true;
+
+					best = score;
+
+					run.Old = base;
+
+					report.BaselineUsed = candidate;
+				}
+			}
+		}
 	}
+
+	CheckIndexTables(run.Factory, run.Target, factoryFiles, run.Old.Any ? &run.Old : nullptr, report);
 
 	report.NoBaseline = !run.Old.Any;
 

@@ -45,6 +45,11 @@ struct DataUpgradeOptions
 	std::string Factory;	// datos de fábrica de esta versión
 	std::string Target;		// datos del admin
 	std::string Baseline;	// manifiesto de la versión anterior (puede ir vacío)
+
+	// Más manifiestos candidatos (uno por línea anterior: 0.97, 0.98...).  Con
+	// más de uno se usa el que más se parece al destino, así un volumen que
+	// viene de la 0.97 no se mide contra la fábrica de la 0.98.
+	std::vector<std::string> Baselines;
 	bool DryRun = false;	// sólo informar
 };
 
@@ -58,7 +63,17 @@ struct DataUpgradeReport
 	int RowsUpdated = 0;
 	int Conflicts = 0;		// filas tocadas por los dos: quedó la del admin
 	bool NoBaseline = false;	// no había base: sólo se agregó lo que faltaba
+
+	std::string BaselineUsed;	// el manifiesto elegido entre varios candidatos
 	std::vector<std::string> Lines;	// detalle, una línea por cambio o aviso
+
+	// Índices ocupados: filas de las tablas con índice (monstruos, ítems,
+	// skills) donde el admin tiene, con la misma clave, algo con OTRO nombre
+	// que la fábrica.  Los spawns, bolsas y configuraciones de la versión que
+	// nombran ese índice van a apuntar a la fila del admin.  No depende de la
+	// base: sale en cada corrida hasta que se resuelve, venga el volumen de la
+	// 0.97 o de la 0.98.
+	std::vector<std::string> KeyClashes;
 };
 
 // Devuelve false si no se pudo leer o escribir algo (error trae el motivo).

@@ -204,9 +204,9 @@ export MU_DATA_PATH="$MU_ROOT/Data/"
 # archivos, filas y claves nuevas sin pisar lo editado.  MU_DATA_UPGRADE=0 lo
 # apaga.  Si falla, el server arranca igual con los datos como estaban.
 if [ "${MU_DATA_UPGRADE:-1}" = "1" ] && [ -d "$MU_ROOT/Factory/Data" ] && [ -x "$MU_ROOT/mu-data" ]; then
-  "$MU_ROOT/mu-data" upgrade "$MU_ROOT/Factory/Data" "$MU_ROOT/Data" --base "$MU_ROOT/Factory/Baseline/0.98-Data.txt" \
+  "$MU_ROOT/mu-data" upgrade "$MU_ROOT/Factory/Data" "$MU_ROOT/Data" --base "$MU_ROOT/Factory/Baseline/0.98-Data.txt" --base "$MU_ROOT/Factory/Baseline/0.97-Data.txt" \
     || echo "AVISO: no se pudieron actualizar los datos de $MU_ROOT/Data"
-  "$MU_ROOT/mu-data" upgrade "$MU_ROOT/Factory/GameServer" "$MU_ROOT/GameServer/Data" --base "$MU_ROOT/Factory/Baseline/0.98-GameServer.txt" \
+  "$MU_ROOT/mu-data" upgrade "$MU_ROOT/Factory/GameServer" "$MU_ROOT/GameServer/Data" --base "$MU_ROOT/Factory/Baseline/0.98-GameServer.txt" --base "$MU_ROOT/Factory/Baseline/0.97-GameServer.txt" \
     || echo "AVISO: no se pudo actualizar la configuración de $MU_ROOT/GameServer/Data"
 fi
 

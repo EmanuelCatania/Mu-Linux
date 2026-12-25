@@ -36,9 +36,12 @@ int main(int argc, char** argv)
 		options.Factory = argv[2];
 		options.Target = argv[3];
 		if (argc >= 5) options.Baseline = argv[4];
+		for (int n = 5; n < argc; n++) options.Baselines.push_back(argv[n]);
 		DataUpgradeReport report;
 		if (!DataUpgradeRun(options, report, error)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
 		for (const std::string& line : report.Lines) std::printf("%s\n", line.c_str());
+		for (const std::string& line : report.KeyClashes) std::printf("CLASH %s\n", line.c_str());
+		if (!report.BaselineUsed.empty()) std::printf("BASE %s\n", report.BaselineUsed.c_str());
 		std::printf("TOTAL added=%d replaced=%d merged=%d pending=%d rowsAdded=%d rowsUpdated=%d conflicts=%d nobase=%d\n",
 			report.FilesAdded, report.FilesReplaced, report.FilesMerged, report.FilesPending, report.RowsAdded, report.RowsUpdated, report.Conflicts, report.NoBaseline ? 1 : 0);
 		return 0;
@@ -237,4 +240,39 @@ with tempfile.TemporaryDirectory(prefix='mu-data-upgrade-') as temp:
     check('0\t"Kris"\t6\n' in item and '"Katana"' in item and 'MACES' in item, 'sin base: filas nuevas sí, cambios no')
     check((path / 'sinbase/Terrain/T.att').read_bytes() == b'\x00\x01\x02', 'sin base: el binario queda')
 
-    print('PASS: mu-data upgrade (filas, claves, tablas, archivos enteros, sin base, segunda corrida)')
+    # Índices ocupados: el admin tiene un monstruo propio donde la versión trae
+    # otro.  Dos casos: uno que la versión agrega ahora (144, viene de la 0.98)
+    # y uno que ya estaba en la base y el admin había reemplazado (152, viene
+    # de la 0.97).  El aviso no depende de la base y se repite en cada corrida.
+    mbase, madmin, mnew = path / 'mbase', path / 'madmin', path / 'mnew'
+    write(mbase, {'Monster/Monster.txt': '//Index\tName\n1\t"Bull"\t5\n152\t"Karane"\t9\nend\n'})
+    write(madmin, {'Monster/Monster.txt': '//Index\tName\n1\t"Bull"\t50\n144\t"Jefe del admin"\t1\n152\t"Mi monstruo"\t9\nend\n'})
+    write(mnew, {'Monster/Monster.txt': '//Index\tName\n1\t"Bull"\t5\n144\t"Aegis"\t7\n152\t"Karane"\t9\nend\n'})
+    run('manifest', mbase, path / 'mbase.txt')
+    out = run('upgrade', mnew, madmin, path / 'mbase.txt')
+    clashes = [line for line in out.splitlines() if line.startswith('CLASH ')]
+    check(len(clashes) == 2 and '144' in clashes[0] and 'Jefe del admin' in clashes[0] and 'Aegis' in clashes[0], 'índice ocupado por una fila nueva:\n' + out)
+    check('152' in clashes[1] and 'Mi monstruo' in clashes[1] and 'Karane' in clashes[1], 'índice ocupado desde antes:\n' + out)
+    check('"Jefe del admin"' in text(madmin / 'Monster/Monster.txt') and '"Aegis"' not in text(madmin / 'Monster/Monster.txt'), 'la fila del admin queda')
+    check('1\t"Bull"\t50' in text(madmin / 'Monster/Monster.txt'), 'una fila editada con el mismo nombre no es un índice ocupado')
+    out = run('upgrade', mnew, madmin, path / 'mbase.txt')
+    check(out.count('CLASH ') == 2, 'el aviso se repite hasta que se resuelve:\n' + out)
+
+    # Dos líneas anteriores posibles: gana la que más se parece al destino.  Un
+    # volumen que viene de la línea vieja con un ítem que cambió de nombre en la
+    # del medio no da aviso (la fila es la de su base y se actualiza sola); con
+    # la base equivocada sí lo daría.
+    old, mid, vol, cur = path / 'old', path / 'mid', path / 'vol', path / 'cur'
+    write(old, {'Item/Item.txt': '0\n1\t"Divine Sword"\t5\n2\t"Kris"\t1\n3\t"Rapier"\t2\nend\n'})
+    write(mid, {'Item/Item.txt': '0\n1\t"Absolute Sword"\t5\n2\t"Kris"\t10\n3\t"Rapier"\t20\nend\n'})
+    write(vol, {'Item/Item.txt': '0\n1\t"Divine Sword"\t5\n2\t"Kris"\t1\n3\t"Rapier"\t99\nend\n'})
+    write(cur, {'Item/Item.txt': '0\n1\t"Absolute Sword"\t5\n2\t"Kris"\t10\n3\t"Rapier"\t20\n4\t"Katana"\t7\nend\n'})
+    run('manifest', old, path / 'old.txt')
+    run('manifest', mid, path / 'mid.txt')
+    out = run('upgrade', cur, vol, path / 'mid.txt', path / 'old.txt')
+    check('BASE ' + str(path / 'old.txt') in out, 'la base tenía que ser la de la línea vieja:\n' + out)
+    check('CLASH' not in out, 'un cambio de nombre de la versión no es un índice ocupado:\n' + out)
+    item = text(vol / 'Item/Item.txt')
+    check(item == '0\n1\t"Absolute Sword"\t5\n2\t"Kris"\t10\n3\t"Rapier"\t99\n4\t"Katana"\t7\nend\n', 'desde la línea vieja: lo no editado se actualiza y lo editado queda:\n' + item)
+
+    print('PASS: mu-data upgrade (filas, claves, tablas, archivos enteros, sin base, segunda corrida, índices ocupados, varias bases)')

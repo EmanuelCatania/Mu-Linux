@@ -201,9 +201,9 @@ export MU_DATA_PATH
 # .mu-data/backup y el detalle en .mu-data/upgrade.log).  MU_DATA_UPGRADE=0 lo
 # apaga.  Si falla, el server arranca igual con los datos como estaban.
 if [ "${MU_DATA_UPGRADE:-1}" = "1" ] && [ -d /opt/mu/Factory/Data ]; then
-  /opt/mu/mu-data upgrade /opt/mu/Factory/Data "${MU_DATA_PATH%/}" --base /opt/mu/Factory/Baseline/0.98-Data.txt \
+  /opt/mu/mu-data upgrade /opt/mu/Factory/Data "${MU_DATA_PATH%/}" --base /opt/mu/Factory/Baseline/0.98-Data.txt --base /opt/mu/Factory/Baseline/0.97-Data.txt \
     || echo "AVISO: no se pudieron actualizar los datos de ${MU_DATA_PATH}"
-  /opt/mu/mu-data upgrade /opt/mu/Factory/GameServer /opt/mu/GameServer/Data --base /opt/mu/Factory/Baseline/0.98-GameServer.txt \
+  /opt/mu/mu-data upgrade /opt/mu/Factory/GameServer /opt/mu/GameServer/Data --base /opt/mu/Factory/Baseline/0.98-GameServer.txt --base /opt/mu/Factory/Baseline/0.97-GameServer.txt \
     || echo "AVISO: no se pudo actualizar la configuración de /opt/mu/GameServer/Data"
 fi
 
