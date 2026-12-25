@@ -34,7 +34,7 @@ extern "C" void DbgLogPublic(const char* msg);
 CContentCatalog gContentCatalog;
 
 namespace {
-constexpr int MAX_CATALOG_MONSTER = 512;
+constexpr int MAX_CATALOG_MONSTER = 1024;   // filas de Monster.txt (el server llega a 1000)
 constexpr int MAX_CATALOG_MAP = 64;
 
 struct PendingSection
@@ -153,7 +153,7 @@ std::map<int, std::string> s_LongItemNames;
 // Textos por nivel (CATALOG_TEXT_ITEM_LEVEL): item << 8 | nivel | línea << 4.
 std::map<int, std::string> s_ItemLevelTexts;
 std::map<int, std::string> s_LongSkillNames;
-char s_MonsterTexts[512][64];                 // índice de monstruo -> nombre
+char s_MonsterTexts[MAX_CATALOG_MONSTER][64]; // índice de monstruo -> nombre
 std::map<int, std::vector<Proto::CATALOG_TOOLTIP>> s_Tooltips;   // item -> líneas
 // Traducciones de las líneas del tooltip: clave = item * 8 + número de línea.
 std::map<int, std::string> s_TooltipTexts;
@@ -1032,7 +1032,7 @@ void ApplyTexts(ITEM_ATTRIBUTE* attr)
             s_ItemLevelTexts[(row.Index << 8) | row.Reserved] = LongName(text);
             break;
         case Proto::CATALOG_TEXT_MONSTER:
-            if (row.Index >= 512) continue;
+            if (row.Index >= MAX_CATALOG_MONSTER) continue;
             NetText::FromServer(s_MonsterTexts[row.Index], sizeof(s_MonsterTexts[row.Index]), text.data(), text.size());
             break;
         case Proto::CATALOG_TEXT_SKILL:
@@ -1686,7 +1686,7 @@ const char* CContentCatalog::GetSkillName(int index) const
 
 char* CContentCatalog::GetMonsterText(int index) const
 {
-    if (index < 0 || index >= 512 || s_MonsterTexts[index][0] == 0) return nullptr;
+    if (index < 0 || index >= MAX_CATALOG_MONSTER || s_MonsterTexts[index][0] == 0) return nullptr;
     return s_MonsterTexts[index];
 }
 

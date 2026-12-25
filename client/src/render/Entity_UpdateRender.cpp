@@ -289,7 +289,7 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
 
     // Pases de color del cuerpo: tabla kMonsterBodyPasses (y los golden del
     // catálogo), después las ramas individuales de Icarus.
-    const CatalogMonster* catalogMonster = (entity_type != 390) ? gContentCatalog.GetMonster(bVar7) : nullptr;
+    const CatalogMonster* catalogMonster = (entity_type != 390) ? gContentCatalog.GetMonster(((CHARACTER*)(uintptr_t)(param_1))->MonsterClass) : nullptr;
     const bool catalogGolden = catalogMonster && catalogMonster->Golden;
     const MonsterBodyPass* bodyPass = FindBodyPass(bVar7);
     if (!bodyPass && catalogGolden) bodyPass = &kCatalogGoldenPass;

@@ -553,7 +553,7 @@ void NetRecv_45(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // ViewportChange lo emite MuEmu cuando una entidad ya visible
     // player changes skin.  Unlike the old client packet, MuEmu's
     // el PMSG_VIEWPORT_CHANGE nativo (Viewport.h, 0.97.40) son 62 bytes:
-    //   id(2), x, y, skin, pad, ViewSkillState(LE), name(40),
+    //   id(2), x, y, skin(LE, 16 bits), ViewSkillState(LE), name(40),
     //   tx, ty, dir|pk, charset(11).
     // ReceiveCreateTransformViewport (00429C50) creates the
     // la forma de monstruo transformada para esta clave; no es apenas
@@ -574,7 +574,7 @@ void NetRecv_45(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     for (int i = 0; i < count; ++i) {
         const BYTE* const e = Msg + entryStart + i * entryStride;
         const WORD entityId = (WORD)(((e[0] & 0x7F) << 8) | e[1]);
-        const BYTE skin = e[4];
+        const WORD skin = (WORD)(e[4] | (e[5] << 8));   // fila de Monster.txt, 16 bits
         const WORD viewSkillState = (WORD)(e[6] | (e[7] << 8));
 
         BYTE* const entity = (BYTE*)CreateMonster(skin, e[2], e[3], entityId, 0);
@@ -654,13 +654,13 @@ void NetRecv_13(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         // Layout decompilado del binario MuEmu
         // Linux server (CViewport::GCViewportMonsterSend, asm
         // a17c0). Confirmado disasm:
-        //   e[0]=KeyH|CREATE, e[1]=KeyL, e[2]=Class,
-        //   e[3]=padding, e[4..5]=ViewSkillState (LE),
+        //   e[0]=KeyH|CREATE, e[1]=KeyL, e[2..3]=Class (LE; el binario
+        //   sólo tenía e[2] y e[3] era relleno), e[4..5]=ViewSkillState (LE),
         //   e[6]=PosX, e[7]=PosY, e[8]=TargetX, e[9]=TargetY,
         //   e[10]=Path|Dir, e[11]=% de vida (protocolo 6; antes relleno).
         const bool create = (e[0] & 0x80) != 0;   // IDA: CreateFlag = key >> 15
         WORD entityId = ((WORD)(e[0] & 0x7F) << 8) | e[1];
-        BYTE type = e[2];
+        const WORD type = (WORD)(e[2] | (e[3] << 8));   // fila de Monster.txt, 16 bits
         BYTE x = e[6], y = e[7];
         BYTE tx = e[8], ty = e[9];
         BYTE dirpk = e[10];
@@ -750,9 +750,9 @@ void NetRecv_1F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // ReceiveCreateSummonViewport @ 0042A530.  MuEmu emits this
     // como C2:1F, seguido de un contador y registros alineados de 52 bytes
     // (0.97.40):
-    //   KeyH|CREATE, KeyL, Type, pad, ViewSkillState(WORD),
+    //   KeyH|CREATE, KeyL, Type(WORD), ViewSkillState(WORD),
     //   X, Y, TargetX, TargetY, Dir|PK, OwnerName[40], pad.
-    // Padding en los offsets 3 y 51; OwnerName arranca en +11.
+    // Padding en el offset 51; OwnerName arranca en +11.
     // IDA 0x42A530 copia desde ReceiveBuffer+16 (la entrada arranca en +5).
     const int hdrOff = (Msg[0] == 0xC1) ? 0 : 1;
     const int countOff = 3 + hdrOff;
@@ -776,7 +776,7 @@ void NetRecv_1F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         const BYTE* e = Msg + entryStart + i * entryStride;
         const bool create = (e[0] & 0x80) != 0;
         const WORD key = (WORD)(((e[0] & 0x7F) << 8) | e[1]);
-        const BYTE type = e[2];
+        const WORD type = (WORD)(e[2] | (e[3] << 8));   // fila de Monster.txt, 16 bits
         const WORD viewSkillState = (WORD)(e[4] | (e[5] << 8));
         const BYTE x = e[6], y = e[7];
         const BYTE tx = e[8], ty = e[9];

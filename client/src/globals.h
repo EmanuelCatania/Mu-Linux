@@ -1741,6 +1741,7 @@ extern const OBJECT* Object3DSound[420][4];          // Entidad ligada a cada ca
 
 // Entity data
 extern BYTE    MonsterScript[512 * 0x36];  // NPC/mob name table (stride 0x36; Type[0], Name[1..32])
+extern WORD    MonsterScriptClass[512];    // tipo de cada fila de MonsterScript en 16 bits (el byte [0] no pasa de 255)
 extern char    WhisperRegistID[10][41]; // IDA: WhisperRegistID (0x07DB9310) — anillo de 10 nombres (0.97.40: 40 bytes + NUL)
 extern int     WhisperID_Num;           // IDA: WhisperID_Num (0x07E11DB0) — proxima fila del anillo
 

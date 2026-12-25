@@ -813,6 +813,14 @@ CHARACTER* CreateMonsterFromDefinition(const MonsterSpawn& def, int key, int x, 
 }
 } // namespace
 
+// Guarda el tipo de Monster.txt en sus dos vistas: el entero de 16 bits y el
+// byte del binario, que queda en 0xFF si el tipo no entra (CHARACTER::MonsterClass).
+static void SetMonsterClass(CHARACTER* c, int type)
+{
+    c->MonsterClass = (WORD)type;
+    c->MonsterIndex = (type >= 0 && type < 0xFF) ? (BYTE)type : 0xFF;
+}
+
 // Creación por definición vanilla o por modelo del catálogo.
 // Se conserva el quinto parámetro por compatibilidad ABI con los callers existentes.
 // IDA: CreateMonster (0x0045CCF0)
@@ -834,7 +842,7 @@ char* __cdecl CreateMonster(unsigned int Type_, int PositionX, int PositionY,
         const char* name = getMonsterName(Type);
         if (!name || !name[0]) name = custom->Name;
         EntityName::Set(c, name);
-        AsCharacter(c)->MonsterIndex = (unsigned char)Type;
+        SetMonsterClass(AsCharacter(c), Type);
         *(unsigned short*)(c + 8) = 0;
         *(unsigned short *)&AsCharacter(c)->TargetCharacter = (unsigned short)HeroIndex;
         AsCharacter(c)->Object.Kind = (custom->Kind == 0) ? 4 : 2;   // 4 NPC, 2 monstruo
@@ -882,11 +890,16 @@ char* __cdecl CreateMonster(unsigned int Type_, int PositionX, int PositionY,
         }
         v8 = 0;  // suppress unused-warning
 
-        AsCharacter(c)->MonsterIndex = (unsigned char)v10;
+        SetMonsterClass(AsCharacter(c), v10);
         *(unsigned short*)(c + 8) = 0;  // v18 was uninit stack — defaults to 0
         *(unsigned short *)&AsCharacter(c)->TargetCharacter = (unsigned short)HeroIndex;
 
-        if (v10 == 200) {
+        if (v10 > 255) {
+            // DESVIACION: la regla del binario (por encima de 200 es un NPC) es
+            // del rango de un byte.  Una fila que pasa de 255 es un NPC sólo si
+            // el catálogo lo dice (tipo 0 en Monster.txt, o kind 0 en CustomMonster.txt).
+            AsCharacter(c)->Object.Kind = (custom && custom->Kind == 0) ? 4 : 2;
+        } else if (v10 == 200) {
             AsCharacter(c)->Object.Kind = 2;
         } else if (v10 > 200) {
             AsCharacter(c)->Object.Kind = 4;

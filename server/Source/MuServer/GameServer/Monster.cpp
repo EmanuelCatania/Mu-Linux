@@ -217,7 +217,7 @@ bool gObjSetMonster(int aIndex, int MonsterClass)
 
 	lpObj->Type = OBJECT_MONSTER;
 
-	lpObj->Class = MonsterClass;
+	lpObj->Class = (WORD)MonsterClass;
 
 	switch (MonsterClass)
 	{

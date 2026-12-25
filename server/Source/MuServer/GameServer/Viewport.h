@@ -65,10 +65,13 @@ struct PMSG_VIEWPORT_PLAYER
 // Llena ExtItem[9] con el equipo agregado (>= 512) de los slots 0..8.
 void gObjFillExtItems(LPOBJ lpObj, WORD* item);
 
+// `type` es la fila de Monster.txt, en 16 bits (little-endian).  Antes era un
+// byte seguido de uno de relleno: la entrada mide lo mismo y el byte bajo quedó
+// en su lugar.
 struct PMSG_VIEWPORT_MONSTER
 {
 	BYTE index[2];
-	BYTE type;
+	WORD type;
 	WORD ViewSkillState;
 	BYTE x;
 	BYTE y;
@@ -83,7 +86,7 @@ struct PMSG_VIEWPORT_MONSTER
 struct PMSG_VIEWPORT_SUMMON
 {
 	BYTE index[2];
-	BYTE type;
+	WORD type;          // fila de Monster.txt, en 16 bits (como en PMSG_VIEWPORT_MONSTER)
 	WORD ViewSkillState;
 	BYTE x;
 	BYTE y;
@@ -106,7 +109,7 @@ struct PMSG_VIEWPORT_CHANGE
 	BYTE index[2];
 	BYTE x;
 	BYTE y;
-	BYTE skin;
+	WORD skin;          // fila de Monster.txt del disfraz, en 16 bits (antes un byte y uno de relleno)
 	WORD ViewSkillState;
 	char name[CHARACTER_NAME_SIZE];
 	BYTE tx;
@@ -114,6 +117,10 @@ struct PMSG_VIEWPORT_CHANGE
 	BYTE DirAndPkLevel;
 	BYTE CharSet[11];
 };
+
+static_assert(sizeof(PMSG_VIEWPORT_MONSTER) == 12 && offsetof(PMSG_VIEWPORT_MONSTER, type) == 2, "PMSG_VIEWPORT_MONSTER");
+static_assert(offsetof(PMSG_VIEWPORT_SUMMON, type) == 2 && offsetof(PMSG_VIEWPORT_SUMMON, ViewSkillState) == 4, "PMSG_VIEWPORT_SUMMON");
+static_assert(offsetof(PMSG_VIEWPORT_CHANGE, skin) == 4 && offsetof(PMSG_VIEWPORT_CHANGE, ViewSkillState) == 6, "PMSG_VIEWPORT_CHANGE");
 
 struct PMSG_VIEWPORT_GUILD_INFO
 {

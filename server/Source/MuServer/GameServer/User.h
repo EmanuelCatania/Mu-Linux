@@ -364,7 +364,9 @@ struct OBJECTSTRUCT
 	char Name[CHARACTER_NAME_BUFFER];
 	char PersonalCode[14];
 	int Lang;
-	BYTE Class;
+	// Clase del personaje o, en un monstruo o NPC, su fila de Monster.txt.  En
+	// 16 bits: los monstruos pasan de 255 (MAX_MONSTER_INFO).
+	WORD Class;
 	BYTE DBClass;
 	BYTE ChangeUp;
 	short Level;

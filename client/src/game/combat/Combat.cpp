@@ -2067,14 +2067,15 @@ void __cdecl Action(intptr_t c, intptr_t o)
 
         // IDA L822-825: solo se le habla a los tipos >= 230 de Monster.txt.  Es
         // el rango de los NPC (el ultimo monstruo real queda por debajo).
-        const BYTE npcType = *(unsigned char*)&((CHARACTER*)(uintptr_t)(npcEnt))->MonsterIndex;  // IDA: v162
+        const int npcType = ((CHARACTER*)(uintptr_t)(npcEnt))->MonsterClass;  // IDA: v162 (un byte en el binario)
         // DESVIACION: un NPC agregado por el catálogo (kind 0 en CustomMonster.txt)
-        // puede tener un índice menor a 230 (el tipo del viewport viaja en un byte
-        // y los libres están por debajo), así que también se le habla.
+        // puede tener cualquier índice fuera de 230..255, así que también se le habla.
         const CatalogMonster* customNpc = gContentCatalog.GetMonster(npcType);
-        // Igual con un NPC propio marcado `talk = true` en spawn.toml (0.97.57,
-        // los del Laberinto del Minotauro).
-        if (npcType < 230 && !(customNpc && customNpc->Kind == 0) && !MonsterSpawn_Get(npcType).Talk)
+        // También se habla con un NPC propio marcado `talk = true` en spawn.toml
+        // (0.97.57, los del Laberinto del Minotauro).  El rango 230..255 es el del
+        // binario; por encima de 255 hay monstruos, y decide el catálogo.
+        bool talkable = (npcType >= 230 && npcType <= 255) || (customNpc && customNpc->Kind == 0) || MonsterSpawn_Get(npcType).Talk;
+        if (!talkable)
             return;                                          // IDA: goto LABEL_335
 
         // IDA L827-830.  El decompile lo escribe con el operador coma

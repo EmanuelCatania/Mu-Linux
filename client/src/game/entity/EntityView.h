@@ -15,8 +15,10 @@ public:
     explicit EntityView(const void* entity) : m_Data((const BYTE*)entity) {}
     bool IsActive() const { return m_Data && m_Data[0] != 0; }
     BYTE Kind() const { return Character()->Object.Kind; }
-    // IDA: CreateMonster (0x0045CCF0) escribe el tipo de Monster.txt como BYTE.
+    // IDA: CreateMonster (0x0045CCF0) escribe el tipo de Monster.txt como BYTE:
+    // esta vista vale 0xFF si el tipo no entra en el byte.  MonsterClass() es el entero.
     BYTE MonsterIndex() const { return Character()->MonsterIndex; }
+    WORD MonsterClass() const { return Character()->MonsterClass; }
     // IDA: CreateChat (0x00481BA0), índice firmado; -1 indica sin guild.
     short GuildMarkIndex() const { return Character()->GuildMarkIndex; }
     WORD NetworkKey() const { return Character()->Key; }
