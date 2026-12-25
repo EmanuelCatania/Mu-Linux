@@ -35,10 +35,14 @@
 //     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
 // 17 (sólo 0.98): Chaos Castle (C1:AF:01/02, tipo 4 del C1:91, estados 5..10
 //     del C1:9B y flag 0xFE del C1:93).  La 0.97 sigue en 16.
+// 19 (0.97) y 20 (0.98): clase de monstruo en 16 bits en los viewports
+//     (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el 4), donde
+//     había un byte y uno de relleno.  Es el mismo cambio en las dos líneas;
+//     cada una pasa al número libre que le sigue (el 18 es de la 0.99).
 #include "MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_098
-#define MU_PROTOCOL_VERSION 17
+#define MU_PROTOCOL_VERSION 20
 #else
-#define MU_PROTOCOL_VERSION 16
+#define MU_PROTOCOL_VERSION 19
 #endif

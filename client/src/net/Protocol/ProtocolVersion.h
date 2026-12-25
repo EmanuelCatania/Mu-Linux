@@ -31,4 +31,7 @@
 //     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
 // 17: Chaos Castle (0.98): 0x9B estados 5..10, 0x91 tipo 4, 0x92 tipos 10..13,
 //     0x93 con flag 0xFE y el opcode 0xAF (entrada y reubicación).
-constexpr unsigned short MU_PROTOCOL_VERSION = 17;
+// 20 (0.98; en la 0.97 es el 19): clase de monstruo en 16 bits en los viewports
+//     (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el 4), donde
+//     había un byte y uno de relleno.  El 18 es de la 0.99.
+constexpr unsigned short MU_PROTOCOL_VERSION = 20;
