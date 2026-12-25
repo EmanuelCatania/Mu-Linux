@@ -158,6 +158,16 @@ static const char* BuiltInMessage(int index, int lang)
 		// Mascotas del Dark Lord (0.99).
 		{ 241, { "The Dark Raven cannot learn more: your Command is too low to lead it.", "El Dark Raven no puede aprender m\xC3\xA1s: tu Liderazgo no alcanza para mandarlo.", "O Dark Raven n\xC3\xA3o pode aprender mais: seu Comando \xC3\xA9 baixo demais para lider\xC3\xA1-lo." } },
 		{ 242, { "The Dark Horse cannot learn more: your level is too low to ride it.", "El Dark Horse no puede aprender m\xC3\xA1s: tu nivel no alcanza para montarlo.", "O Dark Horse n\xC3\xA3o pode aprender mais: seu n\xC3\xADvel \xC3\xA9 baixo demais para mont\xC3\xA1-lo." } },
+		// Kalima (0.99).
+		{ 243, { "A Kalima gate cannot be opened here.", "Ac\xC3\xA1 no se puede abrir un portal a Kalima.", "N\xC3\xA3o \xC3\xA9 poss\xC3\xADvel abrir um portal para Kalima aqui." } },
+		{ 244, { "You already have a Kalima gate open.", "Ya ten\xC3\xA9s un portal a Kalima abierto.", "Voc\xC3\xAA j\xC3\xA1 tem um portal para Kalima aberto." } },
+		{ 245, { "You need level %d to enter Kalima %d.", "Necesit\xC3\xA1s nivel %d para entrar a Kalima %d.", "Voc\xC3\xAA precisa do n\xC3\xADvel %d para entrar em Kalima %d." } },
+		{ 246, { "Only up to level %d can enter Kalima %d.", "S\xC3\xB3lo hasta el nivel %d se entra a Kalima %d.", "S\xC3\xB3 at\xC3\xA9 o n\xC3\xADvel %d se entra em Kalima %d." } },
+		{ 247, { "This gate belongs to %s's party.", "Este portal es del party de %s.", "Este portal \xC3\xA9 do grupo de %s." } },
+		{ 248, { "The gate is full.", "El portal ya no tiene lugar.", "O portal n\xC3\xA3o tem mais lugar." } },
+		{ 249, { "Gate to Kalima %d open for %d seconds.", "Portal a Kalima %d abierto por %d segundos.", "Portal para Kalima %d aberto por %d segundos." } },
+		{ 250, { "Your gate to Kalima %d closed.", "Tu portal a Kalima %d se cerr\xC3\xB3.", "Seu portal para Kalima %d fechou." } },
+		{ 251, { "A gate to Kalima %d opened for %d seconds.", "Se abri\xC3\xB3 un portal a Kalima %d por %d segundos.", "Abriu-se um portal para Kalima %d por %d segundos." } },
 	};
 
 	for (const Entry& entry : entries)

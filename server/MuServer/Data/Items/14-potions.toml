@@ -169,3 +169,27 @@ value = [
 	{ buy = 9000 },
 ]
 
+# Lost Map
+[028]
+levels = [
+	{ level = 1, tooltip = { Eng = ["Drop it to open the gate to Kalima 1"], Spn = ["Tiralo al piso para abrir el portal a Kalima 1"], Por = ["Jogue no chão para abrir o portal para Kalima 1"] } },
+	{ level = 2, tooltip = { Eng = ["Drop it to open the gate to Kalima 2"], Spn = ["Tiralo al piso para abrir el portal a Kalima 2"], Por = ["Jogue no chão para abrir o portal para Kalima 2"] } },
+	{ level = 3, tooltip = { Eng = ["Drop it to open the gate to Kalima 3"], Spn = ["Tiralo al piso para abrir el portal a Kalima 3"], Por = ["Jogue no chão para abrir o portal para Kalima 3"] } },
+	{ level = 4, tooltip = { Eng = ["Drop it to open the gate to Kalima 4"], Spn = ["Tiralo al piso para abrir el portal a Kalima 4"], Por = ["Jogue no chão para abrir o portal para Kalima 4"] } },
+	{ level = 5, tooltip = { Eng = ["Drop it to open the gate to Kalima 5"], Spn = ["Tiralo al piso para abrir el portal a Kalima 5"], Por = ["Jogue no chão para abrir o portal para Kalima 5"] } },
+	{ level = 6, tooltip = { Eng = ["Drop it to open the gate to Kalima 6"], Spn = ["Tiralo al piso para abrir el portal a Kalima 6"], Por = ["Jogue no chão para abrir o portal para Kalima 6"] } },
+]
+
+# Symbol of Kundun
+[029]
+stack = [
+	{ max = 5, create = "14,28" },
+]
+levels = [
+	{ level = 1, tooltip = { Eng = ["Five of them make a Lost Map +1"], Spn = ["Con cinco se forma un Mapa Perdido +1"], Por = ["Com cinco se forma um Mapa Perdido +1"] } },
+	{ level = 2, tooltip = { Eng = ["Five of them make a Lost Map +2"], Spn = ["Con cinco se forma un Mapa Perdido +2"], Por = ["Com cinco se forma um Mapa Perdido +2"] } },
+	{ level = 3, tooltip = { Eng = ["Five of them make a Lost Map +3"], Spn = ["Con cinco se forma un Mapa Perdido +3"], Por = ["Com cinco se forma um Mapa Perdido +3"] } },
+	{ level = 4, tooltip = { Eng = ["Five of them make a Lost Map +4"], Spn = ["Con cinco se forma un Mapa Perdido +4"], Por = ["Com cinco se forma um Mapa Perdido +4"] } },
+	{ level = 5, tooltip = { Eng = ["Five of them make a Lost Map +5"], Spn = ["Con cinco se forma un Mapa Perdido +5"], Por = ["Com cinco se forma um Mapa Perdido +5"] } },
+	{ level = 6, tooltip = { Eng = ["Five of them make a Lost Map +6"], Spn = ["Con cinco se forma un Mapa Perdido +6"], Por = ["Com cinco se forma um Mapa Perdido +6"] } },
+]

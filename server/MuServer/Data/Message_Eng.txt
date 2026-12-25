@@ -257,4 +257,13 @@
 240	"You need a party to use Summon."
 241	"The Dark Raven cannot learn more: your Command is too low to lead it."
 242	"The Dark Horse cannot learn more: your level is too low to ride it."
+243	"A Kalima gate cannot be opened here."
+244	"You already have a Kalima gate open."
+245	"You need level %d to enter Kalima %d."
+246	"Only up to level %d can enter Kalima %d."
+247	"This gate belongs to %s's party."
+248	"The gate is full."
+249	"Gate to Kalima %d open for %d seconds."
+250	"Your gate to Kalima %d closed."
+251	"A gate to Kalima %d opened for %d seconds."
 end

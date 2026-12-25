@@ -1,0 +1,117 @@
+# Kalima (0.99): reglas del portal y de Kundun.
+#
+# Kalima tiene seis niveles (mapas 24 a 29).  Se entra por un portal: aparece
+# al tirar al piso un Lost Map (+1 a +6, el nivel es el de la Kalima) y quien
+# se para al lado pasa.  Cinco Symbol of Kundun del mismo nivel forman un Lost
+# Map; los símbolos caen de los monstruos según su nivel (Items/Drops.toml).
+#
+# Con los valores de la columna "Webzen" el server se comporta como el original
+# (0.99.60).
+#
+# enabled                  false apaga los portales (los mapas siguen ahí)
+#
+# min_level                nivel mínimo para abrir y para entrar, por Kalima
+# min_level_mg_dl          lo mismo para Magic Gladiator y Dark Lord
+# max_level                nivel máximo, por Kalima; -1 = sin tope
+# max_level_mg_dl          lo mismo para Magic Gladiator y Dark Lord
+#                          Webzen: max_level = [49, 119, 179, 239, 299, 400]
+#                                  max_level_mg_dl = [29, 99, 159, 219, 279, 400]
+#                          La comprobación es una sola y vale para abrir y para
+#                          entrar: un personaje abre y usa toda Kalima cuyo
+#                          rango cumpla.
+#
+# portal_use               quién pasa por un portal además del dueño:
+#                          "party_or_anyone"  si el dueño está en party, sólo su
+#                                             party; si no, cualquiera
+#                          "owner_party"      sólo el party del dueño (Webzen)
+#                          "anyone"           cualquiera
+#                          Se mira en cada intento, no al abrir.
+# portal_duration          segundos que dura abierto (Webzen: 180)
+# portal_max_entries       cuántos pasan (Webzen: 5).  El último lugar queda
+#                          para el dueño mientras no haya entrado.
+# close_on_owner_enter     el portal se cierra cuando entra el dueño
+#                          (Webzen: false)
+# close_on_owner_leave_map se cierra si el dueño cambia de mapa por cualquier
+#                          vía sin haber entrado (Webzen: sólo al salir de
+#                          Kalima)
+# close_on_owner_death     se cierra si el dueño muere (Webzen: true)
+# enter_range              tiles desde el portal a los que se entra (Webzen: 1)
+# enter_delay              segundos desde que se abre hasta que pasa alguien
+# owner_enter_delay        lo mismo para el dueño.  Le da tiempo a apartarse
+#                          si abrió el portal a sus pies y quiere esperar a
+#                          los demás: con close_on_owner_enter, su entrada lo
+#                          cierra.
+# blocked_maps             mapas donde no se abre (además, nunca en zona
+#                          segura).  Dentro de Kalima sí se puede.
+# mark_drops_inside        los Symbol of Kundun caen también dentro de Kalima
+#                          (Webzen: false)
+#
+# gates                    gate de llegada de cada Kalima (Maps/NN-KalimaN)
+# portal_monster           clase del portal a Kalima 1 (Monster.txt); los otros
+#                          cinco son las siguientes
+# bosses                   jefe de cada Kalima: las Illusion of Kundun y, en la
+#                          última, Kundun
+# next_portal              al morir el jefe de esa Kalima se abre un portal a
+#                          la siguiente para el que lo mató (reemplaza al que
+#                          tuviera abierto).  El server de Webzen 0.99.60 no lo
+#                          hace: es de versiones posteriores.  La última no
+#                          tiene siguiente.
+#
+# [kundun]                 Kundun recupera vida solo (Webzen KundunRefillHP*).
+#   refill_per_second      vida por segundo (Webzen: 500)
+#   refill_extra_every     cada cuántos segundos suma además un extra (600)
+#   refill_extra           el extra, al azar entre 0 y este valor (10000)
+#                          Con los tres en 0 no recupera nada.
+#   pause_rate             1 de cada N golpes que recibe lo detiene: por
+#                          pause_time segundos no ataca y nada le hace daño
+#                          (Webzen: 15 y unos 5 segundos).  0 = nunca.
+#   Lo que suelta es la bolsa EventItemBag/041 - Kundun.txt.
+#
+# [boss]                   lo que hacen en combate los seis jefes (Webzen).
+#   summons                los dos monstruos que invoca el jefe de cada Kalima
+#   summon_rate            1 de cada N intentos de invocar sale (15); el jefe
+#                          lo intenta en uno de cada seis ataques, y Kundun
+#                          además cuando le queda menos de 1/5 y de 1/25 de vida
+#   summon_max             invocados vivos a la vez por jefe
+#   summon_lifetime        segundos que dura un invocado (no reaparecen)
+#   immune_time            segundos que dura cada inmunidad: en uno de cada seis
+#                          ataques se vuelve inmune a la magia y en otro a los
+#                          golpes comunes (10).  0 = sin inmunidades.
+
+enabled = true
+
+min_level = [15, 50, 120, 180, 240, 300]
+min_level_mg_dl = [15, 30, 100, 160, 220, 280]
+max_level = [-1, -1, -1, -1, -1, -1]
+max_level_mg_dl = [-1, -1, -1, -1, -1, -1]
+
+portal_use = "party_or_anyone"
+portal_duration = 180
+portal_max_entries = 5
+close_on_owner_enter = true
+close_on_owner_leave_map = true
+close_on_owner_death = true
+enter_range = 1
+enter_delay = 2
+owner_enter_delay = 10
+blocked_maps = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+mark_drops_inside = false
+
+gates = [88, 89, 90, 91, 92, 93]
+portal_monster = 153
+bosses = [161, 199, 189, 197, 208, 216]
+next_portal = [true, true, true, true, true, false]
+
+[kundun]
+refill_per_second = 500
+refill_extra_every = 600
+refill_extra = 10000
+pause_rate = 15
+pause_time = 5
+
+[boss]
+summons = [[147, 148], [177, 178], [185, 186], [193, 194], [204, 205], [212, 213]]
+summon_rate = 15
+summon_max = 10
+summon_lifetime = 600
+immune_time = 10

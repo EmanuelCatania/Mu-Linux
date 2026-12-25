@@ -40,6 +40,7 @@
 #include "Monster.h"
 #include "EventInvasions.h"
 #include "MinotaurEvent.h"
+#include "Kalima.h"
 #include "Utf8Path.h"
 #include "MapSpawns.h"
 #include "MapInfo.h"
@@ -295,6 +296,11 @@ void CServerInfo::ReadEventInfo()
 
 	// 0.97.57: Laberinto del Minotauro (Exile).
 	gMinotaurEvent.Load(PathToUtf8(Utf8Path(gPath.GetFullPath("")) / "Events" / "Minotaur" / "Minotaur.toml").c_str());
+
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: Kalima (reglas del portal y de Kundun).
+	gKalima.Load(PathToUtf8(Utf8Path(gPath.GetFullPath("")) / "Events" / "Kalima" / "Kalima.toml").c_str());
+#endif
 
 	LogAdd(LOG_BLUE, "[ServerInfo] Event loaded successfully");
 }

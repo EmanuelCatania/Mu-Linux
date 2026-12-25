@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ItemDrop.h"
 #include "ItemDrops.h"
+#include "Kalima.h"
 #include "BonusManager.h"
 #include "DSProtocol.h"
 #include "ItemManager.h"
@@ -177,6 +178,14 @@ int CItemDrop::DropItem(LPOBJ lpObj, LPOBJ lpTarget)
 		{
 			continue;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		// El Symbol of Kundun no cae dentro de Kalima (Events/Kalima/Kalima.toml).
+		if (it->Index == GET_ITEM(14, 29) && gKalima.MarkDropsHere(lpObj->Map) == false)
+		{
+			continue;
+		}
+#endif
 
 		if (it->MonsterClass != -1 && it->MonsterClass != lpObj->Class)
 		{

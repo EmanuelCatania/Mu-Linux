@@ -31,6 +31,7 @@
 #include "Warehouse.h"
 #include "EquipRescue.h"
 #include "DarkLordPet.h"
+#include "Kalima.h"
 
 CItemManager gItemManager;
 
@@ -560,6 +561,15 @@ int CItemManager::GetItemDurability(int index, int level, int ExceOption)
 	{
 		return 1;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Symbol of Kundun: se apila (la durabilidad es la cantidad) y su nivel es
+	// el de la Kalima, así que el nivel no suma.
+	if (index == GET_ITEM(14, 29))
+	{
+		return 1;
+	}
+#endif
 
 	int ItemDurability = ItemInfo.Durability;
 
@@ -3009,6 +3019,21 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 	{
 		this->InventoryDelItem(aIndex, lpMsg->slot);
 	}
+#if MU_VERSION >= MU_VERSION_099
+	else if (lpItem->m_Index == GET_ITEM(14, 28))
+	{
+		// Lost Map: en lugar de caer abre el portal a su Kalima.  Si no se
+		// puede abrir, el mapa se queda en el inventario.
+		if (gKalima.UseLostMap(lpObj, lpItem->m_Level, lpMsg->x, lpMsg->y) == false)
+		{
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+			return;
+		}
+
+		this->InventoryDelItem(aIndex, lpMsg->slot);
+	}
+#endif
 	else
 	{
 #if MU_VERSION >= MU_VERSION_099

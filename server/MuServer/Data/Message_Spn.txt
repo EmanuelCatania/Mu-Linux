@@ -257,4 +257,13 @@
 240	"Necesitás un party para usar Summon."
 241	"El Dark Raven no puede aprender más: tu Liderazgo no alcanza para mandarlo."
 242	"El Dark Horse no puede aprender más: tu nivel no alcanza para montarlo."
+243	"Acá no se puede abrir un portal a Kalima."
+244	"Ya tenés un portal a Kalima abierto."
+245	"Necesitás nivel %d para entrar a Kalima %d."
+246	"Sólo hasta el nivel %d se entra a Kalima %d."
+247	"Este portal es del party de %s."
+248	"El portal ya no tiene lugar."
+249	"Portal a Kalima %d abierto por %d segundos."
+250	"Tu portal a Kalima %d se cerró."
+251	"Se abrió un portal a Kalima %d por %d segundos."
 end

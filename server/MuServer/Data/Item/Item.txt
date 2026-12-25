@@ -445,6 +445,10 @@ end
 24	-1	0	1	2	1	1	0	"Broken Sword"					0	0
 25	-1	0	1	1	1	1	0	"Tear of Elf"					0	0
 26	-1	0	1	1	1	1	0	"Soul Shard of Wizard"					0	0
+// 0.99: Kalima (Webzen 0.99.21).  El nivel (+1 a +6) es el de la Kalima.  Cinco Symbol of Kundun del mismo
+// nivel se juntan en un Lost Map (stack de Items/14-potions.toml); tirar el Lost Map abre el portal.
+28	-1	0	1	1	1	1	0	"Lost Map"					0	0
+29	-1	0	1	1	1	1	0	"Symbol of Kundun"					0	0
 // Glow Crystals (0.97.51): tiñen el brillo de los +N en el Celestial Warden.  El
 // nivel es el color (el cliente arma el nombre y tiñe el modelo):
 //   100 +0 cian, +1 verde, +2 violeta, +3 dorado, +4 naranja, +5 rojo, +6 azul,

@@ -257,4 +257,13 @@
 240	"Você precisa de um grupo para usar Summon."
 241	"O Dark Raven não pode aprender mais: seu Comando é baixo demais para liderá-lo."
 242	"O Dark Horse não pode aprender mais: seu nível é baixo demais para montá-lo."
+243	"Não é possível abrir um portal para Kalima aqui."
+244	"Você já tem um portal para Kalima aberto."
+245	"Você precisa do nível %d para entrar em Kalima %d."
+246	"Só até o nível %d se entra em Kalima %d."
+247	"Este portal é do grupo de %s."
+248	"O portal não tem mais lugar."
+249	"Portal para Kalima %d aberto por %d segundos."
+250	"Seu portal para Kalima %d fechou."
+251	"Abriu-se um portal para Kalima %d por %d segundos."
 end

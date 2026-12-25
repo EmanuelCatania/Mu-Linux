@@ -50,4 +50,10 @@ drop = [
   { item = [14, 18], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 57], rate = 1000 }, # Devil's Key 3
   { item = [14, 18], level = 4, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 68], rate = 1000 }, # Devil's Key 4
   { item = [14, 22], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 150], rate = 20 }, # Jewel of Creation
+  { item = [14, 29], level = 1, monster_level = [25, 46], rate = 5000 }, # Symbol of Kundun +1
+  { item = [14, 29], level = 2, monster_level = [47, 65], rate = 5000 }, # Symbol of Kundun +2
+  { item = [14, 29], level = 3, monster_level = [66, 77], rate = 5000 }, # Symbol of Kundun +3
+  { item = [14, 29], level = 4, monster_level = [78, 83], rate = 5000 }, # Symbol of Kundun +4
+  { item = [14, 29], level = 5, monster_level = [84, 91], rate = 5000 }, # Symbol of Kundun +5
+  { item = [14, 29], level = 6, monster_level = [92, 150], rate = 5000 }, # Symbol of Kundun +6
 ]

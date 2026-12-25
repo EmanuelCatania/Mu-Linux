@@ -2,6 +2,7 @@
 #include "Attack.h"
 #include "DarkLordSkill.h"
 #include "DarkLordPet.h"
+#include "Kalima.h"
 #include "MinotaurEvent.h"
 #include "Duel.h"
 #include "BattleSoccerManager.h"
@@ -103,6 +104,16 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		{
 			return false;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		// Jefes de Kalima: por momentos la magia o los golpes no les hacen nada.
+		if (gKalima.BossBlocksAttack(lpTarget, lpSkill != 0) != false)
+		{
+			this->MissSend(lpObj, lpTarget, lpSkill, send, count);
+
+			return true;
+		}
+#endif
 	}
 
 	if (lpObj->Type == OBJECT_USER && lpTarget->Type == OBJECT_USER)

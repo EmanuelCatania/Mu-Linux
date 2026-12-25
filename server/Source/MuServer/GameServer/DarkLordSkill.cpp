@@ -7,6 +7,7 @@
 
 #include "Attack.h"
 #include "DarkLordPet.h"
+#include "Kalima.h"
 #include "EffectManager.h"
 #include "Gate.h"
 #include "ItemManager.h"
@@ -42,7 +43,7 @@ static const int PARTY_SKILL_DISTANCE = 10;
 
 static bool IsEventMap(int map)
 {
-	return DS_MAP_RANGE(map) != 0 || BC_MAP_RANGE(map) != 0 || CC_MAP_RANGE(map) != 0;
+	return DS_MAP_RANGE(map) != 0 || BC_MAP_RANGE(map) != 0 || CC_MAP_RANGE(map) != 0 || KALIMA_MAP_RANGE(map) != 0;
 }
 
 int CDarkLordSkill::HitAngle(int x, int y, int tx, int ty)

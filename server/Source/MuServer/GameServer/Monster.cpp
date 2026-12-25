@@ -27,6 +27,7 @@
 #include "ShopManager.h"
 #include "FriendshipStone.h"
 #include "DarkLordPet.h"
+#include "Kalima.h"
 #include "SkillManager.h"
 #include "Util.h"
 #include "Viewport.h"
@@ -1004,6 +1005,14 @@ void gObjMonsterBeattackRecv(BYTE* aRecv, int aIndex)
 
 void gObjMonsterAttack(LPOBJ lpObj, LPOBJ lpTarget)
 {
+#if MU_VERSION >= MU_VERSION_099
+	// Jefes de Kalima: invocan ayuda, se vuelven inmunes o (Kundun) se detienen.
+	if (gKalima.BossAttack(lpObj) == false)
+	{
+		return;
+	}
+#endif
+
 	if (lpObj->Class == 66 || lpObj->Class == 73 || lpObj->Class == 77)
 	{
 		PMSG_SKILL_ATTACK_RECV pMsg;
@@ -1070,6 +1079,11 @@ void gObjMonsterAttack(LPOBJ lpObj, LPOBJ lpTarget)
 void gObjMonsterDie(LPOBJ lpObj, LPOBJ lpTarget)
 {
 	gObjMonsterDieGiveItem(lpObj, lpTarget);
+
+#if MU_VERSION >= MU_VERSION_099
+	// Kalima: la Illusion of Kundun deja el portal al nivel siguiente.
+	gKalima.MonsterDie(lpObj, lpTarget);
+#endif
 
 	lpObj->NextActionTime = 500;
 

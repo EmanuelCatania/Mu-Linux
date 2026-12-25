@@ -40,4 +40,5 @@
 *		*		*		15		//Chaos Castle (0.98)
 13,020		1		*		*		//Ring of Warrior (0.98)
 13,020		2		*		*		//Ring of Warrior (0.98)
+*		*		216		*		//Kundun (0.99, Kalima 6)
 end

@@ -7,4 +7,6 @@
 //0	0	"Kris"
 14	100	"Cristal de Brilho"
 14	101	"Cristal de Brilho"
+14	28	"Mapa Perdido"
+14	29	"Símbolo de Kundun"
 end

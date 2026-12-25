@@ -54,6 +54,7 @@
 #include "EquipRescue.h"
 #include "DarkLordSkill.h"
 #include "DarkLordPet.h"
+#include "Kalima.h"
 #endif
 
 int gObjCount;
@@ -148,6 +149,10 @@ void gObjEventRunProc()
 	gGoldenArcherBingo.MainProc();
 
 	gMinotaurEvent.MainProc();
+
+#if MU_VERSION >= MU_VERSION_099
+	gKalima.MainProc();
+#endif
 }
 
 void gObjViewportProc()
@@ -2431,6 +2436,11 @@ void gObjSecondProc()
 
 					continue;
 				}
+
+#if MU_VERSION >= MU_VERSION_099
+				// Kundun recupera vida solo (Webzen KundunRefillHP*).
+				gKalima.KundunSecondProc(lpObj);
+#endif
 
 				// La regeneración también mueve la barra (F3:E2 sólo si cambió).
 				GCHealthBarUpdate(lpObj->Index);
