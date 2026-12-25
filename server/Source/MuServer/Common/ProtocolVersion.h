@@ -45,10 +45,12 @@
 // 22 (sólo 0.99): sets ancient: sección F3:DE del catálogo, cuatro stats
 //     agregados (fuerza, agilidad, vitalidad, energía) al final de la cola de
 //     stats y la opción de set en el pedido F3:EB.
+// 23 (sólo 0.99): +12 y +13: la tabla de nivel del CharSet (tres bits por
+//     pieza) pasa a la de Webzen y entran las mezclas 12 y 13 del Chaos.
 #include "MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_099
-#define MU_PROTOCOL_VERSION 22
+#define MU_PROTOCOL_VERSION 23
 #elif MU_VERSION >= MU_VERSION_098
 #define MU_PROTOCOL_VERSION 20
 #else
