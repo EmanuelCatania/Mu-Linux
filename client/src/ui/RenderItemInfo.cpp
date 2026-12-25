@@ -761,6 +761,19 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
         RII_GAP();
         RII_ADD(1, 1, GlobalText[79], (ip->DamageMin >> 1) + 2 * Level);
     }
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: los cetros suben el ataque del Dark Raven.  El server (CItem::Convert
+    // y CDarkLordPet) toma la mitad del poder del cetro como porcentaje; el
+    // poder sube con el nivel y con el excelente igual que el de los bastones.
+    if (ip->Type >= 64 && ip->Type < 96 && p->MagicPower > 0) {
+        int power = p->MagicPower;
+        if (exc && p->Level != 0) power += (power * 25) / p->Level + 5;
+        power += Level * 3;
+        if (Level >= 10) power += ((Level - 9) * (Level - 8)) / 2;
+        RII_GAP();
+        RII_ADD(1, 1, gClientText.Get(ClientTextId::PetAttackPower), power / 2);
+    }
+#endif
 
     // ── Opciones especiales (L2045-2200) ────────────────────────────────────
     if (ip->SpecialNum) RII_GAP();

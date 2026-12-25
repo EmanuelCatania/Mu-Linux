@@ -379,6 +379,7 @@ enum class ClientTextId {
     PetLevelDown,
     PetRepair,              // entrenador
     PetRepairTip,
+    PetAttackPower,         // tooltip de los cetros
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

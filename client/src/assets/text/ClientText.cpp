@@ -397,7 +397,8 @@ const char* const English[] = {
     "%s reached level %d",
     "%s dropped to level %d",
     "Repair",
-    "Restores the life of the pets you carry"
+    "Restores the life of the pets you carry",
+    "Pet attack +%d%%"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -535,6 +536,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::PetLevelDown, "%s baj\xC3\xB3 al nivel %d", "%s caiu para o n\xC3\xADvel %d" },
         { ClientTextId::PetRepair, "Reparar", "Reparar" },
         { ClientTextId::PetRepairTip, "Restaura la vida de las mascotas que llev\xC3\xA1s", "Restaura a vida dos mascotes que voc\xC3\xAA leva" },
+        { ClientTextId::PetAttackPower, "Ataque de la mascota +%d%%", "Ataque do mascote +%d%%" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },
