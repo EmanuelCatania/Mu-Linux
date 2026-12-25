@@ -38,12 +38,16 @@
 // 18 (sólo 0.99): Liderazgo al final de la cola de stats (F3:03, F3:05 y
 //     F3:06) y como tipo 4 del pedido F3:06; requisito de liderazgo en la
 //     respuesta F3:EB (40 bytes por ítem).
+// 19 (0.97), 20 (0.98) y 21 (0.99): clase de monstruo en 16 bits en los
+//     viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el 4),
+//     donde había un byte y uno de relleno.  Es el mismo cambio en las tres
+//     líneas; cada una pasa al número libre que le sigue.
 #include "MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_099
-#define MU_PROTOCOL_VERSION 18
+#define MU_PROTOCOL_VERSION 21
 #elif MU_VERSION >= MU_VERSION_098
-#define MU_PROTOCOL_VERSION 17
+#define MU_PROTOCOL_VERSION 20
 #else
-#define MU_PROTOCOL_VERSION 16
+#define MU_PROTOCOL_VERSION 19
 #endif
