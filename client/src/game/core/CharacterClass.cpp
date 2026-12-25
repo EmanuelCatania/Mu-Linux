@@ -80,6 +80,8 @@ int Item_RequireLeadership(const ITEM* item)
     const int base = gContentCatalog.GetItemRequireLeadership(item->Type);
     const ITEM_ATTRIBUTE* table = (const ITEM_ATTRIBUTE*)(uintptr_t)DAT_07d78068;
     if (!base || !table) return 0;
+    // Un orbe o un pergamino (12,7 en adelante) pide el liderazgo de su fila tal cual.
+    if (item->Type >= 12 * 32 + 7) return base;
     int itemLevel = table[item->Type].Level;
     if (item->Option1 & 0x3F) itemLevel += 25;
     const int level = (item->Level >> 3) & 15;

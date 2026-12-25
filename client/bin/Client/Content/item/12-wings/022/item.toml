@@ -1,0 +1,8 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item con el mismo nombre.
+source = "Item"
+section = 12
+index = 22
+name = "Scroll of Summon"
+model = "skillScroll.bmd"
+# 0.99 (Webzen 0.99.15): pergamino del Dark Lord. Modelo 806 (models.toml); el archivo está en la carpeta 021.

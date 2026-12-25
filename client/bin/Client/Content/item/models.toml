@@ -204,6 +204,12 @@
 802 = ["Data/Item/", "Gem", 12]
 803 = ["Data/Item/", "Gem", 13]
 799 = ["Data/Item/", "Jewel", 15]
+# 0.99 (Webzen 0.99.15): pergaminos del Dark Lord (12,21 a 12,24), los cuatro
+# con el mismo modelo.
+805 = ["Data/Item/", "skillScroll", -1]
+806 = ["Data/Item/", "skillScroll", -1]
+807 = ["Data/Item/", "skillScroll", -1]
+808 = ["Data/Item/", "skillScroll", -1]
 880 = ["Data/Item/", "Book", 1]
 881 = ["Data/Item/", "Book", 2]
 882 = ["Data/Item/", "Book", 3]
@@ -414,6 +420,10 @@
 801 = "Item/"
 802 = "Item/"
 803 = "Item/"
+805 = "Item/"
+806 = "Item/"
+807 = "Item/"
+808 = "Item/"
 951 = "Item/"
 952 = "Item/"
 953 = "Item/"

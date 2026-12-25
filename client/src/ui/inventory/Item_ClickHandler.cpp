@@ -947,6 +947,9 @@ void __cdecl InventoryGrid_Tick(char* origin_x, int origin_y, short* inv_base,
                 // ── Items 480-511 / 391-398 / 400-403 — scrolls/spells ───
                 if ((useType >= 480 && useType < 512) ||
                     (useType >= 391 && useType <= 398) ||
+#if MU_VERSION >= MU_VERSION_099
+                    (useType >= 405 && useType <= 408) ||   // 0.99: pergaminos del Dark Lord (12,21 a 12,24)
+#endif
                     (useType >= 400 && useType <= 403))
                 {
                     // Class/level/stat requirement gate (per IDA L1278-1283).
