@@ -19,6 +19,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
@@ -435,6 +436,10 @@ void Render_QuickButtons_(void)
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: la ventana de amigos y correo.
     FriendWindow::Render();
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: pedidos de alianza y hostilidad, y elección de cargo.
+    GuildWindow::RenderModal();
+#endif
     // El diálogo de la tienda personal va encima de todo.
     PersonalShopWindow::RenderDialog();
     CommandWindow::RenderCursor();

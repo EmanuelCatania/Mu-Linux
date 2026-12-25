@@ -1,6 +1,7 @@
 // Network.cpp — CNetwork. Ver Network.h.
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "game/item/Skins.h"
@@ -47,6 +48,9 @@ void CNetwork::ResetCharacterData()
     SkinWindow::Reset();
 #if MU_VERSION >= MU_VERSION_098
     FriendWindow::Reset();
+#endif
+#if MU_VERSION >= MU_VERSION_099
+    GuildWindow::Reset();
 #endif
     AccountWindow::Reset();
     DuelWindow::Reset();

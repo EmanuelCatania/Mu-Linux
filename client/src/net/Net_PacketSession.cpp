@@ -5,6 +5,7 @@
 // IDA: UpdateWindowsMouse (0x004ECB00)
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/ChaosGuide.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
@@ -83,6 +84,10 @@ void UpdateWindowsMouse(void)
   DarkLordPets::UpdateMouse();
 #endif
 #if MU_VERSION >= MU_VERSION_098
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99: el cuadro de guild va encima: toma el click antes que las ventanas.
+  GuildWindow::UpdateModal();
+#endif
   // 0.98: la ventana de amigos y correo (tecla F).
   FriendWindow::UpdateMouse();
   // 0.98: los diálogos, los botones y los carteles de la tienda personal.

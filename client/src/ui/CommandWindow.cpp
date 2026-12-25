@@ -3,6 +3,7 @@
 // 5.2 (NewUICommandWindow.cpp).
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "platform/ITimer.h"
 #include "ui/CommandWindow.h"
 
@@ -37,11 +38,20 @@ extern "C" void __cdecl RenderInventoryInterface(int StartX, int StartY, int Fla
 namespace CommandWindow {
 namespace {
 
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: alianza, hostilidad y fin de hostilidad, después de Guild (5.2).
+enum Command { None = -1, Trade, Buy, Party, Whisper, Guild, Alliance, Hostility, EndHostility, AddFriend, Follow, Duel, Count };
+#else
 enum Command { None = -1, Trade, Buy, Party, Whisper, Guild, AddFriend, Follow, Duel, Count };
+#endif
 
 constexpr ClientTextId kLabels[Count] = {
     ClientTextId::CmdTrade, ClientTextId::CmdBuy, ClientTextId::CmdParty, ClientTextId::CmdWhisper,
-    ClientTextId::CmdGuild, ClientTextId::CmdAddFriend, ClientTextId::CmdFollow, ClientTextId::CmdDuel,
+    ClientTextId::CmdGuild,
+#if MU_VERSION >= MU_VERSION_099
+    ClientTextId::CmdAlliance, ClientTextId::CmdHostility, ClientTextId::CmdEndHostility,
+#endif
+    ClientTextId::CmdAddFriend, ClientTextId::CmdFollow, ClientTextId::CmdDuel,
 };
 
 constexpr int Width = 190, Height = 433;
@@ -54,7 +64,8 @@ DWORD s_FollowTick = 0;
 
 const char* T(ClientTextId id) { return gClientText.Get(id); }
 int WX() { return gWindow.PanelOrigin(Ui::RightPanel); }
-int ButtonY(int i) { return 70 + 40 * i; }               // y = 30 + 40 * (i + 1)
+// y = 30 + 40 * (i + 1); con los once botones de la 0.99 el paso baja a 28.
+int ButtonY(int i) { return 70 + (Count > 8 ? 28 : 40) * i; }
 
 bool Inside(int x, int y, int w, int h)
 {
@@ -129,6 +140,17 @@ void Run(CHARACTER* c)
     case Guild:
         SendKey(0x50, key, true);
         break;
+#if MU_VERSION >= MU_VERSION_099
+    case Alliance:
+        GuildWindow::RequestRelation(GuildWindow::RelationUnion, 1, c);
+        break;
+    case Hostility:
+        GuildWindow::RequestRelation(GuildWindow::RelationRival, 1, c);
+        break;
+    case EndHostility:
+        GuildWindow::RequestRelation(GuildWindow::RelationRival, 2, c);
+        break;
+#endif
     case AddFriend:
         FriendWindow::RequestFriend(name);
         break;

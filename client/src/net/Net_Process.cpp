@@ -701,6 +701,8 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0xA2, NetRecv_A2}, {0xA3, NetRecv_A3},
 #if MU_VERSION >= MU_VERSION_099
     {0xA7, NetRecv_A7}, {0xA8, NetRecv_A8}, {0xA9, NetRecv_A9},   // mascotas del Dark Lord
+    {0xE1, NetRecv_E1}, {0xE5, NetRecv_E5}, {0xE6, NetRecv_E6},   // cargos, alianza y hostil
+    {0xE9, NetRecv_E9}, {0xEB, NetRecv_EB},
 #endif
 #if MU_VERSION >= MU_VERSION_098
     {0xAF, NetRecv_AF},

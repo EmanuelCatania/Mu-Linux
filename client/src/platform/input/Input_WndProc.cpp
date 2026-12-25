@@ -3,6 +3,7 @@
 // IDA: WndProc (0x004149D0), segunda pasada del dispatch (mouse/IME) y WM_CHAR.
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
@@ -137,6 +138,10 @@ void Input_OnEvent(const Platform::InputEvent& event)
 #if MU_VERSION >= MU_VERSION_098
         // 0.98: las listas y la foto de amigos y correo.
         if (FriendWindow::Wheel(event.wheel / 120)) break;
+#endif
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: la lista de miembros del guild.
+        if (GuildWindow::Wheel(event.wheel / 120)) break;
 #endif
         if (!EmoteMenu::Wheel(event.wheel / 120) && !gCamera3D.Wheel(event.wheel))
             ChatListBox_AddWheel(event.wheel / 120);

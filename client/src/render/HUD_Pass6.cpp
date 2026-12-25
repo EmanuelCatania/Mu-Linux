@@ -30,6 +30,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/ChaosGuide.h"
 #include "ui/PersonalShopWindow.h"
 #include "game/item/ItemGlow.h"
@@ -727,6 +728,11 @@ extern "C" void GuildCreator_CloseFromResult(void)
         AsCharacter((BYTE*)Hero)->GuildMarkIndex = -1;
 }
 
+extern "C" const char* GetGuildNoticeText()
+{
+    return g_GuildNotice[0];
+}
+
 extern "C" void SetGuildNoticeText(const char* text)
 {
     if (!text) {
@@ -1240,6 +1246,12 @@ extern "C" void __cdecl RenderGuildList(int StartX, int StartY)
 
     GuildListStartX = StartX;
     GuildListStartY = StartY;
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: la ventana de tres pestañas reemplaza a este panel.
+    (void)Text;
+    GuildWindow::Render(StartX, StartY);
+    return;
+#endif
     BufferedDraw::Color3f(1.0f, 1.0f, 1.0f);
     GL_ResetState();
     float x = (float)StartX;

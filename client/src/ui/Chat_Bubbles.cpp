@@ -2,6 +2,7 @@
 // Chat_Bubbles.cpp
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/ChatListBox.h"
 #include "render/text/TextCore.h"
 #include "game/entity/EntityName.h"
@@ -134,9 +135,19 @@ const char* ChatDisplayName(const CHAT* c)
 
 const char* ChatDisplayGuild(const CHAT* c)
 {
-    static char buffer[NetText::GuildNameSize + 4];
+    static char buffer[NetText::GuildNameSize + 40];
     if (!c || !c->Guild[0] || !c->Owner || c->Owner->GuildMarkIndex < 0) return c ? c->Guild : "";
-    ChatFormatGuild(buffer, sizeof(buffer), Guild_GetMarkName(c->Owner->GuildMarkIndex));
+    ChatFormatGuild(buffer, NetText::GuildNameSize + 4, Guild_GetMarkName(c->Owner->GuildMarkIndex));
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: el cargo va al lado del guild ("[guild] Maestro nombre").
+    const char* rank = GuildWindow::RankLabel(c->Owner);
+    if (rank[0]) {
+        std::string text = buffer;
+        text += rank;
+        text += " ";
+        TextEngine::CopyTruncated(buffer, sizeof(buffer), text);
+    }
+#endif
     return buffer;
 }
 

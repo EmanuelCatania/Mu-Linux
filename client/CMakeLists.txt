@@ -204,6 +204,7 @@ set(MU_SOURCES
     src/ui/FriendWindow.cpp
     src/ui/PersonalShopWindow.cpp
     src/ui/CommandWindow.cpp
+    src/ui/GuildWindow.cpp
     src/ui/AccountWindow.cpp
     src/ui/GameSkin.cpp
     src/ui/Cover.cpp

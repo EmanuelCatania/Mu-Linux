@@ -6,6 +6,7 @@
 // MoveHumming, BMD__RenderBody, CheckAttack, Net_Connect, ...).
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "game/core/CharacterClass.h"
 #include "game/core/MapManager.h"
 #include "game/core/ChaosCastle.h"
@@ -888,6 +889,13 @@ unsigned int __cdecl CheckAttack(void) {
     if (AsCharacter(target)->GuildTeam == 2 && target != (BYTE*)(uintptr_t)Hero) {
         return 1;
     }
+
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: al guild hostil se lo ataca sin Ctrl.
+    if (target != (BYTE*)(uintptr_t)Hero && GuildWindow::IsRival(AsCharacter(target))) {
+        return 1;
+    }
+#endif
 
     return targetPkLevel;
 }

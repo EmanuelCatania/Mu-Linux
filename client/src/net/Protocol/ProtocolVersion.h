@@ -47,7 +47,7 @@
 #include "app/config/MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_099
-constexpr unsigned short MU_PROTOCOL_VERSION = 23;
+constexpr unsigned short MU_PROTOCOL_VERSION = 24;
 #elif MU_VERSION >= MU_VERSION_098
 constexpr unsigned short MU_PROTOCOL_VERSION = 20;
 #else

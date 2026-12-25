@@ -2000,6 +2000,20 @@ static void __fastcall GuildLB_renderFooter(DWORD* /*self*/) {}
 static int __fastcall GuildLB_lineHover(DWORD* /*self*/, int /*edx*/, int /*row*/) { return 1; }
 
 // ── slot 26 — sub_40F320 — click en el boton de expulsar -> dialogo 126 ─────
+// 0.99: el mismo cuadro de la clave personal que abre el botón de cada fila
+// (salir / expulsar / disolver), para la ventana nueva.  `memberIndex` es la
+// fila de byte_7E91790.
+void GuildList_OpenDeleteDialog(int memberIndex)
+{
+    ErrorMessage     = MESSAGE_DELETE_GUILD;
+    dword_5615E4     = memberIndex;
+    ClearInput(0);
+    InputEnable      = 0;
+    InputNumber     = 1;
+    memcpy(&_InputTextMaxArr[0], &flt_83A7ACC[0], sizeof(float));
+    InputTextHide[0] = 1;
+}
+
 static int __fastcall GuildLB_perFrameInput(DWORD* self)
 {
     typedef int (__fastcall *FnInt)(DWORD*);

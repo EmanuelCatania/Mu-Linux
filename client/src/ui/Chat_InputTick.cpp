@@ -24,6 +24,7 @@
 // All chat packets XOR-encrypted with same 32-byte key as login.
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
@@ -236,6 +237,30 @@ static bool Chat_TrySendGuildRequest(const char* text)
     return Chat_TrySendTargetRequest(text, "/guild", 0x50, /*plainC1=*/true);
 }
 
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: alianza y hostilidad entre guilds, frente al otro maestro.
+static bool Chat_TryGuildRelationCommand(const char* text)
+{
+    struct Entry { const char* command; int relation; int request; };
+    static const Entry kCommands[] = {
+        { "/alliance", 1, 1 }, { "/union", 1, 1 }, { "/alianza", 1, 1 }, { "/alianca", 1, 1 },
+        { "/endhostility", 2, 2 }, { "/rivaloff", 2, 2 }, { "/finhostil", 2, 2 }, { "/fimhostil", 2, 2 },
+        { "/hostility", 2, 1 }, { "/rival", 2, 1 }, { "/hostil", 2, 1 },
+    };
+    if (!text) return false;
+    for (const Entry& entry : kCommands) {
+        const size_t len = strlen(entry.command);
+        if (Platform::TextCompareIgnoreCaseN(text, entry.command, len) != 0 ||
+            (text[len] != '\0' && text[len] != ' '))
+            continue;
+        char* entity = Chat_FindPlayerInteractionTarget(text + len);
+        GuildWindow::RequestRelation(entry.relation, entry.request, (const CHARACTER*)(uintptr_t)entity);
+        return true;
+    }
+    return false;
+}
+#endif
+
 // Public helper: send a chat line typed into InputText[0]
 // (DAT_07db8710 slot 0) by the WM_CHAR handler. Mirrors the inline
 // build/send logic of the IDA Chat_InputTick (channel-0 path)
@@ -260,6 +285,9 @@ extern "C" void Chat_SendChatLine(const char* text)
     // DESVIACION 0.97.55: /duel reta al jugador apuntado o nombrado.
     if (DuelWindow::TryChatCommand(text)) return;
     if (Chat_TrySendGuildRequest(text)) return;
+#if MU_VERSION >= MU_VERSION_099
+    if (Chat_TryGuildRelationCommand(text)) return;
+#endif
 #if MU_VERSION >= MU_VERSION_098
     if (Chat_TryPersonalShopCommand(text)) return;
 #endif

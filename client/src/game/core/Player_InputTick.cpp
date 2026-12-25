@@ -1,5 +1,6 @@
 #include <cstdint>
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "ui/SkinWindow.h"
 #include "ui/FriendWindow.h"
 #include "ui/PersonalShopWindow.h"
@@ -114,6 +115,9 @@ static void MouseOnWindow_Update(void)
     // DESVIACION 0.97.51: la ventana de skins flota sobre el mundo.
     if (SkinWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
 #if MU_VERSION >= MU_VERSION_098
+#if MU_VERSION >= MU_VERSION_099
+    if (GuildWindow::ModalContains(mx, my)) { MouseOnWindow = 1; return; }
+#endif
     if (FriendWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
     if (PersonalShopWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
     if (CommandWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }

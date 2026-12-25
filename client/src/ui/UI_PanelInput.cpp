@@ -3,6 +3,7 @@
 // miembros de party, PIN del baúl, trade, cambio de server y grillas.
 #include <cstdint>
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "game/core/CharacterClass.h"
 #include "ui/PersonalShopWindow.h"
 #include "game/item/PersonalShop.h"
@@ -257,12 +258,17 @@ LAB_FUN_004e4760_end:
         // vtable[+0x14] = slot 5 = ChatLB_tick, __fastcall (this en ECX +
         // argumento). Despacharlo como cdecl dejaría ECX con basura y ChatLB_tick
         // leería memoria random como `self[3]` (contador de list1).
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: pestañas, listas y botones de la ventana nueva.
+        GuildWindow::UpdatePanel(GuildListStartX, GuildListStartY);
+#else
         if (DAT_055c9ff4 && ChatWidget_GetVTable(DAT_055c9ff4)) {
             DWORD* obj = (DWORD*)DAT_055c9ff4;
             void** vt  = ChatWidget_GetVTable(obj);
             typedef int (__fastcall *FnTick)(DWORD*, int /*edx*/, int);
             ((FnTick)vt[5])(obj, 0, 0);
         }
+#endif
         if ((int)(GuildListStartX + 0x19) <= (int)MouseX &&
             (int)MouseX < (int)(GuildListStartX + 0x31) &&
             (int)(GuildListStartY + 0x18b) <= (int)MouseY &&

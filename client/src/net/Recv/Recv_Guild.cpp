@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "render/text/TextCore.h"
 #include "net/NetText.h"
 #include "platform/Text.h"
@@ -320,6 +321,14 @@ void NetRecv_51(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 // 0x52
 void NetRecv_52(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: la lista lleva el cargo, el tope y el guild hostil, y la dibuja
+    // la ventana nueva (ui/GuildWindow.cpp).
+    GuildWindow::OnGuildList(Msg, Size);
+    NetLog("NET: -> 0x52 GuildList result=%u members=%d score=%d",
+           (unsigned)(Size > 4 ? Msg[4] : 0), g_nGuildMemberCount, GuildTotalScore);
+    return;
+#endif
     // ReceiveGuildList @ 004348B0. MuEmu Guild.h defines the
     // native long frame as:
     // [C2][sizeHi][sizeLo][52][result][count][TotalScore:DWORD]
@@ -391,14 +400,24 @@ void NetRecv_5A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // contador es pkt[4]; cada registro (PMSG_VIEWPORT_GUILD_INFO, 0.97.40) es
     // [key:2][name:32][mark:32] = 66 bytes.
     const int NAME = (int)NetText::GuildNameSize;
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: cada registro suma el nombre de la alianza (32 bytes).
+    const int entrySize = 2 + NAME + 32 + NAME;
+#else
     const int entrySize = 2 + NAME + 32;
+#endif
     if (Size < 5) return;
     const BYTE count = Msg[4];
     if (Size < 5 + (int)count * entrySize) return;
     for (int i = 0; i < count; ++i) {
         const BYTE* entry = Msg + 5 + i * entrySize;
-        GuildMark_UpsertRecord((entry[0] << 8) | entry[1],
-                               entry + 2, entry + 2 + NAME);
+        const int row = GuildMark_UpsertRecord((entry[0] << 8) | entry[1],
+                                               entry + 2, entry + 2 + NAME);
+#if MU_VERSION >= MU_VERSION_099
+        GuildWindow::SetUnionName(row, entry + 2 + NAME + 32);
+#else
+        (void)row;
+#endif
     }
     NetLog("NET: GuildMark batch count=%u", (unsigned)count);
 }
@@ -444,6 +463,9 @@ void NetRecv_5D(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
     if (base && entitySlot >= 0 && entitySlot < 400)
         AsCharacter(base + entitySlot * CHARACTER_STRIDE)->GuildMarkIndex = -1;
+#if MU_VERSION >= MU_VERSION_099
+    GuildWindow::ClearEntity(entitySlot);
+#endif
     GuildOpened = 0;
     g_nGuildMemberCount = -1;
     NetLog("NET: GuildMark clear entity=%u", (unsigned)entityKey);
@@ -508,15 +530,24 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (Size < 5) return;
     BYTE count = Msg[4];
     NetLog("NET:  → 0x5B EntityGuildList count=%d", count);
-    if (Size < 5 + count * 4) return;
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: cada entrada suma el cargo y la relación con el héroe.
+    const int stride = 6;
+#else
+    const int stride = 4;
+#endif
+    if (Size < 5 + count * stride) return;
     BYTE* basePtr = (BYTE*)(uintptr_t)CharactersClient;
     for (int i = 0; i < count; ++i) {
-        const BYTE* e = Msg + 5 + i * 4;
+        const BYTE* e = Msg + 5 + i * stride;
         WORD entityId = (WORD)((e[0] << 8) | e[1]) & 0x7FFF;
         const int guildKey = (e[2] << 8) | e[3];
         const int entitySlot = FindCharacterIndex(entityId);
         BYTE* slot = (basePtr && entitySlot >= 0 && entitySlot < 400)
             ? basePtr + entitySlot * CHARACTER_STRIDE : nullptr;
+#if MU_VERSION >= MU_VERSION_099
+        if (slot) GuildWindow::SetEntity(entitySlot, e[4], e[5]);
+#endif
         if (slot) {
             const int guildRow = GuildMark_FindRecordByKey(guildKey);
             // IDA sub_435110: si la clave no esta en la tabla de marcas,
@@ -544,6 +575,15 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         }
     }
 }
+
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: cargos de guild, alianza y guild hostil (ui/GuildWindow.cpp).
+void NetRecv_E1(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnAssignStatus(Msg, Size); }
+void NetRecv_E5(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnRelationRequest(Msg, Size); }
+void NetRecv_E6(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnRelationResult(Msg, Size); }
+void NetRecv_E9(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnUnionList(Msg, Size); }
+void NetRecv_EB(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnUnionKick(Msg, Size); }
+#endif
 
 // 0x65
 void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)

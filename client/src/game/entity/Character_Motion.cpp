@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "ui/GuildWindow.h"
 #include "game/core/CharacterClass.h"
 #include "game/combat/Skills098.h"
 #include "game/combat/Skills099.h"
@@ -1492,6 +1493,9 @@ void __cdecl MoveCharacter(intptr_t p1)
                 AsObject(o)->PKKey = -1;
             }
             else if ((EnableGuildWar && AsCharacter(selSlot)->GuildTeam == 2)
+#if MU_VERSION >= MU_VERSION_099
+                  || GuildWindow::IsRival(AsCharacter(selSlot))   // 0.99: al guild hostil se lo ataca sin Ctrl
+#endif
                   || (!EnableGuildWar && AsCharacter(selSlot)->PK >= 6u)
                   || gUserSettings.GetPvPWithoutControl()   // DESVIACION (DLL, 0x0044B532)
                   || DuelWindow::IsFighting()               // DESVIACION 0.97.55: el rival del duelo
