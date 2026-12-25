@@ -111,7 +111,7 @@ DWORD CDarkLordPet::GetLevelExperience(int level)
 
 	level = ((level > (PET_MAX_LEVEL + 1)) ? (PET_MAX_LEVEL + 1) : level);
 
-	return (DWORD)(((unsigned __int64)(level + 10)) * level * level * level * 100);
+	return (DWORD)(((QWORD)(level + 10)) * level * level * level * 100);
 }
 
 void CDarkLordPet::ClearState(LPOBJ lpObj)
@@ -439,7 +439,7 @@ void CDarkLordPet::AddExperience(LPOBJ lpObj, DWORD experience)
 	// dos, 10 % cada una.
 	const int percent = ((raven && horse) ? 10 : 20);
 
-	unsigned __int64 value = (((unsigned __int64)experience) * percent) / 100;
+	QWORD value = (((QWORD)experience) * percent) / 100;
 
 	value = (value * gServerInfo.m_DarkLordPetExpRate) / 100;
 
@@ -475,7 +475,7 @@ void CDarkLordPet::AddItemExperience(LPOBJ lpObj, int slot, DWORD experience)
 
 	const DWORD oldExp = lpItem->m_PetExp;
 
-	unsigned __int64 exp = ((unsigned __int64)oldExp) + experience;
+	QWORD exp = ((QWORD)oldExp) + experience;
 
 	int level = oldLevel;
 
