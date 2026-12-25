@@ -471,11 +471,16 @@ struct VIEW_CHARACTER_STATS
 #if MU_VERSION >= MU_VERSION_099
 	// 0.99 (protocolo 18): al final, para no correr los campos anteriores.
 	DWORD Leadership;
+	// Stats que suman los sets ancient: van aparte de los del personaje.
+	DWORD AddStrength;
+	DWORD AddDexterity;
+	DWORD AddVitality;
+	DWORD AddEnergy;
 #endif
 };
 
 #if MU_VERSION >= MU_VERSION_099
-static_assert(sizeof(VIEW_CHARACTER_STATS) == 144, "VIEW_CHARACTER_STATS");
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 160, "VIEW_CHARACTER_STATS");
 #else
 static_assert(sizeof(VIEW_CHARACTER_STATS) == 140, "VIEW_CHARACTER_STATS");
 #endif

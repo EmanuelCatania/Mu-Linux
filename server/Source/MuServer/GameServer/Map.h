@@ -95,9 +95,9 @@ public:
 
 	bool MoneyItemDrop(int money, int x, int y);
 
-	bool MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, int aIndex, DWORD serial);
+	bool MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, int aIndex, DWORD serial, BYTE SetOption = 0);
 
-	bool ItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, int aIndex, BYTE glow = ITEM_GLOW_NONE);
+	bool ItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, int aIndex, BYTE glow = ITEM_GLOW_NONE, BYTE SetOption = 0);
 
 	bool CheckItemGive(int aIndex, int index);
 

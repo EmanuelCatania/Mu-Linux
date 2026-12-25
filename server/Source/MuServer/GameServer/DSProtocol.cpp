@@ -1076,7 +1076,7 @@ void GDDisconnectCharacterSend(int aIndex)
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
 }
 
-void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE level, BYTE dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, int LootIndex, BYTE ExceOption)
+void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE level, BYTE dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, int LootIndex, BYTE ExceOption, BYTE SetOption)
 {
 	if (gObjIsAccountValid(aIndex, gObj[aIndex].Account) == 0)
 	{
@@ -1101,7 +1101,7 @@ void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE leve
 
 	pMsg.Level = level;
 
-	pMsg.Dur = ((dur == 0) ? gItemManager.GetItemDurability(index, level, ExceOption) : dur);
+	pMsg.Dur = ((dur == 0) ? gItemManager.GetItemDurability(index, level, ExceOption, SetOption) : dur);
 
 	pMsg.SkillOption = SkillOption;
 
@@ -1112,6 +1112,12 @@ void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE leve
 	pMsg.ExceOption = ExceOption;
 
 	pMsg.LootIndex = LootIndex;
+
+#if MU_VERSION >= MU_VERSION_099
+	pMsg.SetOption = SetOption;
+#else
+	(void)SetOption;
+#endif
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
 }
@@ -1128,6 +1134,14 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 	}
 
 	LPOBJ lpObj = &gObj[lpMsg->index];
+
+	// 0.99: la opcion de set viaja con el pedido de serial y se asigna antes de
+	// Convert, que la usa para los requisitos y el precio.
+#if MU_VERSION >= MU_VERSION_099
+	const BYTE setOption = lpMsg->SetOption;
+#else
+	const BYTE setOption = 0;
+#endif
 
 	if (lpMsg->Map != 0xFF && lpMsg->Map != 0xFE && lpMsg->Map != 0xED && lpMsg->Map != 0xEC && lpMsg->Map != 0xEB && lpMsg->Map != 0xEA && MAP_RANGE(lpMsg->Map) == 0)
 	{
@@ -1153,8 +1167,10 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 		}
 		else
 		{
-			item.m_Durability = (float)gItemManager.GetItemDurability(lpMsg->ItemIndex, lpMsg->Level, lpMsg->ExceOption);
+			item.m_Durability = (float)gItemManager.GetItemDurability(lpMsg->ItemIndex, lpMsg->Level, lpMsg->ExceOption, setOption);
 		}
+
+		item.m_SetOption = setOption;
 
 		item.Convert(lpMsg->ItemIndex, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption);
 
@@ -1179,6 +1195,8 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 
 		item.m_Durability = lpMsg->Dur;
 
+		item.m_SetOption = setOption;
+
 		item.Convert(lpMsg->ItemIndex, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption);
 
 		BYTE slot = gItemManager.InventoryInsertItem(lpObj->Index, item);
@@ -1199,13 +1217,15 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 
 		item.m_Durability = lpMsg->Dur;
 
+		item.m_SetOption = setOption;
+
 		item.Convert(lpMsg->ItemIndex, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption);
 
 		gMinotaurEvent.OnWarehouseItemCreated(lpObj, item);
 	}
 	else
 	{
-		if (gMap[lpMsg->Map].MonsterItemDrop(lpMsg->ItemIndex, lpMsg->Level, lpMsg->Dur, lpMsg->X, lpMsg->Y, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption, lpMsg->LootIndex, lpMsg->Serial) != 0)
+		if (gMap[lpMsg->Map].MonsterItemDrop(lpMsg->ItemIndex, lpMsg->Level, lpMsg->Dur, lpMsg->X, lpMsg->Y, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption, lpMsg->LootIndex, lpMsg->Serial, setOption) != 0)
 		{
 			if (BC_MAP_RANGE(lpMsg->Map) != 0)
 			{

@@ -105,6 +105,9 @@ struct SDHP_CREATE_ITEM_RECV
 	BYTE AddOption;
 	BYTE ExceOption;
 	WORD LootIndex;
+#if MU_VERSION >= MU_VERSION_099
+	BYTE SetOption; // 0.99: opcion de set del item ancient (CItem::m_SetOption)
+#endif
 };
 
 struct SDHP_OPTION_DATA_RECV
@@ -262,6 +265,9 @@ struct SDHP_CREATE_ITEM_SEND
 	BYTE AddOption;
 	BYTE ExceOption;
 	WORD LootIndex;
+#if MU_VERSION >= MU_VERSION_099
+	BYTE SetOption; // 0.99: opcion de set del item ancient (CItem::m_SetOption)
+#endif
 };
 
 struct SDHP_INVENTORY_ITEM_SAVE_SEND
@@ -376,7 +382,7 @@ void GDConnectCharacterSend(int aIndex);
 
 void GDDisconnectCharacterSend(int aIndex);
 
-void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE level, BYTE dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, int LootIndex, BYTE ExceOption);
+void GDCreateItemSend(int aIndex, BYTE map, BYTE x, BYTE y, int index, BYTE level, BYTE dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, int LootIndex, BYTE ExceOption, BYTE SetOption = 0);
 
 void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg);
 

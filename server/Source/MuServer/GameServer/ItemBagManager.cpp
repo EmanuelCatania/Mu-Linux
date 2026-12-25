@@ -4,6 +4,7 @@
 #include "Path.h"
 #include "Util.h"
 #include "ItemManager.h"
+#include "ItemSet.h"
 
 CItemBagManager gItemBagManager;
 
@@ -187,7 +188,12 @@ bool CItemBagManager::DropItemByMonsterClass(int MonsterClass, LPOBJ lpObj, int 
 	{
 		if (it->second.MonsterClass != -1 && it->second.MonsterClass == MonsterClass)
 		{
+#if MU_VERSION >= MU_VERSION_099
+			// 0.99: la bolsa de un monstruo de Sets.toml (Kundun) a veces da un ancient.
+			return it->second.ItemBag.DropItem(lpObj, map, x, y, gItemSet.GetMonsterRate(MonsterClass));
+#else
 			return it->second.ItemBag.DropItem(lpObj, map, x, y);
+#endif
 		}
 	}
 

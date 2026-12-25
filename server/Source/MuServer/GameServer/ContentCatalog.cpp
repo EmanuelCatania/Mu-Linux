@@ -12,6 +12,7 @@
 #include "ItemManager.h"
 #include "Attack.h"
 #include "ItemOption.h"
+#include "ItemSet.h"
 #include "ItemStack.h"
 #include "ItemValue.h"
 #include "Log.h"
@@ -1116,6 +1117,72 @@ void CContentCatalog::Build()
 	this->BuildSection(0xFE, (const BYTE*)&rates, sizeof(CATALOG_COMBAT_RATES), 1, this->m_Packets);
 
 	this->MarkSection(0xFE, sectionBegin);
+
+#if MU_VERSION >= MU_VERSION_099
+	// Sets ancient (F3:DE).
+	std::vector<CATALOG_ITEM_SET> sets;
+
+	for (const ItemSetDef& def : gItemSet.GetData().Sets)
+	{
+		CATALOG_ITEM_SET entry;
+
+		memset(&entry, 0, sizeof(entry));
+
+		memset(entry.Piece, 0xFF, sizeof(entry.Piece));
+
+		memset(entry.Tier, 0xFF, sizeof(entry.Tier));
+
+		memset(entry.Full, 0xFF, sizeof(entry.Full));
+
+		entry.Id = (BYTE)def.Id;
+
+		TextField::CopyString(entry.Name, def.Name.c_str());
+
+		for (size_t n = 0; n < def.Pieces.size() && n < CATALOG_SET_PIECES; n++)
+		{
+			entry.Piece[n].Item = (WORD)GET_ITEM(def.Pieces[n].Section, def.Pieces[n].Index);
+
+			entry.Piece[n].Stat = (BYTE)((def.Pieces[n].Stat < 0) ? 0xFF : def.Pieces[n].Stat);
+
+			entry.Piece[n].Reserved = 0;
+
+			entry.PieceCount++;
+		}
+
+		for (size_t tier = 0; tier < def.Tiers.size() && tier < CATALOG_SET_TIERS; tier++)
+		{
+			for (size_t n = 0; n < def.Tiers[tier].size() && n < CATALOG_SET_TIER_OPTIONS; n++)
+			{
+				entry.Tier[tier][n].Option = (BYTE)def.Tiers[tier][n].Option;
+
+				entry.Tier[tier][n].Reserved = 0;
+
+				entry.Tier[tier][n].Value = (WORD)def.Tiers[tier][n].Value;
+			}
+
+			entry.TierCount++;
+		}
+
+		for (size_t n = 0; n < def.Full.size() && n < CATALOG_SET_FULL_OPTIONS; n++)
+		{
+			entry.Full[n].Option = (BYTE)def.Full[n].Option;
+
+			entry.Full[n].Reserved = 0;
+
+			entry.Full[n].Value = (WORD)def.Full[n].Value;
+
+			entry.FullCount++;
+		}
+
+		sets.push_back(entry);
+	}
+
+	sectionBegin = this->m_Packets.size();
+
+	this->BuildSection(0xDE, sets.empty() ? 0 : (const BYTE*)&sets[0], sizeof(CATALOG_ITEM_SET), (int)sets.size(), this->m_Packets);
+
+	this->MarkSection(0xDE, sectionBegin);
+#endif
 
 	// Lista del menú M (F3:F5), antes F3:E5 por personaje.
 	std::vector<CATALOG_MOVE> moves;

@@ -1203,7 +1203,7 @@ int CDarkLordPet::GetHorseDefense(LPOBJ lpObj)
 		return 0;
 	}
 
-	return (lpObj->Dexterity / 20) + 5 + (lpHorse->m_PetLevel * 2);
+	return ((lpObj->Dexterity + lpObj->AddDexterity) / 20) + 5 + (lpHorse->m_PetLevel * 2);
 }
 
 int CDarkLordPet::GetHorseSkillDamage(LPOBJ lpObj)

@@ -21,6 +21,7 @@
 #include "Guild.h"
 #include "InvasionManager.h"
 #include "ItemOption.h"
+#include "ItemSet.h"
 #include "JSProtocol.h"
 #include "Log.h"
 #include "Map.h"
@@ -1380,19 +1381,19 @@ bool CObjectManager::CharacterUseScroll(LPOBJ lpObj, CItem* lpItem)
 {
 	int skill, slot;
 
-	if (lpObj->Strength < lpItem->m_RequireStrength)
+	if ((lpObj->Strength + lpObj->AddStrength) < lpItem->m_RequireStrength)
 	{
 		return 0;
 	}
 
-	if (lpObj->Dexterity < lpItem->m_RequireDexterity)
+	if ((lpObj->Dexterity + lpObj->AddDexterity) < lpItem->m_RequireDexterity)
 	{
 		return 0;
 	}
 
 	// La energía que pide el pergamino u orbe (la del tooltip).  MuEmu no la
 	// revisaba: sólo la de Skill.txt, que en estos datos es 0.
-	if (lpObj->Energy < lpItem->m_RequireEnergy)
+	if ((lpObj->Energy + lpObj->AddEnergy) < lpItem->m_RequireEnergy)
 	{
 		return 0;
 	}
@@ -1665,7 +1666,7 @@ bool CObjectManager::CharacterUseJewelOfBles(LPOBJ lpObj, int SourceSlot, int Ta
 
 	lpItem->m_Level++;
 
-	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem());
+	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem(), lpItem->m_SetOption);
 
 	lpItem->m_Durability = (dur * lpItem->m_Durability) / lpItem->m_BaseDurability;
 
@@ -1748,7 +1749,7 @@ bool CObjectManager::CharacterUseJewelOfSoul(LPOBJ lpObj, int SourceSlot, int Ta
 		}
 	}
 
-	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem());
+	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem(), lpItem->m_SetOption);
 
 	lpItem->m_Durability = (dur * lpItem->m_Durability) / lpItem->m_BaseDurability;
 
@@ -1826,7 +1827,7 @@ bool CObjectManager::CharacterUseJewelOfLife(LPOBJ lpObj, int SourceSlot, int Ta
 		lpItem->m_AddOption = 0;
 	}
 
-	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem());
+	float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem(), lpItem->m_SetOption);
 
 	lpItem->m_Durability = (dur * lpItem->m_Durability) / lpItem->m_BaseDurability;
 
@@ -2064,35 +2065,35 @@ void CObjectManager::CharacterCalcBP(LPOBJ lpObj)
 	{
 		case CLASS_DW:
 		{
-			lpObj->MaxBP = (int)((lpObj->Strength * 0.20) + (lpObj->Dexterity * 0.40) + (lpObj->Vitality * 0.30) + (lpObj->Energy * 0.20));
+			lpObj->MaxBP = (int)(((lpObj->Strength + lpObj->AddStrength) * 0.20) + ((lpObj->Dexterity + lpObj->AddDexterity) * 0.40) + ((lpObj->Vitality + lpObj->AddVitality) * 0.30) + ((lpObj->Energy + lpObj->AddEnergy) * 0.20));
 
 			break;
 		}
 
 		case CLASS_DK:
 		{
-			lpObj->MaxBP = (int)((lpObj->Strength * 0.15) + (lpObj->Dexterity * 0.20) + (lpObj->Vitality * 0.30) + (lpObj->Energy * 1.00));
+			lpObj->MaxBP = (int)(((lpObj->Strength + lpObj->AddStrength) * 0.15) + ((lpObj->Dexterity + lpObj->AddDexterity) * 0.20) + ((lpObj->Vitality + lpObj->AddVitality) * 0.30) + ((lpObj->Energy + lpObj->AddEnergy) * 1.00));
 
 			break;
 		}
 
 		case CLASS_FE:
 		{
-			lpObj->MaxBP = (int)((lpObj->Strength * 0.30) + (lpObj->Dexterity * 0.20) + (lpObj->Vitality * 0.30) + (lpObj->Energy * 0.20));
+			lpObj->MaxBP = (int)(((lpObj->Strength + lpObj->AddStrength) * 0.30) + ((lpObj->Dexterity + lpObj->AddDexterity) * 0.20) + ((lpObj->Vitality + lpObj->AddVitality) * 0.30) + ((lpObj->Energy + lpObj->AddEnergy) * 0.20));
 
 			break;
 		}
 
 		case CLASS_MG:
 		{
-			lpObj->MaxBP = (int)((lpObj->Strength * 0.20) + (lpObj->Dexterity * 0.25) + (lpObj->Vitality * 0.30) + (lpObj->Energy * 0.15));
+			lpObj->MaxBP = (int)(((lpObj->Strength + lpObj->AddStrength) * 0.20) + ((lpObj->Dexterity + lpObj->AddDexterity) * 0.25) + ((lpObj->Vitality + lpObj->AddVitality) * 0.30) + ((lpObj->Energy + lpObj->AddEnergy) * 0.15));
 
 			break;
 		}
 
 		case CLASS_DL:
 		{
-			lpObj->MaxBP = (int)((lpObj->Strength * 0.30) + (lpObj->Dexterity * 0.20) + (lpObj->Vitality * 0.10) + (lpObj->Energy * 0.15) + (lpObj->Leadership * 0.15));
+			lpObj->MaxBP = (int)(((lpObj->Strength + lpObj->AddStrength) * 0.30) + ((lpObj->Dexterity + lpObj->AddDexterity) * 0.20) + ((lpObj->Vitality + lpObj->AddVitality) * 0.10) + ((lpObj->Energy + lpObj->AddEnergy) * 0.15) + (lpObj->Leadership * 0.15));
 
 			break;
 		}
@@ -2191,6 +2192,12 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	{
 		change = 0;
 
+#if MU_VERSION >= MU_VERSION_099
+		// Los stats que dan los ancient cuentan para los requisitos: se
+		// recalculan en cada vuelta, con las piezas que siguen valiendo.
+		gItemSet.CalcStat(lpObj);
+#endif
+
 		for (int n = 0; n < INVENTORY_WEAR_SIZE; n++)
 		{
 			if (lpObj->Inventory[n].m_IsValidItem != 0)
@@ -2205,13 +2212,13 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 		}
 	}
 
-	int Strength = lpObj->Strength;
+	int Strength = lpObj->Strength + lpObj->AddStrength;
 
-	int Dexterity = lpObj->Dexterity;
+	int Dexterity = lpObj->Dexterity + lpObj->AddDexterity;
 
-	int Vitality = lpObj->Vitality;
+	int Vitality = lpObj->Vitality + lpObj->AddVitality;
 
-	int Energy = lpObj->Energy;
+	int Energy = lpObj->Energy + lpObj->AddEnergy;
 
 	if (lpObj->Class == CLASS_DW)
 	{
@@ -2705,6 +2712,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 
 	gItemOption.CalcItemCommonOption(lpObj);
 
+#if MU_VERSION >= MU_VERSION_099
+	// Las opciones de los sets ancient (las de stat ya entraron arriba).
+	gItemSet.CalcOption(lpObj);
+#endif
+
 	if (Right->GetKind() >= GET_ITEM(4, 0) && Right->GetKind() < GET_ITEM(5, 0) && Right->GetKind() != GET_ITEM(4, 15) && Right->m_Slot == 0)
 	{
 		if (Left->GetKind() == GET_ITEM(4, 7) && Left->m_Level > 0)
@@ -2752,6 +2764,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	lpObj->MaxLife += ((lpObj->Vitality - gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Vitality)) * lpObj->VitalityToLife;
 
 	lpObj->MaxMana += ((lpObj->Energy - gDefaultClassInfo.m_DefaultClassInfo[lpObj->Class].Energy)) * lpObj->EnergyToMana;
+
+	// La vitalidad y la energía de los sets ancient dan vida y maná como las propias.
+	lpObj->AddLife += (int)(lpObj->AddVitality * lpObj->VitalityToLife);
+
+	lpObj->AddMana += (int)(lpObj->AddEnergy * lpObj->EnergyToMana);
 
 	if (Helper->IsItem() != 0 && Helper->m_IsValidItem != 0)
 	{

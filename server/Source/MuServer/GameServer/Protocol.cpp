@@ -2776,6 +2776,14 @@ void gObjFillViewStats(LPOBJ lpObj, VIEW_CHARACTER_STATS* lpStats)
 
 	lpStats->Leadership = (DWORD)(lpObj->Leadership);
 
+	lpStats->AddStrength = (DWORD)(lpObj->AddStrength);
+
+	lpStats->AddDexterity = (DWORD)(lpObj->AddDexterity);
+
+	lpStats->AddVitality = (DWORD)(lpObj->AddVitality);
+
+	lpStats->AddEnergy = (DWORD)(lpObj->AddEnergy);
+
 #endif
 
 	lpStats->Life = (DWORD)(lpObj->Life);

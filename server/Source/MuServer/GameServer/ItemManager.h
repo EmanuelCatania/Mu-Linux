@@ -72,7 +72,7 @@ struct ITEM_INFO_QUERY
 	BYTE Level;
 	BYTE Option1;
 	BYTE Durability;
-	BYTE Reserved[3];   // en la respuesta, Reserved[0] = 1 si el server conoce el item
+	BYTE Reserved[3];   // en la respuesta, Reserved[0] = 1 si el server conoce el item; 0.99: Reserved[1] = opción de set
 };
 
 struct PMSG_ITEM_INFO_QUERY_RECV
@@ -374,7 +374,7 @@ public:
 
 	int GetItemTwoHand(int index);
 
-	int GetItemDurability(int index, int level, int ExceOption);
+	int GetItemDurability(int index, int level, int ExceOption, int SetOption = 0);
 
 	int GetItemRepairMoney(CItem* lpItem, int type);
 

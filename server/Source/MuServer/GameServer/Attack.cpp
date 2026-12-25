@@ -387,13 +387,21 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		}
 #endif
 
+#if MU_VERSION >= MU_VERSION_099
+		// 0.99: doble daño de los sets ancient.
+		if (lpObj->Type == OBJECT_USER && lpObj->DoubleDamageRate > 0 && (GetLargeRand() % 100) < lpObj->DoubleDamageRate)
+		{
+			damage += damage;
+		}
+#endif
+
 #if MU_VERSION >= MU_VERSION_098
 		// 0.98: el golpe que cierra el combo del Dark Knight hace el doble más
 		// la mitad de Fuerza + Agilidad + Energía (SSeMU, constantes por defecto).
 		if (lpObj->Type == OBJECT_USER && lpObj->ComboActive)
 		{
 			damage += damage;
-			damage += (lpObj->Strength + lpObj->Dexterity + lpObj->Energy) / 2;
+			damage += (lpObj->Strength + lpObj->AddStrength + lpObj->Dexterity + lpObj->AddDexterity + lpObj->Energy + lpObj->AddEnergy) / 2;
 		}
 #endif
 	}
@@ -1411,7 +1419,7 @@ int CAttack::GetAttackDamageWizard(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill,
 		if (lpSkill->m_skill == SKILL_NOVA)
 		{
 			// 5.2 (NovaDamageConstA/B/C = 8/5/2): 40 por nivel de carga + Fuerza / 2.
-			const int nova = 8 * (lpObj->SkillNovaCount * 5) + (lpObj->Strength / 2);
+			const int nova = 8 * (lpObj->SkillNovaCount * 5) + ((lpObj->Strength + lpObj->AddStrength) / 2);
 
 			DamageMin += nova;
 

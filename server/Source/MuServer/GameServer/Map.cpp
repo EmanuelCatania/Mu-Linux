@@ -356,7 +356,7 @@ bool CMap::MoneyItemDrop(int money, int x, int y)
 	return false;
 }
 
-bool CMap::MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, int aIndex, DWORD serial)
+bool CMap::MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, int aIndex, DWORD serial, BYTE SetOption)
 {
 	if (this->CheckAttr(x, y, 4) != false || this->CheckAttr(x, y, 8) != false)
 	{
@@ -369,7 +369,7 @@ bool CMap::MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE S
 	{
 		if (this->m_Item[count].IsItem() == false)
 		{
-			this->m_Item[count].CreateItem(index, level, x, y, dur, SkillOption, LuckOption, AddOption, ExceOption, serial);
+			this->m_Item[count].CreateItem(index, level, x, y, dur, SkillOption, LuckOption, AddOption, ExceOption, serial, SetOption);
 
 			this->m_Item[count].m_UserIndex = aIndex;
 
@@ -386,7 +386,7 @@ bool CMap::MonsterItemDrop(int index, int level, float dur, int x, int y, BYTE S
 	return false;
 }
 
-bool CMap::ItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, int aIndex, BYTE glow)
+bool CMap::ItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, int aIndex, BYTE glow, BYTE SetOption)
 {
 	if (this->CheckAttr(x, y, 4) != false || this->CheckAttr(x, y, 8) != false)
 	{
@@ -399,7 +399,7 @@ bool CMap::ItemDrop(int index, int level, float dur, int x, int y, BYTE SkillOpt
 	{
 		if (this->m_Item[count].IsItem() == false)
 		{
-			this->m_Item[count].DropCreateItem(index, level, x, y, dur, SkillOption, LuckOption, AddOption, ExceOption, serial);
+			this->m_Item[count].DropCreateItem(index, level, x, y, dur, SkillOption, LuckOption, AddOption, ExceOption, serial, SetOption);
 
 			this->m_Item[count].m_Glow = glow;   // un item teñido conserva el color en el suelo
 

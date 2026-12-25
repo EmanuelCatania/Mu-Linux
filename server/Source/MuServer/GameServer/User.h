@@ -626,6 +626,13 @@ struct OBJECTSTRUCT
 	int Reset;
 	int GrandReset;
 	EFFECT_OPTION EffectOption;
+	// 0.99: stats que suman los sets ancient (ItemSet.h).  Valen junto con los
+	// del personaje para los requisitos y las cuentas; no se guardan.
+	int AddStrength;
+	int AddDexterity;
+	int AddVitality;
+	int AddEnergy;
+	int DoubleDamageRate;
 	int ArmorSetBonus;
 	int SkillDamageBonus;
 	int IgnoreDefenseRate;

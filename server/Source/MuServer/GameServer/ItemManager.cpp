@@ -32,6 +32,7 @@
 #include "EquipRescue.h"
 #include "DarkLordPet.h"
 #include "Kalima.h"
+#include "ItemSet.h"
 
 CItemManager gItemManager;
 
@@ -543,7 +544,7 @@ int CItemManager::GetItemTwoHand(int index)
 	}
 }
 
-int CItemManager::GetItemDurability(int index, int level, int ExceOption)
+int CItemManager::GetItemDurability(int index, int level, int ExceOption, int SetOption)
 {
 	ITEM_INFO ItemInfo;
 
@@ -602,6 +603,14 @@ int CItemManager::GetItemDurability(int index, int level, int ExceOption)
 
 	if (index != GET_ITEM(0, 19) && index != GET_ITEM(2, 13) && index != GET_ITEM(4, 18) && index != GET_ITEM(5, 10) && ItemInfo.Slot != 7) // Sword of Archangel,Scepter of Archangel,Crossbow of Archangel,Staff of Archangel
 	{
+#if MU_VERSION >= MU_VERSION_099
+		// Un ancient dura 20 más (y no suma lo del excelente).
+		if (gItemSet.IsSetItem(index, (BYTE)SetOption) != false)
+		{
+			dur += 20;
+		}
+		else
+#endif
 		if (ExceOption != 0)
 		{
 			dur += 15;
@@ -715,6 +724,14 @@ void CItemManager::CGItemInfoQueryRecv(PMSG_ITEM_INFO_QUERY_RECV* lpMsg, int siz
 		item.m_Level = (query.Level / 8) & 15;
 
 		item.m_Durability = query.Durability;
+
+#if MU_VERSION >= MU_VERSION_099
+		// 0.99: la opción de set (el byte 4 del item) va en Reserved[1] y
+		// vuelve en la respuesta: un ancient pide y dura más.
+		item.m_SetOption = query.Reserved[1];
+
+		answer.Item.Reserved[1] = query.Reserved[1];
+#endif
 
 		item.Convert(query.Index, (query.Level / 128) & 1, (query.Level / 4) & 1, (query.Level & 3) + ((query.Option1 & 64) / 16), query.Option1 & 63);
 
@@ -853,7 +870,7 @@ bool CItemManager::CheckItemRequireLevel(LPOBJ lpObj, CItem* lpItem)
 
 bool CItemManager::CheckItemRequireStrength(LPOBJ lpObj, CItem* lpItem)
 {
-	if (lpObj->Strength >= lpItem->m_RequireStrength)
+	if ((lpObj->Strength + lpObj->AddStrength) >= lpItem->m_RequireStrength)
 	{
 		return 1;
 	}
@@ -865,7 +882,7 @@ bool CItemManager::CheckItemRequireStrength(LPOBJ lpObj, CItem* lpItem)
 
 bool CItemManager::CheckItemRequireDexterity(LPOBJ lpObj, CItem* lpItem)
 {
-	if (lpObj->Dexterity >= lpItem->m_RequireDexterity)
+	if ((lpObj->Dexterity + lpObj->AddDexterity) >= lpItem->m_RequireDexterity)
 	{
 		return 1;
 	}
@@ -877,7 +894,7 @@ bool CItemManager::CheckItemRequireDexterity(LPOBJ lpObj, CItem* lpItem)
 
 bool CItemManager::CheckItemRequireVitality(LPOBJ lpObj, CItem* lpItem)
 {
-	if (lpObj->Vitality >= lpItem->m_RequireVitality)
+	if ((lpObj->Vitality + lpObj->AddVitality) >= lpItem->m_RequireVitality)
 	{
 		return 1;
 	}
@@ -889,7 +906,7 @@ bool CItemManager::CheckItemRequireVitality(LPOBJ lpObj, CItem* lpItem)
 
 bool CItemManager::CheckItemRequireEnergy(LPOBJ lpObj, CItem* lpItem)
 {
-	if (lpObj->Energy >= lpItem->m_RequireEnergy)
+	if ((lpObj->Energy + lpObj->AddEnergy) >= lpItem->m_RequireEnergy)
 	{
 		return 1;
 	}
@@ -2032,6 +2049,9 @@ bool CItemManager::ConvertItemByte(CItem* lpItem, BYTE* lpMsg)
 
 	lpItem->m_ExceOption = lpMsg[7] & 63;
 
+	// La opción de set va antes de Convert, que la usa (requisitos y precio).
+	lpItem->m_SetOption = ItemSetOption_Unpack(lpMsg[8] >> ITEM_SET_STORED_SHIFT);
+
 	lpItem->Convert(lpItem->m_Index, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption);
 
 	// Byte 8: el color del Glow Crystal.  Un valor fuera de la paleta (de una
@@ -2039,8 +2059,6 @@ bool CItemManager::ConvertItemByte(CItem* lpItem, BYTE* lpMsg)
 	const BYTE glow = lpMsg[8] & ITEM_GLOW_STORED_MASK;
 
 	lpItem->m_Glow = (glow <= ITEM_GLOW_MAX && ItemGlow_Supports(lpItem->m_Index)) ? glow : ITEM_GLOW_NONE;
-
-	lpItem->m_SetOption = ItemSetOption_Unpack(lpMsg[8] >> ITEM_SET_STORED_SHIFT);
 
 	return 1;
 }
@@ -2992,7 +3010,8 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if ((lpItem->GetKind() < GET_ITEM(12, 0) && lpItem->m_Level > 4) || lpItem->IsExcItem() != 0)
+	// Un ancient tampoco se tira al piso (ni se pierde así).
+	if ((lpItem->GetKind() < GET_ITEM(12, 0) && lpItem->m_Level > 4) || lpItem->IsExcItem() != 0 || lpItem->IsSetItem() != false)
 	{
 		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
@@ -3042,7 +3061,7 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		gDarkLordPet.SaveItem(lpItem);
 #endif
 
-		if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpMsg->x, lpMsg->y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex, lpItem->m_Glow) == 0)
+		if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpMsg->x, lpMsg->y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex, lpItem->m_Glow, lpItem->m_SetOption) == 0)
 		{
 			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 

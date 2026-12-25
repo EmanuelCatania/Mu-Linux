@@ -238,9 +238,9 @@ bool CDarkLordSkill::CriticalDamage(int aIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value = (lpObj->Leadership / 25) + (lpObj->Energy / 30);
+	int value = (lpObj->Leadership / 25) + ((lpObj->Energy + lpObj->AddEnergy) / 30);
 
-	int count = 60 + (lpObj->Energy / 10);
+	int count = 60 + ((lpObj->Energy + lpObj->AddEnergy) / 10);
 
 	int targets[MAX_PARTY_USER + 1];
 
@@ -366,7 +366,7 @@ int CDarkLordSkill::ExtraDamage(LPOBJ lpObj, CSkill* lpSkill)
 		case SKILL_FORCE_WAVE:
 		case SKILL_FIRE_BURST:
 		{
-			return (lpObj->Strength / 25) + (lpObj->Energy / 50);
+			return ((lpObj->Strength + lpObj->AddStrength) / 25) + ((lpObj->Energy + lpObj->AddEnergy) / 50);
 		}
 
 		case SKILL_EARTHSHAKE:
@@ -377,7 +377,7 @@ int CDarkLordSkill::ExtraDamage(LPOBJ lpObj, CSkill* lpSkill)
 				return 0;
 			}
 
-			return (lpObj->Strength / 10) + (lpObj->Leadership / 5) + gDarkLordPet.GetHorseSkillDamage(lpObj);
+			return ((lpObj->Strength + lpObj->AddStrength) / 10) + (lpObj->Leadership / 5) + gDarkLordPet.GetHorseSkillDamage(lpObj);
 		}
 
 		case SKILL_ELECTRIC_SPIKE:

@@ -41,7 +41,9 @@ public:
 
 	bool GetItem(LPOBJ lpObj, CItem* lpItem);
 
-	bool DropItem(LPOBJ lpObj, int map, int x, int y);
+	// SetRate (0.99): % de que cada item salga como un ancient al azar en
+	// lugar del item de la bolsa (ItemSet.h).
+	bool DropItem(LPOBJ lpObj, int map, int x, int y, int SetRate = 0);
 
 private:
 

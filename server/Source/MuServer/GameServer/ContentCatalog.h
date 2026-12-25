@@ -404,6 +404,42 @@ struct CATALOG_COMBAT_RATES
 
 static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "CATALOG_COMBAT_RATES");
 
+// F3:DE (0.99): sets ancient (Data/Items/Sets.toml, ItemSet.h).  Un registro
+// por set.  El cliente los usa para el nombre del ítem, el tooltip y la lista
+// de opciones del set; las cuentas las hace el server.
+#define CATALOG_SET_PIECES 12
+#define CATALOG_SET_TIERS 6
+#define CATALOG_SET_TIER_OPTIONS 2
+#define CATALOG_SET_FULL_OPTIONS 5
+
+struct CATALOG_SET_PIECE
+{
+	WORD Item;          // índice del ítem; 0xFFFF = lugar vacío
+	BYTE Stat;          // stat del bono de la pieza (0 a 3); 0xFF = no da bono
+	BYTE Reserved;
+};
+
+struct CATALOG_SET_OPTION
+{
+	BYTE Option;        // eItemSetOption; 0xFF = lugar vacío
+	BYTE Reserved;
+	WORD Value;
+};
+
+struct CATALOG_ITEM_SET
+{
+	BYTE Id;
+	BYTE PieceCount;
+	BYTE TierCount;     // Tier[0] = con 2 piezas
+	BYTE FullCount;
+	char Name[24];
+	CATALOG_SET_PIECE Piece[CATALOG_SET_PIECES];
+	CATALOG_SET_OPTION Tier[CATALOG_SET_TIERS][CATALOG_SET_TIER_OPTIONS];
+	CATALOG_SET_OPTION Full[CATALOG_SET_FULL_OPTIONS];
+};
+
+static_assert(sizeof(CATALOG_ITEM_SET) == 144, "CATALOG_ITEM_SET");
+
 struct PMSG_CATALOG_END_SEND
 {
 	PSBMSG_HEAD header; // C1:F3:EA

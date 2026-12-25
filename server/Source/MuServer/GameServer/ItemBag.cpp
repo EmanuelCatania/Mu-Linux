@@ -3,6 +3,7 @@
 #include "DSProtocol.h"
 #include "ItemOptionRate.h"
 #include "ItemManager.h"
+#include "ItemSet.h"
 #include "Map.h"
 #include "ReadScript.h"
 #include "Protocol.h"
@@ -276,7 +277,7 @@ bool CItemBag::GetItem(LPOBJ lpObj, CItem* lpItem)
 	return 1;
 }
 
-bool CItemBag::DropItem(LPOBJ lpObj, int map, int x, int y)
+bool CItemBag::DropItem(LPOBJ lpObj, int map, int x, int y, int SetRate)
 {
 	if (this->m_ItemBagEx.m_ItemBagInfo.empty() == 0)
 	{
@@ -305,6 +306,13 @@ bool CItemBag::DropItem(LPOBJ lpObj, int map, int x, int y)
 
 			continue;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		if (SetRate > 0 && (GetLargeRand() % 100) < SetRate && gItemSet.MakeRandomItem(lpObj->Index, map, px, py) != false)
+		{
+			continue;
+		}
+#endif
 
 		CItem item;
 

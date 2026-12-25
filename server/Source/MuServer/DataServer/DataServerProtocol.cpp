@@ -1195,6 +1195,10 @@ void GDCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg, int index)
 
 	pMsg.LootIndex = lpMsg->LootIndex;
 
+#if MU_VERSION >= MU_VERSION_099
+	pMsg.SetOption = lpMsg->SetOption;
+#endif
+
 	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
 }
 

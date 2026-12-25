@@ -379,6 +379,14 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->Leadership = 0;
 
+	lpObj->AddStrength = 0;
+
+	lpObj->AddDexterity = 0;
+
+	lpObj->AddVitality = 0;
+
+	lpObj->AddEnergy = 0;
+
 	lpObj->Life = 0;
 
 	lpObj->MaxLife = 0;
@@ -767,6 +775,8 @@ void gObjClearPlayerOption(LPOBJ lpObj)
 void gObjClearSpecialOption(LPOBJ lpObj)
 {
 	lpObj->ArmorSetBonus = 0;
+
+	lpObj->DoubleDamageRate = 0;
 
 	lpObj->SkillDamageBonus = 0;
 

@@ -1,0 +1,336 @@
+# Sets ancient (0.99).
+#
+# Un ítem ancient es un ítem común con una opción de set: lleva el nombre del
+# set delante del suyo, da un bono de stat propio (+5 o +10) y, según cuántas
+# piezas distintas del mismo set tenga puestas el personaje, suma las opciones
+# del set.  Los valores son los del server de Webzen 0.99.60.
+#
+# [generate]   cómo sale un ancient creado al azar (por un monstruo o un premio)
+#   skill      true: con el skill del ítem, si tiene
+#   luck       % de salir con suerte
+#   option     de 10000: salir con opción +4, +8 y +12
+#   bonus10    % de que el bono de stat sea +10; si no, +5
+#   Siempre sale de nivel +0 y nunca excelente.
+#
+# [drop]       quién suelta ancient (nada más los suelta)
+#   monsters      { class = índice de Monster.txt, rate = % }: cada ítem que
+#                 tira la bolsa de ese monstruo sale, con esa probabilidad, como
+#                 un ancient al azar en lugar del ítem de la bolsa
+#   chaos_castle  seis porcentajes, del castillo 1 al 6: el ganador recibe
+#                 además un ancient al azar con esa probabilidad (no si el
+#                 evento arrancó con un solo jugador)
+#
+# [[set]]      un set
+#   id         número del set, de 1 a 63; no se repite
+#   name       nombre, hasta 23 bytes; va delante del nombre del ítem
+#   pieces     los ítems del set: item = [sección, índice] de Item.txt y stat =
+#              el stat del bono de la pieza ("strength", "agility", "energy" o
+#              "vitality"; sin la clave la pieza no da bono).  Un ítem es de un
+#              solo set
+#   tiers      lo que da llevar 2 piezas, 3 piezas...: una tabla por cantidad,
+#              con una o dos opciones.  Se acumulan
+#   full       lo que se suma con todas las piezas puestas: hasta 5 opciones
+#
+# Dos piezas iguales (dos anillos, dos armas) cuentan una sola vez.
+#
+# Opciones: strength, agility, energy, vitality, min_damage, max_damage,
+# magic_damage_pct, attack_rate_pct, defense, max_life, max_mana, max_ag,
+# ag_recovery, critical_rate, critical_damage, excellent_rate,
+# excellent_damage, skill_damage, double_damage_rate, ignore_defense_rate,
+# shield_defense_pct (sólo con escudo).
+
+[generate]
+skill = true
+luck = 4
+option = [400, 267, 133]
+bonus10 = 20
+
+[drop]
+monsters = [
+    { class = 216, rate = 25 },    # Kundun (Kalima 6)
+]
+chaos_castle = [0, 0, 0, 0, 0, 5]
+
+[[set]]
+id = 1
+name = "Warrior's"
+pieces = [
+    { item = [2, 1], stat = "strength" },       # Morning Star
+    { item = [7, 5], stat = "vitality" },       # Leather Helm
+    { item = [8, 5], stat = "vitality" },       # Leather Armor
+    { item = [9, 5], stat = "vitality" },       # Leather Pants
+    { item = [10, 5], stat = "vitality" },      # Leather Gloves
+    { item = [11, 5], stat = "vitality" },      # Leather Boots
+    { item = [13, 8], stat = "agility" },       # Ring of Ice
+]
+tiers = [
+    { strength = 10 },                          # 2 piezas
+    { skill_damage = 10 },                      # 3 piezas
+    { max_ag = 20 },                            # 4 piezas
+    { ag_recovery = 5 },                        # 5 piezas
+    { defense = 20 },                           # 6 piezas
+    { agility = 10 },                           # 7 piezas
+]
+full = [ { critical_rate = 5 }, { excellent_rate = 5 }, { strength = 25 } ]
+
+[[set]]
+id = 3
+name = "Hyperion's"
+pieces = [
+    { item = [8, 0], stat = "vitality" },       # Bronze Armor
+    { item = [9, 0], stat = "vitality" },       # Bronze Pants
+    { item = [11, 0], stat = "vitality" },      # Bronze Boots
+]
+tiers = [
+    { energy = 15 },                            # 2 piezas
+    { agility = 15 },                           # 3 piezas
+]
+full = [ { skill_damage = 20 }, { max_mana = 30 } ]
+
+[[set]]
+id = 5
+name = "Eplete's"
+pieces = [
+    { item = [6, 9], stat = "vitality" },       # Plate Shield
+    { item = [7, 6], stat = "vitality" },       # Scale Helm
+    { item = [8, 6], stat = "vitality" },       # Scale Armor
+    { item = [9, 6], stat = "vitality" },       # Scale Pants
+    { item = [13, 12], stat = "energy" },       # Pendant of Lightning
+]
+tiers = [
+    { skill_damage = 15 },                      # 2 piezas
+    { attack_rate_pct = 50 },                   # 3 piezas
+    { magic_damage_pct = 5 },                   # 4 piezas
+    { max_life = 50 },                          # 5 piezas
+]
+full = [ { max_ag = 30 }, { critical_rate = 10 }, { excellent_rate = 10 } ]
+
+[[set]]
+id = 7
+name = "Garuda's"
+pieces = [
+    { item = [8, 8], stat = "vitality" },       # Brass Armor
+    { item = [9, 8], stat = "vitality" },       # Brass Pants
+    { item = [10, 8], stat = "vitality" },      # Brass Gloves
+    { item = [11, 8], stat = "vitality" },      # Brass Boots
+    { item = [13, 13], stat = "strength" },     # Pendant of Fire
+]
+tiers = [
+    { max_ag = 30 },                            # 2 piezas
+    { double_damage_rate = 5 },                 # 3 piezas
+    { energy = 15 },                            # 4 piezas
+    { max_life = 50 },                          # 5 piezas
+]
+full = [ { skill_damage = 25 }, { magic_damage_pct = 15 } ]
+
+[[set]]
+id = 9
+name = "Kantata's"
+pieces = [
+    { item = [8, 9], stat = "vitality" },       # Plate Armor
+    { item = [10, 9], stat = "vitality" },      # Plate Gloves
+    { item = [11, 9], stat = "vitality" },      # Plate Boots
+    { item = [13, 9], stat = "vitality" },      # Ring of Poison
+    { item = [13, 23], stat = "agility" },      # Ring of Wind
+]
+tiers = [
+    { energy = 15 },                            # 2 piezas
+    { vitality = 30 },                          # 3 piezas
+    { magic_damage_pct = 10 },                  # 4 piezas
+    { strength = 15 },                          # 5 piezas
+]
+full = [ { skill_damage = 25 }, { excellent_rate = 10 }, { excellent_damage = 20 } ]
+
+[[set]]
+id = 11
+name = "Hyon's"
+pieces = [
+    { item = [0, 14], stat = "strength" },      # Lightning Sword
+    { item = [7, 1], stat = "vitality" },       # Dragon Helm
+    { item = [10, 1], stat = "vitality" },      # Dragon Gloves
+    { item = [11, 1], stat = "vitality" },      # Dragon Boots
+]
+tiers = [
+    { defense = 25 },                           # 2 piezas
+    { double_damage_rate = 10 },                # 3 piezas
+    { skill_damage = 20 },                      # 4 piezas
+]
+full = [ { critical_rate = 15 }, { excellent_rate = 15 }, { critical_damage = 20 }, { excellent_damage = 20 } ]
+
+[[set]]
+id = 13
+name = "Apollo's"
+pieces = [
+    { item = [5, 0], stat = "energy" },         # Skull Staff
+    { item = [7, 2], stat = "vitality" },       # Pad Helm
+    { item = [8, 2], stat = "vitality" },       # Pad Armor
+    { item = [9, 2], stat = "vitality" },       # Pad Pants
+    { item = [10, 2], stat = "vitality" },      # Pad Gloves
+    { item = [13, 24] },                        # Ring of Magic
+    { item = [13, 25], stat = "strength" },     # Pendant of Ice
+]
+tiers = [
+    { energy = 10 },                            # 2 piezas
+    { magic_damage_pct = 5 },                   # 3 piezas
+    { skill_damage = 10 },                      # 4 piezas
+    { max_mana = 30 },                          # 5 piezas
+    { max_life = 30 },                          # 6 piezas
+    { max_ag = 20 },                            # 7 piezas
+]
+full = [ { critical_rate = 10 }, { excellent_rate = 10 }, { energy = 30 } ]
+
+[[set]]
+id = 15
+name = "Evis's"
+pieces = [
+    { item = [8, 4], stat = "vitality" },       # Bone Armor
+    { item = [9, 4], stat = "vitality" },       # Bone Pants
+    { item = [11, 4], stat = "vitality" },      # Bone Boots
+    { item = [13, 26], stat = "agility" },      # Pendant of Wind
+]
+tiers = [
+    { skill_damage = 15 },                      # 2 piezas
+    { vitality = 20 },                          # 3 piezas
+    { magic_damage_pct = 10 },                  # 4 piezas
+]
+full = [ { double_damage_rate = 5 }, { attack_rate_pct = 50 }, { ag_recovery = 5 } ]
+
+[[set]]
+id = 17
+name = "Heras's"
+pieces = [
+    { item = [6, 6], stat = "vitality" },       # Skull Shield
+    { item = [7, 7], stat = "vitality" },       # Sphinx Helm
+    { item = [8, 7], stat = "vitality" },       # Sphinx Armor
+    { item = [9, 7], stat = "vitality" },       # Sphinx Pants
+    { item = [10, 7], stat = "vitality" },      # Sphinx Gloves
+    { item = [11, 7], stat = "vitality" },      # Sphinx Boots
+]
+tiers = [
+    { strength = 15 },                          # 2 piezas
+    { magic_damage_pct = 10 },                  # 3 piezas
+    { shield_defense_pct = 5 },                 # 4 piezas
+    { energy = 15 },                            # 5 piezas
+    { attack_rate_pct = 50 },                   # 6 piezas
+]
+full = [ { critical_rate = 10 }, { excellent_rate = 10 }, { max_life = 50 }, { max_mana = 50 } ]
+
+[[set]]
+id = 19
+name = "Anubis's"
+pieces = [
+    { item = [7, 3], stat = "vitality" },       # Legendary Helm
+    { item = [8, 3], stat = "vitality" },       # Legendary Armor
+    { item = [10, 3], stat = "vitality" },      # Legendary Gloves
+    { item = [13, 21], stat = "energy" },       # Ring of Fire
+]
+tiers = [
+    { double_damage_rate = 10 },                # 2 piezas
+    { max_mana = 50 },                          # 3 piezas
+    { magic_damage_pct = 10 },                  # 4 piezas
+]
+full = [ { critical_rate = 15 }, { excellent_rate = 15 }, { critical_damage = 20 }, { excellent_damage = 20 } ]
+
+[[set]]
+id = 21
+name = "Ceto's"
+pieces = [
+    { item = [0, 2], stat = "strength" },       # Rapier
+    { item = [7, 10], stat = "vitality" },      # Vine Helm
+    { item = [9, 10], stat = "vitality" },      # Vine Pants
+    { item = [10, 10], stat = "vitality" },     # Vine Gloves
+    { item = [11, 10], stat = "vitality" },     # Vine Boots
+    { item = [13, 22], stat = "strength" },     # Ring of Earth
+]
+tiers = [
+    { agility = 10 },                           # 2 piezas
+    { max_life = 50 },                          # 3 piezas
+    { defense = 20 },                           # 4 piezas
+    { shield_defense_pct = 5 },                 # 5 piezas
+    { energy = 10 },                            # 6 piezas
+]
+full = [ { max_life = 50 }, { strength = 20 } ]
+
+[[set]]
+id = 23
+name = "Gaia's"
+pieces = [
+    { item = [4, 9], stat = "agility" },        # Golden Crossbow
+    { item = [7, 11], stat = "vitality" },      # Silk Helm
+    { item = [8, 11], stat = "vitality" },      # Silk Armor
+    { item = [9, 11], stat = "vitality" },      # Silk Pants
+    { item = [10, 11], stat = "vitality" },     # Silk Gloves
+]
+tiers = [
+    { skill_damage = 10 },                      # 2 piezas
+    { max_mana = 25 },                          # 3 piezas
+    { strength = 10 },                          # 4 piezas
+    { double_damage_rate = 5 },                 # 5 piezas
+]
+full = [ { agility = 30 }, { excellent_rate = 10 }, { excellent_damage = 10 } ]
+
+[[set]]
+id = 25
+name = "Odin's"
+pieces = [
+    { item = [7, 12], stat = "vitality" },      # Wind Helm
+    { item = [8, 12], stat = "vitality" },      # Wind Armor
+    { item = [9, 12], stat = "vitality" },      # Wind Pants
+    { item = [10, 12], stat = "vitality" },     # Wind Gloves
+    { item = [11, 12], stat = "vitality" },     # Wind Boots
+]
+tiers = [
+    { energy = 15 },                            # 2 piezas
+    { max_life = 50 },                          # 3 piezas
+    { attack_rate_pct = 50 },                   # 4 piezas
+    { agility = 30 },                           # 5 piezas
+]
+full = [ { max_mana = 50 }, { ignore_defense_rate = 5 }, { max_ag = 50 } ]
+
+[[set]]
+id = 27
+name = "Argo's"
+pieces = [
+    { item = [8, 13], stat = "vitality" },      # Spirit Armor
+    { item = [9, 13], stat = "vitality" },      # Spirit Pants
+    { item = [10, 13], stat = "vitality" },     # Spirit Gloves
+]
+tiers = [
+    { max_damage = 20 },                        # 2 piezas
+    { skill_damage = 25 },                      # 3 piezas
+]
+full = [ { max_ag = 50 }, { double_damage_rate = 5 } ]
+
+[[set]]
+id = 29
+name = "Gywen's"
+pieces = [
+    { item = [4, 5], stat = "agility" },        # Silver Bow
+    { item = [8, 14], stat = "vitality" },      # Guardian Armor
+    { item = [10, 14], stat = "vitality" },     # Guardian Gloves
+    { item = [11, 14], stat = "vitality" },     # Guardian Boots
+    { item = [13, 28] },                        # Pendant of Ability
+]
+tiers = [
+    { agility = 30 },                           # 2 piezas
+    { min_damage = 20 },                        # 3 piezas
+    { defense = 20 },                           # 4 piezas
+    { max_damage = 20 },                        # 5 piezas
+]
+full = [ { critical_rate = 15 }, { excellent_rate = 15 }, { critical_damage = 20 }, { excellent_damage = 20 } ]
+
+[[set]]
+id = 31
+name = "Gaion's"
+pieces = [
+    { item = [8, 15], stat = "vitality" },      # Storm Crow Armor
+    { item = [9, 15], stat = "vitality" },      # Storm Crow Pants
+    { item = [11, 15], stat = "vitality" },     # Storm Crow Boots
+    { item = [13, 27], stat = "vitality" },     # Pendant of Water
+]
+tiers = [
+    { ignore_defense_rate = 5 },                # 2 piezas
+    { double_damage_rate = 15 },                # 3 piezas
+    { skill_damage = 15 },                      # 4 piezas
+]
+full = [ { excellent_rate = 15 }, { excellent_damage = 30 }, { magic_damage_pct = 10 }, { strength = 30 } ]

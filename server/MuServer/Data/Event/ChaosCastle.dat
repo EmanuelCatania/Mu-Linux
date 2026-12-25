@@ -62,10 +62,10 @@ end
 5	650000
 end
 
-// Premio del ganador (en el original era un item ancient, que este server no
-// tiene): cantidad de Jewel of Bless, Soul y Life, y la Box of Kundun (+1..+5;
-// 0 = ninguna).  Si el evento arrancó con un solo jugador sólo se dan Bless y
-// Soul, para que no convenga entrar solo.
+// Premio del ganador: cantidad de Jewel of Bless, Soul y Life, y la Box of
+// Kundun (+1..+5; 0 = ninguna).  Si el evento arrancó con un solo jugador sólo
+// se dan Bless y Soul, para que no convenga entrar solo.  Desde la 0.99 el
+// ganador puede recibir además un item ancient: Items/Sets.toml (chaos_castle).
 5
 //Level	Bless	Soul	Life	Kundun
 0	1	1	1	0

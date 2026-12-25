@@ -127,6 +127,9 @@ struct SDHP_CREATE_ITEM_RECV
 	BYTE AddOption;
 	BYTE ExceOption;
 	WORD LootIndex;
+#if MU_VERSION >= MU_VERSION_099
+	BYTE SetOption; // 0.99: opcion de set del item ancient (CItem::m_SetOption)
+#endif
 };
 
 struct SDHP_INVENTORY_ITEM_SAVE_RECV
@@ -312,6 +315,9 @@ struct SDHP_CREATE_ITEM_SEND
 	BYTE AddOption;
 	BYTE ExceOption;
 	WORD LootIndex;
+#if MU_VERSION >= MU_VERSION_099
+	BYTE SetOption; // 0.99: opcion de set del item ancient (CItem::m_SetOption)
+#endif
 };
 
 struct SDHP_OPTION_DATA_SEND

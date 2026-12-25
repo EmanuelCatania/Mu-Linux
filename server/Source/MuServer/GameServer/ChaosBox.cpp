@@ -52,7 +52,7 @@ void CChaosBox::ChaosBoxItemDown(LPOBJ lpObj, int slot)
 
 		lpItem->m_Level = 0;
 
-		float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem());
+		float dur = (float)gItemManager.GetItemDurability(lpItem->m_Index, lpItem->m_Level, lpItem->IsExcItem(), lpItem->m_SetOption);
 
 		lpItem->m_Durability = dur * (lpItem->m_Durability / lpItem->m_BaseDurability);
 
@@ -1565,7 +1565,7 @@ void CChaosBox::PlusItemLevelMix(LPOBJ lpObj, int type)
 
 		item.m_Level++;
 
-		item.m_Durability = (float)gItemManager.GetItemDurability(item.m_Index, item.m_Level, item.IsExcItem());
+		item.m_Durability = (float)gItemManager.GetItemDurability(item.m_Index, item.m_Level, item.IsExcItem(), item.m_SetOption);
 
 		item.m_Durability = (item.m_Durability * lpObj->ChaosBox[ItemSlot].m_Durability) / item.m_BaseDurability;
 

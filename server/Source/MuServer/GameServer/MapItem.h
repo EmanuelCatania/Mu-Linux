@@ -12,9 +12,9 @@ public:
 
 	void Init();
 
-	void CreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial);
+	void CreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, BYTE SetOption = 0);
 
-	void DropCreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial);
+	void DropCreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial, BYTE SetOption = 0);
 
 public:
 

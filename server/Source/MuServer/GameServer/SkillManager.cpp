@@ -576,7 +576,7 @@ bool CSkillManager::CheckSkillRequireEnergy(LPOBJ lpObj, int index)
 		return false;
 	}
 
-	if ((lpObj->Energy) >= SkillInfo.RequireEnergy)
+	if ((lpObj->Energy + lpObj->AddEnergy) >= SkillInfo.RequireEnergy)
 	{
 		return true;
 	}
@@ -1374,7 +1374,7 @@ bool CSkillManager::SkillManaShield(int aIndex, int bIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value1 = gServerInfo.m_ManaShieldConstA + (lpObj->Dexterity / gServerInfo.m_ManaShieldConstB) + (lpObj->Energy / gServerInfo.m_ManaShieldConstC);
+	int value1 = gServerInfo.m_ManaShieldConstA + ((lpObj->Dexterity + lpObj->AddDexterity) / gServerInfo.m_ManaShieldConstB) + ((lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_ManaShieldConstC);
 
 	value1 = ((value1 > gServerInfo.m_ManaShieldMaxRate) ? gServerInfo.m_ManaShieldMaxRate : value1);
 
@@ -1479,7 +1479,7 @@ bool CSkillManager::SkillHeal(int aIndex, int bIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value = gServerInfo.m_HealConstA + (lpObj->Energy / gServerInfo.m_HealConstB);
+	int value = gServerInfo.m_HealConstA + ((lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_HealConstB);
 
 	if ((lpTarget->Life + value) > (lpTarget->MaxLife + lpTarget->AddLife))
 	{
@@ -1526,7 +1526,7 @@ bool CSkillManager::SkillGreaterDefense(int aIndex, int bIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value = gServerInfo.m_GreaterDefenseConstA + (lpObj->Energy / gServerInfo.m_GreaterDefenseConstB);
+	int value = gServerInfo.m_GreaterDefenseConstA + ((lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_GreaterDefenseConstB);
 
 	value = (value * ((lpTarget->Type == OBJECT_USER) ? gServerInfo.m_GreaterDefenseRate[lpTarget->Class] : 100)) / 100;
 
@@ -1560,7 +1560,7 @@ bool CSkillManager::SkillGreaterDamage(int aIndex, int bIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value = gServerInfo.m_GreaterDamageConstA + (lpObj->Energy / gServerInfo.m_GreaterDamageConstB);
+	int value = gServerInfo.m_GreaterDamageConstA + ((lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_GreaterDamageConstB);
 
 	value = (value * ((lpTarget->Type == OBJECT_USER) ? gServerInfo.m_GreaterDamageRate[lpTarget->Class] : 100)) / 100;
 
@@ -1659,7 +1659,7 @@ bool CSkillManager::SkillSummon(int aIndex, int bIndex, CSkill* lpSkill)
 
 	if (gServerInfo.m_SummonConstB > 0)
 	{
-		rate += lpObj->Energy / gServerInfo.m_SummonConstB;
+		rate += (lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_SummonConstB;
 	}
 
 	if (gServerInfo.m_SummonConstC > 0)
@@ -1832,7 +1832,7 @@ bool CSkillManager::SkillGreaterLife(int aIndex, int bIndex, CSkill* lpSkill)
 		return false;
 	}
 
-	int value1 = gServerInfo.m_GreaterLifeConstA + (lpObj->Vitality / gServerInfo.m_GreaterLifeConstB) + (lpObj->Energy / gServerInfo.m_GreaterLifeConstC);
+	int value1 = gServerInfo.m_GreaterLifeConstA + ((lpObj->Vitality + lpObj->AddVitality) / gServerInfo.m_GreaterLifeConstB) + ((lpObj->Energy + lpObj->AddEnergy) / gServerInfo.m_GreaterLifeConstC);
 
 	value1 = ((value1 > gServerInfo.m_GreaterLifeMaxRate) ? gServerInfo.m_GreaterLifeMaxRate : value1);
 
@@ -1996,7 +1996,7 @@ bool CSkillManager::SkillPowerSlash(int aIndex, int bIndex, CSkill* lpSkill, BYT
 
 void CSkillManager::ApplyFireSlashEffect(LPOBJ lpObj, LPOBJ lpTarget, int skill, int damage)
 {
-	int value = gServerInfo.m_FireSlashConstA + (lpObj->Strength / gServerInfo.m_FireSlashConstB);
+	int value = gServerInfo.m_FireSlashConstA + ((lpObj->Strength + lpObj->AddStrength) / gServerInfo.m_FireSlashConstB);
 
 	value = ((value > gServerInfo.m_FireSlashMaxRate) ? gServerInfo.m_FireSlashMaxRate : value);
 

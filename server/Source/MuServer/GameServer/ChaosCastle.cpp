@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ChaosCastle.h"
 #include "DSProtocol.h"
+#include "ItemSet.h"
 
 #if MU_VERSION >= MU_VERSION_098
 
@@ -49,8 +50,9 @@ namespace
 
 	const int kDefaultEnterMoney[MAX_CC_LEVEL] = { 25000, 80000, 150000, 250000, 400000, 650000 };
 
-	// Premio del ganador (Mu-Linux, en lugar del item ancient del original):
-	// joyas por nivel y, del castillo 2 en adelante, una Box of Kundun +1..+5.
+	// Premio del ganador: joyas por nivel y, del castillo 2 en adelante, una
+	// Box of Kundun +1..+5.  El item ancient del original va aparte, desde la
+	// 0.99 (GiveUserRewardItem, Data/Items/Sets.toml).
 	// Si el evento arrancó con un solo jugador sólo se dan Bless y Soul.
 	const int kDefaultReward[MAX_CC_LEVEL][4] = {
 		{ 1, 1, 1, 0 }, { 1, 1, 0, 1 }, { 1, 1, 0, 2 },
@@ -1122,6 +1124,16 @@ void CChaosCastle::GiveUserRewardItem(CHAOS_CASTLE_LEVEL* lpLevel, int aIndex)
 	{
 		GDCreateItemSend(lpObj->Index, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, GET_ITEM(14, 11), (BYTE)(7 + reward[3]), 0, 0, 0, 0, lpObj->Index, 0);
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: además, a veces, un ancient al azar (Data/Items/Sets.toml).
+	const int setRate = gItemSet.GetChaosCastleRate(lpLevel->Level);
+
+	if (solo == false && setRate > 0 && (GetLargeRand() % 100) < setRate)
+	{
+		gItemSet.MakeRandomItem(lpObj->Index, lpObj->Map, lpObj->X, lpObj->Y);
+	}
+#endif
 
 	LogAdd(LOG_EVENT, "[Chaos Castle] (%d) Premio para %s (%d jugadores al arrancar)", (lpLevel->Level + 1), lpObj->Name, lpLevel->StartUserCount);
 }

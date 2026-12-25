@@ -1981,6 +1981,19 @@ void CCommandManager::CommandGMFireworks(LPOBJ lpObj, char* arg)
 	gLog.Output(LOG_COMMAND, "[CommandFireworks][%s][%s] - (Map: %d, X: %d, Y: %d)", lpObj->Account, lpObj->Name, lpObj->Map, lpObj->X, lpObj->Y);
 }
 
+// Último número de /drop y /make: 0 = item común, 1 = ancient con bono +5,
+// 2 = ancient con bono +10 (CItem::m_SetOption).  Sólo desde la 0.99.
+static BYTE AncientCommandOption(int value)
+{
+#if MU_VERSION >= MU_VERSION_099
+	return (BYTE)((value == 1) ? 5 : ((value == 2) ? 9 : 0));
+#else
+	(void)value;
+
+	return 0;
+#endif
+}
+
 void CCommandManager::CommandGMDrop(LPOBJ lpObj, char* arg)
 {
 	int section = this->GetNumber(arg, 0);
@@ -1991,7 +2004,10 @@ void CCommandManager::CommandGMDrop(LPOBJ lpObj, char* arg)
 	int option = this->GetNumber(arg, 5);
 	int exc = this->GetNumber(arg, 6);
 
-	GDCreateItemSend(lpObj->Index, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc);
+	// 0.99: un octavo número hace al item ancient (1 = bono +5, 2 = bono +10).
+	const BYTE set = AncientCommandOption(this->GetNumber(arg, 7));
+
+	GDCreateItemSend(lpObj->Index, lpObj->Map, (BYTE)lpObj->X, (BYTE)lpObj->Y, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc, set);
 
 	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(100, lpObj->Lang));
 
@@ -2001,6 +2017,8 @@ void CCommandManager::CommandGMDrop(LPOBJ lpObj, char* arg)
 void CCommandManager::CommandGMMake(LPOBJ lpObj, char* arg)
 {
 	int qtd = 0, section, type, level, skill, luck, option, exc;
+
+	BYTE set = 0;
 
 	section = this->GetNumber(arg, 0);
 
@@ -2014,6 +2032,7 @@ void CCommandManager::CommandGMMake(LPOBJ lpObj, char* arg)
 		luck = this->GetNumber(arg, 5);
 		option = this->GetNumber(arg, 6);
 		exc = this->GetNumber(arg, 7);
+		set = AncientCommandOption(this->GetNumber(arg, 8));
 	}
 	else
 	{
@@ -2023,6 +2042,7 @@ void CCommandManager::CommandGMMake(LPOBJ lpObj, char* arg)
 		luck = this->GetNumber(arg, 4);
 		option = this->GetNumber(arg, 5);
 		exc = this->GetNumber(arg, 6);
+		set = AncientCommandOption(this->GetNumber(arg, 7));
 	}
 
 	(qtd < 0) ? qtd -= qtd * 2 : qtd;
@@ -2031,12 +2051,12 @@ void CCommandManager::CommandGMMake(LPOBJ lpObj, char* arg)
 	{
 		for (int n = 0; n < qtd; n++)
 		{
-			GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc);
+			GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc, set);
 		}
 	}
 	else
 	{
-		GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc);
+		GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(section, type), level, 0, skill, luck, option, -1, exc, set);
 	}
 
 	gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(100, lpObj->Lang));

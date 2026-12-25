@@ -72,6 +72,7 @@
 //       Escribe el manifiesto de una carpeta de datos (la base de una línea).
 
 #include "ChaosRecipes.h"
+#include "ItemSets.h"
 #include "DataUpgrade.h"
 #include "EventInvasions.h"
 #include "ItemDrops.h"
@@ -814,6 +815,25 @@ static int Validate(const std::string& dataDir)
 		{
 			std::printf("OK: %zu recetas del Chaos y %zu NPC de mezclas\n", mixes.Recipes.size(), mixes.Stations.size());
 		}
+	}
+
+	if (ItemSets_Exists(dataDir))
+	{
+		ItemSetData sets;
+
+		if (!ItemSets_Load(dataDir, sets, error))
+		{
+			return Fail(error);
+		}
+
+		size_t pieces = 0;
+
+		for (const ItemSetDef& def : sets.Sets)
+		{
+			pieces += def.Pieces.size();
+		}
+
+		std::printf("OK: %zu sets ancient con %zu items\n", sets.Sets.size(), pieces);
 	}
 
 	return 0;

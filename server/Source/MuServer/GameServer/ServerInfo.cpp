@@ -41,6 +41,7 @@
 #include "EventInvasions.h"
 #include "MinotaurEvent.h"
 #include "Kalima.h"
+#include "ItemSet.h"
 #include "Utf8Path.h"
 #include "MapSpawns.h"
 #include "MapInfo.h"
@@ -400,6 +401,11 @@ void CServerInfo::ReadItemInfo()
 
 	// Las recetas del Chaos se revisan contra los items que acaban de cargarse.
 	gChaosBox.LoadRecipes(gPath.GetFullPath(""));
+
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: sets ancient (Data/Items/Sets.toml), también contra esos items.
+	gItemSet.Load(gPath.GetFullPath(""));
+#endif
 
 	// Skins (0.97.51): Data/Skins/Skins.toml.
 	gSkinSystem.Load(gPath.GetFullPath(""));

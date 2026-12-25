@@ -3,6 +3,7 @@
 #include "CustomWing.h"
 #include "ItemManager.h"
 #include "ItemOption.h"
+#include "ItemSet.h"
 #include "ItemValue.h"
 #include "ObjectManager.h"
 #include "ServerInfo.h"
@@ -151,6 +152,15 @@ bool CItem::IsExcItem()
 	}
 }
 
+bool CItem::IsSetItem() const
+{
+#if MU_VERSION >= MU_VERSION_099
+	return gItemSet.IsSetItem(this->m_Index, this->m_SetOption);
+#else
+	return false;
+#endif
+}
+
 bool CItem::IsClass(int Class, int ChangeUp)
 {
 	if (CHECK_RANGE(Class, MAX_CLASS) == 0)
@@ -198,6 +208,29 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	this->m_ExceOption = ExceOption;
 
+#if MU_VERSION >= MU_VERSION_099
+	// Ancient (ItemSet.h).  La opción de set se conserva aunque el ítem haya
+	// dejado de ser de un set: así un Sets.toml mal editado no borra nada.
+	// Un ancient no es excelente (Webzen 0.99.60): pierde esas opciones.
+	this->m_SetOption = CItemSet::CheckOption(this->m_SetOption);
+
+	const bool SetItem = gItemSet.IsSetItem(index, this->m_SetOption);
+
+	if (SetItem != false)
+	{
+		this->m_ExceOption = 0;
+
+		ExceOption = 0;
+	}
+
+	// Nivel con el que se calculan los valores propios de un ancient.
+	const int SetLevel = ItemInfo.Level + 30;
+#else
+	const bool SetItem = false;
+
+	const int SetLevel = 0;
+#endif
+
 	if (this->GetKind() == GET_ITEM(0, 19) || this->GetKind() == GET_ITEM(2, 13) || this->GetKind() == GET_ITEM(4, 18) || this->GetKind() == GET_ITEM(5, 10)) // Sword of Archangel,Scepter of Archangel,Crossbow of Archangel,Staff of Archangel
 	{
 		ExceOption = 0;
@@ -228,7 +261,7 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 	}
 	else
 	{
-		this->m_BaseDurability = (float)gItemManager.GetItemDurability(this->m_Index, this->m_Level, ExceOption);
+		this->m_BaseDurability = (float)gItemManager.GetItemDurability(this->m_Index, this->m_Level, ExceOption, (SetItem ? this->m_SetOption : 0));
 	}
 
 	this->m_Value = ItemInfo.Value;
@@ -284,12 +317,21 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	for (int n = 0; n < MAX_RESISTANCE_TYPE; n++)
 	{
-		this->m_Resistance[n] = (((ItemInfo.Resistance[n] * this->m_Level) > 255) ? 255 : (ItemInfo.Resistance[n] * this->m_Level));
+		int resistance = ItemInfo.Resistance[n] * this->m_Level;
+
+		// Un anillo o collar ancient resiste 5 más a su elemento (Webzen).
+		if (SetItem != false && ItemInfo.Resistance[n] != 0)
+		{
+			resistance += 5;
+		}
+
+		this->m_Resistance[n] = ((resistance > 255) ? 255 : resistance);
 	}
 
 	int ItemLevel = ItemInfo.Level;
 
-	if (ExceOption != 0)
+	// Un ancient pide lo que un excelente.
+	if (ExceOption != 0 || SetItem != false)
 	{
 		ItemLevel += 25;
 	}
@@ -381,7 +423,7 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 		}
 	}
 
-	if (ExceOption != 0 && this->m_RequireLevel > 0)
+	if ((ExceOption != 0 || SetItem != false) && this->m_RequireLevel > 0)
 	{
 		if (this->GetKind() >= GET_ITEM(12, 0))
 		{
@@ -421,7 +463,14 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	if (this->m_DamageMax > 0)
 	{
-		if (ExceOption != 0)
+		// Ancient: lo que suma un excelente y además lo propio del set.
+		if (SetItem != false && ItemInfo.Level != 0)
+		{
+			this->m_DamageMax += ((this->m_DamageMin * 25) / ItemInfo.Level) + 5;
+
+			this->m_DamageMax += (SetLevel / 40) + 5;
+		}
+		else if (ExceOption != 0)
 		{
 			if (ChaosItem != 0)
 			{
@@ -443,7 +492,13 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	if (this->m_DamageMin > 0)
 	{
-		if (ExceOption != 0)
+		if (SetItem != false && ItemInfo.Level != 0)
+		{
+			this->m_DamageMin += ((this->m_DamageMin * 25) / ItemInfo.Level) + 5;
+
+			this->m_DamageMin += (SetLevel / 40) + 5;
+		}
+		else if (ExceOption != 0)
 		{
 			if (ChaosItem != 0)
 			{
@@ -465,7 +520,13 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	if (this->m_MagicDamageRate > 0)
 	{
-		if (ExceOption != 0)
+		if (SetItem != false && ItemInfo.Level != 0)
+		{
+			this->m_MagicDamageRate += ((this->m_MagicDamageRate * 25) / ItemInfo.Level) + 5;
+
+			this->m_MagicDamageRate += (SetLevel / 60) + 2;
+		}
+		else if (ExceOption != 0)
 		{
 			if (ChaosItem != 0)
 			{
@@ -487,7 +548,13 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 
 	if (this->m_DefenseSuccessRate > 0)
 	{
-		if (ExceOption != 0 && ItemInfo.Level != 0)
+		if (SetItem != false && ItemInfo.Level != 0)
+		{
+			this->m_DefenseSuccessRate += ((this->m_DefenseSuccessRate * 25) / ItemInfo.Level) + 5;
+
+			this->m_DefenseSuccessRate += (SetLevel / 40) + 5;
+		}
+		else if (ExceOption != 0 && ItemInfo.Level != 0)
 		{
 			this->m_DefenseSuccessRate += ((this->m_DefenseSuccessRate * 25) / ItemInfo.Level) + 5;
 		}
@@ -505,10 +572,21 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 		if (this->GetKind() >= GET_ITEM(6, 0) && this->GetKind() < GET_ITEM(7, 0)) // Shields
 		{
 			this->m_Defense += this->m_Level;
+
+			if (SetItem != false)
+			{
+				this->m_Defense += ((this->m_Defense * 20) / SetLevel) + 2;
+			}
 		}
 		else
 		{
-			if (ExceOption != 0 && ItemInfo.Level != 0)
+			if (SetItem != false && ItemInfo.Level != 0)
+			{
+				this->m_Defense += (((this->m_Defense * 12) / ItemInfo.Level) + (ItemInfo.Level / 5)) + 4;
+
+				this->m_Defense += (((this->m_Defense * 3) / SetLevel) + (SetLevel / 30)) + 2;
+			}
+			else if (ExceOption != 0 && ItemInfo.Level != 0)
 			{
 				this->m_Defense += (((this->m_Defense * 12) / ItemInfo.Level) + (ItemInfo.Level / 5)) + 4;
 			}

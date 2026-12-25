@@ -75,6 +75,9 @@ public:
 
 	bool IsExcItem();
 
+	// 0.99: ancient (tiene opción de set y el ítem es de algún set).
+	bool IsSetItem() const;
+
 	bool IsClass(int Class, int ChangeUp);
 
 	void Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption);
@@ -203,8 +206,8 @@ public:
 	// el del item.  Va en el byte 8 del item en la base y en el 6 por la red.
 	BYTE m_Glow;
 
-	// Opción de set (ancient): ver ITEM_SET_STORED_SHIFT.  Todavía nada la
-	// genera ni la usa; se lee y se guarda (los sets son la etapa 6).
+	// Opción de set (ancient): ver ITEM_SET_STORED_SHIFT.  Sólo hace ancient a
+	// un ítem que es de algún set (IsSetItem, ItemSet.h).
 	BYTE m_SetOption;
 #if MU_VERSION >= MU_VERSION_099
 	// Mascota del Dark Lord (13,4 y 13,5): nivel y experiencia.  No entran en
