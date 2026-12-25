@@ -646,11 +646,10 @@ void CServerInfo::ReloadSpawns()
 		{
 			lpObj->PosNum = remap[lpObj->PosNum];
 
-			// La fila movida tiene que seguir siendo la de este monstruo (Class es
-			// un BYTE: se compara truncado).
+			// La fila movida tiene que seguir siendo la de este monstruo.
 			const MONSTER_SET_BASE_INFO* lpInfo = &gMonsterSetBase.m_MonsterSetBaseInfo[lpObj->PosNum];
 
-			if (lpInfo->Map != lpObj->Map || (BYTE)lpInfo->MonsterClass != lpObj->Class)
+			if (lpInfo->Map != lpObj->Map || lpInfo->MonsterClass != (int)lpObj->Class)
 			{
 				mismatched++;
 			}

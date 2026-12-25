@@ -30,7 +30,7 @@ void CharacterEffects_TickEarly(intptr_t entity, CharacterEffectScratch &scratch
     int entity_type = sVar2;
     BYTE bVar7 = AsCharacter(entity)->MonsterIndex;
     void *model = (void *)(Models + entity_type * BMD_STRIDE);
-    const CatalogMonster *monster = entity_type != 390 ? gContentCatalog.GetMonster(bVar7) : nullptr;
+    const CatalogMonster *monster = entity_type != 390 ? gContentCatalog.GetMonster(AsCharacter(entity)->MonsterClass) : nullptr;
     if (monster && monster->Golden) return;
     if (bVar7 == 0x45) {
         // 9-bone glitter + 3 random-bone sparks

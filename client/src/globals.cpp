@@ -1828,6 +1828,7 @@ const OBJECT*          Object3DSound[420][4]  = {};
 
 // Tabla de nombres NPC/mob: 512 entradas × 0x36 bytes (ver nota en 0x07CF2000).
 BYTE   MonsterScript[512 * 0x36] = {};
+WORD   MonsterScriptClass[512] = {};   // tipo de Monster.txt de cada fila, en 16 bits
 char   WhisperRegistID[10][41] = {};   // IDA: WhisperRegistID (0x07DB9310); 0.97.40: nombres de 40 bytes
 int    WhisperID_Num = 0;              // IDA: WhisperID_Num (0x07E11DB0)
 

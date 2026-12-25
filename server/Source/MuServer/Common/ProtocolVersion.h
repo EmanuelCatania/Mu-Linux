@@ -33,4 +33,7 @@
 //     dentro del canal; se quitan Enc2.dat/Dec1.dat y Enc1.dat/Dec2.dat.
 // 16: cuenta y contraseña secundaria desde el cliente (F1:10, F3:C0), duelos
 //     (F3:C1) y textos por nivel de item en el catálogo (tabla 7).
-#define MU_PROTOCOL_VERSION 16
+// 19 (el 17 y el 18 son de la 0.98 y la 0.99): clase de monstruo en 16 bits en
+//     los viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el
+//     4), donde había un byte y uno de relleno.
+#define MU_PROTOCOL_VERSION 19

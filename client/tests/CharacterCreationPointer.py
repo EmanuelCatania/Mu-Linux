@@ -156,7 +156,8 @@ std::uint64_t RunMonsters(BYTE* pool, BYTE* models, bool safe) {
         char* created = CreateMonster(type, x, y, key, -123);
         Require(created == reinterpret_cast<char*>(expectedSlot) && ctorCalls == 1 && cleanupCalls == int(allocate));
         Require(std::memcmp(models, expectedModels.data(), expectedModels.size()) == 0);
-        Require(AsCharacter(created)->MonsterIndex == BYTE(type) && WORD(AsCharacter(created)->TargetCharacter) == WORD(HeroIndex));
+        Require(AsCharacter(created)->MonsterClass == WORD(type) && AsCharacter(created)->MonsterIndex == (type < 255 ? BYTE(type) : 0xff));
+        Require(WORD(AsCharacter(created)->TargetCharacter) == WORD(HeroIndex));
         const char* name = getMonsterName(int(type)); if(mode == 1 && !name[0]) name = "custom"; Require(savedName == name);
         if(mode != 1 && IS_INIT(def, Joints)) Require(jointCalls == 2); else Require(jointCalls == 0);
         digest = HashBytes(digest, created, 916); for(int event : events) digest = HashBytes(digest, &event, 4);

@@ -134,10 +134,17 @@ struct CHARACTER {
     BYTE     EtcPart;               // 0x2E8  arma del evento colgada en la espalda
     BYTE     GuildTeam;             // 0x2E9
     BYTE     PK;                    // 0x2EA  3 = neutral
-    BYTE     MonsterIndex;          // 0x2EB  tipo de Monster.txt; 0xFF = jugador
+    // Vista de 8 bits del tipo de Monster.txt, la que escribe el binario y con la
+    // que compara todo el código de efectos vanilla.  0xFF = jugador, y también
+    // un tipo que no entra en el byte (>= 255): para buscar en una tabla o
+    // decidir por rango se usa MonsterClass.
+    BYTE     MonsterIndex;          // 0x2EB
     BYTE     Movement;              // 0x2EC
     BYTE     MovementType;          // 0x2ED  acción encolada (4 = MOVEMENT_OPERATE)
-    BYTE     _unk2EE[6];
+    // DESVIACION: tipo de Monster.txt entero (16 bits); 0xFFFF = jugador.  Ocupa
+    // dos bytes que el binario no usa.  Se escribe con Character_SetMonsterClass.
+    WORD     MonsterClass;          // 0x2EE
+    BYTE     _unk2F0[4];
     BYTE     AttackFlag;            // 0x2F4  2 = murió por el héroe (esferas de EXP)
     BYTE     SkillStage;            // 0x2F5  IDA: AttackStage (0x00448930): 0/1/8/15
     WORD     Damage;                // 0x2F6  IDA: ReceiveDieExpLarge (0x0042E5C0)
@@ -272,6 +279,7 @@ MU_ASSERT_FIELD(CHARACTER, Helper, 0x2B8);
 MU_ASSERT_FIELD(CHARACTER, Flag, 0x2D0);
 MU_ASSERT_FIELD(CHARACTER, EtcPart, 0x2E8);
 MU_ASSERT_FIELD(CHARACTER, MonsterIndex, 0x2EB);
+MU_ASSERT_FIELD(CHARACTER, MonsterClass, 0x2EE);
 MU_ASSERT_FIELD(CHARACTER, MovementType, 0x2ED);
 MU_ASSERT_FIELD(CHARACTER, SkillStage, 0x2F5);
 MU_ASSERT_FIELD(CHARACTER, MoveSpeed, 0x2FA);

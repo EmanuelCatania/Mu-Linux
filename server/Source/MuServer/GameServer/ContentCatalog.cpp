@@ -730,6 +730,14 @@ void CContentCatalog::Build()
 
 		entry.Kind = (BYTE)((lpInfo->Kind < 0) ? 0xFF : lpInfo->Kind);
 
+		// Hasta 255 el cliente decide NPC o monstruo por el número (la regla del
+		// binario: por encima de 200 es un NPC).  Las filas que pasan de 255 no
+		// tienen regla, así que viajan con su tipo de Monster.txt.
+		if (lpInfo->Kind < 0 && lpInfo->Index > 255)
+		{
+			entry.Kind = (BYTE)((lpInfo->Type == 0) ? 0 : 1);
+		}
+
 		entry.Golden = ClampByte(lpInfo->Golden);
 
 		entry.Scale = lpInfo->Scale;
