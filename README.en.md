@@ -46,6 +46,8 @@ Lord and everything that came with it. It is built with `MU_VERSION_099`; the
 - A character that belongs to a guild cannot be deleted
   (`CharacterDeleteGuildBlock`).
 - The monster class is now 16 bits: indexes no longer stop at 255.
+- **Web:** *Daedalus · Dark Lord* theme (the template's original background,
+  with the Dark Lord on his horse) and the Dark Lord in the rankings.
 
 **Compatibility:** client and server must both be 0.99.
 

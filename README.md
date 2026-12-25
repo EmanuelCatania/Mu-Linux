@@ -45,6 +45,8 @@ Lord y todo lo que llegó con él. Se compila con `MU_VERSION_099`; las líneas
 - No se puede borrar un personaje que está en un guild
   (`CharacterDeleteGuildBlock`).
 - La clase de monstruo pasa a 16 bits: los índices ya no terminan en 255.
+- **Web:** tema *Daedalus · Dark Lord* (el fondo original del template, con
+  el Dark Lord a caballo) y el Dark Lord en los rankings.
 
 **Compatibilidad:** cliente y server tienen que ser los dos 0.99.
 
