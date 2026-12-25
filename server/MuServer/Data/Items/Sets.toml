@@ -47,7 +47,7 @@ bonus10 = 20
 
 [drop]
 monsters = [
-    { class = 216, rate = 25 },    # Kundun (Kalima 6)
+    { class = 275, rate = 25 },    # Kundun (Kalima 6)
 ]
 chaos_castle = [0, 0, 0, 0, 0, 5]
 

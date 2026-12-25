@@ -40,16 +40,16 @@ spot = [
   { monster = 184, at = [121, 27], dis = 30 }, # Blood Soldier
   { monster = 184, at = [119, 35], dis = 30 }, # Blood Soldier
   { monster = 184, at = [114, 44], dis = 30 }, # Blood Soldier
-  { monster = 159, at = [120, 50], dis = 30 }, # Death Angel
-  { monster = 159, at = [105, 54], dis = 30 }, # Death Angel
-  { monster = 159, at = [119, 57], dis = 30 }, # Death Angel
-  { monster = 159, at = [110, 65], dis = 30 }, # Death Angel
-  { monster = 159, at = [121, 67], dis = 30 }, # Death Angel
+  { monster = 912, at = [120, 50], dis = 30 }, # Death Angel
+  { monster = 912, at = [105, 54], dis = 30 }, # Death Angel
+  { monster = 912, at = [119, 57], dis = 30 }, # Death Angel
+  { monster = 912, at = [110, 65], dis = 30 }, # Death Angel
+  { monster = 912, at = [121, 67], dis = 30 }, # Death Angel
   { monster = 184, at = [108, 28], dis = 30 }, # Blood Soldier
-  { monster = 159, at = [111, 72], dis = 30 }, # Death Angel
-  { monster = 159, at = [105, 86], dis = 30 }, # Death Angel
+  { monster = 912, at = [111, 72], dis = 30 }, # Death Angel
+  { monster = 912, at = [105, 86], dis = 30 }, # Death Angel
   { monster = 187, at = [118, 84], dis = 30 }, # Necron
-  { monster = 159, at = [118, 95], dis = 30 }, # Death Angel
+  { monster = 912, at = [118, 95], dis = 30 }, # Death Angel
   { monster = 187, at = [104, 101], dis = 30 }, # Necron
   { monster = 187, at = [115, 106], dis = 30 }, # Necron
   { monster = 187, at = [93, 96], dis = 30 }, # Necron
@@ -61,7 +61,7 @@ spot = [
   { monster = 183, at = [68, 77], dis = 30 }, # Death Centurion
   { monster = 183, at = [63, 72], dis = 30 }, # Death Centurion
   { monster = 183, at = [58, 78], dis = 30 }, # Death Centurion
-  { monster = 159, at = [120, 75], dis = 30 }, # Death Angel
+  { monster = 912, at = [120, 75], dis = 30 }, # Death Angel
   { monster = 183, at = [57, 71], dis = 30 }, # Death Centurion
   { monster = 188, at = [32, 50], dis = 30 }, # Schriker
   { monster = 188, at = [42, 51], dis = 30 }, # Schriker

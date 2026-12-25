@@ -126,8 +126,8 @@ void TickGates()
     for (int i = 0; i < 400; ++i) {
         CHARACTER* c = Character(i);
         OBJECT* o = &c->Object;
-        if (!o->Live || !Kalima_IsGate(c->MonsterIndex)) continue;
-        const CatalogMonster* gate = gContentCatalog.GetMonster(c->MonsterIndex);
+        if (!o->Live || !Kalima_IsGate(c->MonsterClass)) continue;
+        const CatalogMonster* gate = gContentCatalog.GetMonster(c->MonsterClass);
         if (!gate || gate->Model != o->Type) continue;
         // Un NPC cambia de acción al hablarle o al quedar en reposo, y con eso
         // el cuadro vuelve a 0 (cerrado): el portal queda siempre abierto.

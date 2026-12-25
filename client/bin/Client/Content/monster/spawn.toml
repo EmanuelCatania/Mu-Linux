@@ -1208,7 +1208,8 @@ init = "Monster255"
 
 # 0.99: Kalima (Webzen 0.99.60).  Monstruos con modelo del catálogo
 # (CustomMonster.txt): acá van sólo los campos que el catálogo no trae.  Los
-# índices 201..216 son los 260..275 de Webzen, que no entran en un byte.
+# índices son los de Webzen; el 910, el 911 y el 912 son sus 180, 181 y 182, que acá
+# ocupan los minotauros del Laberinto (rango propio, de 900 en adelante).
 [spawn.144]   # Death Angel (Kalima 1)
 sounds = 63
 speed = 8
@@ -1250,11 +1251,6 @@ speed = 8
 right_bone = 60
 left_bone = 60
 blend_mesh = 3
-
-[spawn.159]   # Death Angel (Kalima 3)
-sounds = 63
-speed = 8
-blend_mesh = 1
 
 [spawn.160]   # Schriker (Kalima 1)
 sounds = 69
@@ -1428,7 +1424,49 @@ right_bone = 41
 left_bone = 51
 subtype = 9
 
-[spawn.198]   # Schriker (Kalima 2)
+[spawn.260]   # Death Angel (Kalima 5)
+sounds = 63
+speed = 8
+blend_mesh = 1
+
+[spawn.261]   # Death Centurion (Kalima 5)
+sounds = 67
+speed = 8
+right = [3, 10]
+right_level = 7
+right_bone = 56
+left_bone = 42
+subtype = 9
+blend_mesh = 0
+
+[spawn.262]   # Blood Soldier (Kalima 5)
+sounds = 65
+speed = 8
+
+[spawn.263]   # Aegis (Kalima 5)
+sounds = 66
+speed = 8
+right_bone = 13
+left_bone = 14
+blend_mesh = 1
+
+[spawn.264]   # Rogue Centurion (Kalima 5)
+sounds = 67
+speed = 8
+right = [3, 10]
+right_level = 7
+right_bone = 56
+left_bone = 42
+blend_mesh = 0
+
+[spawn.265]   # Necron (Kalima 5)
+sounds = 68
+speed = 8
+right_bone = 60
+left_bone = 60
+blend_mesh = 3
+
+[spawn.266]   # Schriker (Kalima 5)
 sounds = 69
 speed = 8
 right = [0, 13]
@@ -1436,7 +1474,7 @@ left = [0, 13]
 right_bone = 41
 left_bone = 51
 
-[spawn.199]   # Illusion of Kundun (Kalima 2)
+[spawn.267]   # Illusion of Kundun (Kalima 5)
 sounds = 69
 speed = 5
 right = [0, 13]
@@ -1445,12 +1483,12 @@ right_bone = 41
 left_bone = 51
 subtype = 9
 
-[spawn.201]   # Death Angel (Kalima 5)
+[spawn.268]   # Death Angel (Kalima 6)
 sounds = 63
 speed = 8
 blend_mesh = 1
 
-[spawn.202]   # Death Centurion (Kalima 5)
+[spawn.269]   # Death Centurion (Kalima 6)
 sounds = 67
 speed = 8
 right = [3, 10]
@@ -1460,18 +1498,18 @@ left_bone = 42
 subtype = 9
 blend_mesh = 0
 
-[spawn.203]   # Blood Soldier (Kalima 5)
+[spawn.270]   # Blood Soldier (Kalima 6)
 sounds = 65
 speed = 8
 
-[spawn.204]   # Aegis (Kalima 5)
+[spawn.271]   # Aegis (Kalima 6)
 sounds = 66
 speed = 8
 right_bone = 13
 left_bone = 14
 blend_mesh = 1
 
-[spawn.205]   # Rogue Centurion (Kalima 5)
+[spawn.272]   # Rogue Centurion (Kalima 6)
 sounds = 67
 speed = 8
 right = [3, 10]
@@ -1480,14 +1518,14 @@ right_bone = 56
 left_bone = 42
 blend_mesh = 0
 
-[spawn.206]   # Necron (Kalima 5)
+[spawn.273]   # Necron (Kalima 6)
 sounds = 68
 speed = 8
 right_bone = 60
 left_bone = 60
 blend_mesh = 3
 
-[spawn.207]   # Schriker (Kalima 5)
+[spawn.274]   # Schriker (Kalima 6)
 sounds = 69
 speed = 8
 right = [0, 13]
@@ -1495,68 +1533,31 @@ left = [0, 13]
 right_bone = 41
 left_bone = 51
 
-[spawn.208]   # Illusion of Kundun (Kalima 5)
-sounds = 69
-speed = 5
-right = [0, 13]
-left = [0, 13]
-right_bone = 41
-left_bone = 51
-subtype = 9
-
-[spawn.209]   # Death Angel (Kalima 6)
-sounds = 63
-speed = 8
-blend_mesh = 1
-
-[spawn.210]   # Death Centurion (Kalima 6)
-sounds = 67
-speed = 8
-right = [3, 10]
-right_level = 7
-right_bone = 56
-left_bone = 42
-subtype = 9
-blend_mesh = 0
-
-[spawn.211]   # Blood Soldier (Kalima 6)
-sounds = 65
-speed = 8
-
-[spawn.212]   # Aegis (Kalima 6)
-sounds = 66
-speed = 8
-right_bone = 13
-left_bone = 14
-blend_mesh = 1
-
-[spawn.213]   # Rogue Centurion (Kalima 6)
-sounds = 67
-speed = 8
-right = [3, 10]
-right_level = 7
-right_bone = 56
-left_bone = 42
-blend_mesh = 0
-
-[spawn.214]   # Necron (Kalima 6)
-sounds = 68
-speed = 8
-right_bone = 60
-left_bone = 60
-blend_mesh = 3
-
-[spawn.215]   # Schriker (Kalima 6)
-sounds = 69
-speed = 8
-right = [0, 13]
-left = [0, 13]
-right_bone = 41
-left_bone = 51
-
-[spawn.216]   # Kundun (Kalima 6)
+[spawn.275]   # Kundun (Kalima 6)
 sounds = 64
 speed = 5
 left = [5, 11]
 right_bone = 29
 left_bone = 49
+
+[spawn.910]   # Schriker (Kalima 2)
+sounds = 69
+speed = 8
+right = [0, 13]
+left = [0, 13]
+right_bone = 41
+left_bone = 51
+
+[spawn.911]   # Illusion of Kundun (Kalima 2)
+sounds = 69
+speed = 5
+right = [0, 13]
+left = [0, 13]
+right_bone = 41
+left_bone = 51
+subtype = 9
+
+[spawn.912]   # Death Angel (Kalima 3)
+sounds = 63
+speed = 8
+blend_mesh = 1

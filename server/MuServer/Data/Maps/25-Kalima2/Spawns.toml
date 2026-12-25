@@ -63,15 +63,15 @@ spot = [
   { monster = 175, at = [58, 78], dis = 30 }, # Death Centurion
   { monster = 174, at = [120, 75], dis = 30 }, # Death Angel
   { monster = 175, at = [57, 71], dis = 30 }, # Death Centurion
-  { monster = 198, at = [32, 50], dis = 30 }, # Schriker
-  { monster = 198, at = [42, 51], dis = 30 }, # Schriker
-  { monster = 198, at = [38, 58], dis = 30 }, # Schriker
-  { monster = 198, at = [29, 65], dis = 30 }, # Schriker
-  { monster = 198, at = [46, 66], dis = 30 }, # Schriker
-  { monster = 198, at = [42, 97], dis = 30 }, # Schriker
-  { monster = 198, at = [37, 109], dis = 30 }, # Schriker
-  { monster = 198, at = [47, 107], dis = 30 }, # Schriker
-  { monster = 198, at = [53, 93], dis = 30 }, # Schriker
-  { monster = 198, at = [35, 87], dis = 30 }, # Schriker
-  { monster = 199, at = [26, 76], dis = 30 }, # Illusion of Kundun
+  { monster = 910, at = [32, 50], dis = 30 }, # Schriker
+  { monster = 910, at = [42, 51], dis = 30 }, # Schriker
+  { monster = 910, at = [38, 58], dis = 30 }, # Schriker
+  { monster = 910, at = [29, 65], dis = 30 }, # Schriker
+  { monster = 910, at = [46, 66], dis = 30 }, # Schriker
+  { monster = 910, at = [42, 97], dis = 30 }, # Schriker
+  { monster = 910, at = [37, 109], dis = 30 }, # Schriker
+  { monster = 910, at = [47, 107], dis = 30 }, # Schriker
+  { monster = 910, at = [53, 93], dis = 30 }, # Schriker
+  { monster = 910, at = [35, 87], dis = 30 }, # Schriker
+  { monster = 911, at = [26, 76], dis = 30 }, # Illusion of Kundun
 ]

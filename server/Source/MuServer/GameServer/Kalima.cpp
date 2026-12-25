@@ -81,7 +81,7 @@ void CKalima::SetDefaults()
 
 	static const int MinLevel[KALIMA_LEVELS] = { 15, 50, 120, 180, 240, 300 };
 	static const int MinSpecial[KALIMA_LEVELS] = { 15, 30, 100, 160, 220, 280 };
-	static const int Boss[KALIMA_LEVELS] = { 161, 199, 189, 197, 208, 216 };
+	static const int Boss[KALIMA_LEVELS] = { 161, 911, 189, 197, 267, 275 };
 
 	for (int n = 0; n < KALIMA_LEVELS; n++)
 	{
@@ -94,7 +94,7 @@ void CKalima::SetDefaults()
 		this->m_NextPortal[n] = (n < KALIMA_LEVELS - 1);
 	}
 
-	this->m_PortalMonster = 153;
+	this->m_PortalMonster = 901;
 	this->m_PortalUse = KALIMA_USE_PARTY_OR_ANYONE;
 	this->m_CloseOnOwnerEnter = true;
 	this->m_CloseOnOwnerLeaveMap = true;
@@ -106,12 +106,12 @@ void CKalima::SetDefaults()
 	this->m_EnterDelay = 2;
 	this->m_OwnerEnterDelay = 10;
 	this->m_BlockedMaps.clear();
-	this->m_Kundun = 216;
+	this->m_Kundun = 275;
 	this->m_KundunRefillSecond = 0;
 	this->m_KundunRefillTime = 0;
 	this->m_KundunRefillExtra = 0;
 
-	static const int Summon[KALIMA_LEVELS][2] = { { 147, 148 }, { 177, 178 }, { 185, 186 }, { 193, 194 }, { 204, 205 }, { 212, 213 } };
+	static const int Summon[KALIMA_LEVELS][2] = { { 147, 148 }, { 177, 178 }, { 185, 186 }, { 193, 194 }, { 263, 264 }, { 271, 272 } };
 
 	memcpy(this->m_BossSummon, Summon, sizeof(this->m_BossSummon));
 

@@ -13,71 +13,71 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 spot = [
-  { monster = 212, at = [30, 75], dis = 30 }, # Aegis
-  { monster = 212, at = [35, 21], dis = 30 }, # Aegis
-  { monster = 212, at = [28, 17], dis = 30 }, # Aegis
-  { monster = 212, at = [36, 11], dis = 30 }, # Aegis
-  { monster = 212, at = [51, 11], dis = 30 }, # Aegis
-  { monster = 212, at = [42, 12], dis = 30 }, # Aegis
-  { monster = 212, at = [45, 22], dis = 30 }, # Aegis
-  { monster = 212, at = [52, 24], dis = 30 }, # Aegis
-  { monster = 212, at = [53, 17], dis = 30 }, # Aegis
-  { monster = 212, at = [60, 9], dis = 30 }, # Aegis
-  { monster = 213, at = [67, 22], dis = 30 }, # Rogue Centurion
-  { monster = 212, at = [60, 22], dis = 30 }, # Aegis
-  { monster = 213, at = [69, 9], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [74, 14], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [82, 8], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [81, 19], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [86, 13], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [92, 6], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [96, 16], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [99, 9], dis = 30 }, # Rogue Centurion
-  { monster = 213, at = [109, 19], dis = 30 }, # Rogue Centurion
-  { monster = 211, at = [110, 9], dis = 30 }, # Blood Soldier
-  { monster = 211, at = [118, 17], dis = 30 }, # Blood Soldier
-  { monster = 211, at = [110, 35], dis = 30 }, # Blood Soldier
-  { monster = 211, at = [121, 27], dis = 30 }, # Blood Soldier
-  { monster = 211, at = [119, 35], dis = 30 }, # Blood Soldier
-  { monster = 211, at = [114, 44], dis = 30 }, # Blood Soldier
-  { monster = 209, at = [120, 50], dis = 30 }, # Death Angel
-  { monster = 209, at = [105, 54], dis = 30 }, # Death Angel
-  { monster = 209, at = [119, 57], dis = 30 }, # Death Angel
-  { monster = 209, at = [110, 65], dis = 30 }, # Death Angel
-  { monster = 209, at = [121, 67], dis = 30 }, # Death Angel
-  { monster = 211, at = [108, 28], dis = 30 }, # Blood Soldier
-  { monster = 209, at = [111, 72], dis = 30 }, # Death Angel
-  { monster = 209, at = [105, 86], dis = 30 }, # Death Angel
-  { monster = 214, at = [118, 84], dis = 30 }, # Necron
-  { monster = 209, at = [118, 95], dis = 30 }, # Death Angel
-  { monster = 214, at = [104, 101], dis = 30 }, # Necron
-  { monster = 214, at = [115, 106], dis = 30 }, # Necron
-  { monster = 214, at = [93, 96], dis = 30 }, # Necron
-  { monster = 214, at = [93, 84], dis = 30 }, # Necron
-  { monster = 214, at = [82, 85], dis = 30 }, # Necron
-  { monster = 214, at = [82, 77], dis = 30 }, # Necron
-  { monster = 214, at = [74, 76], dis = 30 }, # Necron
-  { monster = 210, at = [87, 90], dis = 30 }, # Death Centurion
-  { monster = 210, at = [68, 77], dis = 30 }, # Death Centurion
-  { monster = 210, at = [63, 72], dis = 30 }, # Death Centurion
-  { monster = 210, at = [58, 78], dis = 30 }, # Death Centurion
-  { monster = 209, at = [120, 75], dis = 30 }, # Death Angel
-  { monster = 210, at = [57, 71], dis = 30 }, # Death Centurion
-  { monster = 215, at = [32, 50], dis = 30 }, # Schriker
-  { monster = 215, at = [42, 51], dis = 30 }, # Schriker
-  { monster = 215, at = [38, 58], dis = 30 }, # Schriker
-  { monster = 215, at = [29, 65], dis = 30 }, # Schriker
-  { monster = 215, at = [46, 66], dis = 30 }, # Schriker
-  { monster = 215, at = [42, 97], dis = 30 }, # Schriker
-  { monster = 215, at = [37, 109], dis = 30 }, # Schriker
-  { monster = 215, at = [47, 107], dis = 30 }, # Schriker
-  { monster = 215, at = [53, 93], dis = 30 }, # Schriker
-  { monster = 215, at = [35, 87], dis = 30 }, # Schriker
-  { monster = 215, at = [32, 77], dis = 30 }, # Schriker
-  { monster = 215, at = [41, 78], dis = 30 }, # Schriker
-  { monster = 215, at = [37, 67], dis = 30 }, # Schriker
-  { monster = 215, at = [46, 86], dis = 30 }, # Schriker
-  { monster = 215, at = [23, 85], dis = 30 }, # Schriker
-  { monster = 215, at = [23, 70], dis = 30 }, # Schriker
-  { monster = 216, at = [26, 76], dis = 30 }, # Kundun
+  { monster = 271, at = [30, 75], dis = 30 }, # Aegis
+  { monster = 271, at = [35, 21], dis = 30 }, # Aegis
+  { monster = 271, at = [28, 17], dis = 30 }, # Aegis
+  { monster = 271, at = [36, 11], dis = 30 }, # Aegis
+  { monster = 271, at = [51, 11], dis = 30 }, # Aegis
+  { monster = 271, at = [42, 12], dis = 30 }, # Aegis
+  { monster = 271, at = [45, 22], dis = 30 }, # Aegis
+  { monster = 271, at = [52, 24], dis = 30 }, # Aegis
+  { monster = 271, at = [53, 17], dis = 30 }, # Aegis
+  { monster = 271, at = [60, 9], dis = 30 }, # Aegis
+  { monster = 272, at = [67, 22], dis = 30 }, # Rogue Centurion
+  { monster = 271, at = [60, 22], dis = 30 }, # Aegis
+  { monster = 272, at = [69, 9], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [74, 14], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [82, 8], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [81, 19], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [86, 13], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [92, 6], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [96, 16], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [99, 9], dis = 30 }, # Rogue Centurion
+  { monster = 272, at = [109, 19], dis = 30 }, # Rogue Centurion
+  { monster = 270, at = [110, 9], dis = 30 }, # Blood Soldier
+  { monster = 270, at = [118, 17], dis = 30 }, # Blood Soldier
+  { monster = 270, at = [110, 35], dis = 30 }, # Blood Soldier
+  { monster = 270, at = [121, 27], dis = 30 }, # Blood Soldier
+  { monster = 270, at = [119, 35], dis = 30 }, # Blood Soldier
+  { monster = 270, at = [114, 44], dis = 30 }, # Blood Soldier
+  { monster = 268, at = [120, 50], dis = 30 }, # Death Angel
+  { monster = 268, at = [105, 54], dis = 30 }, # Death Angel
+  { monster = 268, at = [119, 57], dis = 30 }, # Death Angel
+  { monster = 268, at = [110, 65], dis = 30 }, # Death Angel
+  { monster = 268, at = [121, 67], dis = 30 }, # Death Angel
+  { monster = 270, at = [108, 28], dis = 30 }, # Blood Soldier
+  { monster = 268, at = [111, 72], dis = 30 }, # Death Angel
+  { monster = 268, at = [105, 86], dis = 30 }, # Death Angel
+  { monster = 273, at = [118, 84], dis = 30 }, # Necron
+  { monster = 268, at = [118, 95], dis = 30 }, # Death Angel
+  { monster = 273, at = [104, 101], dis = 30 }, # Necron
+  { monster = 273, at = [115, 106], dis = 30 }, # Necron
+  { monster = 273, at = [93, 96], dis = 30 }, # Necron
+  { monster = 273, at = [93, 84], dis = 30 }, # Necron
+  { monster = 273, at = [82, 85], dis = 30 }, # Necron
+  { monster = 273, at = [82, 77], dis = 30 }, # Necron
+  { monster = 273, at = [74, 76], dis = 30 }, # Necron
+  { monster = 269, at = [87, 90], dis = 30 }, # Death Centurion
+  { monster = 269, at = [68, 77], dis = 30 }, # Death Centurion
+  { monster = 269, at = [63, 72], dis = 30 }, # Death Centurion
+  { monster = 269, at = [58, 78], dis = 30 }, # Death Centurion
+  { monster = 268, at = [120, 75], dis = 30 }, # Death Angel
+  { monster = 269, at = [57, 71], dis = 30 }, # Death Centurion
+  { monster = 274, at = [32, 50], dis = 30 }, # Schriker
+  { monster = 274, at = [42, 51], dis = 30 }, # Schriker
+  { monster = 274, at = [38, 58], dis = 30 }, # Schriker
+  { monster = 274, at = [29, 65], dis = 30 }, # Schriker
+  { monster = 274, at = [46, 66], dis = 30 }, # Schriker
+  { monster = 274, at = [42, 97], dis = 30 }, # Schriker
+  { monster = 274, at = [37, 109], dis = 30 }, # Schriker
+  { monster = 274, at = [47, 107], dis = 30 }, # Schriker
+  { monster = 274, at = [53, 93], dis = 30 }, # Schriker
+  { monster = 274, at = [35, 87], dis = 30 }, # Schriker
+  { monster = 274, at = [32, 77], dis = 30 }, # Schriker
+  { monster = 274, at = [41, 78], dis = 30 }, # Schriker
+  { monster = 274, at = [37, 67], dis = 30 }, # Schriker
+  { monster = 274, at = [46, 86], dis = 30 }, # Schriker
+  { monster = 274, at = [23, 85], dis = 30 }, # Schriker
+  { monster = 274, at = [23, 70], dis = 30 }, # Schriker
+  { monster = 275, at = [26, 76], dis = 30 }, # Kundun
 ]

@@ -9,8 +9,10 @@
 // malla de agua translúcida que cubre a los personajes hasta la cintura.  Se
 // nada como en Atlans (swimmable en maps.toml).
 //
-// El portal lo crea el server como NPC (clases 153..158, una por nivel) con el
+// El portal lo crea el server como NPC (clases 901..906, una por nivel) con el
 // modelo hellgate.bmd; se entra caminando hasta él, sin paquete del cliente.
+// En Webzen son las clases 152..157; acá el 152 es Karane, así que van al rango
+// propio (900 en adelante).
 //
 // Las variantes "grandes" (Death Centurion, Illusion of Kundun) comparten modelo
 // con la chica y llevan SubType 9: los sitios que reproducen el banco de sonidos
@@ -22,8 +24,8 @@ struct OBJECT;
 struct CHARACTER;
 
 // Clases de Monster.txt del portal a Kalima 1..6.
-constexpr int KALIMA_GATE_FIRST = 153;
-constexpr int KALIMA_GATE_LAST = 158;
+constexpr int KALIMA_GATE_FIRST = 901;
+constexpr int KALIMA_GATE_LAST = 906;
 
 inline bool Kalima_IsGate(int type) { return type >= KALIMA_GATE_FIRST && type <= KALIMA_GATE_LAST; }
 
