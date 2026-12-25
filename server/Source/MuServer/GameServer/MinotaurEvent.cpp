@@ -1283,7 +1283,7 @@ void CMinotaurEvent::GiveLevels(LPOBJ lpObj)
 	{
 		DWORD need = (lpObj->NextExperience > lpObj->Experience) ? (lpObj->NextExperience - lpObj->Experience) : 1;
 
-		gObjectManager.CharacterLevelUp(lpObj, need, 1, EXPERIENCE_COMMON);
+		gObjectManager.CharacterLevelUp(lpObj, need, 1, EXPERIENCE_QUEST);
 	}
 }
 

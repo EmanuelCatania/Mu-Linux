@@ -155,6 +155,9 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 238, { "The summon was cancelled.", "La invocaci\xC3\xB3n se cancel\xC3\xB3.", "A invoca\xC3\xA7\xC3\xA3o foi cancelada." } },
 		{ 239, { "Critical damage increased by %d for %d seconds.", "Da\xC3\xB1o cr\xC3\xADtico aumentado en %d durante %d segundos.", "Dano cr\xC3\xADtico aumentado em %d durante %d segundos." } },
 		{ 240, { "You need a party to use Summon.", "Necesit\xC3\xA1s un party para usar Summon.", "Voc\xC3\xAA precisa de um grupo para usar Summon." } },
+		// Mascotas del Dark Lord (0.99).
+		{ 241, { "The Dark Raven cannot learn more: your Command is too low to lead it.", "El Dark Raven no puede aprender m\xC3\xA1s: tu Liderazgo no alcanza para mandarlo.", "O Dark Raven n\xC3\xA3o pode aprender mais: seu Comando \xC3\xA9 baixo demais para lider\xC3\xA1-lo." } },
+		{ 242, { "The Dark Horse cannot learn more: your level is too low to ride it.", "El Dark Horse no puede aprender m\xC3\xA1s: tu nivel no alcanza para montarlo.", "O Dark Horse n\xC3\xA3o pode aprender mais: seu n\xC3\xADvel \xC3\xA9 baixo demais para mont\xC3\xA1-lo." } },
 	};
 
 	for (const Entry& entry : entries)

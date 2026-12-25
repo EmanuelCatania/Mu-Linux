@@ -54,6 +54,14 @@ void CItem::Clear()
 	this->m_PShopValue = -1;
 #endif
 
+#if MU_VERSION >= MU_VERSION_099
+	this->m_PetLevel = 1;
+
+	this->m_PetExp = 0;
+
+	this->m_PetLoaded = 0;
+#endif
+
 	this->m_Index = -1;
 
 	this->m_Level = 0;
@@ -380,6 +388,21 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 			this->m_RequireLevel += 20;
 		}
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Mascotas del Dark Lord: lo que piden crece con el nivel de la mascota
+	// (Webzen 0.99.60).  El caballo pide nivel; el cuervo, liderazgo.
+	if (this->GetKind() == GET_ITEM(13, 4))
+	{
+		this->m_RequireLevel = 218 + (this->m_PetLevel * 2);
+	}
+	else if (this->GetKind() == GET_ITEM(13, 5))
+	{
+		this->m_RequireLevel = 0;
+
+		this->m_RequireLeadership = 185 + (this->m_PetLevel * 15);
+	}
+#endif
 
 	int ChaosItem = 0;
 
@@ -708,6 +731,19 @@ void CItem::Value()
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Mascotas del Dark Lord: el precio sale del nivel de la mascota (Webzen:
+	// 2.000.000 por nivel el caballo, 1.000.000 el cuervo; venta a un tercio).
+	if (this->GetKind() == GET_ITEM(13, 4) || this->GetKind() == GET_ITEM(13, 5))
+	{
+		this->m_BuyMoney = (DWORD)this->m_PetLevel * ((this->GetKind() == GET_ITEM(13, 4)) ? 2000000 : 1000000);
+
+		this->m_SellMoney = ((this->m_BuyMoney / 3) / 100) * 100;
+
+		return;
+	}
+#endif
 
 	if (ItemInfo.BuyMoney != 0)
 	{

@@ -93,6 +93,7 @@
 0	0		0		06,014		06,031		1		*		*		*		// Shields With No Skill
 
 0	49		0		13,003		13,003		1		*		*		*		// Dinorant Skill
+0	62		0		13,004		13,004		*		*		*		*		// Dark Horse: Earthshake (0.99)
 
 //***************** Luck Option *****************//
 1	64		5		00,000		00,031		*		1		*		*		// Sword Luck

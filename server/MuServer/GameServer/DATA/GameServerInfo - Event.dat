@@ -75,6 +75,30 @@ StarterRing1Level=40
 StarterRing2Level=80
 
 ;==================================================
+; Mascotas del Dark Lord (0.99)
+;==================================================
+; Parte de la experiencia del dueño que aprenden el Dark Horse y el Dark Raven,
+; en % sobre la de Webzen (20 % con una mascota puesta, 10 % cada una con las dos).
+DarkLordPetExpRate=100
+
+; Drops de los ingredientes (0 = no caen). Las chances son de 1.000.000 por
+; monstruo muerto (10000 = 1%), desde el nivel de monstruo indicado. Valores
+; de Webzen: 0,1 %, 0,01 % y 0,05 %.
+DarkLordItemDrop=1
+
+; Crest of Monarch (13,14 +1): para mezclar la Capa del Lord
+CrestOfMonarchDropRate=1000
+CrestOfMonarchMonsterLevel=86
+
+; Spirit of Dark Horse (13,31 +0)
+DarkHorseSpiritDropRate=100
+DarkHorseSpiritMonsterLevel=102
+
+; Spirit of Dark Raven (13,31 +1)
+DarkRavenSpiritDropRate=500
+DarkRavenSpiritMonsterLevel=96
+
+;==================================================
 ; Friendship Stone (14,21 +2)
 ;==================================================
 ; Evento propio (Webzen la uso en febrero y marzo de 2004). El Golden Archer

@@ -40,6 +40,7 @@
 #include "Trade.h"
 #include "Util.h"
 #include "EquipRescue.h"
+#include "DarkLordPet.h"
 
 CObjectManager gObjectManager;
 
@@ -384,6 +385,11 @@ void CObjectManager::ObjectSetStateProc()
 
 			lpObj->State = OBJECT_CREATE;
 
+#if MU_VERSION >= MU_VERSION_099
+			// Al revivir el cuervo vuelve al modo normal.
+			gDarkLordPet.ResetCommand(lpObj);
+#endif
+
 			GCCharacterRegenSend(lpObj);
 
 			gObjViewportListProtocolCreate(lpObj);
@@ -500,6 +506,16 @@ void CObjectManager::ObjectStateAttackProc(LPOBJ lpObj, int MessageCode, int aIn
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case 51:
+		{
+			// El golpe del Dark Raven (SubCode1: PET_HIT_*).
+			gDarkLordPet.RavenHit(lpObj, &gObj[aIndex], SubCode1);
+
+			break;
+		}
+#endif
 
 		case 52:
 		{
@@ -636,6 +652,9 @@ void CObjectManager::ObjectMonsterAndMsgProc()
 			{
 #if MU_VERSION >= MU_VERSION_098
 				gSkillManager.SkillNovaCheckTime(&gObj[n]);
+#endif
+#if MU_VERSION >= MU_VERSION_099
+				gDarkLordPet.MainProc(&gObj[n]);
 #endif
 				gObjectManager.ObjectMsgProc(&gObj[n]);
 			}
@@ -1062,6 +1081,16 @@ bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxL
 		return 1;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+	// Las mascotas del Dark Lord ganan su parte de lo que gana el dueño
+	// (monstruos, Blood Castle, Chaos Castle), mientras él no esté topeado.
+	// No de los premios que dan un nivel entero de una vez.
+	if (ExperienceType != EXPERIENCE_DEVIL_SQUARE && ExperienceType != EXPERIENCE_QUEST)
+	{
+		gDarkLordPet.AddExperience(lpObj, AddExperience);
+	}
+#endif
+
 	if ((lpObj->Experience + AddExperience) < lpObj->NextExperience)
 	{
 		lpObj->Experience += AddExperience;
@@ -1257,6 +1286,21 @@ void CObjectManager::CharacterMakePreviewCharSet(int aIndex)
 			}
 		}
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Mascotas del Dark Lord: el CharSet no tiene cómo llevarlas (el cuervo se
+	// leería como un bastón y el caballo como un ángel).  Van como "vacío" y
+	// el ítem viaja en ExtItem (gObjFillExtItems).
+	if (gDarkLordPet.IsRaven(&lpObj->Inventory[1]) != 0)
+	{
+		TempInventory[1] = 0xFFFF;
+	}
+
+	if (gDarkLordPet.IsHorse(&lpObj->Inventory[8]) != 0)
+	{
+		TempInventory[8] = (MAX_ITEM_TYPE - 1);
+	}
+#endif
 
 	lpObj->CharSet[1] = TempInventory[0] % 256;
 
@@ -2573,6 +2617,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 	lpObj->Defense += lpObj->Inventory[6].GetDefense();
 
 	lpObj->Defense += lpObj->Inventory[7].GetDefense();
+
+#if MU_VERSION >= MU_VERSION_099
+	// Dark Horse: Agilidad / 20 + 5 + 2 por nivel del caballo.
+	lpObj->Defense += gDarkLordPet.GetHorseDefense(lpObj);
+#endif
 
 	if (lpObj->ArmorSetBonus != 0 && (Level15Count + Level14Count + Level13Count + Level12Count + Level11Count + Level10Count) >= 5)
 	{

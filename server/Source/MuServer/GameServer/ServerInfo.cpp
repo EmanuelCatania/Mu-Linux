@@ -2128,6 +2128,24 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 
 	this->m_FriendshipStoneValue = GetPrivateProfileInt(section, "FriendshipStoneValue", 50, path);
 
+	// 0.99: mascotas del Dark Lord.  Las chances son de 1.000.000 por monstruo
+	// (Webzen: 10, 1 y 5 de 10.000).
+	this->m_DarkLordPetExpRate = GetPrivateProfileInt(section, "DarkLordPetExpRate", 100, path);
+
+	this->m_DarkLordItemDrop = GetPrivateProfileInt(section, "DarkLordItemDrop", 1, path);
+
+	this->m_CrestOfMonarchDropRate = GetPrivateProfileInt(section, "CrestOfMonarchDropRate", 1000, path);
+
+	this->m_CrestOfMonarchMonsterLevel = GetPrivateProfileInt(section, "CrestOfMonarchMonsterLevel", 86, path);
+
+	this->m_DarkHorseSpiritDropRate = GetPrivateProfileInt(section, "DarkHorseSpiritDropRate", 100, path);
+
+	this->m_DarkHorseSpiritMonsterLevel = GetPrivateProfileInt(section, "DarkHorseSpiritMonsterLevel", 102, path);
+
+	this->m_DarkRavenSpiritDropRate = GetPrivateProfileInt(section, "DarkRavenSpiritDropRate", 500, path);
+
+	this->m_DarkRavenSpiritMonsterLevel = GetPrivateProfileInt(section, "DarkRavenSpiritMonsterLevel", 96, path);
+
 	this->m_InvasionManagerSwitch = GetPrivateProfileInt(section, "InvasionManagerSwitch", 0, path);
 
 	this->m_InvasionKillNotice = GetPrivateProfileInt(section, "InvasionKillNotice", 1, path);

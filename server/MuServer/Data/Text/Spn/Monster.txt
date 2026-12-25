@@ -6,6 +6,7 @@
 //Índice	Nombre
 //0	"Bull Fighter"
 220	"Guardián Celestial"
+226	"Entrenador de Mascotas"
 180	"Minotauro de Hueso"
 181	"Minotauro"
 182	"Asterión"

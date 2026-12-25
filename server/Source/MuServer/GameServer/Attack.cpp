@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Attack.h"
 #include "DarkLordSkill.h"
+#include "DarkLordPet.h"
 #include "MinotaurEvent.h"
 #include "Duel.h"
 #include "BattleSoccerManager.h"
@@ -31,8 +32,31 @@ CAttack::~CAttack()
 
 }
 
+#if MU_VERSION >= MU_VERSION_099
+bool CAttack::PetAttack(LPOBJ lpObj, LPOBJ lpTarget, int flags)
+{
+	this->m_PetAttack = flags + 1;
+
+	bool result = this->Attack(lpObj, lpTarget, 0, 0, 0, 0);
+
+	this->m_PetAttack = 0;
+
+	return result;
+}
+#endif
+
 bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, int damage, int count)
 {
+#if MU_VERSION >= MU_VERSION_099
+	// Golpe del Dark Raven (PetAttack): PET_HIT_* + 1.  Se lee y se limpia acá
+	// para que un Attack anidado (un reflejo) sea un golpe común.
+	const int pet = this->m_PetAttack;
+
+	this->m_PetAttack = 0;
+#else
+	const int pet = 0;
+#endif
+
 #pragma region ATTACK_CHECK
 
 	if (lpObj->Index == lpTarget->Index)
@@ -125,10 +149,26 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 
 	int skill = ((lpSkill == 0) ? SKILL_NONE : lpSkill->m_skill);
 
-	if (damage == 0 && this->DecreaseArrow(lpObj) == false)
+	if (damage == 0 && pet == 0 && this->DecreaseArrow(lpObj) == false)
 	{
 		return false;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	if (pet != 0)
+	{
+		// El cuervo no patea la pelota del Battle Soccer.
+		if (lpTarget->Type == OBJECT_MONSTER && lpTarget->Class == 200)
+		{
+			return false;
+		}
+	}
+	else if (damage == 0)
+	{
+		// Modo "con el dueño": el cuervo ataca a lo que ataca su dueño.
+		gDarkLordPet.OnOwnerAttack(lpObj, lpTarget);
+	}
+#endif
 
 	if (lpObj->Type == OBJECT_USER)
 	{
@@ -208,6 +248,64 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		damage = 1;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+	if (pet != 0)
+	{
+		// Dark Raven: el daño es el de la mascota (nivel y liderazgo), contra
+		// la defensa del objetivo.  No usa el arma, las alas ni las opciones
+		// del dueño; sí todo lo que protege al objetivo.
+		int defense = lpTarget->Defense + lpTarget->EffectOption.AddDefense;
+
+		if (lpTarget->EffectOption.DivDefense > 0)
+		{
+			defense -= (defense * lpTarget->EffectOption.DivDefense) / 100;
+		}
+
+		if (lpTarget->Type == OBJECT_USER)
+		{
+			defense = (defense * 50) / 100;
+		}
+
+		defense = ((defense < 0) ? 0 : defense);
+
+		if (gDarkLordPet.GetRavenDamage(lpObj, lpTarget, pet - 1, defense, &damage, &effect) == 0)
+		{
+			GCDamageSend(lpObj->Index, lpTarget->Index, 0, 0, 0);
+
+			return true;
+		}
+
+		for (int n = 0; n < MAX_DAMAGE_REDUCTION; n++)
+		{
+			damage -= (damage * lpTarget->DamageReduction[n]) / 100;
+		}
+
+		if (lpTarget->EffectOption.AddDamageReduction > 0)
+		{
+			damage -= (damage * lpTarget->EffectOption.AddDamageReduction) / 100;
+		}
+
+		if ((GetTickCount() - lpTarget->ShieldDamageReductionTime) < ((DWORD)(gServerInfo.m_DefenseTime * 1000)))
+		{
+			damage -= (damage * lpTarget->ShieldDamageReduction) / 100;
+		}
+
+		this->WingSprite(0, lpTarget, &damage);
+
+		this->HelperSprite(0, lpTarget, &damage);
+
+		int MinDamage = (lpObj->Level) / 10;
+
+		MinDamage = ((MinDamage < 1) ? 1 : MinDamage);
+
+		damage = ((damage < MinDamage) ? MinDamage : damage);
+
+		this->DamageSprite(lpTarget, damage);
+
+		gDarkLordPet.RavenWear(lpObj, damage);
+	}
+	else
+#endif
 	if (damage == 0)
 	{
 		if (this->MissCheck(lpObj, lpTarget, lpSkill, send, count, &miss) == false)
@@ -339,7 +437,7 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 
 #pragma region APPLY_EFFECT
 
-	if (lpObj->Type == OBJECT_USER && effect != DAMAGE_TYPE_REFLECT)
+	if (lpObj->Type == OBJECT_USER && effect != DAMAGE_TYPE_REFLECT && pet == 0)
 	{
 		if ((GetLargeRand() % 100) < lpObj->OffensiveFullHPRestoreRate)
 		{
@@ -467,7 +565,7 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		{
 			if (effect != DAMAGE_TYPE_REFLECT)
 			{
-				if (lpTarget->DamageReflect > 0)
+				if (lpTarget->DamageReflect > 0 && pet == 0)
 				{
 					gObjAddMsgSendDelay(lpTarget, 10, lpObj->Index, 10, ((damage * lpTarget->DamageReflect) / 100));
 				}
@@ -678,6 +776,12 @@ void CAttack::HelperSprite(LPOBJ lpObj, LPOBJ lpTarget, int* damage)
 			{
 				(*damage) = ((*damage) * (100 - gServerInfo.m_DinorantDecDamageConstA - (((lpItem->m_ExceOption & 1) == 0) ? 0 : gServerInfo.m_DinorantDecDamageConstB))) / 100;
 			}
+#if MU_VERSION >= MU_VERSION_099
+			else if (gDarkLordPet.IsHorse(lpItem) != 0) // Dark Horse
+			{
+				gDarkLordPet.HorseAbsorb(lpTarget, damage);
+			}
+#endif
 		}
 	}
 }
@@ -695,6 +799,14 @@ void CAttack::DamageSprite(LPOBJ lpObj, int damage)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// El Dark Horse se desgasta con su propia cuenta y no se borra al llegar a 0.
+	if (gDarkLordPet.HorseWear(lpObj, damage) != 0)
+	{
+		return;
+	}
+#endif
 
 	float DurabilityValue = (1.0f / gServerInfo.m_GuardianDurabilityRate) * 100;
 

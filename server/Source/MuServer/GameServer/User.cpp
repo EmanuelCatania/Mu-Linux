@@ -53,6 +53,7 @@
 #include "PersonalShop.h"
 #include "EquipRescue.h"
 #include "DarkLordSkill.h"
+#include "DarkLordPet.h"
 #endif
 
 int gObjCount;
@@ -629,6 +630,8 @@ void gObjCharZeroSet(int aIndex)
 	gEquipRescue.Clear(aIndex);
 
 	gDarkLordSkill.ClearSummon(lpObj);
+
+	gDarkLordPet.ClearState(lpObj);
 #endif
 
 	lpObj->AutoAddPointCount = 0;
@@ -2159,6 +2162,11 @@ BOOL gObjMoveGate(int aIndex, int gate)
 	if (lpObj->Type == OBJECT_USER)
 	{
 		lpObj->LastTeleportTime = 10;
+
+#if MU_VERSION >= MU_VERSION_099
+		// Al cruzar un gate el cuervo vuelve con su dueño.
+		gDarkLordPet.ResetCommand(lpObj);
+#endif
 	}
 
 	return 1;
@@ -2438,6 +2446,8 @@ void gObjSecondProc()
 
 #if MU_VERSION >= MU_VERSION_099
 				gDarkLordSkill.SecondProc(lpObj);
+
+				gDarkLordPet.SecondProc(lpObj);
 #endif
 
 				if (lpObj->ChatLimitTime > 0)

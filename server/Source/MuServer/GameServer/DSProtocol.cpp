@@ -37,6 +37,7 @@
 #include "Viewport.h"
 #include "Warehouse.h"
 #include "EquipRescue.h"
+#include "DarkLordPet.h"
 
 void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 {
@@ -218,6 +219,19 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case PET_PROTOCOL_HEAD:
+		{
+			// Mascotas del Dark Lord (0.99): nivel y experiencia por serial.
+			if (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]) == PET_PROTOCOL_INFO)
+			{
+				gDarkLordPet.DGInfoRecv((SDHP_PET_INFO*)lpMsg, size);
+			}
+
+			break;
+		}
+#endif
 
 		case 0x09:
 		{
@@ -434,7 +448,11 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 			{
 				int index = lpInfo->Inventory[0 + (i * 5)] + ((lpInfo->Inventory[2 + (i * 5)] & 0x80) * 2) + ((lpInfo->Inventory[4 + (i * 5)] & 0xF0) * 32);
 
+#if MU_VERSION >= MU_VERSION_099
+				if ((index >= MAX_ITEM_VANILLA && index < MAX_ITEM) || PetIsExtItem(i, index))
+#else
 				if (index >= MAX_ITEM_VANILLA && index < MAX_ITEM)
+#endif
 				{
 					customInfo.item[i] = (WORD)index;
 
@@ -472,6 +490,20 @@ void DGCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg)
 				}
 			}
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		// Mascotas del Dark Lord: en el CharSet van como "vacío" (ver
+		// CharacterMakePreviewCharSet); el ítem ya quedó en ExtItem.
+		if (info.ExtItem[1] == PET_RAVEN_ITEM)
+		{
+			TempInventory[1] = 0xFFFF;
+		}
+
+		if (info.ExtItem[8] == PET_HORSE_ITEM)
+		{
+			TempInventory[8] = (MAX_ITEM_TYPE - 1);
+		}
+#endif
 
 		info.CharSet[1] = TempInventory[0] % 256;
 
@@ -1007,6 +1039,10 @@ void GDCharacterInfoSaveSend(int aIndex)
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
 
+#if MU_VERSION >= MU_VERSION_099
+	gDarkLordPet.SaveInventory(lpObj);
+#endif
+
 	gWarehouse.GDWarehouseItemSaveSend(aIndex);
 }
 
@@ -1122,6 +1158,11 @@ void DGCreateItemRecv(SDHP_CREATE_ITEM_RECV* lpMsg)
 
 		item.Convert(lpMsg->ItemIndex, lpMsg->SkillOption, lpMsg->LuckOption, lpMsg->AddOption, lpMsg->ExceOption);
 
+#if MU_VERSION >= MU_VERSION_099
+		// Una mascota recién mezclada nace en nivel 1.
+		gDarkLordPet.OnCreated(&item);
+#endif
+
 		gChaosBox.ChaosBoxInit(lpObj);
 
 		gItemManager.ChaosBoxAddItem(lpObj->Index, item, 0);
@@ -1194,6 +1235,10 @@ void GDInventoryItemSaveSend(int aIndex)
 	}
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
+
+#if MU_VERSION >= MU_VERSION_099
+	gDarkLordPet.SaveInventory(lpObj);
+#endif
 }
 
 void GDOptionDataSend(int aIndex)

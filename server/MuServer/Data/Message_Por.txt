@@ -255,4 +255,6 @@
 238	"A invocação foi cancelada."
 239	"Dano crítico aumentado em %d durante %d segundos."
 240	"Você precisa de um grupo para usar Summon."
+241	"O Dark Raven não pode aprender mais: seu Comando é baixo demais para liderá-lo."
+242	"O Dark Horse não pode aprender mais: seu nível é baixo demais para montá-lo."
 end

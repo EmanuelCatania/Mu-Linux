@@ -31,6 +31,7 @@
 #include "PacketTrace.h"
 #include "Party.h"
 #include "Friend.h"
+#include "DarkLordPet.h"
 #include "Quest.h"
 #include "SecureLink.h"
 #include "ServerInfo.h"
@@ -550,6 +551,30 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case 0xA7:
+		{
+			// Orden al Dark Raven.
+			if (size >= (int)sizeof(PMSG_PET_COMMAND))
+			{
+				gDarkLordPet.CGCommandRecv((PMSG_PET_COMMAND*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
+		case 0xA9:
+		{
+			// Nivel y experiencia de una mascota.
+			if (size >= (int)sizeof(PMSG_PET_INFO_RECV))
+			{
+				gDarkLordPet.CGInfoRecv((PMSG_PET_INFO_RECV*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+#endif
 
 		case 0xA2:
 		{

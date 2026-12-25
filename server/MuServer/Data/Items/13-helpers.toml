@@ -21,10 +21,14 @@ value = [
 	{ buy = 960000 },
 ]
 
-# Loch's Feather
+# Loch's Feather.  +1 (0.99): Crest of Monarch, el ingrediente de la Capa del Lord.
 [014]
 value = [
 	{ level = 0, buy = 180000 },
+	{ level = 1, buy = 7500000 },
+]
+levels = [
+	{ level = 1, name = { Eng = "Crest of Monarch", Spn = "Crest of Monarch", Por = "Crest of Monarch" }, tooltip = { Eng = ["Used to create the Cape of Lord"], Spn = ["Sirve para crear la Capa del Lord"], Por = ["Usado para criar a Capa do Lord"] } },
 ]
 
 # Fruit
@@ -105,3 +109,15 @@ scale = 1
 # y no absorbe; defensa 15 (Item.txt, Def=) + 2 por nivel.
 [030]
 wing = { defense = 2, inc_damage = [20, 2], dec_damage = [0, 0] }
+
+# Spirit (0.99): el alma de una mascota del Dark Lord.  Se mezcla en el
+# entrenador (ChaosMix/Recipes.toml) para revivirla.
+[031]
+value = [
+	{ level = 0, buy = 30000000 },
+	{ level = 1, buy = 15000000 },
+]
+levels = [
+	{ level = 0, name = { Eng = "Spirit of Dark Horse", Spn = "Espíritu del Dark Horse", Por = "Espírito do Dark Horse" }, tooltip = { Eng = ["Take it to the Pet Trainer"], Spn = ["Llevalo al Entrenador de Mascotas"], Por = ["Leve-o ao Treinador de Mascotes"] } },
+	{ level = 1, name = { Eng = "Spirit of Dark Raven", Spn = "Espíritu del Dark Raven", Por = "Espírito do Dark Raven" }, tooltip = { Eng = ["Take it to the Pet Trainer"], Spn = ["Llevalo al Entrenador de Mascotas"], Por = ["Leve-o ao Treinador de Mascotes"] } },
+]

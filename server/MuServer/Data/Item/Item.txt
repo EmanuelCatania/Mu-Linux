@@ -67,11 +67,12 @@ end
 7	0	0	1	3	1	1	1	"Elemental Mace"					90	62	80	50	50	0	0	0	15	42	0	0	1	0	0	2	0
 8	0	19	1	3	1	1	1	"Mace of the King"					40	40	51	20	40	0	0	0	120	0	0	0	1	1	1	1	1
 // 0.99: cetros del Dark Lord (Webzen 0.99.15).  El Battle Scepter es el 2,8 de Webzen; acá va en el 2,14 porque el 2,8 es el Mace of the King.
-9	0	66	1	3	1	1	1	"Master Scepter"					72	57	68	45	45	0	0	0	87	18	0	0	1	0	0	0	0	DL=1
-10	0	66	1	4	1	1	1	"Great Scepter"					82	74	85	45	65	0	0	0	100	21	0	0	1	0	0	0	0	DL=1
-11	0	66	1	4	1	1	1	"Lord Scepter"					98	91	102	40	72	0	0	0	105	23	0	0	1	0	0	0	0	DL=1
-12	0	66	1	4	1	1	1	"Great Lord Scepter"					140	108	120	40	84	0	0	0	90	20	0	0	1	0	0	0	0	DL=1
-14	0	66	1	3	1	1	1	"Battle Scepter"					54	41	52	45	40	0	0	0	80	17	0	0	1	0	0	0	0	DL=1
+// La columna MagiDmg de un cetro es su poder de mascota: le suma la mitad, en %, al daño del Dark Raven.
+9	0	66	1	3	1	1	1	"Master Scepter"					72	57	68	45	45	0	20	0	87	18	0	0	1	0	0	0	0	DL=1
+10	0	66	1	4	1	1	1	"Great Scepter"					82	74	85	45	65	0	35	0	100	21	0	0	1	0	0	0	0	DL=1
+11	0	66	1	4	1	1	1	"Lord Scepter"					98	91	102	40	72	0	52	0	105	23	0	0	1	0	0	0	0	DL=1
+12	0	66	1	4	1	1	1	"Great Lord Scepter"					140	108	120	40	84	0	67	0	90	20	0	0	1	0	0	0	0	DL=1
+14	0	66	1	3	1	1	1	"Battle Scepter"					54	41	52	45	40	0	3	0	80	17	0	0	1	0	0	0	0	DL=1
 end
 
 //=====================================
@@ -381,6 +382,10 @@ end
 1	8	0	1	1	1	1	1	"Imp"					28	-1	0	0	0	0	0	1	1	1	1
 2	8	0	1	1	1	1	1	"Horn of Uniria"					25	-1	0	0	0	0	0	1	1	1	1
 3	8	49	1	1	1	1	0	"Horn of Dinorant"					110	-1	0	0	0	0	0	1	1	1	1
+// 0.99: mascotas del Dark Lord (Webzen 0.99.15).  El caballo va en el slot del helper y el cuervo en la mano izquierda;
+// su nivel y su experiencia se guardan por serial (GameServer/DarkLordPet.h).  El caballo da Earthshake (ItemOption.txt).
+4	8	62	1	1	1	0	0	"Dark Horse"					218	255	0	0	0	0	0	0	0	0	0	DL=1
+5	1	0	1	1	1	0	0	"Dark Raven"					0	255	0	0	0	0	0	0	0	0	0	DL=1
 400	8	0	1	1	1	1	0	"Pet Rudolph"					28	255	0	0	0	0	0	1	1	1	1	*	"Item\13-helpers\400\"	"xmas_deer"	*
 8	10	0	1	1	1	1	1	"Ring of Ice"					20	50	1	0	0	0	2	1	1	1	1
 9	10	0	1	1	1	1	1	"Ring of Poison"					17	50	0	1	0	0	4	1	1	1	1
@@ -405,6 +410,8 @@ end
 29	-1	0	2	2	1	1	0	"Armor of Guardsman"					0	0	0	0	0	0	0	1	1	1	1
 // 0.99: Capa del Lord (Webzen 0.99.15).  Se comporta como un ala: ver `wing` en Items/13-helpers.toml.
 30	7	0	2	3	1	1	0	"Cape of Lord"					180	200	0	0	0	0	0	0	0	0	0	DL=1	Def=15
+// 0.99: el alma de una mascota; el nivel dice de cual (0 Dark Horse, 1 Dark Raven).  Se mezcla en el entrenador.
+31	-1	0	1	1	1	0	0	"Spirit"					0	0	0	0	0	0	0	1	1	1	1
 end
 
 //=====================================

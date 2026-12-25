@@ -10,6 +10,7 @@
 #include "Shop.h"
 #include "Util.h"
 #include "EquipRescue.h"
+#include "DarkLordPet.h"
 #include "Message.h"
 #include "Notice.h"
 
@@ -778,4 +779,8 @@ void CWarehouse::GDWarehouseItemSaveSend(int aIndex)
 #endif
 
 	gDataServerConnection.DataSend((BYTE*)&pMsg, sizeof(pMsg));
+
+#if MU_VERSION >= MU_VERSION_099
+	gDarkLordPet.SaveWarehouse(lpObj);
+#endif
 }

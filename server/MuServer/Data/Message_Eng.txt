@@ -255,4 +255,6 @@
 238	"The summon was cancelled."
 239	"Critical damage increased by %d for %d seconds."
 240	"You need a party to use Summon."
+241	"The Dark Raven cannot learn more: your Command is too low to lead it."
+242	"The Dark Horse cannot learn more: your level is too low to ride it."
 end

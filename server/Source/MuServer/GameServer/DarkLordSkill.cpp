@@ -6,6 +6,7 @@
 #if MU_VERSION >= MU_VERSION_099
 
 #include "Attack.h"
+#include "DarkLordPet.h"
 #include "EffectManager.h"
 #include "Gate.h"
 #include "ItemManager.h"
@@ -369,14 +370,13 @@ int CDarkLordSkill::ExtraDamage(LPOBJ lpObj, CSkill* lpSkill)
 
 		case SKILL_EARTHSHAKE:
 		{
-			// Sólo montado en el Dark Horse (13,4).  El nivel del caballo
-			// suma 10 por nivel: entra con las mascotas (etapa 4).
+			// Sólo montado en el Dark Horse (13,4); su nivel suma 10 por nivel.
 			if (lpObj->Inventory[8].IsItem() == 0 || gItemManager.GetBehavior(lpObj->Inventory[8].m_Index) != GET_ITEM(13, 4))
 			{
 				return 0;
 			}
 
-			return (lpObj->Strength / 10) + (lpObj->Leadership / 5);
+			return (lpObj->Strength / 10) + (lpObj->Leadership / 5) + gDarkLordPet.GetHorseSkillDamage(lpObj);
 		}
 
 		case SKILL_ELECTRIC_SPIKE:

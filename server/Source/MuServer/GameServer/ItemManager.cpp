@@ -30,6 +30,7 @@
 #include "Viewport.h"
 #include "Warehouse.h"
 #include "EquipRescue.h"
+#include "DarkLordPet.h"
 
 CItemManager gItemManager;
 
@@ -973,6 +974,15 @@ bool CItemManager::CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot
 	{
 		return 0;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// El Dark Raven va sólo en la mano izquierda (las dos manos son
+	// intercambiables para el resto).
+	if (gDarkLordPet.IsRaven(lpItem) != 0 && slot != 1)
+	{
+		return 0;
+	}
+#endif
 
 	if (lpItem->m_Slot != slot && ((slot == 0 || slot == 1) && lpItem->m_Slot != 0 && lpItem->m_Slot != 1))
 	{
@@ -2167,6 +2177,14 @@ void CItemManager::DecreaseItemDur(LPOBJ lpObj, int slot, int dur)
 
 bool CItemManager::RepairItem(LPOBJ lpObj, CItem* lpItem, int slot, int type, DWORD* money)
 {
+#if MU_VERSION >= MU_VERSION_099
+	// Las mascotas del Dark Lord sólo las repara su entrenador (CGItemRepairRecv).
+	if (gDarkLordPet.IsPet(lpItem) != 0)
+	{
+		return false;
+	}
+#endif
+
 	if (lpItem->m_Slot == 0xFF || INVENTORY_WEAR_RANGE(lpItem->m_Slot) == 0)
 	{
 		return false;
@@ -2993,6 +3011,12 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 	}
 	else
 	{
+#if MU_VERSION >= MU_VERSION_099
+		// El ítem del piso no lleva el nivel de la mascota: se guarda antes y
+		// quien la levante lo vuelve a pedir por el serial.
+		gDarkLordPet.SaveItem(lpItem);
+#endif
+
 		if (gMap[lpObj->Map].ItemDrop(lpItem->m_Index, lpItem->m_Level, lpItem->m_Durability, lpMsg->x, lpMsg->y, lpItem->m_SkillOption, lpItem->m_LuckOption, lpItem->m_AddOption, lpItem->m_ExceOption, lpItem->m_Serial, aIndex, lpItem->m_Glow) == 0)
 		{
 			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
@@ -3756,6 +3780,45 @@ void CItemManager::CGItemRepairRecv(PMSG_ITEM_REPAIR_RECV* lpMsg, int aIndex)
 
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Con la ventana del entrenador abierta se reparan las mascotas del Dark
+	// Lord, y nada más: una (slot) o todas las que lleve encima (0xFF).
+	if (gDarkLordPet.IsTrainerOpen(lpObj) != 0)
+	{
+		bool repaired = false;
+
+		if (lpMsg->slot == 0xFF)
+		{
+			for (int n = 0; n < INVENTORY_SIZE; n++)
+			{
+				if (gDarkLordPet.Repair(lpObj, &lpObj->Inventory[n], n, &pMsg.money))
+				{
+					DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+					repaired = true;
+				}
+			}
+		}
+		else if (INVENTORY_FULL_RANGE(lpMsg->slot) != 0 && gDarkLordPet.Repair(lpObj, &lpObj->Inventory[lpMsg->slot], lpMsg->slot, &pMsg.money))
+		{
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+			repaired = true;
+		}
+
+		if (repaired)
+		{
+			gObjectManager.CharacterCalcAttribute(aIndex);
+		}
+		else
+		{
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+		}
+
+		return;
+	}
+#endif
 
 	// El tipo 0 cobra el precio del herrero: exige su tienda abierta y estar
 	// cerca. Antes se reparaba así desde cualquier lado, incluso durante un trade.

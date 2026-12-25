@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Viewport.h"
+#include "DarkLordPet.h"
 #include "SkinSystem.h"
 #include "GameMaster.h"
 #include "EffectManager.h"
@@ -25,6 +26,13 @@ void gObjFillExtItems(LPOBJ lpObj, WORD* item)
 		{
 			item[n] = (WORD)lpObj->Inventory[n].m_Index;
 		}
+#if MU_VERSION >= MU_VERSION_099
+		// Mascotas del Dark Lord: van acá porque el CharSet no las puede llevar.
+		else if (lpObj->Inventory[n].IsItem() != 0 && PetIsExtItem(n, lpObj->Inventory[n].GetKind()))
+		{
+			item[n] = (WORD)lpObj->Inventory[n].GetKind();
+		}
+#endif
 	}
 }
 

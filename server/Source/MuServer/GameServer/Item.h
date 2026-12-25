@@ -206,4 +206,14 @@ public:
 	// Opción de set (ancient): ver ITEM_SET_STORED_SHIFT.  Todavía nada la
 	// genera ni la usa; se lee y se guarda (los sets son la etapa 6).
 	BYTE m_SetOption;
+#if MU_VERSION >= MU_VERSION_099
+	// Mascota del Dark Lord (13,4 y 13,5): nivel y experiencia.  No entran en
+	// los bytes del ítem: se guardan por serial en la tabla PetItemInfo del
+	// DataServer (DarkLordPet.h).  m_PetLoaded: PET_LOAD_NONE mientras no se
+	// pidieron, PET_LOAD_WAIT con el pedido en curso, PET_LOAD_DONE con los
+	// valores cargados.  Sólo una mascota cargada gana experiencia y se guarda.
+	BYTE m_PetLevel;
+	DWORD m_PetExp;
+	BYTE m_PetLoaded;
+#endif
 };

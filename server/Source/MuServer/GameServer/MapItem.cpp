@@ -19,6 +19,16 @@ void CMapItem::Init()
 
 	// El slot se reusa: sin esto un drop heredaría el color del item anterior.
 	this->m_Glow = ITEM_GLOW_NONE;
+
+#if MU_VERSION >= MU_VERSION_099
+	// Lo mismo con la mascota: la que cae al piso se guardó antes por serial
+	// y se vuelve a pedir al levantarla (DarkLordPet.h).
+	this->m_PetLevel = 1;
+
+	this->m_PetExp = 0;
+
+	this->m_PetLoaded = 0;
+#endif
 }
 
 void CMapItem::CreateItem(int index, int level, int x, int y, float dur, BYTE SkillOption, BYTE LuckOption, BYTE AddOption, BYTE ExceOption, DWORD serial)

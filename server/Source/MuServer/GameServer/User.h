@@ -601,6 +601,15 @@ struct OBJECTSTRUCT
 	int SummonPartyFromMap;
 	int SummonPartyFromX;
 	int SummonPartyFromY;
+	// 0.99: Dark Raven (DarkLordPet.h).  Modo que le ordenó el dueño, su
+	// objetivo (-1: ninguno) y cuándo actuó por última vez; cuándo se pidieron
+	// al DataServer las mascotas que faltan cargar y cuándo se avisó que una
+	// no puede subir de nivel.
+	BYTE PetCommand;
+	int PetTarget;
+	DWORD PetActionTime;
+	DWORD PetRequestTime;
+	DWORD PetWarnTime;
 	int AccountLevel;
 	char AccountExpireDate[20];
 	char AutoPartyPassword[11];

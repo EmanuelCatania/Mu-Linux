@@ -629,7 +629,11 @@ bool CSkillManager::CheckSkillRequireClass(LPOBJ lpObj, int index)
 
 bool CSkillManager::CheckSkillRequireWeapon(LPOBJ lpObj, int index)
 {
-	if (index != SKILL_DEFENSE && index != SKILL_FALLING_SLASH && index != SKILL_LUNGE && index != SKILL_UPPERCUT && index != SKILL_CYCLONE && index != SKILL_SLASH && index != SKILL_TRIPLE_SHOT && index != SKILL_FIRE_BREATH && index != SKILL_POWER_SLASH)
+	if (index != SKILL_DEFENSE && index != SKILL_FALLING_SLASH && index != SKILL_LUNGE && index != SKILL_UPPERCUT && index != SKILL_CYCLONE && index != SKILL_SLASH && index != SKILL_TRIPLE_SHOT && index != SKILL_FIRE_BREATH && index != SKILL_POWER_SLASH
+#if MU_VERSION >= MU_VERSION_099
+		&& index != SKILL_EARTHSHAKE // lo da el Dark Horse
+#endif
+		)
 	{
 		return true;
 	}

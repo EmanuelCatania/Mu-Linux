@@ -44,6 +44,16 @@ public:
 
 	bool Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, int damage, int count);
 
+#if MU_VERSION >= MU_VERSION_099
+	// Golpe del Dark Raven de `lpObj` (DarkLordPet.h): pasa por Attack con sus
+	// mismas reglas de a quién se le puede pegar, pero el daño es el de la
+	// mascota y no gasta nada del dueño.  `flags`: PET_HIT_*.
+	bool PetAttack(LPOBJ lpObj, LPOBJ lpTarget, int flags);
+
+	// 0 en un golpe común; flags + 1 mientras corre el Attack de PetAttack.
+	int m_PetAttack = 0;
+#endif
+
 	bool DecreaseArrow(LPOBJ lpObj);
 
 	void WingSprite(LPOBJ lpObj, LPOBJ lpTarget, int* damage);

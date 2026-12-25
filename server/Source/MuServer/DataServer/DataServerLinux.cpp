@@ -6,6 +6,7 @@
 #include "Skin.h"
 #include "MuServerInfo.h"
 #include "Friend.h"
+#include "PetItem.h"
 #include "../Common/MuVersion.h"
 #include "DataServerProtocol.h"
 #include "MiniDump.h"
@@ -85,6 +86,9 @@ int main()
 			// Baúl temporal (0.99): columnas de vencimiento en ExtWarehouse y
 			// borrado de los que vencieron con el server apagado.
 			DataServerMigrateTempWarehouse();
+
+			// Mascotas del Dark Lord (0.99): nivel y experiencia por serial.
+			PetItemCreateTable();
 #endif
 
 			// Versión de MU de este server, para la web y el editor (0.98).

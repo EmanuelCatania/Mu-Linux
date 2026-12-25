@@ -26,6 +26,7 @@
 #include "ServerInfo.h"
 #include "ShopManager.h"
 #include "FriendshipStone.h"
+#include "DarkLordPet.h"
 #include "SkillManager.h"
 #include "Util.h"
 #include "Viewport.h"
@@ -69,6 +70,14 @@ void gObjMonsterDieGiveItem(LPOBJ lpObj, LPOBJ lpTarget)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// Crest of Monarch y los Spirit de las mascotas del Dark Lord.
+	if (gDarkLordPet.MonsterDrop(lpObj, lpTarget) != false)
+	{
+		return;
+	}
+#endif
 
 	if (gItemDrop.DropItem(lpObj, lpTarget) != 0)
 	{

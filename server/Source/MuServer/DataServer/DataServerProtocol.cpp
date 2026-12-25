@@ -14,6 +14,7 @@
 #include "Warehouse.h"
 #include "Skin.h"
 #include "Friend.h"
+#include "PetItem.h"
 #include "../Common/MuVersion.h"
 
 void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
@@ -347,6 +348,25 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 
 						gFriend.SavePhoto(name, lpPhoto->charSet, sizeof(lpPhoto->charSet));
 					}
+					break;
+			}
+#endif
+
+			break;
+		}
+
+		case PET_PROTOCOL_HEAD:
+		{
+#if MU_VERSION >= MU_VERSION_099
+			// Mascotas del Dark Lord (0.99): PetItem.cpp.
+			switch (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]))
+			{
+				case PET_PROTOCOL_INFO:
+					GDPetItemInfoRecv((SDHP_PET_INFO*)lpMsg, index, size);
+					break;
+
+				case PET_PROTOCOL_SAVE:
+					GDPetItemSaveRecv((SDHP_PET_SAVE*)lpMsg, size);
 					break;
 			}
 #endif

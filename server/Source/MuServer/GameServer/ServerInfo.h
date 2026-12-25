@@ -235,6 +235,15 @@ public:
 	int m_FriendshipStoneDay;
 	int m_FriendshipStoneDayRate;
 	int m_FriendshipStoneValue;
+	// 0.99: mascotas del Dark Lord (DarkLordPet.h).
+	int m_DarkLordPetExpRate;
+	int m_DarkLordItemDrop;
+	int m_CrestOfMonarchDropRate;
+	int m_CrestOfMonarchMonsterLevel;
+	int m_DarkHorseSpiritDropRate;
+	int m_DarkHorseSpiritMonsterLevel;
+	int m_DarkRavenSpiritDropRate;
+	int m_DarkRavenSpiritMonsterLevel;
 	int m_InvasionManagerSwitch;
 	int m_InvasionKillNotice;
 	int m_InvasionEndWhenCleared;
