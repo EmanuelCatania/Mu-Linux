@@ -545,6 +545,23 @@
     return rows;
   }
 
+  // Las tasas de una fila.  Desde la 0.99 los niveles 12 y 13 van con nombre
+  // al final (L12=, L13=): se ubican en su lugar de la lista.
+  function readRates(tokens) {
+    const rates = [];
+    tokens.forEach((value) => {
+      const named = /^L(\d+)=(-?\d+)$/i.exec(String(value).trim());
+      if (named) {
+        const at = Number(named[1]);
+        while (rates.length < at) rates.push('0');
+        rates[at] = named[2];
+      } else {
+        rates.push(String(value).trim());
+      }
+    });
+    return rates;
+  }
+
   function parseOptionRate(content) {
     const sections = {
       0: [],
@@ -575,7 +592,7 @@
       const tokens = dataPart.split(/\s+/);
       if (tokens.length < 2) continue;
       const index = tokens[0];
-      const rates = tokens.slice(1).map((value) => String(value).trim());
+      const rates = readRates(tokens.slice(1));
       sections[current].push({ index, rates, comment });
     }
     return sections;
