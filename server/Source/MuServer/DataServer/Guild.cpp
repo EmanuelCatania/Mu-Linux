@@ -123,6 +123,32 @@ void CGuild::DGGuildInfoSend(DWORD GuildNumber)
 
 	pMsg.score = lpGuildInfo->dwScore;
 
+#if MU_VERSION >= MU_VERSION_099
+
+	pMsg.Union = lpGuildInfo->dwUnion;
+
+	pMsg.Rival = gGuildManager.EffectiveRival(lpGuildInfo);
+
+	memset(pMsg.UnionName, 0, sizeof(pMsg.UnionName));
+
+	memset(pMsg.RivalName, 0, sizeof(pMsg.RivalName));
+
+	GUILD_INFO* lpUnionHead = ((pMsg.Union != 0) ? gGuildManager.GetGuildInfo(pMsg.Union) : 0);
+
+	GUILD_INFO* lpRival = ((pMsg.Rival != 0) ? gGuildManager.GetGuildInfo(pMsg.Rival) : 0);
+
+	if (lpUnionHead != 0)
+	{
+		TextField::Copy(pMsg.UnionName, lpUnionHead->szName);
+	}
+
+	if (lpRival != 0)
+	{
+		TextField::Copy(pMsg.RivalName, lpRival->szName);
+	}
+
+#endif
+
 	pMsg.count = 0;
 
 	SDHP_GUILD_MEMBER_INFO info;
@@ -177,6 +203,12 @@ void CGuild::GDGuildDeleteRecv(SDHP_GUILD_DELETE_RECV* lpMsg, int aIndex)
 	TextField::Copy(pMsg.GuildName, lpMsg->GuildName);
 
 	TextField::Copy(pMsg.Name, lpMsg->Name);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	this->DGGuildRelationClear(lpMsg->GuildName);
+
+#endif
 
 	if ((pMsg.result = gGuildManager.DelGuild(aIndex, lpMsg->GuildName)) != 1)
 	{
@@ -383,3 +415,182 @@ void CGuild::GDGuildGlobalNoticeRecv(SDHP_GUILD_GLOBAL_NOTICE_RECV* lpMsg)
 		}
 	}
 }
+
+
+#if MU_VERSION >= MU_VERSION_099
+
+void CGuild::GDGuildStatusSetRecv(SDHP_GUILD_STATUS_SET* lpMsg, int aIndex)
+{
+	SDHP_GUILD_STATUS_SET pMsg = *lpMsg;
+
+	pMsg.header.set(0x07, 0x0A, sizeof(pMsg));
+
+	pMsg.GuildName[sizeof(pMsg.GuildName) - 1] = 0;
+
+	pMsg.Name[sizeof(pMsg.Name) - 1] = 0;
+
+	pMsg.result = gGuildManager.SetMemberStatus(pMsg.GuildName, pMsg.Name, pMsg.status);
+
+	if (pMsg.result == 1)
+	{
+		GUILD_INFO* lpGuildInfo = gGuildManager.GetGuildInfo(pMsg.GuildName);
+
+		if (lpGuildInfo != 0)
+		{
+			this->DGGuildInfoSend(lpGuildInfo->dwNumber);
+		}
+	}
+
+	gSocketManager.DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
+}
+
+void CGuild::GDGuildRelationSetRecv(SDHP_GUILD_RELATION_SET* lpMsg, int aIndex)
+{
+	SDHP_GUILD_RELATION_SET pMsg = *lpMsg;
+
+	pMsg.header.set(0x07, 0x0B, sizeof(pMsg));
+
+	std::vector<DWORD> affected;
+
+	pMsg.result = gGuildManager.SetRelation(pMsg.relation, pMsg.request, pMsg.GuildA, pMsg.GuildB, pMsg.maxCount, &affected);
+
+	// Primero el estado nuevo de cada guild tocado y después el resultado: el
+	// GameServer avisa a los maestros con la relación ya aplicada.
+	for (size_t n = 0; n < affected.size(); n++)
+	{
+		this->DGGuildInfoSend(affected[n]);
+	}
+
+	gSocketManager.DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
+}
+
+void CGuild::GDGuildUnionListRecv(SDHP_GUILD_UNION_LIST* lpMsg, int aIndex)
+{
+	BYTE send[8192];
+
+	SDHP_GUILD_UNION_LIST pMsg;
+
+	pMsg.header.set(0x07, 0x0C, 0);
+
+	int size = sizeof(pMsg);
+
+	pMsg.index = lpMsg->index;
+
+	pMsg.Guild = lpMsg->Guild;
+
+	pMsg.count = 0;
+
+	GUILD_INFO* lpGuildInfo = ((lpMsg->Guild != 0) ? gGuildManager.GetGuildInfo(lpMsg->Guild) : 0);
+
+	if (lpGuildInfo != 0 && lpGuildInfo->dwUnion != 0)
+	{
+		// La cabeza va primera.
+		for (int pass = 0; pass < 2; pass++)
+		{
+			std::vector<GUILD_INFO*>& list = gGuildManager.GetList();
+
+			for (std::vector<GUILD_INFO*>::iterator it = list.begin(); it != list.end(); it++)
+			{
+				if ((*it)->dwNumber == 0 || (*it)->dwUnion != lpGuildInfo->dwUnion)
+				{
+					continue;
+				}
+
+				if (((*it)->dwNumber == lpGuildInfo->dwUnion) != (pass == 0))
+				{
+					continue;
+				}
+
+				if (size + sizeof(SDHP_GUILD_UNION_LIST_INFO) > sizeof(send))
+				{
+					break;
+				}
+
+				SDHP_GUILD_UNION_LIST_INFO info;
+
+				info.members = (*it)->GetMemberCount();
+
+				memcpy(info.Mark, (*it)->arMark, sizeof(info.Mark));
+
+				TextField::Copy(info.Name, (*it)->szName);
+
+				memcpy(&send[size], &info, sizeof(info));
+
+				size += sizeof(info);
+
+				pMsg.count++;
+			}
+		}
+	}
+
+	pMsg.header.size[0] = SET_NUMBERHB(size);
+
+	pMsg.header.size[1] = SET_NUMBERLB(size);
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	gSocketManager.DataSend(aIndex, send, size);
+}
+
+void CGuild::GDGuildUnionKickRecv(SDHP_GUILD_UNION_KICK* lpMsg, int aIndex)
+{
+	// Expulsar de la alianza: el expulsado llega por nombre (puede no estar
+	// cargado en el GameServer) y se resuelve como una relación con request 3.
+	lpMsg->Name[sizeof(lpMsg->Name) - 1] = 0;
+
+	GUILD_INFO* lpGuildInfo = gGuildManager.GetGuildInfo(lpMsg->Name);
+
+	SDHP_GUILD_RELATION_SET pMsg;
+
+	pMsg.header.set(0x07, 0x0B, sizeof(pMsg));
+
+	pMsg.result = 0x19;
+
+	pMsg.relation = 1;
+
+	pMsg.request = 3;
+
+	pMsg.maxCount = lpMsg->maxCount;
+
+	pMsg.index = lpMsg->index;
+
+	pMsg.targetIndex = 0xFFFF;
+
+	pMsg.GuildA = lpMsg->Guild;
+
+	pMsg.GuildB = ((lpGuildInfo != 0) ? lpGuildInfo->dwNumber : 0);
+
+	if (pMsg.GuildB != 0)
+	{
+		this->GDGuildRelationSetRecv(&pMsg, aIndex);
+
+		return;
+	}
+
+	gSocketManager.DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
+}
+
+void CGuild::DGGuildRelationClear(char* GuildName)
+{
+	// Antes de borrar un guild: suelta al hostil y a la alianza, y avisa a los
+	// GameServers el estado nuevo de los otros guilds.
+	GUILD_INFO* lpGuildInfo = gGuildManager.GetGuildInfo(GuildName);
+
+	if (lpGuildInfo == 0 || (lpGuildInfo->dwUnion == 0 && lpGuildInfo->dwRival == 0))
+	{
+		return;
+	}
+
+	std::vector<DWORD> affected;
+
+	gGuildManager.ClearRelations(lpGuildInfo, &affected);
+
+	gGuildManager.SaveRelations(lpGuildInfo);
+
+	for (size_t n = 0; n < affected.size(); n++)
+	{
+		this->DGGuildInfoSend(affected[n]);
+	}
+}
+
+#endif

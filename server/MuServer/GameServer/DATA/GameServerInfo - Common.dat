@@ -156,6 +156,18 @@ GuildWarWinPointsGain_Half=2
 GuildWarWinPointsGain_Normal=1	
 
 ;==================================================
+; 0.99: Guild Alliance Settings
+;==================================================
+; Alliances and hostile guilds (0 = Off / 1 = On)
+GuildAllianceSwitch=1
+
+; Members the guild that is asked needs to accept an alliance
+GuildAllianceMinUser=20
+
+; Guilds in one alliance, counting the head guild (Webzen: 5)
+GuildAllianceMaxCount=2
+
+;==================================================
 ; Experience Settings
 ;==================================================
 ; Experience rate gained in the server when killing monsters

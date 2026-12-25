@@ -36,6 +36,10 @@ struct GUILD_INFO
 
 		this->dwScore = 0;
 
+		this->dwUnion = 0;
+
+		this->dwRival = 0;
+
 		memset(this->szName, 0, sizeof(this->szName));
 
 		memset(this->szMaster, 0, sizeof(this->szMaster));
@@ -67,6 +71,8 @@ struct GUILD_INFO
 
 	DWORD dwNumber;
 	DWORD dwScore;
+	DWORD dwUnion; // 0.99: número del guild cabeza de la alianza (la cabeza se apunta a sí misma)
+	DWORD dwRival; // 0.99: número del guild hostil (mutuo, sólo entre cabezas o guilds sueltos)
 	char szName[GUILD_NAME_BUFFER];
 	char szMaster[CHARACTER_NAME_BUFFER];
 	char szNotice[CHAT_MESSAGE_SIZE];
@@ -109,6 +115,18 @@ public:
 	BYTE SetGuildScore(char* szGuildName, DWORD dwScore);
 
 	BYTE SetGuildNotice(char* szGuildName, char* szNotice);
+#if MU_VERSION >= MU_VERSION_099
+	void MigrateRelations();
+	DWORD UnionHead(GUILD_INFO* lpGuildInfo);
+	int UnionCount(DWORD dwHead);
+	DWORD EffectiveRival(GUILD_INFO* lpGuildInfo);
+	void CollectUnion(DWORD dwHead, std::vector<DWORD>* affected);
+	bool SaveRelations(GUILD_INFO* lpGuildInfo);
+	BYTE SetMemberStatus(char* szGuildName, char* szGuildMember, BYTE btStatus);
+	BYTE SetRelation(BYTE relation, BYTE request, DWORD dwGuildA, DWORD dwGuildB, int maxCount, std::vector<DWORD>* affected);
+	void ClearRelations(GUILD_INFO* lpGuildInfo, std::vector<DWORD>* affected);
+	std::vector<GUILD_INFO*>& GetList() { return this->vGuildList; }
+#endif
 
 private:
 

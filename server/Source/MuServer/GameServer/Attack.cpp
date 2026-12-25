@@ -10,6 +10,7 @@
 #include "CustomWing.h"
 #include "EffectManager.h"
 #include "Guild.h"
+#include "GuildUnion.h"
 #include "Map.h"
 #include "ChaosCastle.h"
 #include "MapManager.h"
@@ -549,6 +550,16 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 			{
 				CheckSelfDefense = false;
 			}
+
+#if MU_VERSION >= MU_VERSION_099
+
+			// Pegarle a un hostil no deja defensa propia.
+			if (gGuildUnion.IsRival(lpObj, lpTarget) != false)
+			{
+				CheckSelfDefense = false;
+			}
+
+#endif
 
 			if (gMapManager.GetMapNonOutlaw(lpObj->Map) != false)
 			{

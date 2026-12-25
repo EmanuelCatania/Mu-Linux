@@ -127,13 +127,24 @@ struct PMSG_VIEWPORT_GUILD_INFO
 	BYTE index[2];
 	char GuildName[GUILD_NAME_SIZE];
 	BYTE Mark[32];
+#if MU_VERSION >= MU_VERSION_099
+	char UnionName[GUILD_NAME_SIZE]; // nombre de la alianza (el del guild cabeza); vacío si no hay
+#endif
 };
 
 struct PMSG_VIEWPORT_GUILD_MEMBER
 {
 	BYTE userIndex[2];
 	BYTE guildIndex[2];
+#if MU_VERSION >= MU_VERSION_099
+	BYTE status; // cargo del jugador en su guild
+	BYTE relation; // relación con quien recibe el paquete: 1 alianza, 2 hostil; bit 4 = su guild encabeza una alianza
+#endif
 };
+
+#if MU_VERSION >= MU_VERSION_099
+static_assert(sizeof(PMSG_VIEWPORT_GUILD_INFO) == 34 + (GUILD_NAME_SIZE * 2) && sizeof(PMSG_VIEWPORT_GUILD_MEMBER) == 6, "PMSG_VIEWPORT_GUILD");
+#endif
 
 //**********************************************//
 //**********************************************//
@@ -190,6 +201,10 @@ public:
 	void GCViewportItemSend(int aIndex);
 
 	void GCViewportChangeSend(int aIndex);
+
+	void GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild);
+
+	void GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpViewer, LPOBJ lpTarget);
 
 	void GCViewportGuildInfoSend(int aIndex);
 

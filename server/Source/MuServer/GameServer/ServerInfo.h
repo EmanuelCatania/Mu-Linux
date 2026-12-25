@@ -147,6 +147,9 @@ public:
 	int m_GuildWarWinPointsGain_Max;
 	int m_GuildWarWinPointsGain_Half;
 	int m_GuildWarWinPointsGain_Normal;
+	int m_GuildAllianceSwitch;
+	int m_GuildAllianceMinUser;
+	int m_GuildAllianceMaxCount;
 	int m_AddExperienceRate[MAX_ACCOUNT_LEVEL];
 	int m_AddEventExperienceRate[MAX_ACCOUNT_LEVEL];
 	int m_ItemDropTime;

@@ -2,6 +2,7 @@
 #include "Guild.h"
 #include "AccountSecurity.h"
 #include "GuildManager.h"
+#include "GuildUnion.h"
 #include "BattleSoccerManager.h"
 #include "GameMain.h"
 #include "Map.h"
@@ -204,6 +205,15 @@ void CGuild::GCGuildViewportCreateSend(int aIndex, char* GuildName, BYTE* Mark)
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 
 	MsgSendV2(&gObj[aIndex], (BYTE*)&pMsg, pMsg.header.size);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// Cargo, alianza y relación: dependen de quién mira, van aparte.
+	gGuildUnion.NotifyViewers(&gObj[aIndex]);
+
+	gGuildUnion.RefreshUser(aIndex);
+
+#endif
 }
 
 void CGuild::CGGuildDeleteRecv(PMSG_GUILD_DELETE_RECV* lpMsg, int aIndex)
@@ -268,6 +278,20 @@ void CGuild::CGGuildDeleteRecv(PMSG_GUILD_DELETE_RECV* lpMsg, int aIndex)
 
 			return;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+
+		// La cabeza de una alianza no disuelve su guild: primero la alianza.
+		if (lpObj->Guild->Union != 0 && lpObj->Guild->Union == lpObj->Guild->Number)
+		{
+			gNotice.GCNoticeSend(aIndex, 1, gMessage.GetTextMessage(256, lpObj->Lang));
+
+			this->GCGuildDeleteSend(aIndex, 3);
+
+			return;
+		}
+
+#endif
 
 		this->GuildMasterCloseCheck(lpObj);
 
@@ -731,9 +755,21 @@ void CGuild::DGGuildInfoRecv(SDHP_GUILD_INFO_RECV* lpMsg)
 {
 	GUILD_INFO* lpGuild = gGuildManager.AddGuild(lpMsg->GuildNumber, lpMsg->GuildName, lpMsg->Mark, lpMsg->GuildMaster, lpMsg->score);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	bool changed = false;
+
+#endif
+
 	if (lpGuild != 0)
 	{
 		TextField::Copy(lpGuild->Notice, lpMsg->Notice);
+
+#if MU_VERSION >= MU_VERSION_099
+
+		changed = gGuildUnion.ApplyInfo(lpGuild, lpMsg);
+
+#endif
 	}
 
 	for (int n = 0; n < lpMsg->count; n++)
@@ -745,6 +781,16 @@ void CGuild::DGGuildInfoRecv(SDHP_GUILD_INFO_RECV* lpMsg)
 			break;
 		}
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// Cambió la alianza, el hostil o un cargo: se repinta a quien lo ve.
+	if (lpGuild != 0 && changed != false)
+	{
+		gGuildUnion.SyncGuild(lpGuild);
+	}
+
+#endif
 }
 
 void CGuild::DGGuildMemberInfoRecv(SDHP_GUILD_MEMBER_INFO_RECV* lpMsg)
@@ -803,11 +849,31 @@ void CGuild::CGGuildListRecv(int aIndex)
 
 	pMsg.count = 0;
 
+#if MU_VERSION >= MU_VERSION_099
+
+	pMsg.TotalScore = 0;
+
+	pMsg.score = 0;
+
+	pMsg.maxMembers = 0;
+
+	memset(pMsg.rival, 0, sizeof(pMsg.rival));
+
+#endif
+
 	if (lpObj->GuildNumber != 0)
 	{
 		pMsg.TotalScore = lpObj->Guild->GuildScore;
 
 		pMsg.score = lpObj->Guild->PlayScore;
+
+#if MU_VERSION >= MU_VERSION_099
+
+		pMsg.maxMembers = this->GetMaxGuildUser(lpObj);
+
+		TextField::Copy(pMsg.rival, lpObj->Guild->RivalName);
+
+#endif
 
 		PMSG_GUILD_LIST info;
 
@@ -823,6 +889,12 @@ void CGuild::CGGuildListRecv(int aIndex)
 			info.number = lpObj->Guild->Members[n].Server;
 
 			info.connected = (lpObj->Guild->Members[n].Server & 0x7F) | ((lpObj->Guild->Members[n].Server >= 0) ? GUILD_STATUS_MASTER : GUILD_STATUS_MEMBER);
+
+#if MU_VERSION >= MU_VERSION_099
+
+			info.status = ((n == 0) ? GUILD_STATUS_MASTER : (lpObj->Guild->Members[n].GuildStatus & (GUILD_STATUS_SUB_MASTER | GUILD_STATUS_BATTLE_MASTER)));
+
+#endif
 
 			memcpy(&send[size], &info, sizeof(info));
 
@@ -1027,6 +1099,16 @@ void CGuild::GuildWarRequestSend(int aIndex, char* GuildName, int type)
 
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// No hay guerra entre guilds de la misma alianza (en silencio, como Webzen).
+	if (gGuildUnion.SameUnion(lpObj->Guild, lpInfo) != false)
+	{
+		return;
+	}
+
+#endif
 
 	LPOBJ lpTarget = gObjFind(lpInfo->Members[0].Name);
 

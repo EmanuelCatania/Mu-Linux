@@ -1876,6 +1876,25 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_GuildWarWinPointsGain_Normal = GetPrivateProfileInt(section, "GuildWarWinPointsGain_Normal", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+
+	// 0.99: alianzas y guild hostil.
+	this->m_GuildAllianceSwitch = GetPrivateProfileInt(section, "GuildAllianceSwitch", 1, path);
+
+	this->m_GuildAllianceMinUser = GetPrivateProfileInt(section, "GuildAllianceMinUser", 20, path);
+
+	this->m_GuildAllianceMaxCount = GetPrivateProfileInt(section, "GuildAllianceMaxCount", 2, path);
+
+#else
+
+	this->m_GuildAllianceSwitch = 0;
+
+	this->m_GuildAllianceMinUser = 0;
+
+	this->m_GuildAllianceMaxCount = 0;
+
+#endif
+
 	this->m_AddExperienceRate[0] = GetPrivateProfileInt(section, "AddExperienceRate_AL0", 0, path);
 
 	this->m_AddExperienceRate[1] = GetPrivateProfileInt(section, "AddExperienceRate_AL1", 0, path);

@@ -49,8 +49,12 @@
 //     pieza) pasa a la de Webzen y entran las mezclas 12 y 13 del Chaos.
 #include "MuVersion.h"
 
+// 24 (sólo 0.99): cargos de guild, alianza y guild hostil: la lista de
+//     miembros (C2:52) lleva el cargo, el tope y el hostil; el viewport de
+//     guild (C2:5A / C2:5B) lleva el nombre de la alianza, el cargo y la
+//     relación; paquetes nuevos E1, E5, E6, E9 y EB.
 #if MU_VERSION >= MU_VERSION_099
-#define MU_PROTOCOL_VERSION 23
+#define MU_PROTOCOL_VERSION 24
 #elif MU_VERSION >= MU_VERSION_098
 #define MU_PROTOCOL_VERSION 20
 #else

@@ -190,7 +190,12 @@ GUILD_INFO* CGuildManager::AddMember(char* GuildName, char* Name, int aIndex, in
 
 						pNode->Members[i].Server = server;
 
+#if MU_VERSION >= MU_VERSION_099
+						// Con cargos, el que entra conserva el suyo.
+						pNode->Members[i].GuildStatus = status;
+#else
 						pNode->Members[i].GuildStatus = GUILD_STATUS_MEMBER;
+#endif
 					}
 
 					return pNode;

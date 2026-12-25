@@ -4,6 +4,8 @@
 #include "QueryManager.h"
 #include "Util.h"
 
+#include <algorithm>
+
 CGuildManager gGuildManager;
 
 CGuildManager::CGuildManager()
@@ -29,6 +31,13 @@ void CGuildManager::AllDelete()
 void CGuildManager::Init()
 {
 	this->vGuildList.clear();
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// Las columnas de alianza tienen que existir antes de leer la tabla.
+	this->MigrateRelations();
+
+#endif
 
 #ifndef MYSQL
 	if (gQueryManager.ExecQuery("SELECT * FROM Guild") != false)
@@ -57,6 +66,14 @@ void CGuildManager::Init()
 			gQueryManager.GetAsString("G_Notice", GuildInfo->szNotice, sizeof(GuildInfo->szNotice));
 
 			GuildInfo->dwNumber = gQueryManager.GetAsInteger("Number");
+
+#if MU_VERSION >= MU_VERSION_099
+
+			GuildInfo->dwUnion = gQueryManager.GetAsInteger("G_Union");
+
+			GuildInfo->dwRival = gQueryManager.GetAsInteger("G_Rival");
+
+#endif
 
 			this->vGuildList.push_back(GuildInfo);
 		}
@@ -496,3 +513,398 @@ BYTE CGuildManager::SetGuildNotice(char* szGuildName, char* szNotice)
 		return 1;
 	}
 }
+
+
+#if MU_VERSION >= MU_VERSION_099
+
+// --------------------------------------------------------------------------
+// 0.99: cargos, alianza y guild hostil.
+//
+// En la base no hay tabla aparte (igual que Webzen): Guild.G_Union guarda el
+// número del guild cabeza de la alianza (la cabeza se apunta a sí misma) y
+// Guild.G_Rival el número del guild hostil, siempre mutuo.  La hostilidad sólo
+// se declara entre cabezas o guilds sueltos y vale para toda la alianza.
+// --------------------------------------------------------------------------
+
+void CGuildManager::MigrateRelations()
+{
+#ifdef MYSQL
+
+	// Consultas literales: el QueryManager no deja nombres de tabla con %s.
+	struct Migration { const char* check; const char* alter; };
+
+	static const Migration kColumns[] =
+	{
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Guild' AND COLUMN_NAME = 'G_Type'",
+			"ALTER TABLE `Guild` ADD COLUMN `G_Type` INT NOT NULL DEFAULT 0",
+		},
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Guild' AND COLUMN_NAME = 'G_Union'",
+			"ALTER TABLE `Guild` ADD COLUMN `G_Union` INT UNSIGNED NOT NULL DEFAULT 0",
+		},
+		{
+			"SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Guild' AND COLUMN_NAME = 'G_Rival'",
+			"ALTER TABLE `Guild` ADD COLUMN `G_Rival` INT UNSIGNED NOT NULL DEFAULT 0",
+		},
+	};
+
+	for (const Migration& column : kColumns)
+	{
+		bool found = (gQueryManager.ExecResultQuery(column.check) && gQueryManager.Fetch());
+
+		gQueryManager.Close();
+
+		if (!found)
+		{
+			gQueryManager.ExecUpdateQuery(column.alter);
+
+			gQueryManager.Close();
+		}
+	}
+
+#endif
+}
+
+DWORD CGuildManager::UnionHead(GUILD_INFO* lpGuildInfo)
+{
+	return ((lpGuildInfo->dwUnion != 0) ? lpGuildInfo->dwUnion : lpGuildInfo->dwNumber);
+}
+
+int CGuildManager::UnionCount(DWORD dwHead)
+{
+	int count = 0;
+
+	if (dwHead == 0)
+	{
+		return 0;
+	}
+
+	for (std::vector<GUILD_INFO*>::iterator it = this->vGuildList.begin(); it != this->vGuildList.end(); it++)
+	{
+		if ((*it)->dwNumber != 0 && (*it)->dwUnion == dwHead)
+		{
+			count++;
+		}
+	}
+
+	return count;
+}
+
+DWORD CGuildManager::EffectiveRival(GUILD_INFO* lpGuildInfo)
+{
+	// El hostil de un guild es el de la cabeza de su alianza.
+	GUILD_INFO* lpHead = ((lpGuildInfo->dwUnion != 0) ? this->GetGuildInfo(lpGuildInfo->dwUnion) : lpGuildInfo);
+
+	return ((lpHead != 0) ? lpHead->dwRival : 0);
+}
+
+void CGuildManager::CollectUnion(DWORD dwHead, std::vector<DWORD>* affected)
+{
+	// El guild y, si encabeza una alianza, todos los que la integran.
+	if (dwHead == 0)
+	{
+		return;
+	}
+
+	for (std::vector<GUILD_INFO*>::iterator it = this->vGuildList.begin(); it != this->vGuildList.end(); it++)
+	{
+		if ((*it)->dwNumber != 0 && ((*it)->dwNumber == dwHead || (*it)->dwUnion == dwHead))
+		{
+			if (std::find(affected->begin(), affected->end(), (*it)->dwNumber) == affected->end())
+			{
+				affected->push_back((*it)->dwNumber);
+			}
+		}
+	}
+}
+
+bool CGuildManager::SaveRelations(GUILD_INFO* lpGuildInfo)
+{
+#ifndef MYSQL
+	bool result = gQueryManager.ExecQuery("UPDATE Guild SET G_Union=%d, G_Rival=%d WHERE Number=%d", lpGuildInfo->dwUnion, lpGuildInfo->dwRival, lpGuildInfo->dwNumber);
+#else
+	bool result = gQueryManager.ExecUpdateQuery("UPDATE Guild SET G_Union=%d, G_Rival=%d WHERE Number=%d", lpGuildInfo->dwUnion, lpGuildInfo->dwRival, lpGuildInfo->dwNumber);
+#endif
+
+	gQueryManager.Close();
+
+	return result;
+}
+
+BYTE CGuildManager::SetMemberStatus(char* szGuildName, char* szGuildMember, BYTE btStatus)
+{
+	GUILD_INFO* lpGuildInfo = this->GetGuildInfo(szGuildName);
+
+	GUILD_MEMBER_INFO* lpGuildMemberInfo = this->GetGuildMemberInfo(szGuildMember);
+
+	// El cargo sólo se toca dentro del propio guild (Webzen no lo miraba).
+	if (lpGuildInfo == 0 || lpGuildMemberInfo == 0 || this->GetMemberGuildInfo(szGuildMember) != lpGuildInfo)
+	{
+		return 0;
+	}
+
+#ifndef MYSQL
+	if (gQueryManager.ExecQuery("UPDATE GuildMember SET G_Status=%d WHERE Name='%s'", btStatus, szGuildMember) == false)
+#else
+	if (gQueryManager.ExecUpdateQuery("UPDATE GuildMember SET G_Status=%d WHERE Name='%s'", btStatus, szGuildMember) == false)
+#endif
+	{
+		gQueryManager.Close();
+
+		return 0;
+	}
+
+	gQueryManager.Close();
+
+	lpGuildMemberInfo->btStatus = btStatus;
+
+	return 1;
+}
+
+BYTE CGuildManager::SetRelation(BYTE relation, BYTE request, DWORD dwGuildA, DWORD dwGuildB, int maxCount, std::vector<DWORD>* affected)
+{
+	GUILD_INFO* lpA = ((dwGuildA != 0) ? this->GetGuildInfo(dwGuildA) : 0);
+
+	GUILD_INFO* lpB = ((dwGuildB != 0) ? this->GetGuildInfo(dwGuildB) : 0);
+
+	if (lpA == 0)
+	{
+		return 0;
+	}
+
+	if (relation == 1 && request == 2)
+	{
+		// Salir de la alianza.  La cabeza no se va: expulsa.
+		if (lpA->dwUnion == 0)
+		{
+			return 0x19;
+		}
+
+		if (lpA->dwUnion == lpA->dwNumber)
+		{
+			return 0x1B;
+		}
+
+		GUILD_INFO* lpHead = this->GetGuildInfo(lpA->dwUnion);
+
+		lpA->dwUnion = 0;
+
+		this->SaveRelations(lpA);
+
+		affected->push_back(lpA->dwNumber);
+
+		if (lpHead != 0)
+		{
+			// Una alianza de un solo guild se disuelve sola.
+			if (this->UnionCount(lpHead->dwNumber) <= 1)
+			{
+				lpHead->dwUnion = 0;
+
+				this->SaveRelations(lpHead);
+			}
+
+			this->CollectUnion(lpHead->dwNumber, affected);
+		}
+
+		return 1;
+	}
+
+	if (lpB == 0 || lpA == lpB)
+	{
+		return 0;
+	}
+
+	if (relation == 1 && request == 1)
+	{
+		// A entra a la alianza de B, que es (o pasa a ser) la cabeza.
+		if (lpA->dwUnion != 0)
+		{
+			return 0x17;
+		}
+
+		if (this->EffectiveRival(lpB) == lpA->dwNumber)
+		{
+			return 0x16;
+		}
+
+		if (lpA->dwRival != 0)
+		{
+			return 0x18;
+		}
+
+		if (lpB->dwUnion != 0 && lpB->dwUnion != lpB->dwNumber)
+		{
+			return 0x1B;
+		}
+
+		if (((lpB->dwUnion != 0) ? this->UnionCount(lpB->dwNumber) : 1) >= maxCount)
+		{
+			return 0x1E;
+		}
+
+		lpB->dwUnion = lpB->dwNumber;
+
+		lpA->dwUnion = lpB->dwNumber;
+
+		this->SaveRelations(lpB);
+
+		this->SaveRelations(lpA);
+
+		this->CollectUnion(lpB->dwNumber, affected);
+
+		return 1;
+	}
+
+	if (relation == 1 && request == 3)
+	{
+		// La cabeza A expulsa a B.
+		if (lpA->dwUnion == 0)
+		{
+			return 0x19;
+		}
+
+		if (lpA->dwUnion != lpA->dwNumber)
+		{
+			return 0x11;
+		}
+
+		if (lpB->dwUnion != lpA->dwNumber)
+		{
+			return 0x19;
+		}
+
+		lpB->dwUnion = 0;
+
+		this->SaveRelations(lpB);
+
+		if (this->UnionCount(lpA->dwNumber) <= 1)
+		{
+			lpA->dwUnion = 0;
+
+			this->SaveRelations(lpA);
+		}
+
+		affected->push_back(lpB->dwNumber);
+
+		this->CollectUnion(lpA->dwNumber, affected);
+
+		return 1;
+	}
+
+	if (relation == 2)
+	{
+		// La hostilidad es de la alianza: la maneja la cabeza.
+		if ((lpA->dwUnion != 0 && lpA->dwUnion != lpA->dwNumber) || (lpB->dwUnion != 0 && lpB->dwUnion != lpB->dwNumber))
+		{
+			return 0x1B;
+		}
+
+		if (request == 1)
+		{
+			if (lpA->dwRival != 0 || lpB->dwRival != 0)
+			{
+				return 0x18;
+			}
+
+			lpA->dwRival = lpB->dwNumber;
+
+			lpB->dwRival = lpA->dwNumber;
+		}
+		else if (request == 2)
+		{
+			if (lpA->dwRival == 0 || lpB->dwRival == 0)
+			{
+				return 0x19;
+			}
+
+			if (lpA->dwRival != lpB->dwNumber || lpB->dwRival != lpA->dwNumber)
+			{
+				return 0x1C;
+			}
+
+			lpA->dwRival = 0;
+
+			lpB->dwRival = 0;
+		}
+		else
+		{
+			return 0;
+		}
+
+		this->SaveRelations(lpA);
+
+		this->SaveRelations(lpB);
+
+		this->CollectUnion(lpA->dwNumber, affected);
+
+		this->CollectUnion(lpB->dwNumber, affected);
+
+		return 1;
+	}
+
+	return 0;
+}
+
+void CGuildManager::ClearRelations(GUILD_INFO* lpGuildInfo, std::vector<DWORD>* affected)
+{
+	// El guild se va a borrar: suelta al hostil y a la alianza.  Los números
+	// que quedan en `affected` son los de los otros guilds, no el suyo.
+	const DWORD dwNumber = lpGuildInfo->dwNumber;
+
+	if (lpGuildInfo->dwRival != 0)
+	{
+		GUILD_INFO* lpRival = this->GetGuildInfo(lpGuildInfo->dwRival);
+
+		if (lpRival != 0)
+		{
+			lpRival->dwRival = 0;
+
+			this->SaveRelations(lpRival);
+
+			this->CollectUnion(lpRival->dwNumber, affected);
+		}
+
+		lpGuildInfo->dwRival = 0;
+	}
+
+	if (lpGuildInfo->dwUnion == dwNumber)
+	{
+		// Era la cabeza: la alianza entera se disuelve.
+		for (std::vector<GUILD_INFO*>::iterator it = this->vGuildList.begin(); it != this->vGuildList.end(); it++)
+		{
+			if ((*it)->dwNumber != 0 && (*it) != lpGuildInfo && (*it)->dwUnion == dwNumber)
+			{
+				(*it)->dwUnion = 0;
+
+				this->SaveRelations(*it);
+
+				affected->push_back((*it)->dwNumber);
+			}
+		}
+	}
+	else if (lpGuildInfo->dwUnion != 0)
+	{
+		GUILD_INFO* lpHead = this->GetGuildInfo(lpGuildInfo->dwUnion);
+
+		lpGuildInfo->dwUnion = 0;
+
+		if (lpHead != 0)
+		{
+			if (this->UnionCount(lpHead->dwNumber) <= 1)
+			{
+				lpHead->dwUnion = 0;
+
+				this->SaveRelations(lpHead);
+			}
+
+			this->CollectUnion(lpHead->dwNumber, affected);
+		}
+	}
+
+	lpGuildInfo->dwUnion = 0;
+
+	affected->erase(std::remove(affected->begin(), affected->end(), dwNumber), affected->end());
+}
+
+#endif

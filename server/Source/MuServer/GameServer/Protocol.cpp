@@ -18,6 +18,7 @@
 #include "GameMaster.h"
 #include "Guild.h"
 #include "GuildManager.h"
+#include "GuildUnion.h"
 #include "HackPacketCheck.h"
 #include "ItemManager.h"
 #include "JSProtocol.h"
@@ -416,6 +417,58 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+
+		// Cargos de guild, alianza y guild hostil.
+		case 0xE1:
+		{
+			if (size >= (int)sizeof(PMSG_GUILD_ASSIGN_STATUS_RECV))
+			{
+				gGuildUnion.CGAssignStatusRecv((PMSG_GUILD_ASSIGN_STATUS_RECV*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
+		case 0xE5:
+		{
+			if (size >= (int)sizeof(PMSG_GUILD_RELATION))
+			{
+				gGuildUnion.CGRelationRecv((PMSG_GUILD_RELATION*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
+		case 0xE6:
+		{
+			if (size >= (int)sizeof(PMSG_GUILD_RELATION_RESULT))
+			{
+				gGuildUnion.CGRelationResultRecv((PMSG_GUILD_RELATION_RESULT*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
+		case 0xE9:
+		{
+			gGuildUnion.CGUnionListRecv(aIndex);
+
+			break;
+		}
+
+		case 0xEB:
+		{
+			if (size >= (int)sizeof(PMSG_GUILD_UNION_KICK_RECV))
+			{
+				gGuildUnion.CGUnionKickRecv((PMSG_GUILD_UNION_KICK_RECV*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
+#endif
 
 		case 0x81:
 		{
@@ -851,6 +904,14 @@ void CGChatRecv(PMSG_CHAT_RECV* lpMsg, int aIndex)
 	{
 		if (lpObj->Guild != 0)
 		{
+#if MU_VERSION >= MU_VERSION_099
+			if (lpMsg->message[1] == '@')
+			{
+				// "@@": chat de alianza.
+				gGuildUnion.UnionChatSend(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+			}
+			else
+#endif
 			if (lpMsg->message[1] == '>')
 			{
 				if (TextName::Equals(lpObj->Name, lpObj->Guild->Members[0].Name))

@@ -5,6 +5,8 @@
 #include "GameMaster.h"
 #include "EffectManager.h"
 #include "Guild.h"
+#include "GuildManager.h"
+#include "GuildUnion.h"
 #include "Map.h"
 #include "MapManager.h"
 #include "Util.h"
@@ -1107,6 +1109,42 @@ void CViewport::GCViewportChangeSend(int aIndex)
 	}
 }
 
+void CViewport::GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild)
+{
+	lpInfo->index[0] = SET_NUMBERHB(lpGuild->Number);
+
+	lpInfo->index[1] = SET_NUMBERLB(lpGuild->Number);
+
+	TextField::Copy(lpInfo->GuildName, lpGuild->Name);
+
+	memcpy(lpInfo->Mark, lpGuild->Mark, sizeof(lpInfo->Mark));
+
+#if MU_VERSION >= MU_VERSION_099
+
+	TextField::Copy(lpInfo->UnionName, lpGuild->UnionName);
+
+#endif
+}
+
+void CViewport::GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpViewer, LPOBJ lpTarget)
+{
+	lpInfo->userIndex[0] = SET_NUMBERHB(lpTarget->Index);
+
+	lpInfo->userIndex[1] = SET_NUMBERLB(lpTarget->Index);
+
+	lpInfo->guildIndex[0] = SET_NUMBERHB(lpTarget->Guild->Number);
+
+	lpInfo->guildIndex[1] = SET_NUMBERLB(lpTarget->Guild->Number);
+
+#if MU_VERSION >= MU_VERSION_099
+
+	lpInfo->status = ((lpTarget->GuildStatus < 0) ? 0 : (BYTE)lpTarget->GuildStatus);
+
+	lpInfo->relation = (BYTE)gGuildUnion.Relation(lpViewer->Guild, lpTarget->Guild);
+
+#endif
+}
+
 void CViewport::GCViewportGuildInfoSend(int aIndex)
 {
 	LPOBJ lpObj = &gObj[aIndex];
@@ -1147,13 +1185,7 @@ void CViewport::GCViewportGuildInfoSend(int aIndex)
 			continue;
 		}
 
-		info.index[0] = SET_NUMBERHB(lpTarget->Guild->Number);
-
-		info.index[1] = SET_NUMBERLB(lpTarget->Guild->Number);
-
-		TextField::Copy(info.GuildName, lpTarget->Guild->Name);
-
-		memcpy(info.Mark, lpTarget->Guild->Mark, sizeof(info.Mark));
+		this->GuildInfoFill(&info, lpTarget->Guild);
 
 		memcpy(&send[size], &info, sizeof(info));
 
@@ -1214,13 +1246,7 @@ void CViewport::GCViewportGuildMemberSend(int aIndex)
 			continue;
 		}
 
-		info.userIndex[0] = SET_NUMBERHB(lpTarget->Index);
-
-		info.userIndex[1] = SET_NUMBERLB(lpTarget->Index);
-
-		info.guildIndex[0] = SET_NUMBERHB(lpTarget->Guild->Number);
-
-		info.guildIndex[1] = SET_NUMBERLB(lpTarget->Guild->Number);
+		this->GuildMemberFill(&info, lpObj, lpTarget);
 
 		memcpy(&send[size], &info, sizeof(info));
 
@@ -1563,13 +1589,7 @@ void CViewport::GCViewportSimpleGuildInfoSend(LPOBJ lpObj)
 
 	PMSG_VIEWPORT_GUILD_INFO info;
 
-	info.index[0] = SET_NUMBERHB(lpObj->Guild->Number);
-
-	info.index[1] = SET_NUMBERLB(lpObj->Guild->Number);
-
-	TextField::Copy(info.GuildName, lpObj->Guild->Name);
-
-	memcpy(info.Mark, lpObj->Guild->Mark, sizeof(info.Mark));
+	this->GuildInfoFill(&info, lpObj->Guild);
 
 	memcpy(&send[size], &info, sizeof(info));
 
@@ -1604,6 +1624,15 @@ void CViewport::GCViewportSimpleGuildMemberSend(LPOBJ lpObj)
 	int size = sizeof(pMsg);
 
 	pMsg.count = 0;
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// La relación depende de quién mira: un paquete por espectador.
+	gGuildUnion.NotifyViewers(lpObj);
+
+	return;
+
+#endif
 
 	PMSG_VIEWPORT_GUILD_MEMBER info;
 

@@ -12,6 +12,7 @@
 #include "GoldenArcherBingo.h"
 #include "GameMain.h"
 #include "Guild.h"
+#include "GuildUnion.h"
 #include "GuardLink.h"
 #include "InvasionManager.h"
 #include "ItemBagManager.h"
@@ -325,6 +326,31 @@ void DataServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
 
 					break;
 				}
+
+#if MU_VERSION >= MU_VERSION_099
+
+				case 0x0A:
+				{
+					gGuildUnion.DGStatusSetRecv((SDHP_GUILD_STATUS_SET*)lpMsg);
+
+					break;
+				}
+
+				case 0x0B:
+				{
+					gGuildUnion.DGRelationSetRecv((SDHP_GUILD_RELATION_SET*)lpMsg);
+
+					break;
+				}
+
+				case 0x0C:
+				{
+					gGuildUnion.DGUnionListRecv((SDHP_GUILD_UNION_LIST*)lpMsg);
+
+					break;
+				}
+
+#endif
 
 				case 0x09:
 				{

@@ -6,6 +6,8 @@ enum eGuildStatus
 {
 	GUILD_STATUS_NONE = -1,
 	GUILD_STATUS_MEMBER = 0,
+	GUILD_STATUS_BATTLE_MASTER = 32, // 0.99
+	GUILD_STATUS_SUB_MASTER = 64, // 0.99
 	GUILD_STATUS_MASTER = 128,
 };
 
@@ -59,6 +61,14 @@ struct GUILD_INFO
 		this->PlayScore = 0;
 		this->GuildScore = 0;
 
+		this->Union = 0;
+
+		this->Rival = 0;
+
+		memset(this->UnionName, 0, sizeof(this->UnionName));
+
+		memset(this->RivalName, 0, sizeof(this->RivalName));
+
 		memset(this->Name, 0, sizeof(this->Name));
 
 		memset(this->Mark, 0, sizeof(this->Mark));
@@ -87,6 +97,10 @@ struct GUILD_INFO
 	}
 
 	int Number;
+	int Union; // 0.99: número del guild cabeza de la alianza (0 = sin alianza)
+	int Rival; // 0.99: número del guild hostil de la alianza (0 = ninguno)
+	char UnionName[GUILD_NAME_BUFFER];
+	char RivalName[GUILD_NAME_BUFFER];
 	char Name[GUILD_NAME_BUFFER];
 	BYTE Mark[32];
 	int GuildScore;

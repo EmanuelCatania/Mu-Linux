@@ -477,6 +477,50 @@ void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 
 					break;
 				}
+
+#if MU_VERSION >= MU_VERSION_099
+
+				case 0x0A:
+				{
+					if (size >= (int)sizeof(SDHP_GUILD_STATUS_SET))
+					{
+						gGuild.GDGuildStatusSetRecv((SDHP_GUILD_STATUS_SET*)lpMsg, index);
+					}
+
+					break;
+				}
+
+				case 0x0B:
+				{
+					if (size >= (int)sizeof(SDHP_GUILD_RELATION_SET))
+					{
+						gGuild.GDGuildRelationSetRecv((SDHP_GUILD_RELATION_SET*)lpMsg, index);
+					}
+
+					break;
+				}
+
+				case 0x0C:
+				{
+					if (size >= (int)sizeof(SDHP_GUILD_UNION_LIST))
+					{
+						gGuild.GDGuildUnionListRecv((SDHP_GUILD_UNION_LIST*)lpMsg, index);
+					}
+
+					break;
+				}
+
+				case 0x0D:
+				{
+					if (size >= (int)sizeof(SDHP_GUILD_UNION_KICK))
+					{
+						gGuild.GDGuildUnionKickRecv((SDHP_GUILD_UNION_KICK*)lpMsg, index);
+					}
+
+					break;
+				}
+
+#endif
 			}
 
 			break;

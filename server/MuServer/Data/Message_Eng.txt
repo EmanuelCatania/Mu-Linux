@@ -266,4 +266,12 @@
 249	"Gate to Kalima %d open for %d seconds."
 250	"Your gate to Kalima %d closed."
 251	"A gate to Kalima %d opened for %d seconds."
+252	"Your guild joined the alliance of %s."
+253	"Your guild is no longer in an alliance."
+254	"Your guild is now hostile to %s."
+255	"Hostility with %s has ended."
+256	"Dissolve the guild alliance before disbanding the guild."
+257	"%s is the new sub-master of the guild."
+258	"%s is a new battle master of the guild."
+259	"%s no longer holds a rank in the guild."
 end

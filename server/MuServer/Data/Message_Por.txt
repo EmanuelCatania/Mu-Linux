@@ -266,4 +266,12 @@
 249	"Portal para Kalima %d aberto por %d segundos."
 250	"Seu portal para Kalima %d fechou."
 251	"Abriu-se um portal para Kalima %d por %d segundos."
+252	"Sua guild entrou na aliança de %s."
+253	"Sua guild não está mais em uma aliança."
+254	"Sua guild agora é hostil a %s."
+255	"A hostilidade com %s terminou."
+256	"Dissolva a aliança antes de dissolver a guild."
+257	"%s é o novo submestre da guild."
+258	"%s é um novo mestre de batalha da guild."
+259	"%s não tem mais cargo na guild."
 end

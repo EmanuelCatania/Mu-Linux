@@ -24,6 +24,7 @@
 #include "GoldenArcherBingo.h"
 #include "GuardLink.h"
 #include "Guild.h"
+#include "GuildUnion.h"
 #include "HackPacketCheck.h"
 #include "InvasionManager.h"
 #include "MonsterMove.h"
@@ -1989,6 +1990,16 @@ void gObjPlayerKiller(LPOBJ lpObj, LPOBJ lpTarget)
 	{
 		return;
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	// Matar a un hostil no suma PK.
+	if (gGuildUnion.IsRival(lpObj, lpTarget) != false)
+	{
+		return;
+	}
+
+#endif
 
 #if MU_VERSION >= MU_VERSION_098
 	// En Chaos Castle matar es el evento: no suma PK.
