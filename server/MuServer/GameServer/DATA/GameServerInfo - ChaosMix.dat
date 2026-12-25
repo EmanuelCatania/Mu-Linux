@@ -117,6 +117,30 @@ PlusItemLevelMixCost2_AL1=4000000
 PlusItemLevelMixCost2_AL2=4000000
 PlusItemLevelMixCost2_AL3=4000000
 
+; 0.99: +12 Level Upgrade Mix Rate (0 = mix disabled)
+;	Chaos + item +11 + 3 Bless + 3 Soul
+PlusItemLevelMixRate3_AL0=45
+PlusItemLevelMixRate3_AL1=45
+PlusItemLevelMixRate3_AL2=45
+PlusItemLevelMixRate3_AL3=45
+; +12 Level Upgrade Mix Cost
+PlusItemLevelMixCost3_AL0=6000000
+PlusItemLevelMixCost3_AL1=6000000
+PlusItemLevelMixCost3_AL2=6000000
+PlusItemLevelMixCost3_AL3=6000000
+
+; 0.99: +13 Level Upgrade Mix Rate (0 = mix disabled)
+;	Chaos + item +12 + 4 Bless + 4 Soul
+PlusItemLevelMixRate4_AL0=45
+PlusItemLevelMixRate4_AL1=45
+PlusItemLevelMixRate4_AL2=45
+PlusItemLevelMixRate4_AL3=45
+; +13 Level Upgrade Mix Cost
+PlusItemLevelMixCost4_AL0=8000000
+PlusItemLevelMixCost4_AL1=8000000
+PlusItemLevelMixCost4_AL2=8000000
+PlusItemLevelMixCost4_AL3=8000000
+
 ; Additional Mix Rate when item has Luck
 PlusItemLevelAddLuckRate_AL0=20
 PlusItemLevelAddLuckRate_AL1=20

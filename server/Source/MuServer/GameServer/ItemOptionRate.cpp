@@ -86,10 +86,22 @@ void CItemOptionRate::Load(const char* path)
 
 					info.Index = lpReadScript->GetNumber();
 
-					for (int n = 0; n < MAX_ITEM_LEVEL_OPTION_RATE; n++)
+					for (int n = 0; n < ITEM_LEVEL_OPTION_RATE_COLUMNS; n++)
 					{
 						info.Rate[n] = lpReadScript->GetAsNumber();
 					}
+
+#if MU_VERSION >= MU_VERSION_099
+					char rest[256];
+
+					lpReadScript->ReadRestOfLine(rest, sizeof(rest));
+
+					info.Rate[12] = 0;
+					info.Rate[13] = 0;
+
+					CReadScript::TakeNamedColumn(rest, "L12", &info.Rate[12]);
+					CReadScript::TakeNamedColumn(rest, "L13", &info.Rate[13]);
+#endif
 
 					this->m_ItemLevelOptionRateInfo.insert(std::pair<int, ITEM_LEVEL_OPTION_RATE_INFO>(info.Index, info));
 				}

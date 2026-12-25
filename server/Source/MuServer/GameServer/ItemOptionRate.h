@@ -1,6 +1,13 @@
 #pragma once
 
+// 0.99: los niveles 12 y 13 van en columnas con nombre al final de la fila
+// (L12=, L13=); las doce posicionales quedan como estaban.
+#if MU_VERSION >= MU_VERSION_099
+#define MAX_ITEM_LEVEL_OPTION_RATE 14
+#else
 #define MAX_ITEM_LEVEL_OPTION_RATE 12
+#endif
+#define ITEM_LEVEL_OPTION_RATE_COLUMNS 12
 #define MAX_ITEM_SKILL_OPTION_RATE 2
 #define MAX_LUCK_ITEM_OPTION_RATE 2
 #define MAX_ITEM_ADD_OPTION_RATE 8

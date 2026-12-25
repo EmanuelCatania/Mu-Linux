@@ -270,6 +270,11 @@ public:
 	int m_PlusItemLevelMixRate2[MAX_ACCOUNT_LEVEL];
 	int m_PlusItemLevelMixCost1[MAX_ACCOUNT_LEVEL];
 	int m_PlusItemLevelMixCost2[MAX_ACCOUNT_LEVEL];
+	// 0.99: +12 y +13.  Tasa 0 = mezcla apagada.
+	int m_PlusItemLevelMixRate3[MAX_ACCOUNT_LEVEL];
+	int m_PlusItemLevelMixRate4[MAX_ACCOUNT_LEVEL];
+	int m_PlusItemLevelMixCost3[MAX_ACCOUNT_LEVEL];
+	int m_PlusItemLevelMixCost4[MAX_ACCOUNT_LEVEL];
 	int m_PlusItemLevelAddLuckRate[MAX_ACCOUNT_LEVEL];
 	int m_DinorantMixRate[MAX_ACCOUNT_LEVEL];
 	int m_DinorantMixCost[MAX_ACCOUNT_LEVEL];

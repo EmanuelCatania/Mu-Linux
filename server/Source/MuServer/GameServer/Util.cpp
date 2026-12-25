@@ -54,6 +54,41 @@ BYTE GetExceOptionCount(BYTE ExceOption)
 
 int LevelSmallConvert(int level)
 {
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: con +12 y +13 los tres bits ya no alcanzan para cada nivel desde
+	// +7.  La tabla de Webzen: +13, +12 y +11 propios; +9/+10 y +7/+8 juntos.
+	// El cliente la deshace con LevelConvert (0, 3, 5, 7, 9, 11, 12, 13).
+	if (level >= 13)
+	{
+		return 7;
+	}
+	else if (level == 12)
+	{
+		return 6;
+	}
+	else if (level == 11)
+	{
+		return 5;
+	}
+	else if (level >= 9)
+	{
+		return 4;
+	}
+	else if (level >= 7)
+	{
+		return 3;
+	}
+	else if (level >= 5)
+	{
+		return 2;
+	}
+	else if (level >= 3)
+	{
+		return 1;
+	}
+
+	return 0;
+#else
 	if (level >= 11)
 	{
 		return 7;
@@ -86,6 +121,7 @@ int LevelSmallConvert(int level)
 	{
 		return 0;
 	}
+#endif
 }
 
 bool CheckSpaceCharacter(char* Text)

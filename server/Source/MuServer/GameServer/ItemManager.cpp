@@ -591,6 +591,14 @@ int CItemManager::GetItemDurability(int index, int level, int ExceOption, int Se
 		{
 			dur = ItemDurability + ((level * 2) - 1);
 		}
+		else if (level == 12) // +26, como Webzen 0.99
+		{
+			dur = ItemDurability + ((level * 2) + 2);
+		}
+		else if (level == 13) // +32
+		{
+			dur = ItemDurability + ((level * 2) + 6);
+		}
 		else
 		{
 			dur = ItemDurability + ((level * 2) - 4);

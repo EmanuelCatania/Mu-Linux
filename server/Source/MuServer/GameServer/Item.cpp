@@ -954,6 +954,20 @@ void CItem::Value()
 
 					break;
 				}
+
+				case 12: // 0.99
+				{
+					ItemLevel += 185;
+
+					break;
+				}
+
+				case 13:
+				{
+					ItemLevel += 245;
+
+					break;
+				}
 			}
 
 			if ((this->GetKind() >= GET_ITEM(12, 0) && this->GetKind() <= GET_ITEM(12, 6)) // Wings

@@ -242,6 +242,22 @@ void CChaosBox::CGChaosMixRecv(PMSG_CHAOS_MIX_RECV* lpMsg, int aIndex)
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+		case CHAOS_MIX_PLUS_ITEM_LEVEL3:
+		{
+			this->PlusItemLevelMix(lpObj, 2);
+
+			break;
+		}
+
+		case CHAOS_MIX_PLUS_ITEM_LEVEL4:
+		{
+			this->PlusItemLevelMix(lpObj, 3);
+
+			break;
+		}
+#endif
+
 		case CHAOS_MIX_DINORANT:
 		{
 			this->DinorantMix(lpObj);
@@ -936,6 +952,8 @@ int CChaosBox::GetChaosMixType(LPOBJ lpObj)
 
 	int level9 = 0, level10 = 0, bless = 0, soul = 0, creation = 0, uniria = 0, feather = 0, wing1 = 0;
 
+	int level11 = 0, level12 = 0; // 0.99: los ítems para +12 y +13
+
 	int eye = 0, key = 0, scroll = 0, bone = 0;
 
 	int eyeLevel = 0, keyLevel = 0, scrollLevel = 0, boneLevel = 0;
@@ -965,6 +983,14 @@ int CChaosBox::GetChaosMixType(LPOBJ lpObj)
 			else if (level == 10)
 			{
 				level10++;
+			}
+			else if (level == 11)
+			{
+				level11++;
+			}
+			else if (level == 12)
+			{
+				level12++;
 			}
 		}
 
@@ -1088,6 +1114,20 @@ int CChaosBox::GetChaosMixType(LPOBJ lpObj)
 		return CHAOS_MIX_PLUS_ITEM_LEVEL2;
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: +12 (tres Bless y tres Soul) y +13 (cuatro y cuatro), como Webzen.
+	// Con la tasa en 0 la mezcla está apagada y no se reconoce.
+	if (total == 8 && chaos == 1 && level11 == 1 && bless == 3 && soul == 3 && gServerInfo.m_PlusItemLevelMixRate3[lpObj->AccountLevel] > 0)
+	{
+		return CHAOS_MIX_PLUS_ITEM_LEVEL3;
+	}
+
+	if (total == 10 && chaos == 1 && level12 == 1 && bless == 4 && soul == 4 && gServerInfo.m_PlusItemLevelMixRate4[lpObj->AccountLevel] > 0)
+	{
+		return CHAOS_MIX_PLUS_ITEM_LEVEL4;
+	}
+#endif
+
 	if (total == 11 && uniria == 10 && chaos == 1)
 	{
 		return CHAOS_MIX_DINORANT;
@@ -1146,6 +1186,26 @@ bool CChaosBox::GetChaosMixRateAndMoney(int aIndex, int type, DWORD& rate, DWORD
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case CHAOS_MIX_PLUS_ITEM_LEVEL3:
+		{
+			int ItemSlot = 0;
+
+			this->GetPlusItemLevelMixRates(aIndex, rate, money, 2, ItemSlot);
+
+			break;
+		}
+
+		case CHAOS_MIX_PLUS_ITEM_LEVEL4:
+		{
+			int ItemSlot = 0;
+
+			this->GetPlusItemLevelMixRates(aIndex, rate, money, 3, ItemSlot);
+
+			break;
+		}
+#endif
 
 		case CHAOS_MIX_DINORANT:
 		{
@@ -1652,7 +1712,40 @@ bool CChaosBox::GetPlusItemLevelMixRates(int aIndex, DWORD& rate, DWORD& money, 
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case 2:
+		{
+			rate = gServerInfo.m_PlusItemLevelMixRate3[lpObj->AccountLevel];
+
+			money = gServerInfo.m_PlusItemLevelMixCost3[lpObj->AccountLevel];
+
+			break;
+		}
+
+		case 3:
+		{
+			rate = gServerInfo.m_PlusItemLevelMixRate4[lpObj->AccountLevel];
+
+			money = gServerInfo.m_PlusItemLevelMixCost4[lpObj->AccountLevel];
+
+			break;
+		}
+#endif
+
+		default:
+		{
+			return false;
+		}
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+	// +12 y +13 con la tasa en 0: apagadas.
+	if (type >= 2 && rate == 0)
+	{
+		return false;
+	}
+#endif
 
 	if (lpObj->ChaosBox[ItemSlot].m_LuckOption != 0)
 	{

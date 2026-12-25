@@ -19,6 +19,11 @@ enum eChaosMixNumber
 	CHAOS_MIX_WING2 = 7,
 	CHAOS_MIX_BLOOD_CASTLE = 8,
 	CHAOS_MIX_WING1 = 11,
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: +12 y +13 (Webzen usa 22 y 23, que acá son recetas de Recipes.toml).
+	CHAOS_MIX_PLUS_ITEM_LEVEL3 = 12,
+	CHAOS_MIX_PLUS_ITEM_LEVEL4 = 13,
+#endif
 };
 
 //**********************************************//

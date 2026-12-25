@@ -962,6 +962,31 @@ void CServerInfo::ReadChaosMixInfo(const char* section, const char* path)
 
 	this->m_PlusItemLevelMixCost2[3] = GetPrivateProfileInt(section, "PlusItemLevelMixCost2_AL3", 0, path);
 
+	// 0.99: +12 y +13.  En una línea anterior quedan en 0 (apagadas).
+	for (int n = 0; n < MAX_ACCOUNT_LEVEL; n++)
+	{
+		this->m_PlusItemLevelMixRate3[n] = 0;
+		this->m_PlusItemLevelMixRate4[n] = 0;
+		this->m_PlusItemLevelMixCost3[n] = 0;
+		this->m_PlusItemLevelMixCost4[n] = 0;
+
+#if MU_VERSION >= MU_VERSION_099
+		char key[48];
+
+		wsprintf(key, "PlusItemLevelMixRate3_AL%d", n);
+		this->m_PlusItemLevelMixRate3[n] = GetPrivateProfileInt(section, key, 0, path);
+
+		wsprintf(key, "PlusItemLevelMixRate4_AL%d", n);
+		this->m_PlusItemLevelMixRate4[n] = GetPrivateProfileInt(section, key, 0, path);
+
+		wsprintf(key, "PlusItemLevelMixCost3_AL%d", n);
+		this->m_PlusItemLevelMixCost3[n] = GetPrivateProfileInt(section, key, 0, path);
+
+		wsprintf(key, "PlusItemLevelMixCost4_AL%d", n);
+		this->m_PlusItemLevelMixCost4[n] = GetPrivateProfileInt(section, key, 0, path);
+#endif
+	}
+
 	this->m_PlusItemLevelAddLuckRate[0] = GetPrivateProfileInt(section, "PlusItemLevelAddLuckRate_AL0", 0, path);
 
 	this->m_PlusItemLevelAddLuckRate[1] = GetPrivateProfileInt(section, "PlusItemLevelAddLuckRate_AL1", 0, path);
