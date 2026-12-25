@@ -38,11 +38,14 @@
 //     viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el 4),
 //     donde había un byte y uno de relleno.  Es el mismo cambio en las tres
 //     líneas; cada una pasa al número libre que le sigue.
+// 22 (sólo 0.99): sets ancient: sección F3:DE del catálogo, cuatro stats
+//     agregados (fuerza, agilidad, vitalidad, energía) al final de la cola de
+//     stats y la opción de set en el pedido F3:EB.
 // Cada línea usa el suyo, igual que el server (Common/ProtocolVersion.h).
 #include "app/config/MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_099
-constexpr unsigned short MU_PROTOCOL_VERSION = 21;
+constexpr unsigned short MU_PROTOCOL_VERSION = 22;
 #elif MU_VERSION >= MU_VERSION_098
 constexpr unsigned short MU_PROTOCOL_VERSION = 20;
 #else
