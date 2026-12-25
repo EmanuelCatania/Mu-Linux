@@ -14,12 +14,12 @@ IDI_MAIN_ICON ICON "icon.ico"
 // 0.99: la letra vuelve a ser la de Webzen, el número de parche que cubre lo
 // implementado.  Empezó en "0.99a" (parche 1) y sube con las etapas:
 // "0.99o" (15) con el Dark Lord entero (clase, skills y mascotas: etapa 4) y
-// "0.99u" (21) con Kalima.  En la 0.98 era la
+// "0.99u" (21) con Kalima (etapa 5).  En la 0.98 era la
 // de la línea ("0.98e" en desarrollo, "0.98p" al cerrarla).  No depende del
 // tag de la Release (MU_RELEASE en Release.h).  Fuera de Windows el mismo valor
 // está en platform/ClientSettings.h.
 1 VERSIONINFO
- FILEVERSION 0,99,15,0
+ FILEVERSION 0,99,21,0
  PRODUCTVERSION 1,0,0,1
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
@@ -32,7 +32,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription", "Mu"
-            VALUE "FileVersion", "0, 99, 15, 0"
+            VALUE "FileVersion", "0, 99, 21, 0"
             VALUE "InternalName", "Mu"
             VALUE "OriginalFilename", "main.exe"
             VALUE "ProductName", "Mu"

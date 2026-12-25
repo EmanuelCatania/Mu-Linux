@@ -92,7 +92,7 @@ public:
         // Versión de este cliente, equivalente al FILEVERSION de resource.rc
         // (ver ahí qué letra lleva cada línea).
 #if MU_VERSION >= MU_VERSION_099
-        words[0] = 0; words[1] = 99; words[2] = 15; words[3] = 0;
+        words[0] = 0; words[1] = 99; words[2] = 21; words[3] = 0;
 #elif MU_VERSION >= MU_VERSION_098
         words[0] = 0; words[1] = 98; words[2] = 5; words[3] = 0;
 #else
