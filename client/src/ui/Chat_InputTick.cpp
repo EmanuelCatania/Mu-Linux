@@ -684,7 +684,8 @@ void __cdecl Chat_InputTick(void)
 
                         // Validate input
                         if (((*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x332) &&
-                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333)) ||
+                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333) &&
+                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 820)) ||   // 820 = Dark Horse (0.99)
                              (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
                             CheckChatText((char *)chBuf);   // IDA: sub_497C70
 
@@ -777,7 +778,8 @@ void __cdecl Chat_InputTick(void)
                         if (DAT_07e108c8 == '\0')
                             goto whisper_done;
                         if (((*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x332) &&
-                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333)) ||
+                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333) &&
+                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 820)) ||   // 820 = Dark Horse (0.99)
                              (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
                             CheckChatText(&DAT_07e108c8);   // IDA: sub_497C70
 

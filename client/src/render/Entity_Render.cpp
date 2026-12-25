@@ -151,6 +151,7 @@
 //   DAT_00552488  → Z oscillation scale factor
 
 #include "stdafx.h"
+#include "game/entity/DarkLordPets.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
 #include "assets/model/ModelTypes.h"
@@ -276,6 +277,9 @@ uint RenderBugs(void)
 
         }
     }
+#if MU_VERSION >= MU_VERSION_099
+    DarkLordPets::Render();   // 0.99: los Dark Raven
+#endif
     return 0;
 }
 

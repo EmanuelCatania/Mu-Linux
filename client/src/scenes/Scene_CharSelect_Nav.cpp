@@ -1565,6 +1565,15 @@ void __cdecl SetPlayerAttack(CHARACTER* character, int /*type*/, int /*flag*/, i
     { // El salto de salida no entra en el ámbito de estas variables.
     short v2 = AsCharacter(c)->Helper.Type;  // Helper.Type
 
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99 (5.2 SetPlayerAttack): a caballo (Dark Horse, 820) el golpe es uno
+    // solo, sin mirar el arma: PLAYER_ATTACK_RIDE_HORSE_SWORD (149).
+    if (v2 == 820 && !AsCharacter(c)->SafeZone) {
+        SetAction(AsObject(c), 149);
+        goto LABEL_85;
+    }
+#endif
+
     // Helper path (818/819 = pet/fairy ranged)
     if ((v2 != 818 && v2 != 819) || AsCharacter(c)->SafeZone) {
         // No helper → weapon-based
@@ -1767,6 +1776,9 @@ void __cdecl SetPlayerShock(CHARACTER* c, int Hit)
     if (AsCharacter(c)->Dead) return;            // already dead
     short v2 = AsCharacter(c)->Helper.Type;
     if (v2 == 818 || v2 == 819) return;      // mount-skip
+#if MU_VERSION >= MU_VERSION_099
+    if (v2 == 820) return;                   // 0.99: tampoco con el Dark Horse (5.2 SetPlayerShock)
+#endif
     BYTE v3 = AsCharacter(c)->Object.CurrentAction;
     if (v3 == 62 || v3 == 63 || Hit <= 0) return; // dying anim or no damage
 #if MU_VERSION >= MU_VERSION_098

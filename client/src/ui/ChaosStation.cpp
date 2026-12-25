@@ -14,6 +14,8 @@ std::string s_Title;
 MenuItem s_Menu[Proto::CHAOS_STATION_MENU_ITEMS];
 int s_Count = 0;
 int s_Selected = 0;
+int s_Npc = -1;
+int s_PendingNpc = -1;
 
 std::string Text(const char* raw, size_t size)
 {
@@ -34,6 +36,7 @@ void Receive(const BYTE* msg, int size)
     // La guía de recetas (F3:DC) llega después, si el NPC tiene alguna.
     ChaosGuide::Clear();
     s_Title = Text(packet.name, sizeof(packet.name));
+    s_PendingNpc = packet.npc;
     s_Count = count;
     for (int i = 0; i < count; ++i) {
         const Proto::PMSG_CHAOS_STATION_ITEM& item = packet.item[i];
@@ -51,6 +54,7 @@ void Receive(const BYTE* msg, int size)
 void OnChaosOpened()
 {
     s_Active = s_Pending;
+    s_Npc = s_Active ? s_PendingNpc : -1;
     s_Pending = false;
     s_Selected = 0;
     // El primer botón habilitado, como el "general" del Chaos Goblin.
@@ -63,11 +67,13 @@ void Reset()
 {
     s_Pending = false;
     s_Active = false;
+    s_Npc = -1;
     s_Count = 0;
     s_Selected = 0;
 }
 
 bool Active() { return s_Active; }
+int Npc() { return s_Active ? s_Npc : -1; }
 const char* Title() { return s_Title.c_str(); }
 int MenuCount() { return s_Active ? s_Count : 0; }
 

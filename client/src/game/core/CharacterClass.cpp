@@ -8,6 +8,7 @@
 #include "structs.h"
 #include "globals.h"
 #include "functions.h"
+#include "game/entity/DarkLordPets.h"
 
 bool Hero_IsDarkLord()
 {
@@ -74,6 +75,9 @@ int Item_RequireLeadership(const ITEM* item)
 {
 #if MU_VERSION >= MU_VERSION_099
     if (!item || item->Type < 0) return 0;
+    // El Dark Raven pide más liderazgo con cada nivel; el server contesta por
+    // tipo de ítem y no lo sabe.
+    if (const int pet = DarkLordPets::RequireLeadership(item)) return pet;
     if (const ItemServerValues* values = ItemServerInfo::Find(item)) return values->RequireLeadership;
     // Hasta que el server responde: la misma cuenta que la fuerza (base del
     // catálogo por el nivel del ítem; +25 de nivel si es excelente).

@@ -13,6 +13,7 @@
 #include "net/NetText.h"
 #include "globals.h"
 #include "functions.h"
+#include "game/entity/DarkLordPets.h"
 
 extern void __cdecl Xor_ConvertBlock(BYTE *lpBuffer, int iSize, int iKey);
 extern void __cdecl operator_delete(void* ptr);
@@ -59,6 +60,7 @@ void __stdcall InitGame(void)
 {
 #if MU_VERSION >= MU_VERSION_099
     SkillFx099_Clear();
+    DarkLordPets::Clear();
 #endif
 #if MU_VERSION >= MU_VERSION_098
     SkillFx098_Clear();

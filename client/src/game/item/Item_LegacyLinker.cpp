@@ -579,6 +579,10 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
         if (partType < ITEM_WING_ELF) { ip->Part = 6; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
         if (partType < 391) { ip->Part = 7; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
     }
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: el Dark Raven (13,5) va en la mano izquierda (slot 1), no en el del helper.
+    if (partType == 13 * 32 + 5) { ip->Part = 1; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
+#endif
     if (partType >= ITEM_HELPER_ANGEL && partType < 424) { ip->Part = 8; ip->Color = bExtOption ? 4 : (itemExcel > 0 ? 3 : 0); return; }
 #if MU_VERSION >= MU_VERSION_098
     // 0.98: el Wizard's Ring (13,20) es un anillo aunque cae en el rango de los

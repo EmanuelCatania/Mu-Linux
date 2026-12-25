@@ -33,7 +33,9 @@ std::uint64_t RunSpeed(CHARACTER* character) {
         double value = speed;
         if(type == 390 && kind == 1) {
             const bool grounded = safe != 0 || (wing == -1 && helper != 818 && helper != 819);
-            if(grounded) value = run < 40 ? 12.0 : 15.0;
+            // 0.99: a caballo (Dark Horse, 820) corre siempre, y a 17.
+            if(helper == 820 && safe == 0) { expected.Run = 40; value = 17.0; }
+            else if(grounded) value = run < 40 ? 12.0 : 15.0;
             else { expected.Run = 40; value = wing == 789 ? 16.0 : 15.0; }
         }
         if(flags & 2) value *= 0.5;

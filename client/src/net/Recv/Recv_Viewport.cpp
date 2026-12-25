@@ -108,6 +108,13 @@ void ApplyCustomEquipment(BYTE* c, const BYTE* items)
         const WORD item = *(const WORD*)(items + slot * 2);
         if (item != 0xFFFF && item >= ITEM_MAX_VANILLA) gContentCatalog.SetEntityPart(c, kPart[slot], item);
     }
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: las mascotas del Dark Lord viajan acá (el CharSet las da por
+    // vacías).  El caballo y el cuervo los crea DarkLordPets a partir de estos
+    // dos campos.
+    if (*(const WORD*)(items + 8 * 2) == 13 * 32 + 4) *(WORD*)&AsCharacter(c)->Helper.Type = 820;
+    if (*(const WORD*)(items + 1 * 2) == 13 * 32 + 5) *(WORD*)&AsCharacter(c)->Weapon[1].Type = 821;
+#endif
     // CustomPet: el CharSet lo trajo como "sin helper"; acá se crea su bug.
     const WORD helper = *(const WORD*)(items + 8 * 2);
     if (helper != 0xFFFF && helper >= ITEM_MAX_VANILLA && gContentCatalog.GetPet(helper)) {

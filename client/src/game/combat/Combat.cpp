@@ -1813,7 +1813,13 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
     {
         const BYTE actionState = (BYTE)*(char *)&AsCharacter(entity)->Object.CurrentAction;   // IDA: v17 = *(_BYTE *)(c + 261)
         if (AsCharacter(entity)->Object.Type == 390) {
-            if (actionState == 0 || (actionState > 0x0C && actionState != 78))
+            if (actionState == 0 || (actionState > 0x0C && actionState != 78
+#if MU_VERSION >= MU_VERSION_099
+                // 0.99: las poses de reposo del Dark Lord (a caballo y con el
+                // cuervo) quedaron numeradas después de los ataques.
+                && actionState != PLAYER_DARKLORD_STAND && actionState != PLAYER_STOP_RIDE_HORSE
+#endif
+                ))
                 return;
         } else if (actionState > 1) {
             return;

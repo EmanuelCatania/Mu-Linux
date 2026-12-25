@@ -34,6 +34,7 @@
 #include "game/item/Item_ServerValue.h"
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
+#include "game/entity/DarkLordPets.h"
 
 extern "C" void DbgLogPublic(const char* msg);
 
@@ -55,6 +56,9 @@ void CNetwork::ResetCharacterData()
     WarehouseTax_Reset();
     WarehouseNumber_Reset();
     ItemServerInfo::Reset();
+#if MU_VERSION >= MU_VERSION_099
+    DarkLordPets::Reset();
+#endif
     GoldenArcher_ResetCharacter();
     // DSProtocol::DGCharacterInfoRecv reenvía M y las tablas para el personaje.
     gMoveList.ResetCharacter();

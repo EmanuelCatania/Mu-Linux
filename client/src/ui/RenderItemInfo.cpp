@@ -12,6 +12,7 @@
 #include "ui/PersonalShopWindow.h"
 #include "game/core/CharacterClass.h"
 #include "game/core/HeroVitals.h"
+#include "game/entity/DarkLordPets.h"
 
 // RenderItemInfo.cpp  @0x004C4650 / 0x004C8D70
 // Populates the item info tooltip string buffer (TextList, stride 100, ~0x18 slots)
@@ -695,6 +696,16 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
             RII_ADD(0, 0, GlobalText[69], ip->Durability);
         } else if (type >= 416 && type <= 423) {
             RII_ADD(0, 0, GlobalText[70], ip->Durability);
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99: nivel y experiencia del Dark Horse y del Dark Raven (C1:A9).
+            if (DarkLordPets::IsPetItem(type)) {
+                DarkLordPets::Info pet;
+                if (DarkLordPets::GetInfo(ip, pet)) {
+                    RII_ADD(0, 0, gClientText.Get(ClientTextId::PetLevel), pet.level);
+                    RII_ADD(0, 0, gClientText.Get(ClientTextId::PetExperience), pet.experience, pet.next);
+                }
+            }
+#endif
         } else if (type == 426) {
             RII_ADD(0, 0, GlobalText[95], ip->Durability);
         } else if (hasDur) {
@@ -718,6 +729,11 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
         RII_RequireLine(73, ip->RequireStrength, *(const WORD*)(CA + 20));
     if (ip->RequireDexterity)
         RII_RequireLine(75, ip->RequireDexterity, *(const WORD*)(CA + 22));
+#if MU_VERSION >= MU_VERSION_099
+    // El Dark Horse pide más nivel con cada nivel suyo; el server contesta por
+    // tipo de ítem y no lo sabe.
+    if (const int petLevel = DarkLordPets::RequireLevel(ip)) ip->RequireLevel = (WORD)petLevel;
+#endif
     if (ip->RequireLevel && type != 430)
         RII_RequireLine(76, ip->RequireLevel, *(const WORD*)(CA + 14));
     // Tipo 395: el original compara contra un local (v322) que el decompile no

@@ -299,6 +299,10 @@ void NetRecv_A0(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_A1(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_A2(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_A3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+// 0.99: mascotas del Dark Lord (game/entity/DarkLordPets.cpp).
+void NetRecv_A7(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+void NetRecv_A8(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+void NetRecv_A9(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 // Recv_World.cpp
 void NetRecv_46(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_0F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);

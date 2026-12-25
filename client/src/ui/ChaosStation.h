@@ -25,6 +25,7 @@ void OnChaosOpened();
 void Reset();
 
 bool Active();
+int Npc();                  // índice del NPC de la estación abierta, o -1
 const char* Title();
 int MenuCount();
 const MenuItem* Menu(int index);

@@ -386,7 +386,18 @@ const char* const English[] = {
     "Leadership: %d",
     "Required leadership: %d",
     "Temporary vault (%d days)",
-    "Critical and excellent damage +%d"
+    "Critical and excellent damage +%d",
+    "Pet level: %d",
+    "Pet experience: %u / %u",
+    "Stay close",
+    "Attack at random",
+    "Attack with the owner",
+    "Attack a target",
+    "Click the target for the Dark Raven",
+    "%s reached level %d",
+    "%s dropped to level %d",
+    "Repair",
+    "Restores the life of the pets you carry"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -513,6 +524,17 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::RequireLeadership, "Liderazgo requerido: %d", "Lideran\xC3\xA7" "a necess\xC3\xA1ria: %d" },
         { ClientTextId::WarehouseTemporary, "Ba\xC3\xBAl temporal (%d d\xC3\xAD" "as)", "Ba\xC3\xBA tempor\xC3\xA1rio (%d dias)" },
         { ClientTextId::BuffCriticalDamage, "Da\xC3\xB1" "o cr\xC3\xADtico y excelente +%d", "Dano cr\xC3\xADtico e excelente +%d" },
+        { ClientTextId::PetLevel, "Nivel de la mascota: %d", "N\xC3\xADvel do mascote: %d" },
+        { ClientTextId::PetExperience, "Experiencia: %u / %u", "Experi\xC3\xAAncia: %u / %u" },
+        { ClientTextId::PetCmdDefault, "Quedarse cerca", "Ficar por perto" },
+        { ClientTextId::PetCmdRandom, "Atacar al azar", "Atacar ao acaso" },
+        { ClientTextId::PetCmdOwner, "Atacar con el due\xC3\xB1" "o", "Atacar com o dono" },
+        { ClientTextId::PetCmdTarget, "Atacar un blanco", "Atacar um alvo" },
+        { ClientTextId::PetPickTarget, "Clic en el blanco del Dark Raven", "Clique no alvo do Dark Raven" },
+        { ClientTextId::PetLevelUp, "%s subi\xC3\xB3 al nivel %d", "%s subiu para o n\xC3\xADvel %d" },
+        { ClientTextId::PetLevelDown, "%s baj\xC3\xB3 al nivel %d", "%s caiu para o n\xC3\xADvel %d" },
+        { ClientTextId::PetRepair, "Reparar", "Reparar" },
+        { ClientTextId::PetRepairTip, "Restaura la vida de las mascotas que llev\xC3\xA1s", "Restaura a vida dos mascotes que voc\xC3\xAA leva" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

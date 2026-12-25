@@ -114,6 +114,20 @@ void __cdecl SetPlayerStop(CHARACTER* c) {
     if (AsCharacter(c)->Object.Type == 390) {
         // ── Player path ─────────────────────────────────────────────────────
         short v1 = AsCharacter(c)->Helper.Type;  // Helper.Type
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99 (5.2 SetPlayerStop): a caballo (Dark Horse, modelo 820) la pose es
+        // una sola, con armas o sin ellas: PLAYER_STOP_RIDE_HORSE (143).  En zona
+        // segura, con el Dark Raven (821) en la mano izquierda, el brazo queda
+        // levantado para que se pose: PLAYER_DARKLORD_STAND (141).
+        if (v1 == 820 && !AsCharacter(c)->SafeZone) {
+            SetAction_local(143);
+            goto LABEL_129;
+        }
+        if (AsCharacter(c)->SafeZone && *(unsigned short *)&AsCharacter(c)->Weapon[1].Type == 821) {
+            SetAction_local(141);
+            goto LABEL_129;
+        }
+#endif
         if ((v1 == 818 || v1 == 819) && !AsCharacter(c)->SafeZone) {
             unsigned char act = (*(unsigned short *)&AsCharacter(c)->Weapon[0].Type == 0xFFFF
                               && *(unsigned short *)&AsCharacter(c)->Weapon[1].Type == 0xFFFF) ? 11 : 12;
@@ -292,6 +306,20 @@ void __cdecl SetPlayerWalk(CHARACTER* param_1) {
     short wings   = AsCharacter(param_1)->Wing.Type;
     unsigned char stamina = AsCharacter(param_1)->Run;
     char bSafeZone = *(char *)&AsCharacter(param_1)->SafeZone;
+
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99 (5.2 SetPlayerWalk): a caballo siempre galopa, PLAYER_RUN_RIDE_HORSE
+    // (144); en zona segura con el Dark Raven camina con el brazo levantado,
+    // PLAYER_DARKLORD_WALK (142).
+    if (pendant == 820 && !bSafeZone) {
+        SetAction(AsObject(param_1), 144);
+        goto label_119;
+    }
+    if (bSafeZone && (unsigned short)RH == 821) {
+        SetAction(AsObject(param_1), 142);
+        goto label_119;
+    }
+#endif
 
     // Pendant 818 + alive: stand-with-fairy (32) or holding-something (33).
     if (pendant == 818 && !bSafeZone) {

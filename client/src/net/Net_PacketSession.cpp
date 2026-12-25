@@ -15,6 +15,7 @@
 #include "ui/MoveList.h"
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
+#include "game/entity/DarkLordPets.h"
 
 
 // IDA: ClearInventory (0x004CBDF0).  El nombre viejo del port
@@ -77,6 +78,10 @@ void UpdateWindowsMouse(void)
   ChaosGuide::UpdateMouse();
   // DESVIACION 0.97.51: la ventana de skins y su botón del panel C.
   SkinWindow::UpdateMouse();
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99: modos del Dark Raven y reparación en el entrenador.
+  DarkLordPets::UpdateMouse();
+#endif
 #if MU_VERSION >= MU_VERSION_098
   // 0.98: la ventana de amigos y correo (tecla F).
   FriendWindow::UpdateMouse();

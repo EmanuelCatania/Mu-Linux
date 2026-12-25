@@ -24,6 +24,7 @@
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
 #include "game/combat/Skills099.h"
+#include "game/entity/DarkLordPets.h"
 
 
 extern "C" int __cdecl GetScreenWidth(void);
@@ -119,6 +120,9 @@ static void MouseOnWindow_Update(void)
 #endif
     if (AccountWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
     if (DuelWindow::Contains(mx, my)) { MouseOnWindow = 1; return; }
+#if MU_VERSION >= MU_VERSION_099
+    if (DarkLordPets::Contains(mx, my)) { MouseOnWindow = 1; return; }
+#endif
 
     // Bottom HUD (y >= 432) — per IDA Game_CharSelectTick:298.
     // Con la interfaz táctil la barra no se dibuja: ahí abajo hay mundo.
@@ -1005,7 +1009,13 @@ void __cdecl Player_ProcessInput(void)
                     // en los demas jugadores (102 = SetPlayerStop), cosa muy visible
                     // con el Dance. Un gesto dura hasta que termina o se cancela
                     // caminando.
+#if MU_VERSION >= MU_VERSION_099
+                    // 141..144 son las poses de reposo y marcha del Dark Lord
+                    // (con el cuervo y a caballo), no gestos.
+                    const bool inGesture = IsGesture52(act) || (act >= 93 && act <= 124) || act > PLAYER_RUN_RIDE_HORSE;
+#else
                     const bool inGesture = IsGesture52(act) || (act >= 93 && act <= 124) || act >= 141;
+#endif
                     if (act != 139 && act != 140 && act != 133 && act != 135 && !inGesture
                         && bHeadTrackActive && !AsCharacter(ent)->SkillStage)
                     {
@@ -1582,7 +1592,8 @@ void __cdecl Player_ProcessInput(void)
             // Gate de montura (IDA L1135): solo se opera si NO se va
             // montado, o si se esta en zona segura.
             const unsigned short helper = *(unsigned short *)&AsCharacter(ent)->Helper.Type;
-            const bool mountOk = ((helper != 818 && helper != 819)
+            // 820 = Dark Horse (0.99).
+            const bool mountOk = ((helper != 818 && helper != 819 && helper != 820)
                                   || AsCharacter(ent)->SafeZone != 0);
             const int iSrc = SelectedOperate;
             // Bound check (no esta en IDA): SelectedOperate viene del
@@ -1628,7 +1639,8 @@ void __cdecl Player_ProcessInput(void)
         }
 
         if (SelectedOperate == -1
-            || ((AsCharacter(ent)->Helper.Type == 0x332 || AsCharacter(ent)->Helper.Type == 0x333)
+            || ((AsCharacter(ent)->Helper.Type == 0x332 || AsCharacter(ent)->Helper.Type == 0x333
+                 || AsCharacter(ent)->Helper.Type == 820)   // 820 = Dark Horse (0.99)
                 && *(char *)&AsCharacter(ent)->SafeZone == '\0'))
         {
             if (SelectedNpc != -1 && bClickNow) {

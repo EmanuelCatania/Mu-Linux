@@ -34,6 +34,7 @@ int GuildMark_FindRecordByName(const char* name);
 #include "structs.h"
 #include "functions.h"
 #include "ui/EventTimer.h"
+#include "game/entity/DarkLordPets.h"
 
 extern "C" BYTE OffsetInventoryItems[];
 
@@ -430,7 +431,13 @@ int RenderEquipedHelperLife_(bool a2)
     DWORD backupBgTextColor = SetBackgroundTextColor;
     DWORD backupTextColor   = m_dwTextColor;
 
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: también el Dark Horse (su vida es la durabilidad, como las monturas).
+    if ((helperType >= MODEL_HELPER_ANGEL && helperType <= MODEL_HELPER_DINORANT) ||
+        helperType == DarkLordPets::MODEL_DARK_HORSE_ITEM) {
+#else
     if (helperType >= MODEL_HELPER_ANGEL && helperType <= MODEL_HELPER_DINORANT) {
+#endif
         const float posY = a2 ? 24.0f : 4.0f;
 
         // x = GetScreenWidth() - 50.0 - (PartyNumber > 0 ? 50.0 : 0.0) - 15.0

@@ -110,7 +110,7 @@ bool Emote_Play(int n, bool faceFront)
     if (!Hero || n < 0 || n >= CustomAnim_Count()) return false;
     // Montado en Uniria/Dinorant no se puede, salvo en zona segura (ahi la montura no se dibuja).
     const WORD helper = *(WORD*)&AsCharacter(Hero)->Helper.Type;
-    if ((helper == 818 || helper == 819) && !AsCharacter(Hero)->SafeZone) {
+    if ((helper == 818 || helper == 819 || helper == 820) && !AsCharacter(Hero)->SafeZone) {   // 820 = Dark Horse
         UIChatLogWindow_AddText("", "fortnite: no se puede usar montado", 1);
         return false;
     }
@@ -152,7 +152,7 @@ bool ClassicGesture_Play(int index, bool faceFront)
 {
     if (!Hero || index < 0 || index >= ClassicGesture_Count()) return false;
     const WORD helper = *(WORD*)&AsCharacter(Hero)->Helper.Type;
-    if ((helper == 818 || helper == 819) && !AsCharacter(Hero)->SafeZone) return false;   // como WndProc
+    if ((helper == 818 || helper == 819 || helper == 820) && !AsCharacter(Hero)->SafeZone) return false;   // como WndProc
     const BYTE cur = AsCharacter(Hero)->Object.CurrentAction;
     if (cur == 0 || cur > 12) return false;
     if (faceFront) AsCharacter(Hero)->Object.Angle[2] = FrontFacing();

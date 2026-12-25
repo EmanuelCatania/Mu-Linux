@@ -367,6 +367,18 @@ enum class ClientTextId {
     RequireLeadership,      // 0.99: requisito en el tooltip
     WarehouseTemporary,     // 0.99: título del baúl temporal
     BuffCriticalDamage,     // 0.99: Critical Damage del Dark Lord en la barra de buffs
+    // 0.99: mascotas del Dark Lord (DarkLordPets.cpp).
+    PetLevel,               // tooltip
+    PetExperience,
+    PetCmdDefault,          // modos del Dark Raven
+    PetCmdRandom,
+    PetCmdOwner,
+    PetCmdTarget,
+    PetPickTarget,
+    PetLevelUp,             // avisos en el chat
+    PetLevelDown,
+    PetRepair,              // entrenador
+    PetRepairTip,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

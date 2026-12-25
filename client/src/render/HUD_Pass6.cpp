@@ -62,6 +62,7 @@ static constexpr DWORD kSetBonusColor = 0xFF64C8FFu;
 #include "net/Net.h"      // gNetwork.Send (C3 + serial + chain-XOR)
 #include "net/ServerCharacterStats.h"
 #include "ui/ChaosStation.h"
+#include "game/entity/DarkLordPets.h"
 extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int option);
 void __cdecl GetMagicSkillDamage(const BYTE* This, int iType, int* piMinDamage, int* piMaxDamage);
 
@@ -1765,6 +1766,11 @@ extern "C" void __cdecl RenderChaosMix(void)
     const ChaosStation::MenuItem* stationItem = ChaosStation::Menu(ChaosStation::Selected());
     RenderText(dword_7EAA0C8 + 35, dword_7EAA0CC + 12, stationItem ? const_cast<char*>(stationItem->Name.c_str()) : GlobalText[chaosTitle],
                120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
+
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: con el entrenador de mascotas, el botón de reparar.
+    if (MixState < 2) DarkLordPets::RenderTrainer((int)dword_7EAA0C8, (int)dword_7EAA0CC);
+#endif
 
     if (MixState >= 2) return; // el resultado/animación ocupa sólo la grilla
 

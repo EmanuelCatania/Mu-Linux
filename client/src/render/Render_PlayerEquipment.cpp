@@ -781,6 +781,11 @@ extern "C" void Render_PlayerWeaponLoop(intptr_t c, intptr_t o)
         if (v120 == -1 || v120 == 535 || v120 == 543) {
             goto label_419;  // skip empty/bolts/arrows (rendered separately)
         }
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99 (5.2 RenderCharacter): el Dark Raven de la mano izquierda (821)
+        // no es un arma; el cuervo lo dibuja DarkLordPets.
+        if (v120 == 821) goto label_419;
+#endif
 
         // ── Bone+anim setup ─────────────────────────────────────────────────
         bool went_to_render = false;

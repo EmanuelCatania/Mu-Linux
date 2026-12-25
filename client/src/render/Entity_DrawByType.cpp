@@ -49,6 +49,7 @@
 #include <vector>
 #include "render/Entity_Render_3D.h"
 #include "scenes/ObjectRegistry.h"
+#include "game/entity/DarkLordPets.h"
 
 
 // fsin is an x87 FPU intrinsic declared in math.h — no separate extern needed
@@ -305,6 +306,12 @@ LAB_render_dispatch:
 
     if (sType == 0x10b)
         goto LAB_simple_render;
+
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: Dark Horse y Dark Raven (5.2 Draw_RenderObject).
+    if (DarkLordPets::DrawModel(param_1, model))
+        goto LAB_postprocess;
+#endif
 
     if (gMapManager.GetCurrentMap() == MAP_LORENCIA) {
         if (sType == 0x69) {

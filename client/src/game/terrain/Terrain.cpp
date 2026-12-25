@@ -635,6 +635,16 @@ float10 __cdecl CharacterMoveSpeed(CHARACTER* c)
   {
     goto LABEL_12;
   }
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99 (5.2 CharacterMoveSpeed): a caballo (Dark Horse, 820) corre siempre, y
+  // más rápido que con alas.
+  if ( *(WORD *)&AsCharacter(c)->Helper.Type == 820 && !AsCharacter(c)->SafeZone )
+  {
+    AsCharacter(c)->Run = 40;
+    result = 17.0;
+    goto LABEL_12;
+  }
+#endif
   v2 = *(WORD *)&AsCharacter(c)->Wing.Type;
   if ( v2 == -1 && ((v3 = *(WORD *)&AsCharacter(c)->Helper.Type, v3 < 818) || v3 > 819) || AsCharacter(c)->SafeZone )
   {

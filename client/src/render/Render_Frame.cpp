@@ -223,6 +223,7 @@
 #include "render/Render.h"
 #include "render/Camera.h"
 #include "render/Player_Render.h"
+#include "game/entity/DarkLordPets.h"
 
 // Forward decls for HUD helpers defined later in this TU.
 void Render_CharInfoPanel(void);
@@ -368,7 +369,12 @@ void Render_GameFrame(void)
     // según lo que se dibujó antes (flechas -> vida del helper -> item roto).
     {
         const bool arrows = RenderNumArrow_();                 // 0x4BF540
-        const int helperY = RenderEquipedHelperLife_(arrows);  // 0x4BEC00
+        int helperY = RenderEquipedHelperLife_(arrows);        // 0x4BEC00
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: vida y modos del Dark Raven; lo que sigue baja también por él.
+        const int ravenY = DarkLordPets::RenderHud();
+        if (ravenY > helperY) helperY = ravenY;
+#endif
         RenderBrokenItem_(helperY);                            // 0x4BE710
     }
     Render_MacroTimer();            // sub_4BF090

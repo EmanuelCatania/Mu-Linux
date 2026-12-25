@@ -13,6 +13,7 @@
 #include "game/item/Skins.h"
 #include "app/config/UserSettings.h"
 #include "game/core/ChaosCastle.h"
+#include "game/entity/DarkLordPets.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -397,6 +398,11 @@ static void MountAsPet_Move(char* e, const BYTE* owner, int type)
 
 void __stdcall MoveBugs(void) {
 
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: crea el caballo y el cuervo de quien los lleva puestos, y mueve los cuervos.
+    DarkLordPets::Tick();
+#endif
+
     char*  base = (char*)reinterpret_cast<char*>(Butterfles);
     DWORD* v0   = (DWORD*)(base + 0xFC);      // = &unk_83A1314 (owner field de entry 0)
     for (int slot = 0; slot < 10; ++slot) {
@@ -442,6 +448,11 @@ void __stdcall MoveBugs(void) {
                 // v4 == 817
                 v36 = 150.0f;
             }
+#if MU_VERSION >= MU_VERSION_099
+            else if (v4 == DarkLordPets::MODEL_DARK_HORSE) {
+                DarkLordPets::MoveHorse(e, (BYTE*)v2);   // 0.99: Dark Horse
+            }
+#endif
             // else: v4 > 267 pero no 816/817 → cae a LABEL_72 con v36=0
         }
         else if ((v4 == 267 || v4 == 195) && MountAsPet_Active(v2)) {

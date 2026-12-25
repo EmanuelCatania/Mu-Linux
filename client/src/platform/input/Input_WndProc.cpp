@@ -309,7 +309,7 @@ void Input_OnEvent(const Platform::InputEvent& event)
                     // susurro) revisa los gestos, salvo montado fuera de zona segura.
                     if (((const char*)&DAT_07db8810)[0] == '\0') {
                         WORD helper = *(WORD*)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type;
-                        if ((helper != 818 && helper != 819) || *(char*)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone)
+                        if ((helper != 818 && helper != 819 && helper != 820) || *(char*)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone)   // 820 = Dark Horse
                             CheckChatText(line);
                     }
                     Chat_SendChatLine(line);
