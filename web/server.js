@@ -380,10 +380,13 @@ const CLASS_ICONS = {
   33: 'elf',
   34: 'elf',
   48: 'mg',
-  49: 'mg'
+  49: 'mg',
+  64: 'dl',
+  65: 'dl'
 };
 
-const ACTIVE_CLASSES = [0, 1, 16, 17, 32, 33, 48];
+// El Dark Lord (64) existe desde la 0.99.
+const ACTIVE_CLASSES = muVersion.atLeast(muVersion.MU_VERSION_099) ? [0, 1, 16, 17, 32, 33, 48, 64] : [0, 1, 16, 17, 32, 33, 48];
 
 const MAP_NAMES = {
   0: 'Lorencia',
