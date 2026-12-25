@@ -691,7 +691,8 @@ char *__cdecl getMonsterName(int type) {
     if (n > 512) n = 512;
     for (int i = 0; i < n; ++i) {
         BYTE *m = &MonsterScript[i * 0x36];
-        if (m[0] == (BYTE)type)
+        // DESVIACION: se compara el tipo entero (MonsterScriptClass), no el byte.
+        if (MonsterScriptClass[i] == type)
             return (char *)(m + 1);   // Name en [1]
     }
     return NULL;

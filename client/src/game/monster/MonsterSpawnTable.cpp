@@ -10,7 +10,8 @@ extern "C" void DbgLogPublic(const char* msg);
 
 namespace {
 
-constexpr int kTypes = 256;
+// Filas de Monster.txt que admite el cliente (el server llega a 1000).
+constexpr int kTypes = 1024;
 constexpr int kItemModelBase = 400;   // ITEM_MODEL_BASE
 constexpr int kItemsPerSection = 32;  // ITEM_MAX_TYPE_VANILLA
 

@@ -70,7 +70,7 @@ int main(){
         BYTE msg[4+12*2]={0xC1,sizeof(msg),0x13,2};
         for(int i=0;i<2;++i){
             BYTE* e=msg+4+12*i;const bool cf=i?c2:create;
-            e[0]=BYTE((cf?0x80:0)|0x12);e[1]=BYTE(0x34+i);e[2]=BYTE(30+i);e[4]=0x01;e[5]=BYTE(0x80|i);
+            e[0]=BYTE((cf?0x80:0)|0x12);e[1]=BYTE(0x34+i);e[2]=BYTE(30+i);e[3]=BYTE(i);e[4]=0x01;e[5]=BYTE(0x80|i);
             e[6]=BYTE(100+i);e[7]=BYTE(110+i);e[8]=BYTE(120+i);e[9]=BYTE(130+i);e[10]=BYTE(((3+i)<<4)|2);e[11]=77;
         }
         int expectRouted=0,expectAppeared=0;
@@ -81,6 +81,7 @@ int main(){
         for(int i=0;i<2;++i){
             const CHARACTER& c=pool[i];const bool cf=i?c2:create;
             Require(c.Key==WORD(0x1234+i),"key sin el bit 15");
+            Require(c.Object.Type==(i?0x11f:30),"clase de monstruo en 16 bits");
             Require(c.PositionX==100+i&&c.PositionY==110+i,"posicion");
             Require(c.TargetX==100+i&&c.TargetY==110+i,"TargetX/Y = casilla actual");
             Require(c.Object.Angle[2]==float((3+i)-1)*45.0f,"facing");
