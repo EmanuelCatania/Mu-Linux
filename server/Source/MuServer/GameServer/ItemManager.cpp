@@ -3242,7 +3242,12 @@ void CItemManager::CGItemUseRecv(PMSG_ITEM_USE_RECV* lpMsg, int aIndex)
 	// agregado (>= 512) se usa como el vanilla que imita.
 	const int useIndex = this->GetBehavior(lpItem->m_Index);
 
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: los pergaminos del Dark Lord son 12,21 a 12,24.
+	if ((useIndex >= GET_ITEM(12, 7) && useIndex <= GET_ITEM(12, 19)) || (useIndex >= GET_ITEM(12, 21) && useIndex <= GET_ITEM(12, 24)) || (useIndex >= GET_ITEM(15, 0) && useIndex < MAX_ITEM_VANILLA))
+#else
 	if ((useIndex >= GET_ITEM(12, 7) && useIndex <= GET_ITEM(12, 19)) || (useIndex >= GET_ITEM(15, 0) && useIndex < MAX_ITEM_VANILLA))
+#endif
 	{
 		if (gObjectManager.CharacterUseScroll(lpObj, lpItem) != 0)
 		{

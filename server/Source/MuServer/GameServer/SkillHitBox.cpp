@@ -5,6 +5,8 @@
 
 CSkillHitBox gSkillHitBox;
 
+CSkillHitBox gSkillHitBoxSpear;
+
 CSkillHitBox::CSkillHitBox()
 {
 

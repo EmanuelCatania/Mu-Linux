@@ -591,6 +591,16 @@ struct OBJECTSTRUCT
 	int WarehouseNumber;
 	DWORD WarehouseSwitchTime; // el último cambio de baúl con el baúl abierto (C1:F3:DD)
 	int TempWarehouseDays; // 0.99: días que le quedan al baúl temporal de la cuenta (-1: no tiene)
+	// 0.99: Summon del Dark Lord (DarkLordSkill.h).  Segundos que faltan para
+	// que el personaje sea llevado (0: nadie lo invocó), a dónde, y dónde
+	// estaba cuando lo invocaron (moverse lo cancela).
+	int SummonPartyTime;
+	int SummonPartyMap;
+	int SummonPartyX;
+	int SummonPartyY;
+	int SummonPartyFromMap;
+	int SummonPartyFromX;
+	int SummonPartyFromY;
 	int AccountLevel;
 	char AccountExpireDate[20];
 	char AutoPartyPassword[11];

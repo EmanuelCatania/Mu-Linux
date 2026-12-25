@@ -52,6 +52,7 @@
 #if MU_VERSION >= MU_VERSION_098
 #include "PersonalShop.h"
 #include "EquipRescue.h"
+#include "DarkLordSkill.h"
 #endif
 
 int gObjCount;
@@ -626,6 +627,8 @@ void gObjCharZeroSet(int aIndex)
 
 #if MU_VERSION >= MU_VERSION_099
 	gEquipRescue.Clear(aIndex);
+
+	gDarkLordSkill.ClearSummon(lpObj);
 #endif
 
 	lpObj->AutoAddPointCount = 0;
@@ -2432,6 +2435,10 @@ void gObjSecondProc()
 				gEventTimeManager.GCEventTimeSend(lpObj->Index);
 
 				gSlideHelp.SecondProc(lpObj);
+
+#if MU_VERSION >= MU_VERSION_099
+				gDarkLordSkill.SecondProc(lpObj);
+#endif
 
 				if (lpObj->ChatLimitTime > 0)
 				{

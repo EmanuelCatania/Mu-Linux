@@ -51,6 +51,16 @@
 52	"Penetration"			70	7	9	6	6	0	5	0	0	0	0	0	1	0
 55	"Fire Slash"			80	15	20	2	6	0	1	58	0	0	0	0	0	1
 56	"Power Slash"			0	15	0	5	5	0	*	0	0	0	0	0	0	1
+// 0.99: Dark Lord (Webzen 0.99.15).  Force lo trae la clase; Force Wave lo da un
+// cetro con skill y Earthshake el Dark Horse.  Los requisitos para aprender
+// los otros cuatro estan en sus pergaminos (Item.txt 12,21 a 12,24).
+60	"Force"				10	10	0	4	0	0	*	0	0	0	0	0	0	0	DL=1
+61	"Fire Burst"			100	25	0	6	3	0	*	0	0	0	0	0	0	0	DL=1
+62	"Earthshake"			150	0	50	10	5	0	2	0	0	0	0	0	0	0	DL=1
+63	"Summon"			0	70	30	0	0	0	*	0	0	0	0	0	0	0	DL=1
+64	"Critical Damage"		0	50	50	0	10	0	*	5	0	0	0	0	0	0	DL=1
+65	"Electric Spike"		250	0	100	10	0	0	*	0	0	0	0	0	0	0	DL=1
+66	"Force Wave"			50	10	0	4	0	0	*	0	0	0	0	0	0	0	DL=1
 77	"Infinity Arrow"		0	50	10	0	0	0	*	6	0	0	0	0	2	0
 // Mu-Linux: orbe de invocación +7..+10 (en la 0.97 eran 37..40).
 160	"Summon Valkyrie"		0	400	0	0	0	0	*	0	0	0	0	0	1	0

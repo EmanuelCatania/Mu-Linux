@@ -96,6 +96,17 @@ enum eSkillNumber
 	SKILL_PENETRATION = 52,
 	SKILL_FIRE_SLASH = 55,
 	SKILL_POWER_SLASH = 56,
+#if MU_VERSION >= MU_VERSION_099
+	// Dark Lord (DarkLordSkill.h).  Force lo trae la clase; Force Wave lo da
+	// el cetro y Earthshake el Dark Horse; el resto, pergaminos 12,21 a 12,24.
+	SKILL_FORCE = 60,
+	SKILL_FIRE_BURST = 61,
+	SKILL_EARTHSHAKE = 62,
+	SKILL_SUMMON_PARTY = 63,
+	SKILL_CRITICAL_DAMAGE = 64,
+	SKILL_ELECTRIC_SPIKE = 65,
+	SKILL_FORCE_WAVE = 66,
+#endif
 };
 
 //**********************************************//

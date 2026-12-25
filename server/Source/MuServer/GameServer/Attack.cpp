@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Attack.h"
+#include "DarkLordSkill.h"
 #include "MinotaurEvent.h"
 #include "Duel.h"
 #include "BattleSoccerManager.h"
@@ -269,6 +270,13 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 				damage = (damage * lpObj->DamageMultiplierRate) / 100;
 			}
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		if (gDarkLordSkill.UsesDamageMultiplier(skill))
+		{
+			damage = (damage * lpObj->DamageMultiplierRate) / 100;
+		}
+#endif
 
 #if MU_VERSION >= MU_VERSION_098
 		// 0.98: el golpe que cierra el combo del Dark Knight hace el doble más
@@ -999,6 +1007,16 @@ bool CAttack::ApplySkillEffect(LPOBJ lpObj, LPOBJ lpTarget, int skill, int damag
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+		case SKILL_EARTHSHAKE:
+		{
+			// Empuja dos casillas (tres a un DK, MG o Dark Lord).
+			gObjBackSpring2(lpTarget, lpObj, 3);
+
+			break;
+		}
+#endif
+
 		case SKILL_ICE:
 		{
 			gEffectManager.AddEffect(lpTarget, 0, gSkillManager.GetSkillEffect(skill), 10, 0, 0, 0, 0);
@@ -1161,6 +1179,15 @@ int CAttack::GetAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD*
 
 			SkillDamageMax += lpObj->SkillDamageBonus;
 
+#if MU_VERSION >= MU_VERSION_099
+			// Lo que cada skill del Dark Lord suma por sus stats.
+			int extra = gDarkLordSkill.ExtraDamage(lpObj, lpSkill);
+
+			SkillDamageMin += extra;
+
+			SkillDamageMax += extra;
+#endif
+
 			int type = gSkillManager.GetSkillType(lpSkill->m_index);
 
 			if (CHECK_RANGE(type, MAX_RESISTANCE_TYPE) != false)
@@ -1230,6 +1257,11 @@ int CAttack::GetAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD*
 			damage = (DamageMax * 120) / 100;
 
 			damage += lpObj->ExcellentDamage;
+
+#if MU_VERSION >= MU_VERSION_099
+			// Critical Damage del Dark Lord suma también al golpe excelente.
+			damage += lpObj->EffectOption.AddCriticalDamage;
+#endif
 		}
 	}
 

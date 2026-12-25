@@ -301,6 +301,13 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 	if (ItemInfo.RequireLeadership != 0)
 	{
 		this->m_RequireLeadership = (((ItemInfo.RequireLeadership * ((this->m_Level * 3) + ItemLevel)) * 3) / 100) + 20;
+
+		// Un orbe o un pergamino pide el liderazgo de su fila tal cual (el del
+		// skill que enseña), sin la cuenta por nivel del equipo.
+		if (this->GetKind() >= GET_ITEM(12, 7))
+		{
+			this->m_RequireLeadership = ItemInfo.RequireLeadership;
+		}
 	}
 
 	if (ItemInfo.RequireStrength != 0)
@@ -640,7 +647,14 @@ void CItem::Convert(int index, BYTE SkillOption, BYTE LuckOption, BYTE AddOption
 	{
 		if (pItemOption != SKILL_NONE || (pItemOption = ItemInfo.Skill) != SKILL_NONE)
 		{
-			ToInsertOptions.insert(ToInsertOptions.begin(), { pItemOption, pItemValue });
+			// 0.99: los skills 60 en adelante (Force Wave del cetro, Earthshake
+			// del caballo) tienen el número de una opción de ítem
+			// (ItemOption.h: 60 a 84).  No entran en la lista de especiales,
+			// donde se leerían como esa opción; el skill sale de GetItemSkill.
+			if (pItemOption < ITEM_OPTION_ADD_PHYSI_DAMAGE || pItemOption > ITEM_OPTION_MUL_BP)
+			{
+				ToInsertOptions.insert(ToInsertOptions.begin(), { pItemOption, pItemValue });
+			}
 
 			this->m_SkillOption = ((this->m_SkillOption == 0) ? 1 : this->m_SkillOption);
 		}

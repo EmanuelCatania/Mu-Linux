@@ -22,3 +22,6 @@ private:
 };
 
 extern CSkillHitBox gSkillHitBox;
+
+// 0.99: la línea del Force Wave del Dark Lord (SkillSpear.hit).
+extern CSkillHitBox gSkillHitBoxSpear;

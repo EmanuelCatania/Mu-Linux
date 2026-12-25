@@ -246,4 +246,13 @@
 230	"Podés comerciarlas, venderlas o pasárselas a un Dark Lord."
 231	"Tu baúl temporal vence en %d días."
 232	"El baúl temporal es sólo para retirar."
+// Skills del Dark Lord (0.99): Summon y Critical Damage.
+233	"Summon no se puede usar en este mapa."
+234	"Ya hay un miembro del party siendo invocado."
+235	"Cerrá las ventanas antes de usar Summon."
+236	"No podés ser invocado al lugar donde está el Dark Lord de tu party."
+237	"Vas a ser invocado en %d segundos. Movete para cancelar."
+238	"La invocación se canceló."
+239	"Daño crítico aumentado en %d durante %d segundos."
+240	"Necesitás un party para usar Summon."
 end

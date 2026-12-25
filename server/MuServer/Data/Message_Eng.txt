@@ -246,4 +246,13 @@
 230	"You can still trade them, sell them or hand them to a Dark Lord."
 231	"Your temporary vault expires in %d days."
 232	"The temporary vault is only for taking items out."
+// Dark Lord skills (0.99): Summon and Critical Damage.
+233	"Summon cannot be used on this map."
+234	"A party member is already being summoned."
+235	"Close your windows before using Summon."
+236	"You cannot be summoned to where your party leader is."
+237	"You will be summoned in %d seconds. Move to cancel."
+238	"The summon was cancelled."
+239	"Critical damage increased by %d for %d seconds."
+240	"You need a party to use Summon."
 end

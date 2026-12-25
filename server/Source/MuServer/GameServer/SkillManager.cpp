@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "SkillManager.h"
+#include "DarkLordSkill.h"
 #include "GameMath.h"
 #include "Attack.h"
 #include "EffectManager.h"
@@ -340,6 +341,29 @@ int CSkillManager::GetSkillNumber(int index, int level)
 		{
 			return SKILL_DEATH_STAB;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		// Pergaminos del Dark Lord.
+		case GET_ITEM(12, 21):
+		{
+			return SKILL_FIRE_BURST;
+		}
+
+		case GET_ITEM(12, 22):
+		{
+			return SKILL_SUMMON_PARTY;
+		}
+
+		case GET_ITEM(12, 23):
+		{
+			return SKILL_CRITICAL_DAMAGE;
+		}
+
+		case GET_ITEM(12, 24):
+		{
+			return SKILL_ELECTRIC_SPIKE;
+		}
+#endif
 	}
 
 	return -1;
@@ -629,6 +653,16 @@ bool CSkillManager::CheckSkillRequireWeapon(LPOBJ lpObj, int index)
 
 int CSkillManager::AddSkillWeapon(LPOBJ lpObj, int index, int level)
 {
+#if MU_VERSION >= MU_VERSION_099
+	// Force Wave no es un skill de la lista: es el Force del Dark Lord cuando
+	// lleva un cetro con skill (DarkLordSkill.cpp).  Ni Webzen ni el cliente
+	// lo muestran como skill propio.
+	if (index == SKILL_FORCE_WAVE)
+	{
+		return 0;
+	}
+#endif
+
 	int slot = 0;
 
 	if ((slot = this->AddSkill(lpObj, index, level)) >= 0)
@@ -645,6 +679,13 @@ int CSkillManager::AddSkillWeapon(LPOBJ lpObj, int index, int level)
 
 int CSkillManager::DelSkillWeapon(LPOBJ lpObj, int index, int level)
 {
+#if MU_VERSION >= MU_VERSION_099
+	if (index == SKILL_FORCE_WAVE)
+	{
+		return 0;
+	}
+#endif
+
 	int slot = 0, count = 0;
 
 	for (int n = 0; n < INVENTORY_WEAR_SIZE; n++)
@@ -1053,6 +1094,39 @@ bool CSkillManager::RunningSkill(int aIndex, int bIndex, CSkill* lpSkill, BYTE x
 		{
 			return this->SkillPowerSlash(aIndex, bIndex, lpSkill, angle);
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case SKILL_FORCE:
+		case SKILL_FORCE_WAVE:
+		{
+			return gDarkLordSkill.Force(aIndex, bIndex, lpSkill);
+		}
+
+		case SKILL_FIRE_BURST:
+		{
+			return gDarkLordSkill.FireBurst(aIndex, bIndex, lpSkill);
+		}
+
+		case SKILL_EARTHSHAKE:
+		{
+			return gDarkLordSkill.Earthshake(aIndex, bIndex, lpSkill);
+		}
+
+		case SKILL_SUMMON_PARTY:
+		{
+			return gDarkLordSkill.SummonParty(aIndex, lpSkill);
+		}
+
+		case SKILL_CRITICAL_DAMAGE:
+		{
+			return gDarkLordSkill.CriticalDamage(aIndex, lpSkill);
+		}
+
+		case SKILL_ELECTRIC_SPIKE:
+		{
+			return gDarkLordSkill.ElectricSpike(aIndex, bIndex, lpSkill, angle);
+		}
+#endif
 
 		default:
 		{

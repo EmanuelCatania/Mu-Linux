@@ -146,6 +146,15 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 230, { "You can still trade them, sell them or hand them to a Dark Lord.", "Pod\xC3\xA9s comerciarlas, venderlas o pas\xC3\xA1rselas a un Dark Lord.", "Voc\xC3\xAA ainda pode troc\xC3\xA1-las, vend\xC3\xAA-las ou entreg\xC3\xA1-las a um Dark Lord." } },
 		{ 231, { "Your temporary vault expires in %d days.", "Tu ba\xC3\xBAl temporal vence en %d d\xC3\xAD" "as.", "Seu ba\xC3\xBA tempor\xC3\xA1rio vence em %d dias." } },
 		{ 232, { "The temporary vault is only for taking items out.", "El ba\xC3\xBAl temporal es s\xC3\xB3lo para retirar.", "O ba\xC3\xBA tempor\xC3\xA1rio \xC3\xA9 s\xC3\xB3 para retirar." } },
+		// Skills del Dark Lord (0.99): Summon y Critical Damage.
+		{ 233, { "Summon cannot be used on this map.", "Summon no se puede usar en este mapa.", "Summon n\xC3\xA3o pode ser usado neste mapa." } },
+		{ 234, { "A party member is already being summoned.", "Ya hay un miembro del party siendo invocado.", "J\xC3\xA1 h\xC3\xA1 um membro do grupo sendo invocado." } },
+		{ 235, { "Close your windows before using Summon.", "Cerr\xC3\xA1 las ventanas antes de usar Summon.", "Feche as janelas antes de usar Summon." } },
+		{ 236, { "You cannot be summoned to where your party leader is.", "No pod\xC3\xA9s ser invocado al lugar donde est\xC3\xA1 el Dark Lord de tu party.", "Voc\xC3\xAA n\xC3\xA3o pode ser invocado ao lugar onde est\xC3\xA1 o Dark Lord do seu grupo." } },
+		{ 237, { "You will be summoned in %d seconds. Move to cancel.", "Vas a ser invocado en %d segundos. Movete para cancelar.", "Voc\xC3\xAA ser\xC3\xA1 invocado em %d segundos. Mova-se para cancelar." } },
+		{ 238, { "The summon was cancelled.", "La invocaci\xC3\xB3n se cancel\xC3\xB3.", "A invoca\xC3\xA7\xC3\xA3o foi cancelada." } },
+		{ 239, { "Critical damage increased by %d for %d seconds.", "Da\xC3\xB1o cr\xC3\xADtico aumentado en %d durante %d segundos.", "Dano cr\xC3\xADtico aumentado em %d durante %d segundos." } },
+		{ 240, { "You need a party to use Summon.", "Necesit\xC3\xA1s un party para usar Summon.", "Voc\xC3\xAA precisa de um grupo para usar Summon." } },
 	};
 
 	for (const Entry& entry : entries)

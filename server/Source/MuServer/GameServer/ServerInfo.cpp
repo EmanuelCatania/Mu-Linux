@@ -554,6 +554,10 @@ void CServerInfo::ReadSkillInfo()
 
 	gSkillHitBox.Load(gPath.GetFullPath("Skill\\SkillElect.hit"));
 
+#if MU_VERSION >= MU_VERSION_099
+	gSkillHitBoxSpear.Load(gPath.GetFullPath("Skill\\SkillSpear.hit"));
+#endif
+
 	gSkillManager.Load(gPath.GetFullPath("Skill\\Skill.txt"));
 
 	// El cliente toma maná, AG y rango del catálogo (F3:F4): los conectados

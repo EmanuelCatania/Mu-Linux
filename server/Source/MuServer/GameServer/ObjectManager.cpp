@@ -2963,6 +2963,14 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 		gSkillManager.AddSkill(lpObj, SKILL_ENERGY_BALL, 0);
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+	// El Dark Lord trae Force.
+	if (lpObj->Class == CLASS_DL)
+	{
+		gSkillManager.AddSkill(lpObj, SKILL_FORCE, 0);
+	}
+#endif
+
 #if MU_VERSION >= MU_VERSION_098
 	// Las elfas que ya terminaron la quest 2 antes de la 0.98 reciben el skill
 	// al entrar (5.2 hace lo mismo en el login).

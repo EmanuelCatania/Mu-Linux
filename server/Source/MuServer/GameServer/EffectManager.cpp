@@ -396,6 +396,15 @@ void CEffectManager::InsertEffect(LPOBJ lpObj, CEffect* lpEffect)
 			break;
 		}
 
+#if MU_VERSION >= MU_VERSION_099
+		case EFFECT_CRITICAL_DAMAGE:
+		{
+			lpObj->EffectOption.AddCriticalDamage += lpEffect->m_value[0];
+
+			break;
+		}
+#endif
+
 		case EFFECT_MANA_SHIELD:
 		{
 			lpObj->EffectOption.AddDamageReduction += lpEffect->m_value[0];
@@ -481,6 +490,15 @@ void CEffectManager::RemoveEffect(LPOBJ lpObj, CEffect* lpEffect)
 
 			break;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case EFFECT_CRITICAL_DAMAGE:
+		{
+			lpObj->EffectOption.AddCriticalDamage -= lpEffect->m_value[0];
+
+			break;
+		}
+#endif
 
 		case EFFECT_MANA_SHIELD:
 		{
@@ -713,6 +731,13 @@ WORD CEffectManager::GetViewSkillState(BYTE effect)
 		{
 			return STATE_REDUCE_MAGICDEFENSE;
 		}
+
+#if MU_VERSION >= MU_VERSION_099
+		case EFFECT_CRITICAL_DAMAGE:
+		{
+			return STATE_ADD_CRITICAL_DAMAGE;
+		}
+#endif
 
 		case EFFECT_GREATER_LIFE:
 		{
