@@ -11,7 +11,7 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   const text = read(REPO_FILE);
   const { header, recipes: list } = recipes.parse(text);
-  assert.equal(list.length, 39);
+  assert.equal(list.length, 41);
   assert.equal(list[0].id, 20);
   assert.equal(list[0].npc, recipes.GOBLIN_NPC);
   assert.deepEqual(list[0].result, { section: 13, index: 400, level: 0 });
@@ -24,7 +24,7 @@ test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   // En la guía del panel, el skill va con el botón 1 y el resto del Warden con el 2.
   assert.equal(list[0].menu, 0);
   assert.equal(list[1].menu, 1);
-  assert.ok(list.slice(2).every((r) => r.menu === 2));
+  assert.ok(list.slice(2, 39).every((r) => r.menu === 2));
   // Los ocho tintes del brillo (el Glow Crystal con el nivel del color) y el que lo saca.
   assert.deepEqual(list.slice(2, 10).map((r) => [r.kind, r.glow, r.ingredients[0].index, r.ingredients[0].minLevel, r.ingredients[0].maxLevel]),
     [1, 2, 3, 4, 5, 6, 7, 8].map((glow) => ['dye', glow, 100, glow - 1, glow - 1]));
@@ -41,10 +41,19 @@ test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   // El que saca el color va último: en la guía del panel no muestra ítems.
   assert.equal(list[38].kind, 'undye');
   assert.deepEqual(list[38].ingredients, []);
+  // 0.99: el entrenador de mascotas (NPC 226) revive el Dark Horse y el Dark Raven
+  // con el Spirit de cada una (13,31 +0 y +1).
+  assert.deepEqual(list.slice(39).map((r) => [r.id, r.npc, r.menu, r.kind, r.rate, r.money, r.result.section, r.result.index]),
+    [[60, 226, 1, 'create', 60, 5000000, 13, 4], [61, 226, 2, 'create', 60, 1000000, 13, 5]]);
+  assert.deepEqual(list.slice(39).map((r) => [r.ingredients[0].index, r.ingredients[0].minLevel, r.ingredients[0].maxLevel]),
+    [[31, 0, 0], [31, 1, 1]]);
   assert.equal(recipes.build(list, header), text);
   // Cada `npc` es el Chaos Goblin o un NPC de Npcs.toml.
   const stations = recipes.parseStations(read(STATIONS_FILE));
-  assert.deepEqual(stations, [{ index: 220, name: 'Celestial Warden', menu: ['Weapon Skill', 'Glow Dye'] }]);
+  assert.deepEqual(stations, [
+    { index: 220, name: 'Celestial Warden', menu: ['Weapon Skill', 'Glow Dye'] },
+    { index: 226, name: 'Pet Trainer', menu: ['Dark Horse', 'Dark Raven'] }
+  ]);
   recipes.checkNpcs(list, stations);
   assert.throws(() => recipes.checkNpcs(list, []), /'npc' = 220/);
   // Un botón que el NPC no tiene, o el Chaos Goblin con `menu`: error.

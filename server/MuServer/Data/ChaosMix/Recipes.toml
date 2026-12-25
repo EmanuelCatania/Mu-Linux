@@ -576,13 +576,11 @@ name = { Eng = "Remove Glow Color", Spn = "Quitar color del brillo", Por = "Tira
 help = { Eng = ["Only the dyed item"], Spn = ["Sólo el item teñido"], Por = ["Só o item tingido"] }
 money = 0
 
-# Mascotas del Dark Lord (0.99, Webzen 0.99.15): se reviven en el entrenador
-# (NPC 226) con el Spirit de cada una.  Si falla se pierde todo.
 [[recipe]]
 id = 60
 npc = 226
 menu = 1
-name = { Eng = "Dark Horse", Spn = "Dark Horse", Por = "Dark Horse" }
+name = "Dark Horse"
 help = { Eng = ["Spirit of Dark Horse, 5 Bless, 5 Soul,", "1 Creation and 1 Chaos"], Spn = ["Espíritu del Dark Horse, 5 Bless,", "5 Soul, 1 Creation y 1 Chaos"], Por = ["Espírito do Dark Horse, 5 Bless,", "5 Soul, 1 Creation e 1 Chaos"] }
 rate = 60
 money = 5000000
@@ -599,7 +597,7 @@ result = { item = [13, 4] }
 id = 61
 npc = 226
 menu = 2
-name = { Eng = "Dark Raven", Spn = "Dark Raven", Por = "Dark Raven" }
+name = "Dark Raven"
 help = { Eng = ["Spirit of Dark Raven, 2 Bless, 2 Soul,", "1 Creation and 1 Chaos"], Spn = ["Espíritu del Dark Raven, 2 Bless,", "2 Soul, 1 Creation y 1 Chaos"], Por = ["Espírito do Dark Raven, 2 Bless,", "2 Soul, 1 Creation e 1 Chaos"] }
 rate = 60
 money = 1000000
