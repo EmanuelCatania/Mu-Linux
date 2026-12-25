@@ -240,6 +240,11 @@ LABEL_129:
                 short s = *(short*)((char*)(uintptr_t)Models
                                     + BMD_STRIDE * v53 + 2 * v55 + 170 + BMD_FIELD_SHIFT);
                 // PlayBuffer(s + 170, c, 0) — sound playback (PlayBuffer en nuestra port)
+#if MU_VERSION >= MU_VERSION_099
+                // 0.99 (5.2 ZzzCharacter.cpp): un monstruo con SubType 9 usa el banco
+                // siguiente del modelo (Death Centurion, Illusion of Kundun).
+                if (AsCharacter(c)->Object.SubType == 9) s += 5;
+#endif
                 PlayBuffer(s + 170, AsObject(c), 0);
             }
         }
@@ -497,7 +502,13 @@ label_119:
             // leería campos ajenos del struct de modelo.
             int v19 = rand() % 2;
             int iVar9 = 0;
-            PlayBuffer(AsModel(Models + etype * BMD_STRIDE)->Sounds[v19] + 0xaa, AsObject(param_1), iVar9);
+            int stepSound = AsModel(Models + etype * BMD_STRIDE)->Sounds[v19];
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99 (5.2 ZzzCharacter.cpp): un monstruo con SubType 9 usa el banco
+            // siguiente del modelo (Death Centurion, Illusion of Kundun).
+            if (AsCharacter(param_1)->Object.SubType == 9) stepSound += 5;
+#endif
+            PlayBuffer(stepSound + 0xaa, AsObject(param_1), iVar9);
         }
     }
 }
@@ -1049,6 +1060,11 @@ LABEL_41:
         // Non-player or player[206-208]: model action sound at +178
         short modSnd = *(short*)((char*)(uintptr_t)Models + BMD_STRIDE * v14 + 178 + BMD_FIELD_SHIFT);
         if (modSnd != -1) {
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99 (5.2 ZzzCharacter.cpp): un monstruo con SubType 9 usa el banco
+            // siguiente del modelo (Death Centurion, Illusion of Kundun).
+            if (AsCharacter(c)->Object.SubType == 9) modSnd += 5;
+#endif
             PlayBuffer(modSnd + 170, AsObject(c), 0);
         }
     }

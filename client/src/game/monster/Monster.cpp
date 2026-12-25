@@ -482,6 +482,7 @@
 
 #include "stdafx.h"
 #include "game/core/ChaosCastle.h"
+#include "game/core/Kalima.h"
 #include "game/entity/EntityName.h"
 #include "platform/Text.h"
 #include <array>
@@ -500,6 +501,40 @@
 // Se mantienen el ajuste por mundo y las marcas finales de tipo, clase de entidad y HeroIndex.
 extern "C++" {
 extern void __cdecl OpenNpc(int Type);
+}
+
+// Monstruo o NPC con modelo del catálogo (CustomMonster.txt), recién creado:
+// le aplica lo que el catálogo no trae y Content/monster/spawn.toml sí.  Con
+// `sounds = N`, además de los sonidos toma las velocidades speed.A del
+// [model.N] de models.toml (el catálogo deja las de por defecto de todo
+// monstruo).  Va fuera de CreateMonster a propósito: el test de punteros
+// extrae esa función y reemplaza ésta.
+void Monster_ApplyCustomSpawn(CHARACTER* c, int model, int type)
+{
+    const MonsterSpawn& spawn = MonsterSpawn_Get(type);
+    if (spawn.Sounds >= 0 && model >= 0) {
+        const MonsterModel* source = MonsterModel_Get(spawn.Sounds);
+        BMD* bmd = AsModel(Models + (intptr_t)model * BMD_STRIDE);
+        if (source && bmd->Actions) {
+            for (const auto& speed : source->Speeds)
+                if (speed.first >= 0 && speed.first < bmd->NumActions)
+                    ModelActionSpeed(bmd->Actions, speed.first) = speed.second;
+        }
+    }
+    if (spawn.Right >= 0) *(unsigned short *)&c->Weapon[0].Type = (unsigned short)spawn.Right;
+    if (spawn.Left >= 0) *(unsigned short *)&c->Weapon[1].Type = (unsigned short)spawn.Left;
+    if (spawn.RightLevel >= 0) c->Weapon[0].Level = (unsigned char)spawn.RightLevel;
+    if (spawn.LeftLevel >= 0) c->Weapon[1].Level = (unsigned char)spawn.LeftLevel;
+    if (spawn.RightBone >= 0) c->Weapon[0].LinkBone = (BYTE)spawn.RightBone;
+    if (spawn.LeftBone >= 0) c->Weapon[1].LinkBone = (BYTE)spawn.LeftBone;
+    if (spawn.Subtype >= 0) c->Object.SubType = spawn.Subtype;
+    if (spawn.BlendMesh != KeepSpawnValue) c->Object.BlendMesh = spawn.BlendMesh;
+    if (spawn.BlendLight >= 0.0f) c->Object.BlendMeshLight = spawn.BlendLight;
+    if (spawn.HiddenMesh != KeepSpawnValue) c->Object.HiddenMesh = spawn.HiddenMesh;
+    if (spawn.MoveSpeed > 0) c->MoveSpeed = (WORD)spawn.MoveSpeed;
+#if MU_VERSION >= MU_VERSION_099
+    Kalima_SetupMonster(c, type);   // 0.99: el portal a Kalima
+#endif
 }
 
 // IDA: CreateCharacter (0x0045BFA0)
@@ -867,6 +902,8 @@ char* __cdecl CreateMonster(unsigned int Type_, int PositionX, int PositionY,
                 Model_SetAnimationSlots(custom->Model, sounds[0], sounds[1], sounds[2], sounds[3], sounds[4]);
             }
         }
+        // Lo que el catálogo no trae y spawn.toml sí (armas, huesos, subtipo...).
+        Monster_ApplyCustomSpawn(AsCharacter(c), custom->Model, Type);
         return reinterpret_cast<char*>(c);
     }
 

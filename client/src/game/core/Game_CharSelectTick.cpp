@@ -23,6 +23,7 @@
 
 #include "stdafx.h"
 #include "game/core/ChaosCastle.h"
+#include "game/core/Kalima.h"
 #include "game/combat/Skills098.h"
 #include "game/combat/Skills099.h"
 #include "render/Gfx.h"
@@ -226,6 +227,10 @@ void Game_CharSelectTick(void)
 #if MU_VERSION >= MU_VERSION_098
         // 0.98: Chaos Castle (unidad fija, velocidad, caída y explosiones al morir).
         ChaosCastle_TickCharacters();
+#endif
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: Kalima (ambiente, portales abiertos e ítems flotando).
+        Kalima_Tick();
 #endif
         for (int s = 0; false && s < 400; ++s) {
             intptr_t e = base + s * CHARACTER_STRIDE;

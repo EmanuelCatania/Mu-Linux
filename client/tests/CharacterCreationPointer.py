@@ -98,6 +98,9 @@ struct MonsterModel { std::map<int, MonsterModelSlot> Slots; };
 void SoundTable_LoadMonster(int) {}
 const MonsterModel* MonsterModel_Get(int) { return nullptr; }
 void Model_SetAnimationSlots(int, short, short, short, short, short) { Require(false); }
+// Los campos de spawn.toml para un modelo del catálogo (armas, huesos, subtipo):
+// no entran en los casos de este test.
+void Monster_ApplyCustomSpawn(CHARACTER*, int, int) {}
 namespace EntityName {
 void Set(const void* owner, const char* name) { Require(owner == expectedSlot); savedName = name ? name : ""; }
 }

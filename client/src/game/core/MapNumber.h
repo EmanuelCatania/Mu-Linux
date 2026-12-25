@@ -25,6 +25,9 @@ enum eMapNumber
     // 0.98: Chaos Castle 1..6 (5.2 WD_18CHAOS_CASTLE..WD_18CHAOS_CASTLE_END).
     MAP_CHAOS_CASTLE1 = 18,
     MAP_CHAOS_CASTLE6 = 23,
+    // 0.99: Kalima 1..6 (5.2 WD_24HELLAS..WD_24HELLAS_END).
+    MAP_KALIMA1 = 24,
+    MAP_KALIMA6 = 29,
 };
 
 // Los seis niveles de Blood Castle comparten World12 y Object12.
@@ -39,6 +42,18 @@ inline bool IsChaosCastleMap(int map)
 {
 #if MU_VERSION >= MU_VERSION_098
     return map >= MAP_CHAOS_CASTLE1 && map <= MAP_CHAOS_CASTLE6;
+#else
+    (void)map;
+    return false;
+#endif
+}
+
+// Los seis niveles de Kalima comparten World25 y Object25 (5.2 InHellas).  Antes
+// de la 0.99 el mapa no existe: siempre false.
+inline bool IsKalimaMap(int map)
+{
+#if MU_VERSION >= MU_VERSION_099
+    return map >= MAP_KALIMA1 && map <= MAP_KALIMA6;
 #else
     (void)map;
     return false;

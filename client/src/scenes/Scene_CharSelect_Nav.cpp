@@ -1696,7 +1696,13 @@ LABEL_85:
                 const BYTE* modelBase = reinterpret_cast<const BYTE*>(Models) + BMD_STRIDE * modelType;
                 if (*(const unsigned short*)&((BMD*)(uintptr_t)(modelBase))->Sounds[2] != 0xFFFF) {
                     const BMD* soundModel = AsModel(modelBase);
-                    PlayBuffer(soundModel->Sounds[2 + rand() % 2] + 170, AsObject(c), 0);
+                    int attackSound = soundModel->Sounds[2 + rand() % 2];
+#if MU_VERSION >= MU_VERSION_099
+                    // 0.99 (5.2 ZzzCharacter.cpp): un monstruo con SubType 9 usa el banco
+                    // siguiente del modelo (Death Centurion, Illusion of Kundun).
+                    if (AsCharacter(c)->Object.SubType == 9) attackSound += 5;
+#endif
+                    PlayBuffer(attackSound + 170, AsObject(c), 0);
                 }
             }
         } else {
@@ -1708,7 +1714,13 @@ LABEL_85:
             const BYTE* modelBase = reinterpret_cast<const BYTE*>(Models) + BMD_STRIDE * modelType;
             if (*(const unsigned short*)&((BMD*)(uintptr_t)(modelBase))->Sounds[2] != 0xFFFF) {
                 const BMD* soundModel = AsModel(modelBase);
-                PlayBuffer(soundModel->Sounds[2 + rand() % 2] + 170, AsObject(c), 0);
+                int attackSound = soundModel->Sounds[2 + rand() % 2];
+#if MU_VERSION >= MU_VERSION_099
+                // 0.99 (5.2 ZzzCharacter.cpp): un monstruo con SubType 9 usa el banco
+                // siguiente del modelo (Death Centurion, Illusion of Kundun).
+                if (AsCharacter(c)->Object.SubType == 9) attackSound += 5;
+#endif
+                PlayBuffer(attackSound + 170, AsObject(c), 0);
             }
         }
     }

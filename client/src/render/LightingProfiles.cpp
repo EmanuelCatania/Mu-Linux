@@ -101,6 +101,7 @@ Look Default(int map)
             const float h[3] = {0.26f, 0.20f, 0.28f}, z[3] = {0.06f, 0.05f, 0.10f}, s[3] = {0.8f, 0.6f, 0.7f};
             return Sky(h, z, s, 0.6f);
         }
+        if (IsKalimaMap(map)) return Interior();   // 0.99: un templo inundado, sin cielo
         return Look{};
     }
 }

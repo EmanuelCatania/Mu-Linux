@@ -16,6 +16,7 @@
 #include "game/entity/EntityTypes.h"
 #include "scenes/WorldObject_Behavior.h"
 #include "game/core/ChaosCastle.h"
+#include "game/core/Kalima.h"
 
 extern void __cdecl Effect_PhysicsTick(std::uintptr_t Object); // Efectos del mapa 4
 
@@ -468,6 +469,13 @@ void WorldObject_ApplyMapDefaults(OBJECT& object, void* node, int map, int type)
     // 0.98: Chaos Castle (5.2 CreateChaosCastleObject).
     if (IsChaosCastleMap(map)) {
         ChaosCastle_CreateObject(object, type);
+        return;
+    }
+#endif
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: Kalima (5.2 GMHellas.cpp): emisores ocultos y plantas flotando.
+    if (IsKalimaMap(map)) {
+        Kalima_CreateObject(object, type);
         return;
     }
 #endif

@@ -28,6 +28,7 @@ struct MonsterSpawn {
     int         Sounds = -1;                    // modelo de models.toml del que toma los sonidos (custom)
     int         Armor = -1, ArmorLevel = 0;     // set de armadura (casco a botas) de un NPC con modelo de jugador
     int         MoveSpeed = -1;                 // CHARACTER::MoveSpeed (10 = 400 ms por tile del server)
+    int         RightBone = -1, LeftBone = -1;  // hueso del que cuelga el arma de cada mano (PART_t::LinkBone)
     std::string Init;                           // ajuste extra: una función de Monster.cpp
 };
 

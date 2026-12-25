@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "game/item/ItemDefines.h"
 #include "game/core/ChaosCastle.h"
+#include "game/core/Kalima.h"
 #include "game/combat/Skills098.h"
 #include "game/combat/Skills099.h"
 #include "render/Gfx.h"
@@ -262,7 +263,8 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
 
             short v15 = sVar2;
             if (v15 != 330 && v15 != 331) {
-                *(BYTE *)((char *)puVar13 + 0x8C) = 1;       // EnableShadow = 1
+                // 0.99: en Kalima nadie proyecta sombra (5.2 InHellas).
+                *(BYTE *)((char *)puVar13 + 0x8C) = IsKalimaMap(gMapManager.GetCurrentMap()) ? 0 : 1;   // EnableShadow
                 RenderPartObject((intptr_t)param_1,
                              (int)v15,
                              0,
@@ -387,11 +389,13 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
                     if (th < *(float *)(o + 24)) *(float *)(o + 24) = th;
                 }
                 const float shadowAlpha = *(float *)&((OBJECT*)(uintptr_t)(o))->Alpha;
+                if (!IsKalimaMap(gMapManager.GetCurrentMap())) {   // 0.99: sin sombra en Kalima
                 *(BYTE *)(o + 140) = 1;              // EnableShadow
                 RenderPartObject((intptr_t)param_1, 391, 0,
                              (float*)&AsCharacter((char *)param_1)->Light[0], shadowAlpha,
                              0, 0, '\0', 0, '\x01', 0, 2);
                 *(BYTE *)(o + 140) = 0;
+                }
             }
         }
     }

@@ -224,6 +224,8 @@
 #include "render/Camera.h"
 #include "render/Player_Render.h"
 #include "game/entity/DarkLordPets.h"
+#include "game/core/Kalima.h"
+#include "game/core/MapNumber.h"
 
 // Forward decls for HUD helpers defined later in this TU.
 void Render_CharInfoPanel(void);
@@ -549,6 +551,9 @@ void Render_Scene3D(void)
         cr = 0.0f;   cg = 0.0f;    cb = 0.039f;
     } else if (worldId == 10) {
         cr = 0.012f; cg = 0.099f;  cb = 0.172f;
+    } else if (IsKalimaMap(worldId)) {
+        // 0.99: Kalima, gris verdoso (5.2 MainScene: 30, 40, 40 sobre 256).
+        cr = 0.117f; cg = 0.156f;  cb = 0.156f;
     }
     if (FogEnable) {
         // DLL MapFog glClearColorFog: el fondo toma el color de la niebla.
@@ -601,7 +606,9 @@ void Render_Scene3D(void)
     // ── 6. 3D render passes ──────────────────────────────────────────────────
     // RenderTerrain dibuja la malla de tiles del terreno.
     { RenderProfile::Scope measured(RenderProfile::Pass::Terrain);
-    if (worldId != 10) {
+    // 0.99: en Kalima tampoco se dibuja el terreno (5.2 RenderMainScene): el
+    // piso son los objetos del mapa y la malla de agua de más abajo.
+    if (worldId != 10 && !IsKalimaMap(worldId)) {
         RenderTerrain('\0');                      // RenderTerrain(EditFlag=0) — tile mesh
     }
     }
@@ -645,6 +652,14 @@ void Render_Scene3D(void)
     // (peces, mariposas).
     RenderFishs(0, 0, 0, 0);                    // RenderFishs
     RenderBugs();                              // RenderBugs
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: el agua de Kalima (5.2 RenderMainScene).  Es translúcida: va después
+    // de los personajes y de los ítems del piso, que se ven a través, y antes de
+    // los efectos.  5.2 parte los efectos en dos pasadas (z <= 350 antes del agua
+    // y z > 300 después); acá el agua escribe profundidad y los de abajo quedan
+    // tapados.
+    Kalima_RenderWater();
+#endif
     SkillEffects_RenderAll();
     ItemDrop_Render();
     EffectPool_RenderAll();
