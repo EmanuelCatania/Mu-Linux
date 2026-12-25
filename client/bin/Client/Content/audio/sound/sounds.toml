@@ -145,6 +145,13 @@
 # 0.99: grito y muerte del Dark Lord.
 437 = ["pDarkPain.wav", 2]
 438 = ["pDarkDeath.wav", 2]
+# 0.99: Dark Horse (galope) y Dark Raven (ataque de área, embestida y graznido).
+440 = ["pHorseStep1.wav", 1]
+441 = ["pHorseStep2.wav", 1]
+442 = ["pHorseStep3.wav", 1]
+443 = ["DSpirit_Missile.wav", 1]
+444 = ["DSpirit_Rush.wav", 1]
+445 = ["DSpirit_Shout.wav", 1]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

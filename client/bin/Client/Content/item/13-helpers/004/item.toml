@@ -1,0 +1,10 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item con el mismo nombre.
+source = "Item"
+section = 13
+index = 4
+name = "Dark Horse"
+model = "DarkHorseHorn.bmd"
+# 0.99 (Webzen 0.99.15): mascota del Dark Lord. Modelo 820 (models.toml): el
+# cuerno, que es el ítem en la bolsa y en el piso. Montado se dibuja el
+# caballo (effect/model/DarkHorse, DarkLordPets.cpp).

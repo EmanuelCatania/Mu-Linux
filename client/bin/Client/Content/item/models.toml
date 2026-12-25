@@ -229,6 +229,12 @@
 896 = ["Data/Item/", "Book", 17]
 897 = ["Data/Item/", "Book", 18]
 898 = ["Data/Item/", "Book", 19]
+# 0.99: mascotas del Dark Lord (Webzen 0.99.15).  820 y 821 son el ítem (el
+# cuerno y la garra); el caballo y el cuervo son modelos de skill/models.toml.
+# 847 es el Spirit de las dos (13,31).
+820 = ["Data/Item/", "DarkHorseHorn", -1]
+821 = ["Data/Item/", "spiritbill", -1]
+847 = ["Data/Item/", "DarkHorseSoul", -1]
 
 [textures]
 832 = "Item/"
@@ -438,3 +444,6 @@
 869 = "Item/"
 947 = "Item/"
 948 = "Item/"
+820 = "Item/"
+821 = "Item/"
+847 = "Item/"

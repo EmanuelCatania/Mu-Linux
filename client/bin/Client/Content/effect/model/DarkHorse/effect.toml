@@ -1,0 +1,5 @@
+# Efecto: los archivos de esta carpeta responden por los de Data/Skill con el
+# mismo nombre.  0.99: el Dark Horse montado (Webzen 0.99B+: 45 huesos, 16
+# mallas, 4 acciones: parado, galope, ataque y Earthshake).
+source = "Skill"
+model = "DarkHorse.bmd"

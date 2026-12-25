@@ -83,6 +83,10 @@
 978 = ["Data/Skill/", "DarkLordSkill", -1]
 981 = ["Data/Skill/", "Circle", 1]
 982 = ["Data/Skill/", "Circle", 2]
+# 0.99: mascotas del Dark Lord (5.2 MODEL_DARK_HORSE y MODEL_DARK_SPIRIT), en
+# slots del cliente.  No van al pool de efectos: los mueve DarkLordPets.cpp.
+983 = ["Data/Skill/", "DarkHorse", -1]
+984 = ["Data/Skill/", "darkspirit", -1]
 
 [textures]
 964 = "Skill/"
@@ -155,3 +159,5 @@
 1242 = ["Skill/flower1.tga", "nearest", "clamp"]
 1243 = ["Skill/flower2.tga", "nearest", "clamp"]
 1244 = ["Skill/flower3.tga", "nearest", "clamp"]
+983 = "Skill/"
+984 = "Skill/"

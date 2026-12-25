@@ -23,4 +23,4 @@ constexpr int BITMAP_CATALOG_BEGIN = 1600;
 // debajo de 120, donde ya no quedan libres.  Los slots 420..439 son del
 // cliente: se cargan al arrancar y no se liberan con el mapa.
 constexpr int SOUND_MAX_VANILLA = 420;
-constexpr int SOUND_SLOT_COUNT = 440;
+constexpr int SOUND_SLOT_COUNT = 460;
