@@ -9,6 +9,7 @@
 #include "stdafx.h"
 #include "game/core/CharacterClass.h"
 #include "assets/data/AssetList.h"
+#include "scenes/v099/Scene_CharSelect.h"
 #include "render/MeshDraw.h"
 #include <vector>
 #include <algorithm>
@@ -17,14 +18,25 @@ namespace {
 bool selectBackdropWide = false;
 std::vector<int> selectBackdropTextures;
 
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: la escena del select es otra (suelo, pasto y un tronco; el paisaje pasó
+// a ser un fondo 2D).  Modelo y texturas viven en Content/ui/login/v099.  No hay
+// variante ancha: el fondo 2D se estira y el suelo es el mismo.
+const char* SelectBackdropPath() { return "Data\\Logo\\v099\\"; }
+const char* SelectBackdropTextures() { return "Logo\\v099\\"; }
+#else
 const char* SelectBackdropPath()
 {
   return gWindow.IsWide() ? "Data\\Logo\\Wide\\" : "Data\\Logo\\";
 }
+const char* SelectBackdropTextures() { return "Logo\\"; }
+#endif
 }
 
 void Scene_RefreshCharSelectBackdrop()
 {
+  // (En la 0.99 hay un solo modelo para cualquier aspecto: al cambiar de
+  // aspecto se vuelve a cargar el mismo, que no molesta.)
   if (selectBackdropWide == gWindow.IsWide()) return;
   BMD* model = AsModel(Models) + 0xa4;
   // Mantener las texturas de ambas variantes durante esta escena. El modelo
@@ -43,7 +55,7 @@ void Scene_RefreshCharSelectBackdrop()
   MeshDraw::Release();
   BMD__Release(model);
   AccessModel(0xa4,SelectBackdropPath(),(const char*)&DAT_005606ac,5);
-  OpenTexture(0xa4,"Logo\\",0x2601,'\x01');
+  OpenTexture(0xa4,SelectBackdropTextures(),0x2601,'\x01');
   selectBackdropWide = gWindow.IsWide();
 }
 
@@ -89,7 +101,17 @@ void Scene_LoadCharSelectResources(void)
   int iVar1;
   int iVar2;
 
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99: el mismo juego de slots (12..29) con el arte nuevo, más el fondo.
+  TextureList_Load("char_select_099");   // Content/interface/textures.toml [char_select_099]
+  // Las texturas del fondo 2D se liberan con la escena, junto con las del modelo.
+  for (int texture = BITMAP_SELECT_BACKDROP_BEGIN; texture < BITMAP_SELECT_BACKDROP_END; ++texture)
+    if (std::find(selectBackdropTextures.begin(), selectBackdropTextures.end(), texture)
+        == selectBackdropTextures.end())
+      selectBackdropTextures.push_back(texture);
+#else
   TextureList_Load("char_select");   // Content/interface/textures.toml [char_select]
+#endif
   // El diorama clásico termina en los bordes del encuadre 4:3. La variante
   // amplia agrega suelo y bosque lateral para el viewport real del mundo.
   AccessModel(0xa4,SelectBackdropPath(),(const char*)&DAT_005606ac,5);
@@ -105,7 +127,7 @@ void Scene_LoadCharSelectResources(void)
   AccessModel(MODEL_FACE_DARK_LORD,"Data\\Logo\\",(const char*)&DAT_005607c0,5);
 #endif
   SetMaxTextures(0x56a);
-  OpenTexture(0xa4,"Logo\\",0x2601,'\x01');
+  OpenTexture(0xa4,SelectBackdropTextures(),0x2601,'\x01');
   iVar2 = 0;
   do {
     OpenTexture(iVar2 + 0xaa,"Logo\\",0x2600,'\x01');

@@ -201,3 +201,32 @@
 27 = ["Logo/New_Character002.jpg", "nearest", "clamp"]
 28 = ["Logo/New_Character003.jpg", "nearest", "clamp"]
 29 = ["Logo/New_Character004.jpg", "nearest", "clamp"]
+
+[char_select_099]   # selección de personaje de la 0.99.15 (0.99B 0x005AEA30)
+# Los mismos slots que [char_select], con el arte nuevo de ui/login/v099.  La
+# ventana de crear ya no dibuja las flechas 28 y 29, pero el original las carga
+# igual y la escena libera el rango entero.
+12 = ["Logo/v099/Interface01.tga", "nearest", "clamp"]
+13 = ["Logo/v099/Interface02.tga", "nearest", "clamp"]
+14 = ["Logo/v099/Interface03.tga", "nearest", "clamp"]
+15 = ["Logo/v099/Interface04.tga", "nearest", "clamp"]
+16 = ["Logo/v099/New_Character201.tga", "nearest", "clamp"]
+17 = ["Logo/v099/New_Character202.jpg", "nearest", "clamp"]
+18 = ["Logo/v099/Delete01.tga", "nearest", "clamp"]
+19 = ["Logo/v099/Delete02.jpg", "nearest", "clamp"]
+20 = ["Logo/v099/Ok01.tga", "nearest", "clamp"]
+21 = ["Logo/v099/Ok02.jpg", "nearest", "clamp"]
+22 = ["Logo/v099/New_Character01.tga", "nearest", "clamp"]
+23 = ["Logo/v099/New_Character02.tga", "nearest", "clamp"]
+24 = ["Logo/v099/New_Character_Cancel.jpg", "nearest", "clamp"]
+25 = ["Logo/v099/New_Character_Ok.jpg", "nearest", "clamp"]
+26 = ["Logo/v099/New_Character001.jpg", "nearest", "clamp"]
+27 = ["Logo/v099/New_Character002.jpg", "nearest", "clamp"]
+28 = ["Logo/v099/New_Character003.jpg", "nearest", "clamp"]
+29 = ["Logo/v099/New_Character004.jpg", "nearest", "clamp"]
+# Fondo 2D: el paisaje en dos mitades, la luna, el banco de nubes y la nube.
+1527 = ["Logo/v099/back1.jpg", "nearest", "clamp"]
+1528 = ["Logo/v099/back2.jpg", "nearest", "clamp"]
+1529 = ["Logo/v099/bkmoon.jpg", "nearest", "clamp"]
+1530 = ["Logo/v099/bkcloud.jpg", "nearest", "clamp"]
+1531 = ["Logo/v099/cloud.jpg", "nearest", "clamp"]

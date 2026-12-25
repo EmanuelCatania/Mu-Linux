@@ -189,8 +189,14 @@ float CameraWalk_005615ec[42] = {
         0.0f,   -1100.0f,   500.0f,   -80.0f,    0.0f,     0.0f,
         0.0f,   -1100.0f,   500.0f,   -80.0f,    0.0f,     0.0f,
         0.0f,   -1100.0f,   500.0f,   -80.0f,    0.0f,     0.0f,
-    //  wp5: angled side (used by Scene_EnterWorld camera transition)
+    //  wp5: la cámara del select de personaje.
+#if MU_VERSION >= MU_VERSION_099
+    //  0.99 (0.99B 0x0061A64C): más baja y casi horizontal, para que el fondo
+    //  2D se vea por encima del suelo.
+      200.0f,    -800.0f,   250.0f,   -87.0f,    0.0f,   -10.0f,
+#else
       200.0f,    -800.0f,   300.0f,   -80.0f,    0.0f,   -10.0f,
+#endif
     //  wp6: angled side end (PE @0x0016167C) — completes the transition pan
       200.0f,    -900.0f,   300.0f,   -80.0f,    0.0f,   -10.0f,
 };

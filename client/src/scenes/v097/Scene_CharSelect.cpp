@@ -187,6 +187,9 @@
 #include "scenes/v097/Scene_CharSelect.h"
 #include "ui/AccountWindow.h"
 
+// La 0.99 rehízo esta pantalla: su dibujo está en scenes/v099/Scene_CharSelect.cpp.
+#if MU_VERSION < MU_VERSION_099
+
 
 // Scene_CharSelect @ 0x00523B30
 // Renders the character selection screen (3D world + 2D UI).
@@ -677,3 +680,5 @@ int Scene_CharSelect(void)
     }
     return (uint)uVar6 << 8;
 }
+
+#endif // MU_VERSION < MU_VERSION_099

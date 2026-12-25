@@ -48,6 +48,37 @@
 #include "net/MuEmu.h"
 #include "ui/AccountWindow.h"
 
+namespace {
+// Ancla inicial de los paneles y rectángulos de click del select.  Los X son
+// de la grilla de 640; los Y de la ventana de crear y del cartel van relativos
+// al ancla (DAT_005616a4) y los de los brazos son fijos.  Tienen que coincidir
+// con lo que dibuja Scene_CharSelect de la misma versión.
+#if MU_VERSION >= MU_VERSION_099
+// 0.99.15 (0.99B 0x005C2AF0): la pantalla se rehízo, ver scenes/v099.
+constexpr int kSelectStartY = -130;
+constexpr int kCreateX0 = 0x107, kCreateX1 = 0x178, kCreateY0 = 0x88, kCreateY1 = 0x9f;
+constexpr int kDeleteX0 = 0x7b, kDeleteX1 = 0xb7, kDeleteY0 = 0x91, kDeleteY1 = 0xa4;
+// DESVIACION: el 0.99B dejó el click de "entrar" en el rectángulo de la 0.97k
+// (441..511 x 148..166) y corrió sólo el resalte; quedaban 15 unidades del botón
+// que se iluminaban y no respondían.  Acá el click usa el rectángulo del resalte.
+constexpr int kEnterX0 = 0x1c8, kEnterX1 = 0x204, kEnterY0 = 0x92, kEnterY1 = 0xa4;
+constexpr int kPrevX0 = 0x105, kPrevX1 = 0x119, kNextX0 = 0x166, kNextX1 = 0x17a;
+constexpr int kArrowY0 = 0x101, kArrowY1 = 0x115;
+constexpr int kCancelX0 = 0x102, kCancelX1 = 0x13d, kAcceptX0 = 0x143, kAcceptX1 = 0x17c;
+constexpr int kButtonY0 = 0x11b, kButtonY1 = 0x132;
+#else
+// 0.97k (IDA 0x00521D80).
+constexpr int kSelectStartY = -100;
+constexpr int kCreateX0 = 0x11d, kCreateX1 = 0x164, kCreateY0 = 0x4b, kCreateY1 = 0x64;
+constexpr int kDeleteX0 = 0x80, kDeleteX1 = 0xc6, kDeleteY0 = 0x93, kDeleteY1 = 0xa7;
+constexpr int kEnterX0 = 441, kEnterX1 = 441 + 70, kEnterY0 = 148, kEnterY1 = 167;
+constexpr int kPrevX0 = 0x16a, kPrevX1 = 0x17f, kNextX0 = 0x17f, kNextX1 = 0x194;
+constexpr int kArrowY0 = 0xc4, kArrowY1 = 0xd7;
+constexpr int kCancelX0 = 0xea, kCancelX1 = 0x133, kAcceptX0 = 0x14f, kAcceptX1 = 0x196;
+constexpr int kButtonY0 = 0x15d, kButtonY1 = 0x172;
+#endif
+}
+
 extern "C" void DbgLogPublic(const char*);
 
 // ── CLICK-FLAG WATCHDOG ─────────────────────────────────────────────────────
@@ -187,7 +218,7 @@ void Game_EnterWorldTick(void)
         DAT_005615e0  = -1;
         MouseOnWindow  = 0;
         DAT_083a7c18  = 0;
-        DAT_005616a4  = -100;
+        DAT_005616a4  = kSelectStartY;
 
         if (!hasFreeSlot) {
             LoginSubState = 0x14;  // no free slot: char list only
@@ -337,9 +368,9 @@ void Game_EnterWorldTick(void)
 
         // Click arrow → select char (0x11d-0x164, Y in [dialogY+0x4b, dialogY+0x64])
         if (hasFreeSlot &&
-            mouseX > 0x11d && mouseX < 0x164 &&
-            MouseY >= (DWORD)(dialogY + 0x4b) &&
-            MouseY < (DWORD)(dialogY + 0x64) &&
+            mouseX > kCreateX0 && mouseX < kCreateX1 &&
+            MouseY >= (DWORD)(dialogY + kCreateY0) &&
+            MouseY < (DWORD)(dialogY + kCreateY1) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -369,9 +400,9 @@ void Game_EnterWorldTick(void)
 
         // Click equip/select button (DAT_005616a8+0x80..0xc6, Y 0x93-0xa7)
         if (hasFreeSlot &&
-            mouseX >= (int)DAT_005616a8 + 0x80 - gWindow.GetRightShift() &&
-            mouseX < (int)DAT_005616a8 + 0xc6 - gWindow.GetRightShift() &&
-            MouseY > 0x93 && MouseY < 0xa7 &&
+            mouseX >= (int)DAT_005616a8 + kDeleteX0 - gWindow.GetRightShift() &&
+            mouseX < (int)DAT_005616a8 + kDeleteX1 - gWindow.GetRightShift() &&
+            MouseY > kDeleteY0 && MouseY < kDeleteY1 &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -460,9 +491,9 @@ void Game_EnterWorldTick(void)
                 // Boton OK / entrar al juego (IDA 0x521D80 L556):
                 //   MouseX >= 441 - dword_5616A8 && MouseX < 441 - dword_5616A8 + 70
                 //   && MouseY >= 148 && MouseY < 167
-                if (mouseX >= 441 - (int)DAT_005616a8 + gWindow.GetRightShift() &&
-                    mouseX < 441 - (int)DAT_005616a8 + gWindow.GetRightShift() + 70 &&
-                    MouseY >= 148 && MouseY < 167 &&
+                if (mouseX >= kEnterX0 - (int)DAT_005616a8 + gWindow.GetRightShift() &&
+                    mouseX < kEnterX1 - (int)DAT_005616a8 + gWindow.GetRightShift() &&
+                    MouseY >= kEnterY0 && MouseY < kEnterY1 &&
                     IsClickPushed())
                 {
                     MouseLButtonPush = '\0';
@@ -498,8 +529,8 @@ void Game_EnterWorldTick(void)
         // ── Class rotate arrows (create-panel) — IDA: corre con dword_5616B0 >= 0.
         // Fila superior (dialogY+196..215 = 0xc4..0xd7): flecha izq [0x16b,0x17f)=clase--,
         // flecha der [0x180,0x194)=clase++. Re-crea el preview char (tipo = clase+170).
-        if (mouseX > 0x16a && mouseX < 0x17f &&
-            MouseY >= (DWORD)(dialogY + 0xc4) && MouseY < (DWORD)(dialogY + 0xd7) &&
+        if (mouseX > kPrevX0 && mouseX < kPrevX1 &&
+            MouseY >= (DWORD)(dialogY + kArrowY0) && MouseY < (DWORD)(dialogY + kArrowY1) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -518,8 +549,8 @@ void Game_EnterWorldTick(void)
                 PlayBuffer(0x19, 0, 0);
             }
         }
-        if (mouseX > 0x17f && mouseX < 0x194 &&
-            MouseY >= (DWORD)(dialogY + 0xc4) && MouseY < (DWORD)(dialogY + 0xd7) &&
+        if (mouseX > kNextX0 && mouseX < kNextX1 &&
+            MouseY >= (DWORD)(dialogY + kArrowY0) && MouseY < (DWORD)(dialogY + kArrowY1) &&
             IsClickPushed())
         {
             MouseLButtonPush = '\0';
@@ -537,9 +568,9 @@ void Game_EnterWorldTick(void)
             }
         }
 
-        bool backClick = (mouseX > 0xea && mouseX < 0x133 &&
-                          MouseY >= (DWORD)(dialogY + 0x15d) &&
-                          MouseY < (DWORD)(dialogY + 0x172) &&
+        bool backClick = (mouseX > kCancelX0 && mouseX < kCancelX1 &&
+                          MouseY >= (DWORD)(dialogY + kButtonY0) &&
+                          MouseY < (DWORD)(dialogY + kButtonY1) &&
                           IsClickPushed());
         bool clearBtn = (DAT_055ca038 != '\0');
         if (clearBtn) DAT_055ca038 = '\0';
@@ -555,9 +586,9 @@ void Game_EnterWorldTick(void)
         }
         else {
             // "OK button" hit-test (0x14f..0x196)
-            bool okClick = (mouseX >= 0x14f && mouseX <= 0x196 &&
-                            MouseY >= (DWORD)(dialogY + 0x15d) &&
-                            MouseY < (DWORD)(dialogY + 0x172) &&
+            bool okClick = (mouseX >= kAcceptX0 && mouseX <= kAcceptX1 &&
+                            MouseY >= (DWORD)(dialogY + kButtonY0) &&
+                            MouseY < (DWORD)(dialogY + kButtonY1) &&
                             IsClickPushed());
             if (okClick || clearBtn) {
                 if (okClick) MouseLButtonPush = '\0';

@@ -49,6 +49,7 @@ set(MU_SOURCES
     src/scenes/v097/Scene_Login.cpp
     src/scenes/v097/Scene_Loading.cpp
     src/scenes/v097/Scene_CharSelect.cpp
+    src/scenes/v099/Scene_CharSelect.cpp
     src/render/GlyphAtlas.cpp
     src/render/BufferedDraw.cpp
     src/render/Skinning.cpp
@@ -635,6 +636,7 @@ set(MU_HEADERS
     src/render/Texture/Texture.h
     src/scenes/Scene.h
     src/scenes/v097/Scene_CharSelect.h
+    src/scenes/v099/Scene_CharSelect.h
     src/scenes/Scene_Dispatch.h
     src/scenes/v097/Scene_Intro.h
     src/scenes/v097/Scene_Loading.h

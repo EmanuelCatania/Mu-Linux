@@ -42,6 +42,9 @@ GROUPS = [
      "calls"),
     ("src/scenes/Scene_Resources.cpp", "Scene_LoadCharSelectResources", "interface/textures.toml",
      "char_select", "calls"),
+    # 0.99: el select rehecho; no existía en el código de referencia.
+    ("src/scenes/Scene_Resources.cpp", "Scene_LoadCharSelectResources", "interface/textures.toml",
+     "char_select_099", "new"),
     ("src/scenes/v097/Scene_Loading.cpp", "Scene_Loading(HDC", "interface/textures.toml", "loading", "calls"),
     ("src/scenes/Scene_AssetLoad.cpp", "Scene_LoadGameAssets", "interface/textures.toml", "basic", "calls"),
     ("src/assets/model/PlayerModels.cpp", "Model_LoadPlayerAndItemMeshes", "player/models.toml", "models",
@@ -128,7 +131,9 @@ def reference_harness(revision):
     functions = []
     for n, (path, name, _, _, how) in enumerate(GROUPS):
         code = body(show(path), name)
-        if how == "calls":
+        if how == "new":
+            code = ""
+        elif how == "calls":
             code = "\n".join(l.strip() for l in code.split("\n") if re.match(r"\s*(OpenJPG|OpenTGA)\(", l))
         else:
             start = code.index(how[1])
@@ -220,6 +225,8 @@ def main():
               f"{count['T']} juegos de texturas de modelo, presentes")
         if args.reference_ref:
             reference = reduce_reference(build(Path(temp) / "reference", reference_harness(args.reference_ref), args))
+            new = {tag(t, s) for _, _, t, s, how in GROUPS if how == "new"}
+            rows = [r for r in rows if r.split("|")[0] not in new]
             if reference != rows:
                 for a, b in zip(reference, rows):
                     if a != b:

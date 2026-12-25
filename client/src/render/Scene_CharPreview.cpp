@@ -64,6 +64,20 @@ void CharScene_RenderFrame(void)
   // pega a los bordes de la ventana (`s` unidades de más a cada lado) y las
   // barras de arriba y de abajo se estiran para cerrar el hueco.  Con 4:3, s = 0.
   const float s = (float)gWindow.GetRightShift();
+#if MU_VERSION >= MU_VERSION_099
+  // 0.99 (0.99B 0x005C4A50): marco nuevo.  Dos esquinas arriba (192x37, la
+  // izquierda espejada), una estatua a cada lado partida en dos tramos (106x256
+  // y 106x222) y el remate del centro (256x71).  Ya no hay barra de abajo.
+  // Mismo criterio de pantalla ancha: las estatuas van al borde de la ventana y
+  // las esquinas se estiran para cerrar el hueco.
+  GL_DrawTexture(0xc,448.0,0.0,192.0f + s,37.0,0.0,0.0,0.75,0.578125,'','');
+  GL_DrawTexture(0xc,-s,0.0,192.0f + s,37.0,0.75,0.0,-0.75,0.578125,'','');
+  GL_DrawTexture(0xd,534.0f + s,3.0,106.0,256.0,0.0,0.0,0.828125,1.0,'','');
+  GL_DrawTexture(0xd,-s,3.0,106.0,256.0,0.828125,0.0,-0.828125,1.0,'','');
+  GL_DrawTexture(0xe,534.0f + s,259.0,106.0,222.0,0.0,0.0,0.828125,0.8671875,'','');
+  GL_DrawTexture(0xe,-s,259.0,106.0,222.0,0.828125,0.0,-0.828125,0.8671875,'','');
+  GL_DrawTexture(0xf,192.0,0.0,256.0,71.0,0.0,0.0,1.0,0.5546875,'','');
+#else
   GL_DrawTexture(0xc,320.0,0.0,256.0f + s,86.0,0.0,0.0,1.0,0.671875,'','');
   GL_DrawTexture(0xc,64.0f - s,0.0,256.0f + s,86.0,1.0,0.0,-1.0,0.671875,'','');
   GL_DrawTexture(0xd,576.0f + s,0.0,64.0,256.0,0.0,0.0,1.0,1.0,'','');
@@ -72,4 +86,5 @@ void CharScene_RenderFrame(void)
   GL_DrawTexture(0xe,-s,256.0,64.0,224.0,1.0,0.0,-1.0,0.875,'','');
   GL_DrawTexture(0xf,320.0,448.0,256.0f + s,32.0,0.0,0.0,1.0,1.0,'','');
   GL_DrawTexture(0xf,64.0f - s,448.0,256.0f + s,32.0,1.0,0.0,-1.0,1.0,'','');
+#endif
 }
