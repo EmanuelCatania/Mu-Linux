@@ -18,6 +18,63 @@ Mu Online 0.97k server and client in a single repository. The server (Mu-Linux, 
 
 Client and server share the version numbers and ship together in each Release. Up to 0.97.40 the client lived in [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), where its earlier Releases remain.
 
+## What's new in 0.99 (in development)
+
+The 0.99 line adds what Webzen shipped between 0.99.00 and 0.99.60: the Dark
+Lord and everything that came with it. It is built with `MU_VERSION_099`; the
+0.97 and 0.98 lines are still available with `MU_VERSION_097` and
+`MU_VERSION_098`.
+
+- **Dark Lord:** the fifth class, with Leadership as a fifth stat, its
+  scepters, its sets and the Cape of Lord. It can be created once the account
+  has a character of the level set in `DLCreateLevel_AL*` (220).
+- **Dark Lord skills:** Force, Fire Burst, Earthshake, Summon, Critical Damage,
+  Electric Spike and Force Wave.
+- **Dark Horse and Dark Raven:** the horse is a mount and the raven attacks on
+  its own; both level up, and the pet trainer heals and revives them.
+- **Kalima:** six levels. Five Symbols of Kundun of the same level make the
+  Lost Map, which opens the portal when dropped. Kundun waits on level 6.
+- **Ancient sets:** items with a set name and bonuses by number of pieces, with
+  their own window. They drop from Kundun.
+- **+12 and +13 items,** with their Chaos mixes.
+- **Guild:** new three-tab window, ranks (sub-master and battle masters),
+  guild **alliances** and **hostile guild**. Commands `/alliance`, `/hostility`
+  and `/endhostility`; alliance chat with `@@`.
+- **Character selection screen** from 0.99.15.
+- **Heart of Dark Lord** (drops in Lorencia, Devias and Noria for low-level
+  characters) and **Moon Cake** (off by default).
+- A character that belongs to a guild cannot be deleted
+  (`CharacterDeleteGuildBlock`).
+- The monster class is now 16 bits: indexes no longer stop at 255.
+
+**Compatibility:** client and server must both be 0.99.
+
+### Upgrading from 0.98 or 0.97
+
+A 0.98 or 0.97.57 server can be upgraded keeping accounts and characters.
+
+1. **Back up** the database and the volumes.
+2. **Images:** the `0.99` tag (`docker-compose.images.yml` already has it).
+3. **Database:** nothing to do by hand. On start-up the DataServer creates the
+   new tables and columns (Leadership, pets, temporary vault, alliances).
+4. **Data:** no files to copy either. On start-up `mu-data upgrade` brings the
+   new files, rows and keys into your volumes without overwriting what you
+   edited, and works out by itself whether the volume comes from 0.97 or 0.98.
+   The summary goes to the container log and the detail to
+   `Data/.mu-data/upgrade.log`. See [docs/actualizar-datos.md](docs/actualizar-datos.md).
+5. **Taken indexes:** if you had added your own monsters, items or skills on an
+   index this version uses for something else (Kalima takes monsters 144–149,
+   160, 161, 174–179, 183–197 and 260–275), the log says so on every start-up,
+   with the name of your row and the version's. Your row is left alone, but the
+   new spawns and bags that name that index will use it: move yours to a free
+   index (no version uses 900 and up) together with the spawns and bags that
+   name it, and copy the version's row into the taken index (it is in
+   `/opt/mu/Factory/Data/`).
+6. **From a 0.97 older than 0.97.57:** follow that version's guide first
+   (below); the TOML data in `Data/Maps` and `Data/Items` must exist before
+   this step.
+7. **Client:** ship the 0.99 client through the launcher or by hand.
+
 ## What's new in 0.98 (in development)
 
 The 0.98 line reproduces what Webzen added between 0.97.12 and 0.99.00, before

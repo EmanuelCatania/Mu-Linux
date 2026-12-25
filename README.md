@@ -18,6 +18,62 @@ Servidor y cliente de Mu Online 0.97k en un solo repositorio. El servidor (Mu-Li
 
 Cliente y servidor comparten la numeración y salen juntos en cada Release. Hasta 0.97.40 el cliente estaba en [Mu-97k-Client-Source](https://github.com/EmanuelCatania/Mu-97k-Client-Source), donde siguen sus Releases anteriores.
 
+## Novedades de 0.99 (en desarrollo)
+
+La línea 0.99 suma lo que Webzen agregó entre la 0.99.00 y la 0.99.60: el Dark
+Lord y todo lo que llegó con él. Se compila con `MU_VERSION_099`; las líneas
+0.97 y 0.98 siguen disponibles con `MU_VERSION_097` y `MU_VERSION_098`.
+
+- **Dark Lord:** la quinta clase, con Liderazgo como quinto stat, sus cetros,
+  sus sets y la Capa del Lord. Se crea cuando la cuenta tiene un personaje del
+  nivel que diga `DLCreateLevel_AL*` (220).
+- **Skills del Dark Lord:** Force, Fire Burst, Earthshake, Summon, Critical
+  Damage, Electric Spike y Force Wave.
+- **Dark Horse y Dark Raven:** el caballo se monta y el cuervo ataca solo; los
+  dos suben de nivel, y el entrenador de mascotas los cura y los revive.
+- **Kalima:** seis niveles. Cinco Símbolos de Kundun del mismo nivel hacen el
+  Mapa Perdido, que al tirarlo abre el portal. En el nivel 6 está Kundun.
+- **Sets ancient:** ítems con nombre de set y bonos por cantidad de piezas, con
+  su ventana. Caen de Kundun.
+- **Ítems +12 y +13,** con sus mezclas del Chaos.
+- **Guild:** ventana nueva de tres pestañas, cargos (sub-maestro y maestros de
+  batalla), **alianzas** entre guilds y **guild hostil**. Comandos `/alianza`,
+  `/hostil` y `/finhostil`; chat de alianza con `@@`.
+- **Pantalla de selección de personaje** de la 0.99.15.
+- **Corazón del Dark Lord** (cae en Lorencia, Devias y Noria para personajes
+  de nivel bajo) y **torta de luna** (apagada por defecto).
+- No se puede borrar un personaje que está en un guild
+  (`CharacterDeleteGuildBlock`).
+- La clase de monstruo pasa a 16 bits: los índices ya no terminan en 255.
+
+**Compatibilidad:** cliente y server tienen que ser los dos 0.99.
+
+### Cómo actualizar desde 0.98 o 0.97
+
+Se puede actualizar un server 0.98 o 0.97.57 conservando cuentas y personajes.
+
+1. **Backup** de la base y de los volúmenes.
+2. **Imágenes:** el tag `0.99` (`docker-compose.images.yml` ya lo trae).
+3. **Base de datos:** no hay pasos a mano. Al arrancar, el DataServer crea las
+   tablas y columnas nuevas (Liderazgo, mascotas, baúl temporal, alianzas).
+4. **Datos:** tampoco hay archivos para copiar. Al arrancar, `mu-data upgrade`
+   trae a tus volúmenes los archivos, filas y claves nuevas sin pisar lo que
+   editaste, y reconoce solo si el volumen viene de la 0.97 o de la 0.98. El
+   resumen sale en el log del contenedor y el detalle queda en
+   `Data/.mu-data/upgrade.log`. Ver [docs/actualizar-datos.md](docs/actualizar-datos.md).
+5. **Índices ocupados:** si habías agregado monstruos, ítems o skills propios
+   en un índice que esta versión usa para otra cosa (Kalima ocupa los
+   monstruos 144–149, 160, 161, 174–179, 183–197 y 260–275), el log lo avisa
+   en cada arranque con el nombre de tu fila y el de la versión. Tu fila no se
+   toca, pero los spawns y bolsas nuevas que nombran ese índice van a usarla:
+   mové la tuya a un índice libre (del 900 en adelante no los usa ninguna
+   versión) junto con los spawns y bolsas que la nombran, y copiá en el índice
+   ocupado la fila de la versión (está en `/opt/mu/Factory/Data/`).
+6. **Desde una 0.97 anterior a la 0.97.57:** hacé primero los pasos de su guía
+   (más abajo); los datos en TOML de `Data/Maps` y `Data/Items` tienen que
+   existir antes de este paso.
+7. **Cliente:** repartí el cliente 0.99 por el launcher o a mano.
+
 ## Novedades de 0.98 (en desarrollo)
 
 La línea 0.98 reproduce lo que Webzen agregó entre la 0.97.12 y la 0.99.00,
