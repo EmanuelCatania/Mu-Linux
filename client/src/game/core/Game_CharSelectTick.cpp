@@ -24,6 +24,7 @@
 #include "stdafx.h"
 #include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "render/Gfx.h"
 #include "ui/EmoteMenu.h"
 #include "ui/ChatListBox.h"
@@ -252,6 +253,9 @@ void Game_CharSelectTick(void)
     Effect_TickAll();
 #if MU_VERSION >= MU_VERSION_098
     SkillFx098_Tick();
+#endif
+#if MU_VERSION >= MU_VERSION_099
+    SkillFx099_Tick();
 #endif
     Joint_TickAll();
     // IDA Game_CharSelectTick (00524E30 L539) llama MoveParticles() acá: decrementa

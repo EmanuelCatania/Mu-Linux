@@ -102,3 +102,16 @@ constexpr int BITMAP_POUNDING_BALL  = 1383;
 // Slot fijo del cliente (Content/interface/textures.toml): la tela de la Capa
 // del Lord (0.99).
 constexpr int BITMAP_ROBE_DARK_LORD = 1521;
+
+// 0.99: skills del Dark Lord, en slots fijos del cliente (Content/skill/models.toml
+// y Content/interface/textures.toml).  Los mueve game/combat/Skills099.cpp.
+constexpr int MODEL_WAVES           = 975;   // m_Waves.bmd (5.2 MODEL_WAVES)
+constexpr int MODEL_PIERCING2       = 976;   // m_Piercing.bmd
+constexpr int MODEL_PIER_PART       = 977;   // PierPart.bmd
+constexpr int MODEL_DARKLORD_SKILL  = 978;   // DarkLordSkill.bmd
+// 979 y 980: reservados para groundStone y groundStone2 (Earthshake, con el Dark Horse).
+constexpr int MODEL_SUMMON_CIRCLE   = 981;   // Circle01.bmd otra vez (5.2 MODEL_CIRCLE subtipo 2)
+constexpr int MODEL_SUMMON_LIGHT    = 982;   // Circle02.bmd otra vez (5.2 MODEL_CIRCLE_LIGHT subtipo 3)
+constexpr int BITMAP_PIERCING       = 1522;  // Effect/Piercing.jpg
+constexpr int BITMAP_MAGIC_EMBLEM   = 1523;  // Effect/Magic_b.jpg
+constexpr int BITMAP_SHOCK_WAVE     = 1524;  // Effect/Shockwave.jpg

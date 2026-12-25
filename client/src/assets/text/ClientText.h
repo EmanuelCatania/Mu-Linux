@@ -366,6 +366,7 @@ enum class ClientTextId {
     StatLeadership,         // 0.99: fila de la ventana de personaje
     RequireLeadership,      // 0.99: requisito en el tooltip
     WarehouseTemporary,     // 0.99: título del baúl temporal
+    BuffCriticalDamage,     // 0.99: Critical Damage del Dark Lord en la barra de buffs
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

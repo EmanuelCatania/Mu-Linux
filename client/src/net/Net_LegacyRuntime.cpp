@@ -6,6 +6,7 @@
 
 #include "stdafx.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "game/item/PersonalShop.h"
 #include "ui/PersonalShopWindow.h"
 #include "ui/CommandWindow.h"
@@ -56,6 +57,9 @@ extern "C" int dword_7EAA0CC;             // HUD_Pass3.cpp
 // ─────────────────────────────────────────────────────────────────────────────
 void __stdcall InitGame(void)
 {
+#if MU_VERSION >= MU_VERSION_099
+    SkillFx099_Clear();
+#endif
 #if MU_VERSION >= MU_VERSION_098
     SkillFx098_Clear();
     PersonalShop::Reset();

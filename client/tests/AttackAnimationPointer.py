@@ -68,6 +68,7 @@ std::uint64_t Run(BYTE* stats, BYTE* models, BYTE* actions) {
         if(i>=73368 && i<73372) Require(models[i]==reinterpret_cast<const BYTE*>(&address)[i-73368]);
         else Require(models[i]==0xa5);
     }
+DARK_LORD_CHECK
     // Las tres guardas deben retornar sin tocar la tabla.
     BYTE before[1600]; std::memcpy(before,actions,1600);
     CharacterAttribute=nullptr; SetAttackSpeed(); CharacterAttribute=stats;
@@ -96,6 +97,29 @@ int main() {
 '''
 
 
+# 0.99: con las 153 acciones de player.bmd, SetAttackSpeed escribe también las
+# ocho de ataque del Dark Lord (145..152) y deja intactas las cuatro de
+# desplazamiento (141..144).  Con menos acciones no escribe ninguna: es el caso
+# del bucle de arriba, donde la cantidad es el relleno 0xa5a5 (negativa).
+DARK_LORD_CHECK = r'''
+    {
+        const std::int16_t count=153, filler=static_cast<std::int16_t>(0xa5a5);
+        std::uint16_t attack, magic; std::memcpy(&attack,stats+0x38,2); std::memcpy(&magic,stats+0x44,2);
+        std::memset(actions,0x5a,2448);
+        std::memcpy(models+390*188+0x26,&count,2);
+        SetAttackSpeed();
+        std::memcpy(models+390*188+0x26,&filler,2);
+        const float a=static_cast<float>(attack)*0.004f, m=static_cast<float>(magic)*0.002f;
+        auto at=[&](int index) { float value; std::memcpy(&value,actions+index*16+4,4); return value; };
+        Require(at(145)==0.25f+a && at(146)==0.28f && at(147)==0.20f+a && at(148)==0.30f);
+        Require(at(149)==0.25f+a && at(150)==0.40f+m && at(151)==0.30f+m && at(152)==0.30f);
+        for(int index=141;index<=152;++index) for(int byte=0;byte<16;++byte)
+            if(index<145 || byte<4 || byte>=8) Require(actions[index*16+byte]==0x5a);
+        std::puts("Dark Lord: velocidades de las acciones 145..152 con 153 acciones");
+    }
+'''
+
+
 def harness(revision=None):
     prefix = PREAMBLE.split("BYTE* reservation;", 1)[0].replace("0x10000", "0x100000")
     header, definitions = read_source("src/globals.h", revision), read_source("src/globals.cpp", revision)
@@ -109,7 +133,18 @@ def harness(revision=None):
     if "WritePlayerAttackSpeeds" in source:
         helper = ("static void WritePlayerAttackSpeeds(char* P, int attackSpeed, int magicSpeed);\n"
                   + function(source, "WritePlayerAttackSpeeds"))
-    return prefix + model_view(["Actions"], revision) + helper + function(source, "SetAttackSpeed") + MAIN
+    names, skills, check = ["Actions"], "", ""
+    if "SkillFx099_WriteActionSpeeds" in source:
+        constants = re.findall(r"^constexpr int PLAYER_[A-Z_0-9]+ = \d+;[^\n]*$",
+                               read_source("src/game/combat/Skills099.h", revision), re.M)
+        skills = ("\n".join(constants) + "\n"
+                  "inline float& ModelActionSpeed(void* actions, int action)"
+                  " { return *reinterpret_cast<float*>(static_cast<char*>(actions) + action * 16 + 4); }\n"
+                  + function(read_source("src/game/combat/Skills099.cpp", revision), "SkillFx099_WriteActionSpeeds"))
+        names.append("NumActions")
+        check = DARK_LORD_CHECK
+    return (prefix + model_view(names, revision) + skills + helper + function(source, "SetAttackSpeed")
+            + MAIN.replace("DARK_LORD_CHECK", check))
 
 
 def main():

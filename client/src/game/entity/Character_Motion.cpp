@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "game/core/CharacterClass.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "app/core/ResourceLimits.h"
 #include "game/item/Skins.h"
 #include "game/item/ItemGlow.h"
@@ -635,6 +636,10 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     AsCharacter(c)->Helper.Level = (unsigned char)((*(int*)(v7 + 548) >> 3) & 0xF);
 
     bool skipCancel = (v11 >= 0x85u && v11 <= 0x8Cu);
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: tampoco corta un ataque del Dark Lord (acciones agregadas al final).
+    if (PlayerAction099_IsAttack(v11)) skipCancel = true;
+#endif
     if (!skipCancel && (v11 < 0x22u || v11 > 0x5Bu)) {
         SetPlayerStop(AsCharacter(c));   // SetPlayerStop
     }
@@ -1003,6 +1008,10 @@ LABEL_41:
             if (v15 < 206 || v15 > 208) {
                 if ((*(BYTE*)&((CHARACTER*)(uintptr_t)(c))->Class & 7) == 2) {
                     PlayBuffer(80, AsObject(c), 0);
+#if MU_VERSION >= MU_VERSION_099
+                } else if ((*(BYTE*)&((CHARACTER*)(uintptr_t)(c))->Class & 7) == 4) {
+                    PlayBuffer(438, AsObject(c), 0);   // 0.99: pDarkDeath.wav (Webzen 0.99B+)
+#endif
                 } else {
                     PlayBuffer(78, AsObject(c), 0);
                 }
@@ -1250,6 +1259,9 @@ void __cdecl MoveCharacter(intptr_t p1)
 #endif
                 if (act < 0x0Du
                     || (act >= 0x22u && act <= 0x82u && act != 79 && act != 80)
+#if MU_VERSION >= MU_VERSION_099
+                    || (AsObject(o)->Type == 390 && PlayerAction099_IsAttack(act))   // ataques del Dark Lord
+#endif
                     || CustomAnim_EndsOnFinish(act)) {   // acciones propias (CustomAnim.bmd) sin loop
                     SetPlayerStop(AsCharacter(c));  // SetPlayerStop
                 }

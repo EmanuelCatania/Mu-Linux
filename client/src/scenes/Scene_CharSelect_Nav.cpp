@@ -1795,6 +1795,13 @@ void __cdecl SetPlayerShock(CHARACTER* c, int Hit)
                     PlayBuffer(v7 + 79, AsObject(c), 0);
                     goto label_26;
                 }
+#if MU_VERSION >= MU_VERSION_099
+                // 0.99: el Dark Lord tiene su propio grito (pDarkPain.wav, Webzen 0.99B+).
+                if ((AsCharacter(c)->Class & 7) == 4) {
+                    PlayBuffer(437, AsObject(c), 0);
+                    goto label_26;
+                }
+#endif
                 int v6 = rand() % 3 + 75;     // generic player hit grunt
                 PlayBuffer(v6, AsObject(c), 0);
                 goto label_26;

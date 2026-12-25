@@ -2,6 +2,7 @@
 
 #include "stdafx.h"
 #include "game/combat/PlayerAttackSpeed.h"
+#include "game/combat/Skills099.h"
 void __fastcall FUN_0045aaa0_impl(void *_this, char flags);
 void __cdecl    ClothNode_ScalarDtor(void *_this, char flags);
 #include "globals.h"
@@ -78,6 +79,9 @@ void __cdecl SetAttackSpeed(void) {
     char* P = (char*)AsModel(models + BMD_STRIDE * 390)->Actions;
     if (!P) return;
     WritePlayerAttackSpeeds(P, attackSpeed, magicSpeed);
+#if MU_VERSION >= MU_VERSION_099
+    SkillFx099_WriteActionSpeeds(P, AsModel(models + BMD_STRIDE * 390)->NumActions, attackSpeed, magicSpeed);
+#endif
 }
 
 static void WritePlayerAttackSpeeds(char* P, int attackSpeed, int magicSpeed) {
@@ -177,7 +181,11 @@ static void WritePlayerAttackSpeeds(char* P, int attackSpeed, int magicSpeed) {
 namespace {
 struct PlayerSpeedSlot { std::uint16_t key; bool valid; int physi; int magic; };
 PlayerSpeedSlot s_PlayerSpeed[400];
+#if MU_VERSION >= MU_VERSION_099
+constexpr int kSpeedActions = PLAYER_ACTIONS_099;   // 0.99: hasta las acciones del Dark Lord
+#else
 constexpr int kSpeedActions = 128;   // SetAttackSpeed escribe hasta la acción 91
+#endif
 }
 
 void PlayerAttackSpeed_Set(int slot, std::uint16_t key, int physiSpeed, int magicSpeed)
@@ -201,6 +209,9 @@ bool PlayerAttackSpeed_ForAction(const void* c, int action, float* speed)
     static char table[kSpeedActions * sizeof(ModelAnimationAction)];
     for (int i = 0; i < kSpeedActions; ++i) ModelActionSpeed(table, i) = -1.0f;
     WritePlayerAttackSpeeds(table, s.physi, s.magic);
+#if MU_VERSION >= MU_VERSION_099
+    SkillFx099_WriteActionSpeeds(table, kSpeedActions, s.physi, s.magic);
+#endif
     const float v = ModelActionSpeed(table, action);
     if (v < 0.0f) return false;
     *speed = v;

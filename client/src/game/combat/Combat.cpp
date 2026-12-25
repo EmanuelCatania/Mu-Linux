@@ -417,6 +417,7 @@
 #include "stdafx.h"
 #include "ui/BuffBar.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "game/monster/MonsterSpawnTable.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
@@ -824,6 +825,9 @@ static Attack_Flow97k Attack_Label240_97k(char* entity, int iType);
 static Attack_Flow97k Attack_ElfBranch97k(char* entity, int iType);
 static void Attack_WarriorBranch97k(char* entity);
 static void Attack_WizardBranch97k(char* entity);
+#if MU_VERSION >= MU_VERSION_099
+static void Attack_DarkLordBranch099(char* entity);
+#endif
 static void Attack_SoulBarrier97k(char* entity, int iType, bool hasTarget);
 static void Attack_Label1158_97k(char* entity, int iType, bool hasTarget);
 static void Attack_Label1585_97k(char* entity, int iType, bool hasTarget);
@@ -1555,6 +1559,118 @@ static void Attack_WizardBranch97k(char* entity)
     }
 }
 
+#if MU_VERSION >= MU_VERSION_099
+// ── 0.99: skills del Dark Lord (60 a 65) ─────────────────────────────────────
+// No hay port de IDA: la lógica es la del cliente de MU 5.2 (ZzzInterface.cpp
+// SkillWarrior / CastWarriorSkill / UseSkillWarrior y AttackKnight) con los
+// helpers de envío de este archivo.
+
+// 5.2 UseSkillWarrior para Force y Fire Burst: C1:19 con la key del objetivo.
+// No pone animación: la pone el eco del server (ReceiveMagic), también al héroe.
+void __cdecl Combat_UseDarkLordTargetSkill099(intptr_t c, int skillType)
+{
+    char* entity = (char*)c;
+    const int target = (int)MovementSkillTarget;
+    if (!entity || !CharactersClient || target < 0 || target >= 400)
+        return;
+    const char* victim = (const char*)CharactersClient + CHARACTER_STRIDE * target;
+    if (*victim == 0 || AsCharacter(victim)->Dead != 0)
+        return;
+    AsCharacter(entity)->Movement = 0;
+    AsCharacter(entity)->Object.Angle[2] = CreateAngle(
+        AsCharacter(entity)->Object.Position[0], AsCharacter(entity)->Object.Position[1],
+        AsCharacter(victim)->Object.Position[0], AsCharacter(victim)->Object.Position[1]);
+    Attack_SendSkill19_97k(skillType, (WORD)AsCharacter(victim)->Key);
+}
+
+static void Attack_DarkLordBranch099(char* entity)
+{
+    if ((*(char *)&AsCharacter(entity)->Class & 7) != 4)
+        return;
+    BYTE* const attr = (BYTE*)(uintptr_t)CharacterAttribute;
+    if (!attr || !Hero)
+        return;
+    const int iType = attr[*(BYTE*)&((CHARACTER*)(uintptr_t)(Hero))->CurrentSkill + 87];
+    if (!SkillFx099_IsDarkLordSkill(iType))
+        return;
+    int piMana = 0, piSkillMana = 0;
+    GetSkillInformation(iType, 1, 0, &piMana, 0, &piSkillMana);
+    if (*(WORD *)&AsCharacter(entity)->Object.Type != 390)
+        return;
+    const bool hasAg = (piSkillMana <= (int)*(unsigned short*)(attr + 36));
+    const bool lowMana = (piMana > (int)*(unsigned short*)(attr + 30));
+
+    switch (iType) {
+    case SKILL099_FORCE:
+    case SKILL099_FIRE_BURST: {
+        // 5.2 SkillWarrior: exige un objetivo atacable (CheckAttack).
+        if (SelectedCharacter == -1 || !CheckAttack())
+            return;
+        if (lowMana) { Attack_UseManaScroll97k(); return; }
+        if (!hasAg) return;
+        Attack_SeedSkillTarget97k();
+        const int range = Combat_GetSkillRange97k(iType);
+        if (Attack_OutOfRange97k(entity, range)) {
+            // 5.2 CastWarriorSkill: camina hasta quedar en alcance; al llegar,
+            // Action (MOVEMENT_SKILL) lo lanza.
+            if (Path_FindRoute(AsCharacter(entity)->PositionX, AsCharacter(entity)->PositionY,
+                               (int)TargetX, (int)TargetY,
+                               (unsigned char*)&AsCharacter(entity)->PathCurrent, (float)range)) {
+                *(char *)&AsCharacter(entity)->Movement = 1;
+                *(char *)&AsCharacter(entity)->MovementType = 5;
+                Combat_SendMovePathPacket(AsCharacter(entity), AsObject(entity));
+            }
+            return;
+        }
+        if (!Path_IsLineClear(AsCharacter(entity)->PositionX, AsCharacter(entity)->PositionY,
+                              (int)TargetX, (int)TargetY))
+            return;
+        Combat_UseDarkLordTargetSkill099((intptr_t)entity, iType);
+        return;
+    }
+    case SKILL099_SUMMON:
+        // 5.2 AttackKnight: sin party no sale.
+        if (PartyNumber <= 0)
+            return;
+        [[fallthrough]];
+    case SKILL099_CRITICAL_DAMAGE:
+        // Buff propio: C1:19 con la key del héroe (5.2 ZzzInterface.cpp:5419-5432).
+        if (lowMana) { Attack_UseManaScroll97k(); return; }
+        if (!hasAg) return;
+        Attack_SendSkill19_97k(iType, (WORD)HeroKey);
+        *(char *)&AsCharacter(entity)->Movement = 0;
+        return;
+    case SKILL099_EARTHSHAKE:
+        // 5.2: sólo montado en el Dark Horse y fuera de la zona segura.
+        if (!SkillFx099_OnDarkHorse((const BYTE*)entity))
+            return;
+        [[fallthrough]];
+    case SKILL099_ELECTRIC_SPIKE: {
+        // 5.2 ZzzInterface.cpp:5490-5534: C1:1E con la casilla del héroe y hacia
+        // dónde mira; el server arma la franja con ese ángulo (como Power Slash).
+        AsCharacter(entity)->Object.Angle[2] = CreateAngle(
+            AsCharacter(entity)->Object.Position[0], AsCharacter(entity)->Object.Position[1],
+            AsCharacter(entity)->TargetPosition[0], AsCharacter(entity)->TargetPosition[1]);
+        if (lowMana) { Attack_UseManaScroll97k(); return; }
+        if (!hasAg) return;
+        if (Attack_OutOfRange97k(entity, Combat_GetSkillRange97k(iType))) {
+            Attacking = -1;
+            return;
+        }
+        const BYTE packedOffset = Attack_PackDestination97k(entity);
+        const BYTE angle = (BYTE)(int)((AsCharacter(entity)->Object.Angle[2] + 180.0f) * 0.0027777778f * 255.0f);
+        CurrentSkill = (DWORD)iType;
+        Combat_SendDuration1E_97k(entity, iType, 0, packedOffset, angle);
+        SetAttackSpeed();
+        SkillFx099_HeroCast((BYTE*)entity, iType);
+        return;
+    }
+    default:
+        return;
+    }
+}
+#endif
+
 void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
 {
     char* entity = (char*)entity_v;   // IDA: c
@@ -1655,6 +1771,10 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
 #if MU_VERSION >= MU_VERSION_098
         && iType != SKILL098_INFINITY_ARROW   // 0.98: otro buff propio de la elfa
 #endif
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: Summon y Critical Damage del Dark Lord (5.2 ZzzInterface.cpp:6789).
+        && iType != SKILL099_SUMMON && iType != SKILL099_CRITICAL_DAMAGE
+#endif
         ) {
         return;
     }
@@ -1674,6 +1794,10 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
         } else {
             Attacking = -1;     // IDA: Attacking = -1
         }
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: Summon y Critical Damage no se repiten solos (5.2 ZzzInterface.cpp:6827).
+        if (iType == SKILL099_SUMMON || iType == SKILL099_CRITICAL_DAMAGE) Attacking = -1;
+#endif
     }
 
     // 8) MouseOnWindow (IDA Attack L1330) — si el cursor esta sobre una ventana
@@ -1769,6 +1893,11 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
     // IDA L5921 — desde aca solo siguen DW (0) y MG (3).
     // ══════════════════════════════════════════════════════════════════════════
     Attack_WizardBranch97k(entity);
+
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: el Dark Lord (clase 4), que las dos ramas de arriba dejan pasar.
+    Attack_DarkLordBranch099(entity);
+#endif
 }
 
 // IDA: CheckArrow @ 0x0048BA70 — CheckArrow(void)
@@ -2590,6 +2719,22 @@ void __cdecl Action(intptr_t c, intptr_t o)
                 Combat_UseWarriorSkill((intptr_t)c, (intptr_t)o);  // UseSkillWarrior
             }
             break;
+
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: Force y Fire Burst del Dark Lord (5.2 CastWarriorSkill).
+        case SKILL099_FORCE: case SKILL099_FIRE_BURST:
+            if (inRange && !forceWalk) {
+                if (Path_IsLineClear(heroGX, heroGY, tgtGX, tgtGY)) {
+                    Combat_UseDarkLordTargetSkill099((intptr_t)c, skillType);
+                }
+            } else {
+                if (Path_FindRoute(heroGX, heroGY, tgtGX, tgtGY,
+                                 (unsigned char*)&AsCharacter(c)->PathCurrent, (float)skillRange)) {
+                    AsCharacter(c)->Movement = 1;
+                }
+            }
+            break;
+#endif
 
         // Targeted Elf support skills (Heal, Greater Defense, Greater Damage).
         // El dispatch usa UseSkillElf, que manda C3:19 con este objetivo.

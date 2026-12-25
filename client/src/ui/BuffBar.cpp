@@ -43,6 +43,7 @@ ClientTextId BonusText(int effect)
         case 1: return ClientTextId::BuffDamage;
         case 2: return ClientTextId::BuffDefense;
         case 4: return ClientTextId::BuffDamageReduction;
+        case 5: return ClientTextId::BuffCriticalDamage;   // 0.99: Critical Damage del Dark Lord
         case 8: return ClientTextId::BuffMaxLife;
         default: return ClientTextId::Count;
     }

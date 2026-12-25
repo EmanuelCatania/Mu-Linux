@@ -19,6 +19,7 @@
 #include "functions.h"
 #include "game/entity/EntityView.h"
 #include "game/combat/PlayerAttackSpeed.h"
+#include "game/combat/Skills099.h"
 
 // BMD__PlayAnimation @ 0x00440AA0 — BMD::PlayAnimation (__thiscall, 7 args in original)
 // Advances animation frame counter (*AnimationFrame) by Speed each call. If the frame
@@ -128,6 +129,10 @@ extern "C" bool __cdecl CharacterAnimation(intptr_t c, intptr_t o)
 #if MU_VERSION >= MU_VERSION_098
         // 0.98: la carga de Nova va a media velocidad (5.2 ZzzCharacter.cpp:2318).
         if (type == 390 && AsObject(o)->CurrentAction == 68) speed *= 0.5f;
+#endif
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: pose de Summon y carga de Electric Spike (5.2 ZzzCharacter.cpp:2296-2317).
+        if (type == 390) speed = SkillFx099_AnimationSpeed((const BYTE*)c, speed);
 #endif
     }
 

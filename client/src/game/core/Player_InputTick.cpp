@@ -23,6 +23,7 @@
 #include <string.h>
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
+#include "game/combat/Skills099.h"
 
 
 extern "C" int __cdecl GetScreenWidth(void);
@@ -1342,6 +1343,14 @@ void __cdecl Player_ProcessInput(void)
                 if ((act < 0x4C || act > 0x50) && !IsGesture52(act))
                     goto end_tick_inc;                 // IDA: goto LABEL_390
             }
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99: los ataques del Dark Lord quedaron numerados después del
+            // 0x5B.  La pose de Summon no bloquea: caminar es la forma de
+            // cancelar la cuenta.
+            if (PlayerAction099_IsAttack(act) && act != PLAYER_ATTACK_TELEPORT &&
+                act != PLAYER_ATTACK_RIDE_TELEPORT)
+                goto end_tick_inc;
+#endif
         }
 
         // IDA 0x004ACEF0 LABEL_190 (raw L716-718):

@@ -74,9 +74,24 @@
 235 = ["Data/Skill/", "arrowsre", 3]
 257 = ["Data/Skill/", "arrowsre", 4]
 264 = ["Data/Skill/", "arrowsre", 5]
+# 0.99: skills del Dark Lord (5.2 MODEL_WAVES, MODEL_PIERCING2, MODEL_PIER_PART y
+# MODEL_DARKLORD_SKILL).  981 y 982 son Circle01 y Circle02 otra vez, para el
+# círculo de Summon: los slots 200 y 201 los mueve el port de Hell Fire.
+975 = ["Data/Skill/", "m_Waves", -1]
+976 = ["Data/Skill/", "m_Piercing", -1]
+977 = ["Data/Skill/", "PierPart", -1]
+978 = ["Data/Skill/", "DarkLordSkill", -1]
+981 = ["Data/Skill/", "Circle", 1]
+982 = ["Data/Skill/", "Circle", 2]
 
 [textures]
 964 = "Skill/"
+975 = "Skill/"
+976 = "Skill/"
+977 = "Skill/"
+978 = "Skill/"
+981 = "Skill/"
+982 = "Skill/"
 235 = "Skill/"
 257 = "Effect/"
 264 = "Skill/"

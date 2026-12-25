@@ -2,6 +2,7 @@
 #include "game/item/ItemDefines.h"
 #include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "render/Gfx.h"
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
@@ -640,6 +641,9 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
     RenderAttackBuffSparkles((BYTE*)param_1);
 #if MU_VERSION >= MU_VERSION_098
     SkillFx098_RenderCharacter((BYTE*)param_1);
+#endif
+#if MU_VERSION >= MU_VERSION_099
+    SkillFx099_RenderCharacter((BYTE*)param_1);
 #endif
     Equipment_Draw(AsCharacter(param_1), CharacterEffects_LateStage);
     return puVar13;

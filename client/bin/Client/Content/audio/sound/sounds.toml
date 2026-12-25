@@ -133,6 +133,18 @@
 426 = ["eMissileHit2.wav", 2]
 427 = ["eMissileHit3.wav", 2]
 428 = ["eMissileHit4.wav", 2]
+# 0.99: skills del Dark Lord (Webzen 0.99B+).
+429 = ["sDarkSpear.wav", 2]
+430 = ["eFirebust.wav", 2]
+431 = ["eFirebustBoom.wav", 2]
+432 = ["eSummon.wav", 1]
+433 = ["sDarkCritical.wav", 2, true]
+434 = ["sDarkElecSpikeReady.wav", 1]
+435 = ["sDarkElecSpike.wav", 1]
+436 = ["sDarkEarthQuake.wav", 1]
+# 0.99: grito y muerte del Dark Lord.
+437 = ["pDarkPain.wav", 2]
+438 = ["pDarkDeath.wav", 2]
 
 [monster.0]
 170 = ["mBull1.wav", 2, true]

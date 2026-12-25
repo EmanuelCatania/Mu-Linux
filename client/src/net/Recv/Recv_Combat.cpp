@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "game/core/ChaosCastle.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include "ui/BuffBar.h"
 #include "game/entity/EntityView.h"
@@ -602,6 +603,14 @@ void NetRecv_1E(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         return;
     }
 #endif
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: Earthshake y Electric Spike (5.2 ReceiveMagicContinue).
+    if (skill == SKILL099_EARTHSHAKE || skill == SKILL099_ELECTRIC_SPIKE) {
+        if (caster != (BYTE*)Hero) AsObject(caster)->Angle[2] = (float)Msg[8] * (360.0f / 256.0f);
+        SkillFx099_OnContinue(caster, skill);
+        return;
+    }
+#endif
     if (caster == (BYTE*)Hero) {
         AsCharacter(caster)->SkillStage = 1;
         *(WORD *)&AsCharacter(caster)->TargetCharacter = 0xFFFF;
@@ -662,6 +671,9 @@ void NetRecv_1B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     case 0x30: effectMask = 0x10; break;
     case 0x33: effectMask = 0x20; break;
     case 0x37: effectMask = 0x40; break;
+#if MU_VERSION >= MU_VERSION_099
+    case SKILL099_CRITICAL_DAMAGE: effectMask = SKILL099_CRITICAL_DAMAGE_STATE; break;
+#endif
     default: break;
     }
     if (effectMask == 0) return;

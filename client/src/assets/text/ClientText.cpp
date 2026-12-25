@@ -385,7 +385,8 @@ const char* const English[] = {
     "Dark Lord",
     "Leadership: %d",
     "Required leadership: %d",
-    "Temporary vault (%d days)"
+    "Temporary vault (%d days)",
+    "Critical and excellent damage +%d"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -511,6 +512,7 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::StatLeadership, "Liderazgo: %d", "Lideran\xC3\xA7" "a: %d" },
         { ClientTextId::RequireLeadership, "Liderazgo requerido: %d", "Lideran\xC3\xA7" "a necess\xC3\xA1ria: %d" },
         { ClientTextId::WarehouseTemporary, "Ba\xC3\xBAl temporal (%d d\xC3\xAD" "as)", "Ba\xC3\xBA tempor\xC3\xA1rio (%d dias)" },
+        { ClientTextId::BuffCriticalDamage, "Da\xC3\xB1" "o cr\xC3\xADtico y excelente +%d", "Dano cr\xC3\xADtico e excelente +%d" },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

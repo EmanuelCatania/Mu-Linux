@@ -52,6 +52,7 @@
 
 #include "stdafx.h"
 #include "game/combat/Skills098.h"
+#include "game/combat/Skills099.h"
 #include "Skills.h"
 
 
@@ -158,6 +159,15 @@ void PacketHandler_0x19(BYTE* pkt)
     // 0.98: Nova, 58 = empieza la carga y 40 = la suelta (5.2 ReceiveMagic).
     if (skill_type == SKILL098_NOVA_START || skill_type == SKILL098_NOVA) {
         SkillFx098_OnNovaPacket(caster, skill_type);
+        return;
+    }
+#endif
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: skills del Dark Lord (5.2 ReceiveMagic).  Tienen animación, efecto y
+    // tiempos propios: no pasan por la cola de MoveCharacter.
+    if (SkillFx099_IsDarkLordSkill(skill_type)) {
+        AttackPlayer = caster_idx;
+        SkillFx099_OnMagic(caster, skill_type, ENTITY(target_idx));
         return;
     }
 #endif

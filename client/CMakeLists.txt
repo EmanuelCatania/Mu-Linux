@@ -324,6 +324,7 @@ set(MU_SOURCES
     src/game/combat/Skills.cpp
     src/game/combat/Skills_WizardElf.cpp
     src/game/combat/Skills098.cpp
+    src/game/combat/Skills099.cpp
     src/game/core/Game_CharSelectTick.cpp
     src/game/core/Game_EnterWorldTick.cpp
     src/game/core/Game_SceneUpdate.cpp
