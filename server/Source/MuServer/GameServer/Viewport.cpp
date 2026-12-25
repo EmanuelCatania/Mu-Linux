@@ -1060,7 +1060,7 @@ void CViewport::GCViewportChangeSend(int aIndex)
 
 		info.y = (BYTE)lpTarget->Y;
 
-		info.skin = lpTarget->Change;
+		info.skin = (WORD)lpTarget->Change;
 
 		TextField::Copy(info.name, lpTarget->Name);
 
@@ -1499,7 +1499,7 @@ void CViewport::GCViewportSimpleChangeSend(LPOBJ lpObj)
 
 	info.y = (BYTE)lpObj->Y;
 
-	info.skin = lpObj->Change;
+	info.skin = (WORD)lpObj->Change;
 
 	TextField::Copy(info.name, lpObj->Name);
 

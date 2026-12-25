@@ -22,8 +22,12 @@ void __cdecl NPCName_LoadTextData(const char *path)
         if (EditMonsterNumber >= 512) break;               // tabla llena
 
         BYTE *m = &MonsterScript[EditMonsterNumber * 0x36];
+        // DESVIACION: el binario guarda el tipo en un byte.  El entero va en
+        // MonsterScriptClass (misma fila) y el byte queda en 0xFF si no entra.
+        const int type = (int)ParserTokenNumber;          // Type = (int)TokenNumber
+        MonsterScriptClass[EditMonsterNumber] = (WORD)type;
         EditMonsterNumber++;
-        m[0] = (BYTE)(int)ParserTokenNumber;              // Type = (int)TokenNumber
+        m[0] = (type >= 0 && type < 0xFF) ? (BYTE)type : 0xFF;
 
         TextParser_GetToken();                               // skip columna 2 (idx)
         TextParser_GetToken();                               // columna 3 = Name (TokenString)

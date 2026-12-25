@@ -104,6 +104,7 @@ void __cdecl CreateCharacterPointer(unsigned char *param_1, int Type,
     c->Change                       = 0;
     o->SubType                      = 0;
     c->MonsterIndex                 = 0xff;
+    c->MonsterClass                 = 0xffff;
     o->BlendMeshTexCoordU           = 0.0f;
     o->BlendMeshTexCoordV           = 0.0f;
 
