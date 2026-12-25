@@ -1,0 +1,9 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item con el mismo nombre.
+source = "Item"
+section = 14
+index = 28
+name = "Lost Map"
+model = "HELLASITEM00.bmd"
+# 0.99 (Webzen 0.99.60): el mapa que abre el portal a Kalima al tirarlo al
+# piso; el nivel del ítem (+1..+6) es el de Kalima. Modelo 876 (models.toml).

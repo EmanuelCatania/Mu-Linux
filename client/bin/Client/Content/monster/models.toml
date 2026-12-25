@@ -302,3 +302,38 @@ sounds = [188, -1, 190, -1, 189]
 
 [model.62]   # Magic Skeleton
 sounds = [186, -1, -1, -1, 187]
+
+# 0.99: Kalima (Webzen 0.99.60).  Estos modelos no se abren con
+# OpenMonsterModel (sus slots 333..339 son de NPC): los carga el catálogo y
+# spawn.toml les presta estas secciones con `sounds = N` (sonidos y speed.A).
+# Los sonidos son los SOUND_MONSTER+195..234 de 5.2 (slots 365..404).
+
+[model.63]   # Death Angel
+speed.6 = 0.1
+sounds = [195, 195, 196, 196, 197]
+
+[model.64]   # Kundun
+speed.3 = 0.3
+speed.4 = 0.25
+speed.5 = 0.15
+speed.6 = 0.25
+sounds = [232, 232, 233, 234, -1]
+
+[model.65]   # Blood Soldier
+sounds = [198, 199, 200, 201, 202]
+
+[model.66]   # Aegis
+speed.6 = 0.1
+sounds = [203, 203, 204, 205, 206]
+
+[model.67]   # Rogue Centurion; el Death Centurion (subtype 9) usa el banco +5
+speed.3 = 0.2
+speed.4 = 0.3
+sounds = [207, 208, 209, 210, 211]
+
+[model.68]   # Necron
+sounds = [217, 218, 219, 220, 221]
+
+[model.69]   # Schriker; la Illusion of Kundun (subtype 9) usa el banco +5
+speed.6 = 0.1
+sounds = [222, 223, 224, 225, 226]

@@ -1,0 +1,9 @@
+# Registro de la Fase 5: los archivos de esta carpeta responden por los de
+# Data/Item con el mismo nombre.
+source = "Item"
+section = 14
+index = 29
+name = "Symbol of Kundun"
+model = "HELLASITEM01.bmd"
+# 0.99 (Webzen 0.99.60): cinco del mismo nivel arman el Lost Map de ese nivel.
+# Modelo 877 (models.toml).

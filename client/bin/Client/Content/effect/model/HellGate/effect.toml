@@ -1,0 +1,7 @@
+# Efecto (registro de la Fase 5): los archivos de esta carpeta responden por
+# los de Data/Skill con el mismo nombre.
+source = "Skill"
+model = "hellgate.bmd"
+# 0.99 (Webzen 0.99.60): el portal a Kalima. El server lo crea como NPC
+# (clases 153..158, una por nivel) y lo pide en CustomMonster.txt como
+# "Skill\\" "hellgate"; la animación y el pulso los lleva game/core/Kalima.cpp.

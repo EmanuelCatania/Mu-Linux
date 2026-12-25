@@ -36,6 +36,9 @@
 1522 = ["Effect/Piercing.jpg", "linear", "repeat"]
 1523 = ["Effect/Magic_b.jpg", "linear", "clamp"]
 1524 = ["Effect/Shockwave.jpg", "linear", "clamp"]
+# 0.99: el agua de Kalima (5.2 BITMAP_MAPTILE y +1 en Hellas; game/core/Kalima.cpp).
+1525 = ["Object25/water1.tga", "linear", "repeat"]
+1526 = ["Object25/water2.jpg", "linear", "repeat"]
 234 = ["Interface/Menu_Red.jpg", "nearest", "clamp"]
 235 = ["Interface/Menu_Blue.jpg", "nearest", "clamp"]
 236 = ["Interface/Menu_Party.jpg", "nearest", "clamp"]

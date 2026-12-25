@@ -1,4 +1,9 @@
-# Modelo de monstruo que ningún monstruo del 0.97k usa. En MU 5.2 lo crea GMHellas.cpp (Kalima) (MODEL_MONSTER01+63).
-# Queda disponible para contenido custom.
+# Monstruo de Kalima (0.99, Webzen 0.99.60): los archivos de esta carpeta
+# responden por los de Data/Monster con el mismo nombre.
 source = "Monster"
 model = "Monster64.bmd"
+types = [144, 174, 159, 190, 201, 209]   # índices de Monster.txt
+name = "Death Angel"
+# El server lo pide en CustomMonster.txt ("Monster\\" + el nombre del .bmd):
+# en el 0.97k los slots de modelo 333..339 son de NPC, así que estos modelos
+# van a un slot del catálogo. Armas, huesos y sonidos: monster/spawn.toml.
