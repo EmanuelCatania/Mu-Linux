@@ -33,6 +33,7 @@
 #include "DarkLordPet.h"
 #include "Kalima.h"
 #include "ItemSet.h"
+#include "SeasonItem.h"
 
 CItemManager gItemManager;
 
@@ -3042,6 +3043,17 @@ void CItemManager::CGItemDropRecv(PMSG_ITEM_DROP_RECV* lpMsg, int aIndex)
 		}
 	}
 
+#if MU_VERSION >= MU_VERSION_099
+	// Corazón del Dark Lord: a quien ya pasó el tope de nivel o de resets le
+	// da zen en lugar del premio de la bolsa (Webzen 0.99.60).
+	if (gSeasonItem.IsDarkLordHeart(lpItem) != false && gSeasonItem.HeartAllowed(lpObj) == false)
+	{
+		gMap[lpObj->Map].MoneyItemDrop(gServerInfo.m_DarkLordHeartZen, lpMsg->x, lpMsg->y);
+
+		this->InventoryDelItem(aIndex, lpMsg->slot);
+	}
+	else
+#endif
 	if (gItemBagManager.DropItemByItemIndex(lpItem->m_Index, lpItem->m_Level, lpObj, lpObj->Map, lpMsg->x, lpMsg->y) != 0)
 	{
 		this->InventoryDelItem(aIndex, lpMsg->slot);

@@ -798,6 +798,24 @@ void GDCharacterDeleteRecv(SDHP_CHARACTER_DELETE_RECV* lpMsg, int index)
 		pMsg.result = 1;
 	}
 
+	// El bit alto de `guild` pide no borrar a quien figura en un guild (0.99);
+	// los bits bajos son los de siempre (1 maestro, 2 miembro).
+	const BYTE guildRole = (BYTE)(lpMsg->guild & 0x7F);
+
+	if (pMsg.result != 0 && (lpMsg->guild & 0x80) != 0)
+	{
+	#ifndef MYSQL
+		if (gQueryManager.ExecQuery("SELECT G_Name FROM GuildMember WHERE Name='%s'", lpMsg->name) != false && gQueryManager.Fetch() != SQL_NO_DATA)
+	#else
+		if (gQueryManager.ExecResultQuery("SELECT G_Name FROM GuildMember WHERE Name='%s'", lpMsg->name) != false && gQueryManager.Fetch() != false)
+	#endif
+		{
+			pMsg.result = 0;
+		}
+
+		gQueryManager.Close();
+	}
+
 #ifndef MYSQL
 	if (pMsg.result == 0 || gQueryManager.ExecQuery("EXEC WZ_DeleteCharacter '%s','%s'", lpMsg->account, lpMsg->name) == false || gQueryManager.Fetch() == SQL_NO_DATA)
 #else
@@ -868,7 +886,7 @@ void GDCharacterDeleteRecv(SDHP_CHARACTER_DELETE_RECV* lpMsg, int index)
 				}
 			}
 
-			if (lpMsg->guild == 1)
+			if (guildRole == 1)
 			{
 				SDHP_GUILD_DELETE_RECV pMsg;
 
@@ -880,7 +898,7 @@ void GDCharacterDeleteRecv(SDHP_CHARACTER_DELETE_RECV* lpMsg, int index)
 
 				gGuild.GDGuildDeleteRecv(&pMsg, index);
 			}
-			else if (lpMsg->guild == 2)
+			else if (guildRole == 2)
 			{
 				SDHP_GUILD_MEMBER_DELETE_RECV pMsg;
 

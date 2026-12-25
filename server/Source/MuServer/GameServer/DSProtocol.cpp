@@ -761,6 +761,14 @@ void GDCharacterDeleteSend(int aIndex, char* name)
 		TextField::Copy(pMsg.GuildName, gObj[aIndex].Guild->Name);
 	}
 
+	// 0.99 (Webzen 0.99.50): con el bit alto el DataServer no borra un
+	// personaje que figura en un guild; contesta 0, que el cliente muestra
+	// como "no se puede borrar un personaje con guild".
+	if (gServerInfo.m_CharacterDeleteGuildBlock != 0)
+	{
+		pMsg.guild |= 0x80;
+	}
+
 	gDataServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
 }
 

@@ -137,6 +137,11 @@ int ItemMaterials_ResolvePreviewModel(int itemType, int Level, int *adjustedLeve
             else if (lvl3 == 5) modelId = MODEL_EVENT + 8;
             else if (lvl3 == 6) modelId = MODEL_EVENT + 9;
             else if (lvl3 >= 8 && lvl3 <= 12) modelId = MODEL_EVENT + 10;
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99: el Corazón del Dark Lord (+13) usa el corazón del Heart of
+            // Love (Webzen le dio un modelo propio, el 999, que no tenemos).
+            else if (lvl3 == 13) modelId = MODEL_EVENT + 6;
+#endif
             break;
         }
         case 457: { // ITEM_POTION+9

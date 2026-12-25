@@ -129,6 +129,13 @@ value = [
 	{ buy = 900 },
 ]
 
+# Box of Luck: los niveles de la 0.99 (los demás nombres los trae el cliente).
+[011]
+levels = [
+	{ level = 13, name = { Eng = "Heart of Dark Lord", Spn = "Corazón del Dark Lord", Por = "Coração do Dark Lord" } },
+	{ level = 14, name = { Eng = "Moon Cake", Spn = "Torta de Luna", Por = "Bolo da Lua" } },
+]
+
 # Rena
 [021]
 stack = 255
@@ -136,6 +143,7 @@ value = [
 	{ level = 0, buy = 9000 },
 ]
 levels = [
+	{ level = 3, name = { Eng = "Sign of Lord", Spn = "Signo del Señor", Por = "Sinal do Senhor" } },
 	{ level = 2, name = { Eng = "Friendship Stone", Spn = "Piedra de la Amistad", Por = "Pedra da Amizade" }, tooltip = { Eng = ["The Golden Archer counts it as many Stones"], Spn = ["El Golden Archer la cuenta como muchas Stone"], Por = ["O Golden Archer a conta como muitas Stones"] } },
 ]
 

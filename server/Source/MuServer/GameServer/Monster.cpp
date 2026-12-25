@@ -26,6 +26,7 @@
 #include "ServerInfo.h"
 #include "ShopManager.h"
 #include "FriendshipStone.h"
+#include "SeasonItem.h"
 #include "DarkLordPet.h"
 #include "Kalima.h"
 #include "SkillManager.h"
@@ -73,6 +74,12 @@ void gObjMonsterDieGiveItem(LPOBJ lpObj, LPOBJ lpTarget)
 	}
 
 #if MU_VERSION >= MU_VERSION_099
+	// Corazón del Dark Lord, torta de luna y Sign of Lord.
+	if (gSeasonItem.MonsterDrop(lpObj, lpTarget) != false)
+	{
+		return;
+	}
+
 	// Crest of Monarch y los Spirit de las mascotas del Dark Lord.
 	if (gDarkLordPet.MonsterDrop(lpObj, lpTarget) != false)
 	{

@@ -126,6 +126,52 @@ FriendshipStoneDayRate=150000
 FriendshipStoneValue=50
 
 ;==================================================
+; 0.99: Heart of Dark Lord (14,11 +13)
+;==================================================
+; Cae de cualquier monstruo de los mapas de la lista, solo a los personajes
+; que no pasaron el tope de nivel y de resets. Al tirarlo al piso abre su bolsa
+; (EventItemBag "Heart of Dark Lord": sets y armas iniciales); a quien ya paso
+; el tope le da zen. Las chances son de 1.000.000 por monstruo (1000 = 0,1%).
+DarkLordHeartEvent=1
+DarkLordHeartDropRate=1000
+
+; Mapas donde cae, separados por comas (0 Lorencia, 2 Devias, 3 Noria)
+DarkLordHeartDropMaps=0,2,3
+
+; Tope del personaje: nivel maximo y resets maximos
+DarkLordHeartMaxLevel=99
+DarkLordHeartMaxReset=0
+
+; Zen que da a quien paso el tope
+DarkLordHeartZen=10000
+
+;==================================================
+; 0.99: Moon Cake (14,11 +14)
+;==================================================
+; Evento de un mes, apagado de fabrica (Webzen lo uso para Chuseok de 2004).
+; Cae de cualquier monstruo desde un nivel, durante el mes indicado, con la
+; fecha del server. Al tirarla abre su bolsa (EventItemBag "Moon Cake").
+MoonCakeEvent=0
+
+; Mes del evento (1..12) y nivel minimo del monstruo
+MoonCakeMonth=9
+MoonCakeMonsterLevel=20
+
+; Chance durante el mes (de 1.000.000 por monstruo)
+MoonCakeMonthRate=1000
+
+; Dia especial dentro del mes (0 = ninguno) y su chance
+MoonCakeDay=0
+MoonCakeDayRate=0
+
+;==================================================
+; 0.99: Sign of Lord (14,21 +3)
+;==================================================
+; Solo el drop, apagado: su registro es la inscripcion al asedio (1.00).
+; Chance de 1.000.000 por monstruo, de cualquier monstruo (Webzen: 1000).
+SignOfLordDropRate=0
+
+;==================================================
 ; Invasion Manager Settings
 ;==================================================
 ; Enable Invasions (0 = No / 1 = Yes)

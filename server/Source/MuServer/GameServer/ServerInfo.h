@@ -183,6 +183,7 @@ public:
 	int m_TempWarehouseDays;
 	int m_CharacterDeleteSwitch;
 	int m_CharacterDeleteMaxLevel[MAX_ACCOUNT_LEVEL];
+	int m_CharacterDeleteGuildBlock;
 	int m_PartyLevelDifference;
 	int m_PartyReconnectTime;
 	int m_PartyGeneralExperience[MAX_PARTY_USER];
@@ -235,6 +236,20 @@ public:
 	int m_FriendshipStoneDay;
 	int m_FriendshipStoneDayRate;
 	int m_FriendshipStoneValue;
+	// 0.99: Corazón del Dark Lord, torta de luna y Sign of Lord (SeasonItem.h).
+	int m_DarkLordHeartEvent;
+	int m_DarkLordHeartDropRate;
+	char m_DarkLordHeartDropMaps[64];
+	int m_DarkLordHeartMaxLevel;
+	int m_DarkLordHeartMaxReset;
+	int m_DarkLordHeartZen;
+	int m_MoonCakeEvent;
+	int m_MoonCakeMonth;
+	int m_MoonCakeMonsterLevel;
+	int m_MoonCakeMonthRate;
+	int m_MoonCakeDay;
+	int m_MoonCakeDayRate;
+	int m_SignOfLordDropRate;
 	// 0.99: mascotas del Dark Lord (DarkLordPet.h).
 	int m_DarkLordPetExpRate;
 	int m_DarkLordItemDrop;

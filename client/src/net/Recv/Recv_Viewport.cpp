@@ -936,6 +936,9 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                     case 6: *(WORD*)(ip + 74) = 956; break;
                     case 8: case 9: case 10: case 11: case 12:
                             *(WORD*)(ip + 74) = 957; break;
+#if MU_VERSION >= MU_VERSION_099
+                    case 13: *(WORD*)(ip + 74) = 953; break;   // Corazón del Dark Lord: el del Heart of Love
+#endif
                 }
             } else if (itemType == 469) {
                 if (lvl == 1 || lvl == 2) *(WORD*)(ip + 74) = 958; // Stone y Friendship Stone

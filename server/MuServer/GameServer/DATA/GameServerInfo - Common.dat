@@ -322,6 +322,10 @@ CharacterDeleteMaxLevel_AL1=220
 CharacterDeleteMaxLevel_AL2=220
 CharacterDeleteMaxLevel_AL3=220
 
+; 0.99: a character that belongs to a guild cannot be deleted; it has to
+; leave the guild first (0 = No / 1 = Yes)
+CharacterDeleteGuildBlock=1
+
 ;==================================================
 ; Party Settings
 ;==================================================

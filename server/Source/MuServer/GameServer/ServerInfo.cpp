@@ -2011,6 +2011,13 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_CharacterDeleteMaxLevel[3] = GetPrivateProfileInt(section, "CharacterDeleteMaxLevel_AL3", 0, path);
 
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99 (Webzen 0.99.50): un personaje que está en un guild no se borra.
+	this->m_CharacterDeleteGuildBlock = GetPrivateProfileInt(section, "CharacterDeleteGuildBlock", 1, path);
+#else
+	this->m_CharacterDeleteGuildBlock = 0;
+#endif
+
 	this->m_PartyLevelDifference = GetPrivateProfileInt(section, "PartyLevelDifference", 0, path);
 
 	this->m_PartyReconnectTime = GetPrivateProfileInt(section, "PartyReconnectTime", 0, path);
@@ -2163,6 +2170,41 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 	this->m_FriendshipStoneDayRate = GetPrivateProfileInt(section, "FriendshipStoneDayRate", 150000, path);
 
 	this->m_FriendshipStoneValue = GetPrivateProfileInt(section, "FriendshipStoneValue", 50, path);
+
+#if MU_VERSION >= MU_VERSION_099
+	// 0.99: ítems de evento (SeasonItem.h).  Las chances son de 1.000.000.
+	this->m_DarkLordHeartEvent = GetPrivateProfileInt(section, "DarkLordHeartEvent", 1, path);
+
+	this->m_DarkLordHeartDropRate = GetPrivateProfileInt(section, "DarkLordHeartDropRate", 1000, path);
+
+	GetPrivateProfileString(section, "DarkLordHeartDropMaps", "0,2,3", this->m_DarkLordHeartDropMaps, sizeof(this->m_DarkLordHeartDropMaps), path);
+
+	this->m_DarkLordHeartMaxLevel = GetPrivateProfileInt(section, "DarkLordHeartMaxLevel", 99, path);
+
+	this->m_DarkLordHeartMaxReset = GetPrivateProfileInt(section, "DarkLordHeartMaxReset", 0, path);
+
+	this->m_DarkLordHeartZen = GetPrivateProfileInt(section, "DarkLordHeartZen", 10000, path);
+
+	this->m_MoonCakeEvent = GetPrivateProfileInt(section, "MoonCakeEvent", 0, path);
+
+	this->m_MoonCakeMonth = GetPrivateProfileInt(section, "MoonCakeMonth", 9, path);
+
+	this->m_MoonCakeMonsterLevel = GetPrivateProfileInt(section, "MoonCakeMonsterLevel", 20, path);
+
+	this->m_MoonCakeMonthRate = GetPrivateProfileInt(section, "MoonCakeMonthRate", 1000, path);
+
+	this->m_MoonCakeDay = GetPrivateProfileInt(section, "MoonCakeDay", 0, path);
+
+	this->m_MoonCakeDayRate = GetPrivateProfileInt(section, "MoonCakeDayRate", 0, path);
+
+	this->m_SignOfLordDropRate = GetPrivateProfileInt(section, "SignOfLordDropRate", 0, path);
+#else
+	this->m_DarkLordHeartEvent = 0;
+
+	this->m_MoonCakeEvent = 0;
+
+	this->m_SignOfLordDropRate = 0;
+#endif
 
 	// 0.99: mascotas del Dark Lord.  Las chances son de 1.000.000 por monstruo
 	// (Webzen: 10, 1 y 5 de 10.000).
