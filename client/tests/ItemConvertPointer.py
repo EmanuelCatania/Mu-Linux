@@ -95,7 +95,8 @@ std::uint64_t RunConvert(BYTE* memory,BYTE* tableMemory,BYTE* attributeMemory) {
             const int behavior=Behavior(type), itemLevel=(static_cast<BYTE>(a1)>>3)&15;
             int excellent=static_cast<BYTE>(a2)&63;
             if((behavior>=387 && behavior<=390) || behavior==19 || behavior==146 || behavior==170) excellent=0;
-            const int bonus=3*(itemLevel<9?itemLevel:9)+(itemLevel>9?4+5*(itemLevel-10):0);
+            // 0.99: +4, +5, +6, +7... por nivel sobre +9 (hasta +11 da lo mismo que antes).
+            const int bonus=3*(itemLevel<9?itemLevel:9)+(itemLevel>9?(itemLevel-9)*(itemLevel-8)/2+3*(itemLevel-9):0);
             int add=behavior==70?15:behavior==134?30:behavior==167?25:0;
             if(!add && beforeRow.Level) add=25*beforeRow.DamageMin/beforeRow.Level+5;
             const int excelBonus=excellent && beforeRow.Level?add:0;

@@ -936,6 +936,8 @@ LAB_0051d2dd:
     pCVar6 = GlobalText[iVar3];
     // DESVIACION 0.97.50: una receta agregada del server trae su nombre.
     if (const CChaosMixRates::Recipe* recipe = gChaosMixRates.GetRecipe()) pCVar6 = recipe->Name.c_str();
+    // 0.99: +12 y +13 no tienen nombre en Text.bmd.
+    else if (const char* levelMixName = ChaosMixLevelName((int)MixType)) pCVar6 = levelMixName;
     iVar3 = Platform::TextLength(pCVar6);
     gFont.MeasureText(gFont.GetTextDC(),pCVar6,iVar3,ptVar17);
     UI_RenderText(0x140 - ((uint)(local_d0.cx * 0x280) / gWindow.GetWidth() >> 1),(unsigned int)(uintptr_t)(pCVar2 + 0x19),pCVar6,

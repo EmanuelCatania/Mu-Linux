@@ -2,6 +2,11 @@
 #include "net/Protocol/GameServerProtocol.h"
 #include <string>
 
+// 0.99: las mezclas de +12 y +13 (12 y 13) no tienen nombre en Text.bmd.
+// Devuelve el ClientTextId del nombre, o -1 si `type` no es una de ellas.
+int ChaosMixLevelText(int type);
+const char* ChaosMixLevelName(int type);   // el texto, o nullptr
+
 // Consulta de porcentaje/costo del DLL, sobre la ventana Chaos existente.
 class CChaosMixRates
 {
@@ -26,7 +31,7 @@ public:
     // si no la que reconoció el cliente.
     int ResolveType(int localType) const;
     static bool Supports(int type) {
-        return (type >= 1 && type <= 8) || type == 11 ||
+        return (type >= 1 && type <= 8) || type == 11 || ChaosMixLevelText(type) >= 0 ||
                (type >= Proto::CHAOS_RECIPE_FIRST_ID && type <= Proto::CHAOS_RECIPE_LAST_ID);
     }
 

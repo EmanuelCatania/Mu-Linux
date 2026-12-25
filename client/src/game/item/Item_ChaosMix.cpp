@@ -21,6 +21,8 @@ int __cdecl CheckMixRecipe(short* param_1, int param_2, int param_3) {
     int levelD2 = 0;
     int levelB0 = 0;
     int levelB1 = 0;
+    int level11Items = 0;   // 0.99: los ítems para +12 y +13
+    int level12Items = 0;
     int wingValue = 0;
     int excellentValue = 0;
 
@@ -62,6 +64,14 @@ int __cdecl CheckMixRecipe(short* param_1, int param_2, int param_3) {
                             DAT_07eaa178 = 0;
                             scanSocketFlag = true;
                             socketFlagPtr = (char*)&DAT_07eaa178;
+#if MU_VERSION >= MU_VERSION_099
+                        } else if (itemLevel == 11 || itemLevel == 12) {
+                            // 0.99: mezclas de +12 y +13.
+                            if (itemLevel == 11) ++level11Items; else ++level12Items;
+                            DAT_07eaa178 = 0;
+                            scanSocketFlag = true;
+                            socketFlagPtr = (char*)&DAT_07eaa178;
+#endif
                         }
                     }
 
@@ -217,6 +227,22 @@ int __cdecl CheckMixRecipe(short* param_1, int param_2, int param_3) {
             return 4;
         }
         break;
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: +12 (ítem +11, tres Bless y tres Soul) y +13 (ítem +12, cuatro y
+    // cuatro).  El server las numera 12 y 13.
+    case 8:
+        if (jewelOfChaos == 1 && level11Items == 1
+            && *(int*)(counts + 29) == 3 && *(int*)(counts + 33) == 3) {
+            return 12;
+        }
+        break;
+    case 10:
+        if (jewelOfChaos == 1 && level12Items == 1
+            && *(int*)(counts + 29) == 4 && *(int*)(counts + 33) == 4) {
+            return 13;
+        }
+        break;
+#endif
     case 11:
         if (*(int*)(counts + 37) == 10 && jewelOfChaos == 1) {
             return 5;

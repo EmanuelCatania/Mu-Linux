@@ -83,6 +83,20 @@ bool TakeTeleportingMonster(WORD key)
 // LevelConvert (0x0045C850) — mapea el nibble de nivel del paquete al +N real.
 int Net_LevelConvert(BYTE Level)
 {
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: con +12 y +13 la tabla del server (LevelSmallConvert) junta +7/+8
+    // y +9/+10 y deja +11, +12 y +13 propios, como Webzen.
+    switch (Level) {
+        case 1: return 3;
+        case 2: return 5;
+        case 3: return 7;
+        case 4: return 9;
+        case 5: return 11;
+        case 6: return 12;
+        case 7: return 13;
+        default: return 0;
+    }
+#else
     switch (Level) {
         case 1: return 3;
         case 2: return 5;
@@ -93,6 +107,7 @@ int Net_LevelConvert(BYTE Level)
         case 7: return 11;
         default: return 0;
     }
+#endif
 }
 
 // CharSet expandido (Fase 5, C2): equipo agregado (>= 512) de un jugador, en

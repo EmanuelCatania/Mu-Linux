@@ -1800,6 +1800,10 @@ extern "C" void __cdecl RenderChaosMix(void)
         rate = DAT_07eaa178 ? 75 : 50; money = 2000000;
     } else if (mixType == 4) {
         rate = DAT_07eaa178 ? 70 : 45; money = 4000000;
+    } else if (mixType == 12) {         // 0.99: +12 y +13; los valores reales los da el server
+        rate = DAT_07eaa178 ? 65 : 45; money = 6000000;
+    } else if (mixType == 13) {
+        rate = DAT_07eaa178 ? 65 : 45; money = 8000000;
     } else if (mixType == 5) {
         rate = 70; money = 500000;
     } else if (mixType == 6) {
@@ -1816,7 +1820,8 @@ extern "C" void __cdecl RenderChaosMix(void)
     const bool pendingRate = CChaosMixRates::Supports(mixType) && !gChaosMixRates.Get(rate, money);
     char text[100], moneyText[32];
     ChaosMixFormatZen(moneyText, sizeof(moneyText), money);
-    const int recipeText = mixType == 11 ? 7 : (mixType < 0 ? 0 : mixType);
+    const char* levelMixName = ChaosMixLevelName(mixType);   // 0.99: +12 y +13
+    const int recipeText = mixType == 11 ? 7 : ((mixType < 0 || levelMixName) ? 0 : mixType);
     m_dwTextColor = recipeText ? 0xFF30F0FFu : 0xFF2FF0FFu;
     m_dwBackColor = 0x80303030u;
     // Una receta agregada del server trae su nombre; las del 0.97k salen del Text.bmd.
@@ -1824,6 +1829,9 @@ extern "C" void __cdecl RenderChaosMix(void)
     if (serverRecipe) {
         m_dwTextColor = 0xFF30F0FFu;
         Platform::TextCopySecure(text, serverRecipe->Name.c_str());
+    } else if (levelMixName) {
+        m_dwTextColor = 0xFF30F0FFu;
+        Platform::TextFormatTruncated(text, sizeof(text), Platform::TruncateText, "%s", levelMixName);
     } else Platform::TextFormatTruncated(text, sizeof(text), Platform::TruncateText, "%s", GlobalText[recipeText > 4 ? recipeText + 607 : recipeText + 601]);
     RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 50, text, 0, 0, 0);
     m_dwTextColor = 0xFFFFFFD2u;
@@ -1851,6 +1859,11 @@ extern "C" void __cdecl RenderChaosMix(void)
     }
     if (serverRecipe) {
         // sin los avisos por receta del 0.97k
+    } else if (levelMixName) {
+        // El aviso de +10 ~ +11 con los niveles de esta mezcla.
+        RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 240, const_cast<char*>(gClientText.Get(ClientTextId::ChaosMixPlusHighWarn)), 0, 0, 0);
+        RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 255, GlobalText[607], 0, 0, 0);
+        RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 270, GlobalText[608], 0, 0, 0);
     } else if (mixType == 3 || mixType == 4) {
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 240, GlobalText[606], 0, 0, 0);
         RenderText(dword_7EAA0C8 + 20, dword_7EAA0CC + 255, GlobalText[607], 0, 0, 0);

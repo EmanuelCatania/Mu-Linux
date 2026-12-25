@@ -75,6 +75,7 @@
 #include "render/BufferedDraw.h"
 #include "render/MeshDraw.h"
 #include <cstring>
+#include <cmath>
 #include "render/BMDDevice.h"
 #include "game/item/ItemDefines.h"
 #include "assets/data/ContentCatalog.h"
@@ -270,7 +271,11 @@ void __cdecl BMD__RenderMesh(void *bmd_obj, float meshIdx, int flags,
         }
     } else {
         uVar7 = uVar6 & 4;
-        if (((uVar7 == 4) || ((bVar4 & 8) == 8)) || ((uVar6 & 0x200) == 0x200)) {
+        // 0.99: RENDER_CHROME4 (0x1000), la pasada del brillo de +13 (5.2 BMD::RenderMesh).
+        const bool chrome4 = (uVar6 & 0x1000) == 0x1000;
+        const float chrome4X = chrome4 ? std::cos((float)worldTime * 0.001f) : 0.0f;
+        const float chrome4Y = chrome4 ? std::sin((float)worldTime * 0.002f) : 0.0f;
+        if (((uVar7 == 4) || ((bVar4 & 8) == 8)) || ((uVar6 & 0x200) == 0x200) || chrome4) {
             // RENDER_CHROME / OIL / OBJ: compute wavy texcoords
             if ((mesh->TextureFlags != 0) && (static_cast<const char*>(mesh->TextureFlags)[3] != '\0')) {
                 return;
@@ -289,7 +294,12 @@ void __cdecl BMD__RenderMesh(void *bmd_obj, float meshIdx, int flags,
             // DESVIACION: las mismas fórmulas del bucle de abajo como filas
             // lineales en la normal rotada (x, y, z, constante) para que la
             // malla residente calcule la UV en la GPU.
-            if ((uVar6 & 0x200) == 0x200) {
+            if (chrome4) {
+                // L = (cos, sin, 1):  U = N.L + Ny/2 + 3 Ly;  V = 1 - N.L - Nz/2 - 3 Wave
+                const float m[8] = {chrome4X, chrome4Y + 0.5f, 1.0f, chrome4Y * 3.0f,
+                                    -chrome4X, -chrome4Y, -1.5f, 1.0f - fVar16 * 3.0f};
+                std::memcpy(chromeMap, m, sizeof(chromeMap));
+            } else if ((uVar6 & 0x200) == 0x200) {
                 const float m[8] = {0.8f, 0.0f, 0.8f, fVar11 + fVar11,
                                     1.0f, 1.0f, 0.0f, fVar11 * 3.0f};
                 std::memcpy(chromeMap, m, sizeof(chromeMap));
@@ -317,7 +327,11 @@ void __cdecl BMD__RenderMesh(void *bmd_obj, float meshIdx, int flags,
                 // tras EBP*180000). Se castea a char* para que el +N sea byte arith.
                 pfVar8  = (float *)((char*)&DAT_06f433c0 + meshIndex * 180000);  // source normals
                 do {
-                    if ((uVar6 & 0x200) == 0x200) {
+                    if (chrome4) {
+                        const float dot = pfVar8[-1] * chrome4X + pfVar8[0] * chrome4Y + pfVar8[1];
+                        pfVar10[-1] = dot + pfVar8[0] * 0.5f + chrome4Y * 3.0f;
+                        fVar9 = 1.0f - dot - pfVar8[1] * 0.5f - fVar16 * 3.0f;
+                    } else if ((uVar6 & 0x200) == 0x200) {
                         // OIL mode
                         pfVar10[-1] = fVar11 + fVar11 + (pfVar8[1] + pfVar8[-1]) * 0.8f;
                         fVar9 = fVar11 * 3.0f + *pfVar8 + pfVar8[-1];
@@ -346,7 +360,7 @@ void __cdecl BMD__RenderMesh(void *bmd_obj, float meshIdx, int flags,
             }
 
             // Select chrome texture
-            if (((uVar6 & 0x200) == 0x200) && (texOverride == 0xffffffff))
+            if ((((uVar6 & 0x200) == 0x200) || chrome4) && (texOverride == 0xffffffff))
                 local_10 = 0x4f2;
             else if ((uVar7 == 4) && (texOverride == 0xffffffff))
                 local_10 = 0x492;

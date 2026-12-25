@@ -402,6 +402,10 @@ enum class ClientTextId {
     SetOptDoubleDamage,
     SetOptIgnoreDefense,
     SetOptShieldDefense,
+    // 0.99: mezclas de +12 y +13 (no tienen texto en Text.bmd).
+    ChaosMixPlus12,
+    ChaosMixPlus13,
+    ChaosMixPlusHighWarn,   // primera línea del aviso; siguen GlobalText 607 y 608
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

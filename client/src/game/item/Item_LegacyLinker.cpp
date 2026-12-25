@@ -259,7 +259,12 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
     auto min9 = [](int v) -> int { return (v <= 9) ? v : 9; };
     auto post9_bonus = [](int lvl) -> int {
         int add = 0;
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: +4, +5, +6, +7 (10 a 13), como el 5.2 y el server.
+        for (int i = 0; i < lvl - 9; ++i) add += 4 + i;
+#else
         for (int i = 0; i < lvl - 9; ++i) add += (i == 0) ? 4 : 5;
+#endif
         return add;
     };
     auto push_special = [&](BYTE code, BYTE value = 0) {

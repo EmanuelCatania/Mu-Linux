@@ -373,8 +373,8 @@ void *CharacterEffects_TickLate(intptr_t entity, CharacterEffectScratch &scratch
             // Single lightning particle around the entity
             Particle_Spawn(BITMAP_FLARE, (float *)(puVar13 + 4),
                          (float *)(puVar13 + 7), pfVar14, 0, 0.19f, (intptr_t)puVar13);
-        } else if (EquipmentLevelSet == 11) {
-            // 1/8: lightning joint, 7/8: particle
+        } else if (EquipmentLevelSet >= 11) {
+            // +11 (y +12 / +13 desde la 0.99): 1/8 lightning joint, 7/8 particle
             int v198 = rand() & 0x80000007;
             bool v197 = (v198 == 0);
             if (v198 < 0) {

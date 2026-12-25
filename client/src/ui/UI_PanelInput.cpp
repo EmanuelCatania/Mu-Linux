@@ -803,6 +803,7 @@ void __cdecl ChaosMix_HitTest(void) {
         case 0:
             UIChatLogWindow_AddText(&DAT_07eaa1a0, &DAT_07d544d4, 2);
             break;
+        case 12: case 13:   // 0.99: +12 y +13 (el server las apaga con la tasa en 0)
         case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 0xb: case 0x100: {
             int iVar1 = 5, iVar3 = 4;
             switch (serverRecipe ? 0x100 : mixType) {

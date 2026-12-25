@@ -78,7 +78,7 @@ std::uint64_t RunRate(BYTE* machine, BYTE* attribute, ITEM_ATTRIBUTE* items) {
             }
             unsigned short stored = static_cast<unsigned short>(value);
             if(g_bAddDefense) {
-                const double bonus = EquipmentLevelSet == 10 ? 0.050000001 : EquipmentLevelSet == 11 ? 0.1 : 0;
+                const double bonus = EquipmentLevelSet == 10 ? 0.050000001 : EquipmentLevelSet == 11 ? 0.1 : EquipmentLevelSet == 12 ? (double)0.15f : EquipmentLevelSet == 13 ? (double)0.2f : 0;
                 stored = static_cast<unsigned short>(static_cast<short>(stored) + int(double(stored) * bonus));
             }
             std::memcpy(expected + 78, &stored, 2); expectedReturn = static_cast<short>(stored);

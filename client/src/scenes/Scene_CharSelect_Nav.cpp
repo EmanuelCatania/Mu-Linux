@@ -2414,6 +2414,10 @@ int __cdecl Stats_CalcDefenseRate(BYTE* param_1) {
         double v11 = 0.0;
         if (EquipmentLevelSet == 10)      v11 = 0.050000001;
         else if (EquipmentLevelSet == 11) v11 = 0.1;
+#if MU_VERSION >= MU_VERSION_099
+        else if (EquipmentLevelSet == 12) v11 = (double)0.15f;   // 0.99, como el 5.2
+        else if (EquipmentLevelSet == 13) v11 = (double)0.2f;
+#endif
         *(short*)(param_1 + 78) = (short)(*(short*)(param_1 + 78)
                                           + (int)((double)*(unsigned short*)(param_1 + 78) * v11));
     }

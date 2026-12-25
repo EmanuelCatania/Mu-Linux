@@ -3,6 +3,24 @@
 #include "game/item/ChaosMixRates.h"
 #include "net/Network.h"
 #include "ui/UIState.h"
+#include "assets/text/ClientText.h"
+
+int ChaosMixLevelText(int type)
+{
+#if MU_VERSION >= MU_VERSION_099
+    if (type == 12) return (int)ClientTextId::ChaosMixPlus12;
+    if (type == 13) return (int)ClientTextId::ChaosMixPlus13;
+#else
+    (void)type;
+#endif
+    return -1;
+}
+
+const char* ChaosMixLevelName(int type)
+{
+    const int text = ChaosMixLevelText(type);
+    return text >= 0 ? gClientText.Get((ClientTextId)text) : nullptr;
+}
 
 CChaosMixRates gChaosMixRates;
 

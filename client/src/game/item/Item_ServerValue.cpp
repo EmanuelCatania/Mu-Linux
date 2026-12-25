@@ -89,6 +89,8 @@ int CalcMaxDurability_MuEmu(const ITEM* ip, const ITEM_ATTRIBUTE* p, int level)
     if (level >= 5) {
         if (level == 10)      dur += level * 2 - 3;
         else if (level == 11) dur += level * 2 - 1;
+        else if (level == 12) dur += level * 2 + 2;   // 0.99: +26
+        else if (level == 13) dur += level * 2 + 6;   // +32
         else                  dur += level * 2 - 4;
     } else {
         dur += level;
@@ -224,6 +226,8 @@ int __cdecl ItemValue_MuEmu(void* item, int goldType)
             case 9:  lvl += 65;  break;
             case 10: lvl += 95;  break;
             case 11: lvl += 135; break;
+            case 12: lvl += 185; break;   // 0.99
+            case 13: lvl += 245; break;
             default: break;
             }
 

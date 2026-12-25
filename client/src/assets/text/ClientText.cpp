@@ -419,7 +419,10 @@ const char* const English[] = {
     "Skill damage +%d",
     "Double damage rate +%d%%",
     "Ignore enemy defense rate +%d%%",
-    "Defense with a shield +%d%%"
+    "Defense with a shield +%d%%",
+    "Create +12 item",
+    "Create +13 item",
+    "During creation of +12 ~ +13 items,"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -579,6 +582,9 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::SetOptDoubleDamage, "Probabilidad de doble da\xC3\xB1o +%d%%", "Chance de dano duplo +%d%%" },
         { ClientTextId::SetOptIgnoreDefense, "Probabilidad de ignorar la defensa +%d%%", "Chance de ignorar a defesa +%d%%" },
         { ClientTextId::SetOptShieldDefense, "Defensa con escudo +%d%%", "Defesa com escudo +%d%%" },
+        { ClientTextId::ChaosMixPlus12, "Crear item +12", "Criar item +12" },
+        { ClientTextId::ChaosMixPlus13, "Crear item +13", "Criar item +13" },
+        { ClientTextId::ChaosMixPlusHighWarn, "Durante la creaci\xC3\xB3n de items +12 ~ +13,", "Durante a cria\xC3\xA7\xC3\xA3o de itens +12 ~ +13," },
         { ClientTextId::BuffTimeLeft, "Tiempo restante: %s", "Tempo restante: %s" },
         { ClientTextId::BuffCaster, "Lanzado por: %s", "Lan\xC3\xA7" "ado por: %s" },
         { ClientTextId::BuffDamage, "Da\xC3\xB1" "o +%d", "Dano +%d" },

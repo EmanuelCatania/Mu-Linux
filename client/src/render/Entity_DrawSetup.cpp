@@ -443,8 +443,22 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
                 RenderPartObjectBodyColor(this_, param_1, param_2, param_4, extraFlag | 0x48, 1.0f, 0xffffffff);
                 didExtraRender = true;
             }
-            else if (ItemLevel < 12) {
-                // +11 — además Entity_SetModelColorAlt con flag 0x240 (extra mesh)
+            else if (ItemLevel < 14 && ItemLevel >= 13) {
+                // +13 (0.99, como el 5.2): la pasada extra usa RENDER_CHROME4
+                // (0x1000), el barrido de luz, en lugar de CHROME2.
+                *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = param_3[0] * 0.89999998f;
+                *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = param_3[1] * 0.89999998f;
+                *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = param_3[2] * 0.89999998f;
+                BMD_SetupRenderByType(this_, param_1, param_2, param_4, param_8);
+                uint extraFlag = param_8 & 0x100u;
+                Entity_SetModelColorAlt(this_, param_1, param_2, param_4, extraFlag | 0x1040, 1.0f, 0xffffffff);
+                RenderPartObjectBodyColor(this_, param_1, param_2, param_4, extraFlag | 0x48, 1.0f, 0xffffffff);
+                RenderPartObjectBodyColor(this_, param_1, param_2, param_4, extraFlag | 0x44, 1.0f, 0xffffffff);
+                didExtraRender = true;
+            }
+            else if (ItemLevel < 13) {
+                // +11 (y +12 desde la 0.99, igual que en el 5.2) — además
+                // Entity_SetModelColorAlt con flag 0x240 (extra mesh)
                 *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = param_3[0] * 0.89999998f;
                 *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = param_3[1] * 0.89999998f;
                 *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = param_3[2] * 0.89999998f;

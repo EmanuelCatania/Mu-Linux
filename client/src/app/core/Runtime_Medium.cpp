@@ -77,12 +77,9 @@ char *__cdecl GetMapName(int iMap) {
 }
 
 // LevelConvert @ 0x0045C850 (66 bytes) — wing level to display level
+int Net_LevelConvert(BYTE Level);
 int __cdecl LevelConvert(BYTE Level) {
-    switch (Level) {
-        case 1: return 3; case 2: return 5; case 3: return 7;
-        case 4: return 8; case 5: return 9; case 6: return 10; case 7: return 11;
-        default: return 0;
-    }
+    return Net_LevelConvert(Level);   // una sola tabla (net/Recv/Recv_Viewport.cpp)
 }
 
 // OpenMacro @ 0x0050F750 (72 bytes) -- carga Data\Macro.txt en MacroText[10][0x100].
