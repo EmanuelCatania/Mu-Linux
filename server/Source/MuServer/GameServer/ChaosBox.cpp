@@ -2247,6 +2247,17 @@ void CChaosBox::Wing2Mix(LPOBJ lpObj)
 
 		RandomManager.GetRandomElement(&ItemIndex);
 
+#if MU_VERSION >= MU_VERSION_099
+		// Con el Crest of Monarch sale la Capa del Lord (Webzen 0.99.15).
+		for (int n = 0; n < CHAOS_BOX_SIZE; n++)
+		{
+			if (lpObj->ChaosBox[n].IsItem() != false && lpObj->ChaosBox[n].GetKind() == GET_ITEM(13, 14) && lpObj->ChaosBox[n].m_Level == 1)
+			{
+				ItemIndex = GET_ITEM(13, 30);
+			}
+		}
+#endif
+
 		gItemOptionRate.GetItemLuckOption(4, &ItemLuckOption);
 
 		gItemOptionRate.GetItemAddOption(4, &ItemAddOption);
@@ -2298,7 +2309,13 @@ bool CChaosBox::GetWing2MixRates(int aIndex, DWORD& rate, DWORD& money)
 		{
 			ChaosCount++;
 		}
+#if MU_VERSION >= MU_VERSION_099
+		// 0.99: con el Crest of Monarch (13,14 +1) en lugar de la pluma, la
+		// misma mezcla da la Capa del Lord (Wing2Mix).
+		else if (lpObj->ChaosBox[n].GetKind() == GET_ITEM(13, 14) && lpObj->ChaosBox[n].m_Level <= 1)
+#else
 		else if (lpObj->ChaosBox[n].GetKind() == GET_ITEM(13, 14) && lpObj->ChaosBox[n].m_Level == 0)
+#endif
 		{
 			FeatherCount++;
 		}
