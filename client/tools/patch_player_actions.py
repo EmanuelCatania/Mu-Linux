@@ -8,6 +8,11 @@ Escribe un BMD v12 (cifrado), el mismo formato que el original.
 Uso:
   patch_player_actions.py <player_base.bmd> <player_fuente.bmd> <destino:fuente,...> <salida.bmd>
 Ejemplo: 68:222,69:223  -> la accion 68 pasa a ser la 222 de la fuente, etc.
+
+Un destino igual a la cantidad de acciones del archivo base AGREGA la accion al
+final (0.99: las acciones del Dark Lord, 141:72,142:73,... desde el Player.bmd
+del cliente 0.99B+).  El modelo no puede pasar de 255 acciones: la accion
+actual de una entidad es un byte.
 """
 import struct, sys
 from gen_customanim import payload, load, K
@@ -27,7 +32,14 @@ def main():
     sa, sb = load(src)
     assert len(bones) == len(sb)
     for dst, s in pairs:
-        assert 0 <= dst < len(acts), 'destino fuera de rango'
+        assert 0 <= dst <= len(acts), 'destino fuera de rango'
+        if dst == len(acts):
+            assert len(acts) < 255, 'el modelo no puede pasar de 255 acciones'
+            acts.append(list(sa[s]))
+            for bn, sbn in zip(bones, sb):
+                assert (bn is None) == (sbn is None), 'huesos distintos'
+                if bn: bn[2].append(sbn[2][s])
+            continue
         acts[dst] = list(sa[s])
         for bn, sbn in zip(bones, sb):
             if bn: bn[2][dst] = sbn[2][s]
@@ -39,6 +51,7 @@ def main():
         v, n, t, tr, _x = struct.unpack_from('<hhhhh', raw, p); p += 10
         p += v * 16 + n * 20 + t * 8 + tr * 64 + 32
     o = bytearray(raw[:p])
+    struct.pack_into('<h', o, 36, len(acts))
     for fc, lk, pos in acts:
         o += struct.pack('<hB', fc, lk) + (pos if lk else b'')
     for i, bn in enumerate(bones):
