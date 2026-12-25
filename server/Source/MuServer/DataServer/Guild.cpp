@@ -102,7 +102,8 @@ void CGuild::DGGuildInfoSend(DWORD GuildNumber)
 		return;
 	}
 
-	BYTE send[2048];
+	// 40 miembros de 44 bytes más la cabecera pasan de 2048.
+	BYTE send[4096];
 
 	SDHP_GUILD_INFO_SEND pMsg;
 
