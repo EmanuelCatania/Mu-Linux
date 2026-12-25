@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ui/PersonalShopWindow.h"
 #include "game/item/ItemServerInfo.h"
+#include "game/item/ItemSets.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemOptionTable.h"
 #include "globals.h"
@@ -605,6 +606,10 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
 // del cálculo local.
 void __cdecl ItemConvert(ITEM* ip, int Attribute1, int Attribute2) {
     ItemConvert_Local(ip, Attribute1, Attribute2);
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: daño, defensa y bloqueo de un ítem ancient (game/item/ItemSets).
+    if (ip && ip->Type >= 0) ItemSets::ApplyItemBonus(ip);
+#endif
     if (ip && ip->Type >= 0) ItemServerInfo::Apply(ip);
 }
 

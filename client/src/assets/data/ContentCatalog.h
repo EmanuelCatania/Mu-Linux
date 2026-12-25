@@ -73,6 +73,7 @@ public:
     void ReceiveItemValues(const BYTE* msg, int size);
     void ReceiveItemOptions(const BYTE* msg, int size);   // F3/FD
     void ReceiveCombatRates(const BYTE* msg, int size);   // F3/FE
+    void ReceiveItemSets(const BYTE* msg, int size);      // F3/DE (0.99)
     // F3/F5: lista del menú M; se aplica al llegar.
     void ReceiveMoveList(const BYTE* msg, int size);
 
@@ -230,6 +231,7 @@ private:
     void ApplyItemValues();
     void ApplyItemOptions();
     void ApplyCombatRates();
+    void ApplyItemSets();
     void ApplyMoveList();
     void ApplyItem(const BYTE* record, int recordSize);
     int  LoadModel(const char* folder, const char* name, int fixedSlot);

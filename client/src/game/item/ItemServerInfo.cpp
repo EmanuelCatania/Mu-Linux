@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "game/item/ItemServerInfo.h"
+#include "game/item/ItemSets.h"
 #include "game/item/ItemTypes.h"
 #include "game/item/ItemDefines.h"
 #include "net/Network.h"
@@ -62,15 +63,23 @@ bool s_Answered = false;      // el server respondió alguna vez
 int s_Unanswered = 0;         // pedidos vencidos sin que el server responda nunca
 bool s_Disabled = false;      // server anterior: no pregunta más hasta el próximo Reset
 
-std::uint64_t KeyOf(int type, int level, int option1, int durability)
+// `setOption` (0.99): la opción de set de un ancient, que cambia requisitos y
+// durabilidad.  Viaja en Reserved[1] del pedido y el server la devuelve igual.
+std::uint64_t KeyOf(int type, int level, int option1, int durability, int setOption)
 {
     return (std::uint64_t)(std::uint16_t)type | ((std::uint64_t)(std::uint8_t)level << 16) |
-           ((std::uint64_t)(std::uint8_t)option1 << 24) | ((std::uint64_t)(std::uint8_t)durability << 32);
+           ((std::uint64_t)(std::uint8_t)option1 << 24) | ((std::uint64_t)(std::uint8_t)durability << 32) |
+           ((std::uint64_t)(std::uint8_t)setOption << 40);
 }
 
 std::uint64_t KeyOf(const ITEM* item)
 {
-    return KeyOf(item->Type, item->Level, item->Option1, item->Durability);
+#if MU_VERSION >= MU_VERSION_099
+    const int setOption = ItemSets::OptionOf(item);
+#else
+    const int setOption = 0;
+#endif
+    return KeyOf(item->Type, item->Level, item->Option1, item->Durability, setOption);
 }
 
 void ApplyValues(ITEM* item, const ItemServerValues& v)
@@ -142,6 +151,7 @@ void ItemServerInfo::Tick()
         query.Level = (std::uint8_t)(key >> 16);
         query.Option1 = (std::uint8_t)(key >> 24);
         query.Durability = (std::uint8_t)(key >> 32);
+        query.Reserved[1] = (std::uint8_t)(key >> 40);
         memcpy(packet + kHeader + count * sizeof(Query), &query, sizeof(query));
         s_InFlight[key] = now;
         ++count;
@@ -165,7 +175,8 @@ void ItemServerInfo::Receive(const std::uint8_t* msg, int size)
     for (int i = 0; i < count; ++i) {
         Answer answer;
         memcpy(&answer, msg + kHeader + i * sizeof(Answer), sizeof(answer));
-        const std::uint64_t key = KeyOf((std::int16_t)answer.Item.Index, answer.Item.Level, answer.Item.Option1, answer.Item.Durability);
+        const std::uint64_t key = KeyOf((std::int16_t)answer.Item.Index, answer.Item.Level, answer.Item.Option1, answer.Item.Durability,
+                                        answer.Item.Reserved[1]);
         s_InFlight.erase(key);
         if (answer.Item.Reserved[0] != 1) { s_Values[key] = Entry{}; continue; }
         ItemServerValues v;

@@ -46,6 +46,7 @@ void ShopInsertItem(int slot, const BYTE* Item)
             AsItem(cell)->Level      = (int)Item[1];                 // Level (raw byte)
             AsItem(cell)->Durability               = Item[2];                      // Durability
             AsItem(cell)->Option1               = Item[3];                      // Option1
+            AsItem(cell)->byColorState          = Item[4];                      // opción de set (0.99)
             AsItem(cell)->Key = (r == 0 && c == 0) ? 1u : 0u; // Key (gate render)
             // CRÍTICO: x/y = posición-origen del item en el grid (slot%8, slot/8),
             // escrito en TODAS las celdas del footprint (igual que sub_4CC0E0 ->x=a1%8

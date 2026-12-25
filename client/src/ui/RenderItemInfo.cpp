@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "game/item/QuestItemVariant.h"
 #include "game/item/ItemGlow.h"
+#include "game/item/ItemSets.h"
 #include "platform/GuardedOperation.h"
 #include "platform/IFileSystem.h"
 #include "assets/data/ContentCatalog.h"
@@ -391,6 +392,23 @@ static void RII_FormatName(const ITEM* ip, const ITEM_ATTRIBUTE* p, short type, 
     }
 }
 
+// 0.99: un ítem ancient lleva el nombre de su set adelante ("Hyon's Dragon
+// Helm +3").  Devuelve si lo es.  `name` es una línea de 100 bytes.
+static bool RII_AncientName(const ITEM* ip, char* name)
+{
+#if MU_VERSION >= MU_VERSION_099
+    if (const ItemSets::Set* set = ItemSets::SetOf(ip)) {
+        char full[100];
+        snprintf(full, sizeof(full), "%s %s", set->Name, name);
+        memcpy(name, full, sizeof(full));
+        return true;
+    }
+#else
+    (void)ip; (void)name;
+#endif
+    return false;
+}
+
 // 0.97.20: el mismo nombre para el aviso de "levantaste X" (DLL
 // CProtocol::CGItemGetRecv usa su propio GetItemName con las mismas reglas).
 void Item_FormatName(const ITEM* ip, char* name)
@@ -402,6 +420,7 @@ void Item_FormatName(const ITEM* ip, char* name)
     int color = 0;
     RII_FormatName(ip, p, (short)ItemBehaviorType(ip->Type), (ip->Level >> 3) & 0xF,
                    (ip->Option1 & 0x3F) != 0, name, color);
+    RII_AncientName(ip, name);
 }
 
 // IDA: RenderItemInfo (0x004C4650)
@@ -466,6 +485,7 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     const int nameIdx = TextNum;
     char* name = RII_Line(nameIdx);
     RII_FormatName(ip, p, type, Level, exc, name, color);
+    if (RII_AncientName(ip, name)) color = 9;   // 0.99: verde sobre azul
     RII_Style(nameIdx, color, 1);
     TextNum = nameIdx + 1;
     RII_GAP();
@@ -767,7 +787,10 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
     // poder sube con el nivel y con el excelente igual que el de los bastones.
     if (ip->Type >= 64 && ip->Type < 96 && p->MagicPower > 0) {
         int power = p->MagicPower;
-        if (exc && p->Level != 0) power += (power * 25) / p->Level + 5;
+        // Un cetro ancient suma lo de un excelente y lo propio del set.
+        const bool ancient = ItemSets::IsAncient(ip);
+        if ((exc || ancient) && p->Level != 0) power += (power * 25) / p->Level + 5;
+        if (ancient && p->Level != 0) power += (p->Level + 30) / 60 + 2;
         power += Level * 3;
         if (Level >= 10) power += ((Level - 9) * (Level - 8)) / 2;
         RII_GAP();
@@ -803,6 +826,20 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
         else if (s == 49)                RII_TXT(5, 0, 179);
         else if (type == 31 && s == 60)  RII_ADD(1, 0, GlobalText[89], val);
     }
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: ítem ancient: el bono de la pieza y las opciones de su set, las
+    // activas en claro y las que faltan en gris.
+    if (const ItemSets::Set* set = ItemSets::SetOf(ip)) {
+        int stat = -1;
+        if (const int bonus = ItemSets::StatBonus(ip, &stat)) {
+            ItemSets::FormatStatBonus(stat, bonus, RII_Line(TextNum), 100);
+            RII_Style(TextNum, 1, 0);
+            ++TextNum;
+        }
+        RII_GAP();
+        TextNum = (DWORD)ItemSets::AppendSetLines(*set, (int)TextNum, 30);
+    }
+#endif
     RII_GAP();
 
     // ── Epilogo: alto del recuadro y dibujo (identico al port anterior) ─────

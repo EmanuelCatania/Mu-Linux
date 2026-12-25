@@ -119,11 +119,13 @@ void Recv_NewCharacterCalc(const BYTE* Msg, int Size)
 // Bloque de stats (Fase 5, C2, protocolo 8): VIEW_CHARACTER_STATS del server, 35
 // DWORD al final de F3:03, F3:05 y F3:06.  Los primeros 18 son lo que traía el
 // F3:E0 y los 17 siguientes lo del F3:E1: se aplican con los mismos handlers.
-// 0.99 (protocolo 18): un DWORD más al final, el Liderazgo.
+// 0.99 (protocolo 18): un DWORD más al final, el Liderazgo.  Con los sets
+// ancient (protocolo 22) le siguen cuatro: lo que los ítems le suman a fuerza,
+// agilidad, vitalidad y energía.
 constexpr int kViewInfoSize  = 18 * 4;
 constexpr int kViewCalcSize  = 17 * 4;
 #if MU_VERSION >= MU_VERSION_099
-constexpr int kViewStatsSize = kViewInfoSize + kViewCalcSize + 4;
+constexpr int kViewStatsSize = kViewInfoSize + kViewCalcSize + 4 + 4 * 4;
 #else
 constexpr int kViewStatsSize = kViewInfoSize + kViewCalcSize;
 #endif
@@ -140,6 +142,18 @@ static void ApplyViewStats(const BYTE* block)
     DWORD leadership = 0;
     memcpy(&leadership, block + kViewInfoSize + kViewCalcSize, sizeof(leadership));
     gHeroLeadership = leadership;
+    // El server manda el stat base y, aparte, lo que suman los ítems.
+    // CharacterAttribute guarda el total, que es contra lo que el server
+    // compara los requisitos; el agregado queda para mostrarlo y para rearmar
+    // el total cuando llega sólo la base (frutas).
+    DWORD added[4] = {};
+    memcpy(added, block + kViewInfoSize + kViewCalcSize + 4, sizeof(added));
+    if (BYTE* CA = (BYTE*)(uintptr_t)CharacterAttribute) {
+        for (int i = 0; i < 4; ++i) {
+            gHeroAddStat[i] = added[i];
+            *(WORD*)(CA + 20 + 2 * i) = ClampToWord((DWORD)*(WORD*)(CA + 20 + 2 * i) + added[i]);
+        }
+    }
 #endif
 }
 
@@ -1373,6 +1387,9 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0xF9: gContentCatalog.ReceiveItemValues((const BYTE*)Msg, Size); break;
         case 0xFD: gContentCatalog.ReceiveItemOptions((const BYTE*)Msg, Size); break;
         case 0xFE: gContentCatalog.ReceiveCombatRates((const BYTE*)Msg, Size); break;
+#if MU_VERSION >= MU_VERSION_099
+        case 0xDE: gContentCatalog.ReceiveItemSets((const BYTE*)Msg, Size); break;   // sets ancient
+#endif
         case 0xFC: gContentCatalog.ReceiveSignature((const BYTE*)Msg, Size); break;
         // DESVIACION 0.97.50: impuesto del baúl calculado por el server.
         case 0xE3: WarehouseTax_Receive((const BYTE*)Msg, Size); break;
@@ -1538,10 +1555,12 @@ void NetRecv_2C(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         // autoritativo; mandan esos valores sobre la aritmetica de arriba
         // (misma regla que el F3/05 y el F3/06).
         if (Size >= 28) {
-            *(WORD*)(CA + 20) = ClampToWord(*(const DWORD*)(Msg + 12));  // Fuerza
-            *(WORD*)(CA + 22) = ClampToWord(*(const DWORD*)(Msg + 16));  // Agilidad
-            *(WORD*)(CA + 24) = ClampToWord(*(const DWORD*)(Msg + 20));  // Vitalidad
-            *(WORD*)(CA + 26) = ClampToWord(*(const DWORD*)(Msg + 24));  // Energia
+            // 0.99: el paquete trae la base; CharacterAttribute guarda el total
+            // (base + lo que suman los sets ancient).
+            *(WORD*)(CA + 20) = ClampToWord(*(const DWORD*)(Msg + 12) + HeroAddedStat(0));  // Fuerza
+            *(WORD*)(CA + 22) = ClampToWord(*(const DWORD*)(Msg + 16) + HeroAddedStat(1));  // Agilidad
+            *(WORD*)(CA + 24) = ClampToWord(*(const DWORD*)(Msg + 20) + HeroAddedStat(2));  // Vitalidad
+            *(WORD*)(CA + 26) = ClampToWord(*(const DWORD*)(Msg + 24) + HeroAddedStat(3));  // Energia
             *(WORD*)(CA + 84) = ClampToWord(*(const DWORD*)(Msg + 8));   // LevelUpPoint
         }
 

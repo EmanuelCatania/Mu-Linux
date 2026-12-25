@@ -1065,6 +1065,33 @@ struct CATALOG_COMBAT_RATES
 };
 static_assert(sizeof(CATALOG_COMBAT_RATES) == 28, "F3:FE entrada");
 
+// F3:DE — sets ancient (0.99, Data/Items/Sets.toml del server).  Un registro
+// por set; 0xFF marca un lugar vacío.
+struct CATALOG_SET_PIECE
+{
+    std::uint16_t Item;      // índice del ítem; 0xFFFF = lugar vacío
+    std::uint8_t  Stat;      // stat del bono de la pieza (0 a 3); 0xFF = no da bono
+    std::uint8_t  Reserved;
+};
+struct CATALOG_SET_OPTION
+{
+    std::uint8_t  Option;    // eItemSetOption del server; 0xFF = lugar vacío
+    std::uint8_t  Reserved;
+    std::uint16_t Value;
+};
+struct CATALOG_ITEM_SET
+{
+    std::uint8_t Id;
+    std::uint8_t PieceCount;
+    std::uint8_t TierCount;  // Tier[0] = con 2 piezas
+    std::uint8_t FullCount;
+    char Name[24];
+    CATALOG_SET_PIECE Piece[12];
+    CATALOG_SET_OPTION Tier[6][2];
+    CATALOG_SET_OPTION Full[5];
+};
+static_assert(sizeof(CATALOG_ITEM_SET) == 144, "F3:DE entrada");
+
 // Caché del catálogo (Fase 5).  F1:06 (cliente -> server, antes del login):
 // secciones que el cliente tiene guardadas de este server con su hash.
 // F3:F6 (server -> cliente, antes de las secciones): todas las secciones con su

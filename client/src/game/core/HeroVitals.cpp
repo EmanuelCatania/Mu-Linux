@@ -4,6 +4,7 @@
 CHeroVitals gHeroVitals;
 
 DWORD gHeroLeadership = 0;
+DWORD gHeroAddStat[4] = {};
 
 namespace {
 // Offsets en CharacterAttribute (actual / máximo): vida, mana, AG.
@@ -21,6 +22,7 @@ void CHeroVitals::Reset()
 {
     *this = CHeroVitals{};
     gHeroLeadership = 0;
+    for (DWORD& added : gHeroAddStat) added = 0;
 }
 
 void CHeroVitals::SetCurrent(eHeroVital vital, DWORD value)

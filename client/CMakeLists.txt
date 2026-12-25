@@ -287,6 +287,7 @@ set(MU_SOURCES
     src/game/entity/Entity_LegacyPoolCleanup.cpp
     src/game/item/Item_LegacyGridInsert.cpp
     src/game/item/ItemGlow.cpp
+    src/game/item/ItemSets.cpp
     src/game/item/Skins.cpp
     src/game/item/Item_TypeLegacy.cpp
     src/game/entity/Entity_LegacyTeleport.cpp
@@ -587,6 +588,7 @@ set(MU_HEADERS
     src/ui/FriendWindow.h
     src/game/item/ItemServerInfo.h
     src/game/item/ItemGlow.h
+    src/game/item/ItemSets.h
     src/game/item/Skins.h
     src/ui/HealthBar.h
     src/net/Recv/NetRecv.h

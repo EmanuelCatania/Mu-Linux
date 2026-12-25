@@ -14,6 +14,7 @@
 #include "assets/data/AssetList.h"
 #include "game/item/Item_ServerValue.h"
 #include "game/item/ItemOptionTable.h"
+#include "game/item/ItemSets.h"
 #include "ui/MoveList.h"
 #include "game/core/MapManager.h"
 #include "app/config/UserSettings.h"
@@ -145,6 +146,7 @@ PendingSection s_PendingItemStacks;
 PendingSection s_PendingItemValues;
 PendingSection s_PendingItemOptions;
 PendingSection s_PendingCombatRates;
+PendingSection s_PendingItemSets;   // 0.99: sets ancient (F3:DE)
 Proto::CATALOG_COMBAT_RATES s_CombatRates = {};
 bool s_HasCombatRates = false;
 PendingSection s_PendingMoveList;
@@ -393,7 +395,11 @@ SectionHash HashOf(std::uint16_t recordSize, const std::vector<BYTE>& records)
     return hash;
 }
 
-const BYTE kCachedSections[] = { 0xE4, 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE };
+const BYTE kCachedSections[] = { 0xE4, 0xE7, 0xE8, 0xE9, 0xEC, 0xEE, 0xEF, 0xF3, 0xF4, 0xF5, 0xF7, 0xF8, 0xF9, 0xFD, 0xFE,
+#if MU_VERSION >= MU_VERSION_099
+                                 0xDE,   // sets ancient
+#endif
+};
 std::string s_CacheDir;                   // "Cache/<ip>_<puerto>", vacío = sin caché
 std::map<int, SectionHash> s_SyncHash;    // hash de cada sección del último F3:F6
 
@@ -486,6 +492,7 @@ PendingSection* PendingFor(BYTE subh)
         case 0xF9: return &s_PendingItemValues;
         case 0xFD: return &s_PendingItemOptions;
         case 0xFE: return &s_PendingCombatRates;
+        case 0xDE: return &s_PendingItemSets;
         default:   return nullptr;
     }
 }
@@ -669,6 +676,29 @@ void CContentCatalog::ApplyCombatRates()
         Log("ContentCatalog: porcentajes de alas y helpers");
     }
     s_PendingCombatRates = PendingSection();
+}
+
+// 0.99: sets ancient.  La tabla queda en game/item/ItemSets.
+void CContentCatalog::ReceiveItemSets(const BYTE* msg, int size)
+{
+    if (ReceiveSection(s_PendingItemSets, 0xDE, msg, size)) ApplyItemSets();
+}
+
+void CContentCatalog::ApplyItemSets()
+{
+#if MU_VERSION >= MU_VERSION_099
+    if (!SectionComplete(s_PendingItemSets)) return;
+    const PendingSection& s = s_PendingItemSets;
+    if (s.recordSize != (int)sizeof(Proto::CATALOG_ITEM_SET) || s.records.size() % sizeof(Proto::CATALOG_ITEM_SET) != 0) {
+        Log("ContentCatalog: sets ancient no válidos (registro de %d bytes)", s.recordSize);
+        ItemSets::Clear();
+    } else {
+        const int count = (int)(s.records.size() / sizeof(Proto::CATALOG_ITEM_SET));
+        ItemSets::Load(s.records.empty() ? nullptr : s.records.data(), s.recordSize, count);
+        Log("ContentCatalog: %d sets ancient", count);
+    }
+#endif
+    s_PendingItemSets = PendingSection();
 }
 
 const Proto::CATALOG_COMBAT_RATES* CContentCatalog::GetCombatRates() const
@@ -930,6 +960,7 @@ void CContentCatalog::ReceiveSync(const BYTE* msg, int size)
         if (entry.subh == 0xF9) ApplyItemValues();
         if (entry.subh == 0xFD) ApplyItemOptions();
         if (entry.subh == 0xFE) ApplyCombatRates();
+        if (entry.subh == 0xDE) ApplyItemSets();
         ++loaded;
     }
     if (broken) {
@@ -1175,6 +1206,10 @@ void CContentCatalog::Clear()
     s_PendingItemOptions = PendingSection();
     s_PendingCombatRates = PendingSection();
     s_HasCombatRates = false;
+    s_PendingItemSets = PendingSection();
+#if MU_VERSION >= MU_VERSION_099
+    ItemSets::Clear();
+#endif
     gMapManager.ClearServerMusic();
     gClientText.ClearServerTexts();
     RestoreGlobalText();

@@ -893,6 +893,7 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             gi->Item.Level = (int)itemInfo[1];
             gi->Item.Durability = itemInfo[2];
             gi->Item.Option1 = itemInfo[3];
+            gi->Item.byColorState = itemInfo[4];   // opción de set (0.99): el nombre del ancient
             if (createFlag) {
                 // IDA CreateItem L38-46: joyas y pergaminos suenan
                 // distinto que el resto.

@@ -380,6 +380,28 @@ enum class ClientTextId {
     PetRepair,              // entrenador
     PetRepairTip,
     PetAttackPower,         // tooltip de los cetros
+    // 0.99: sets ancient (game/item/ItemSets.cpp).
+    SetHeader,   // nombre del set y piezas puestas
+    SetStatBonus,   // "Fuerza +5"
+    SetOptionBar,   // barra del inventario
+    SetOptionInfo,   // título de su lista
+    SetOptMinDamage,   // opciones de set, una por número del server
+    SetOptMaxDamage,
+    SetOptMagicDamage,
+    SetOptAttackRate,
+    SetOptDefense,
+    SetOptMaxLife,
+    SetOptMaxMana,
+    SetOptMaxAG,
+    SetOptAGRecovery,
+    SetOptCritRate,
+    SetOptCritDamage,
+    SetOptExcRate,
+    SetOptExcDamage,
+    SetOptSkillDamage,
+    SetOptDoubleDamage,
+    SetOptIgnoreDefense,
+    SetOptShieldDefense,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

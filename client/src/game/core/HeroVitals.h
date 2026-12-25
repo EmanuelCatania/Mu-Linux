@@ -36,3 +36,9 @@ extern CHeroVitals gHeroVitals;
 // al final de la cola de stats del server.  CharacterAttribute no tiene lugar
 // para él: los otros cuatro van seguidos y después viene la vida.
 extern DWORD gHeroLeadership;
+
+// 0.99: lo que los ítems (sets ancient) le suman a fuerza, agilidad, vitalidad
+// y energía, en ese orden.  CharacterAttribute guarda el total; esto es la
+// parte que no es del personaje.
+extern DWORD gHeroAddStat[4];
+inline DWORD HeroAddedStat(int stat) { return (stat >= 0 && stat < 4) ? gHeroAddStat[stat] : 0; }

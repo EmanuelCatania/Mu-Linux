@@ -10,6 +10,7 @@
 
 #include "stdafx.h"
 #include "game/core/ChaosCastle.h"
+#include "game/item/ItemSets.h"
 #include "render/Entity_RenderAll_3D.h"
 #include "render/EffectIds.h"
 #include "render/ResourceTables.h"
@@ -684,9 +685,13 @@ void __cdecl RenderMonsterName(int /*unused*/, int /*unused*/, int /*unused*/, i
     auto drawHoveredItem = [&]() {
         if (hovered < 0 || hovered >= 1000) return;
         BYTE* o = itemPool + hovered * GROUND_ITEM_STRIDE + 72;
-        if (o[0] && AsObject(o)->Visible)
-            RenderItemName(hovered, AsObject(o),
-                                *(int*)(o - 64), (int)*(char*)(o - 41), 0);
+        if (!o[0] || !AsObject(o)->Visible) return;
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: un ítem ancient se nombra con su set, verde sobre azul.
+        if (ItemSets::RenderGroundName(AsGroundItem(o - 72), false)) return;
+#endif
+        RenderItemName(hovered, AsObject(o),
+                            *(int*)(o - 64), (int)*(char*)(o - 41), 0);
     };
 
     // ── PASO 1: uno solo, por prioridad (IDA L28-155) ────────────────────────
@@ -755,6 +760,9 @@ void __cdecl RenderMonsterName(int /*unused*/, int /*unused*/, int /*unused*/, i
             if (i == hovered) continue;
             BYTE* o = itemPool + i * GROUND_ITEM_STRIDE + 72;
             if (o[0] && AsObject(o)->Visible) {
+#if MU_VERSION >= MU_VERSION_099
+                if (ItemSets::RenderGroundName(AsGroundItem(o - 72), true)) continue;
+#endif
                 RenderItemName(i, AsObject(o),
                                     *(int*)(o - 64), (int)*(char*)(o - 41), 1);
             }

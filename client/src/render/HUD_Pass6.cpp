@@ -45,6 +45,7 @@ void HUD_BeginGridPass(int pass);
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/HeroVitals.h"
+#include "game/item/ItemSets.h"
 #include "game/core/CharacterClass.h"
 #include "game/item/ChaosMixRates.h"
 #include "assets/text/ClientText.h"
@@ -400,6 +401,14 @@ extern "C" void __cdecl RenderInventoryWindow(void)
     m_dwTextColor = 0xFFFFFFFFu;
     RenderText(InventoryStartX + 35, InventoryStartY + 12, GlobalText[223],
                120 * (int)gWindow.GetWidth() / 0x280, 1, (SIZE*)3);
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99: barra de opciones de set, si lleva algún ancient.
+    ItemSets::RenderInventoryBar(InventoryStartX, InventoryStartY);
+    BufferedDraw::Color3f(1.0f, 1.0f, 1.0f);
+    gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));
+    m_dwBackColor = 0xFF141414u;
+    m_dwTextColor = 0xFFFFFFFFu;
+#endif
 
     float x = (float)((double)InventoryStartX + 50.0);
     float y = (float)((double)InventoryStartY + 367.7);
@@ -950,7 +959,8 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     draw_plus_button(0, 0);  // Strength = slot 0
     sprintf(Buffer, GlobalText[202], (unsigned)*(unsigned short*)(CA + 20));
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFF66CCDFu;   // -9977889
+    // 0.99: el stat va en azul claro cuando los ítems le suman (sets ancient).
+    m_dwTextColor = HeroAddedStat(0) ? 0xFFFF9664u : 0xFF66CCDFu;   // -9977889
     RenderText(iPosX + 14, iPosY + 120, Buffer, 70 * (int)gWindow.GetWidth() / 0x280, 1, 0);
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
 
@@ -1042,7 +1052,7 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     draw_plus_button(1, 1);  // Agility = slot 1
     sprintf(Buffer, GlobalText[205], (unsigned)*(unsigned short*)(CA + 22));
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFF67BFDFu;
+    m_dwTextColor = HeroAddedStat(1) ? 0xFFFF9664u : 0xFF67BFDFu;
     RenderText(iPosX + 14, iPosY + 180, Buffer, 70 * (int)gWindow.GetWidth() / 0x280, 1, 0);
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
 
@@ -1122,7 +1132,7 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     draw_plus_button(2, 2);  // Vitality = slot 2
     sprintf(Buffer, GlobalText[210], (unsigned)*(unsigned short*)(CA + 24));
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFF67BFDFu;
+    m_dwTextColor = HeroAddedStat(2) ? 0xFFFF9664u : 0xFF67BFDFu;
     RenderText(iPosX + 14, iPosY + 240, Buffer, 70 * (int)gWindow.GetWidth() / 0x280, 1, 0);
 
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
@@ -1147,7 +1157,7 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     draw_plus_button(3, 3);  // Energy = slot 3
     sprintf(Buffer, GlobalText[212], (unsigned)*(unsigned short*)(CA + 26));
     m_dwBackColor = 0;
-    m_dwTextColor = 0xFF67BFDFu;
+    m_dwTextColor = HeroAddedStat(3) ? 0xFFFF9664u : 0xFF67BFDFu;
     RenderText(iPosX + 14, iPosY + 300, Buffer, 70 * (int)gWindow.GetWidth() / 0x280, 1, 0);
 
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));

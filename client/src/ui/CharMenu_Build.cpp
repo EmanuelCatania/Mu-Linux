@@ -199,7 +199,7 @@ void RenderHelpWindow(void)
 //   >6 → cae al default SIN tocar glColor (conserva el color de la línea previa)
 
 // Los siete destinos del switch, en el orden de la jump table de 0x004c2860.
-static const float DrawItemInfoBox_glColor[9][3] = {
+static const float DrawItemInfoBox_glColor[11][3] = {
     { 1.0f, 1.0f, 1.0f },   // 0 → 0x004c272b
     { 0.5f, 0.7f, 1.0f },   // 1 → 0x004c2737
     { 1.0f, 0.2f, 0.1f },   // 2 → 0x004c2748
@@ -209,6 +209,8 @@ static const float DrawItemInfoBox_glColor[9][3] = {
     { 1.0f, 0.1f, 1.0f },   // 6 → 0x004c2771
     { 1.0f, 1.0f, 1.0f },   // 7  0.98: fondo azul (5.2 TEXT_COLOR_DARKBLUE)
     { 1.0f, 1.0f, 1.0f },   // 8  0.98: fondo naranja (5.2 TEXT_COLOR_DARKYELLOW)
+    { 0.0f, 1.0f, 0.0f },   // 9  0.99: nombre de un ítem ancient, verde sobre azul
+    { 0.4f, 0.4f, 0.4f },   // 10 0.99: opción de set que todavía no está activa
 };
 
 // DESVIACIÓN CONSCIENTE: en el binario el color de texto llega por glColor3f
@@ -217,7 +219,7 @@ static const float DrawItemInfoBox_glColor[9][3] = {
 // wglUseFontBitmaps y toma el color de m_dwTextColor (0x00559C78, formato ABGR
 // 0xAABBGGRR — ver la nota de CUIRenderText_BakeTextTexture @0x0040FCD0).
 // Emitimos los dos: el glColor3f fiel y el ABGR equivalente.
-static const DWORD DrawItemInfoBox_TextColor[9] = {
+static const DWORD DrawItemInfoBox_TextColor[11] = {
     0xffffffff,   // 0  (1.0,1.0,1.0)
     0xffffb380,   // 1  (0.5,0.7,1.0)
     0xff1a33ff,   // 2  (1.0,0.2,0.1)
@@ -227,6 +229,8 @@ static const DWORD DrawItemInfoBox_TextColor[9] = {
     0xffff1aff,   // 6  (1.0,0.1,1.0)
     0xffffffff,   // 7
     0xffffffff,   // 8
+    0xff00ff00,   // 9  (0.0,1.0,0.0)
+    0xff666666,   // 10 (0.4,0.4,0.4)
 };
 
 // Font_RenderLineAligned @ 0x0040FB70 — RenderText del subclass de CUIRenderText, al que
@@ -440,15 +444,17 @@ void __cdecl CharMenu_RenderTextList(int param_1, int param_2, int param_3,
             }
             else {
                 iVar4 = TextListColor[iVar1];
-                if ((unsigned int)iVar4 <= 8) {
+                if ((unsigned int)iVar4 <= 10) {
                     Gfx::Color3f(DrawItemInfoBox_glColor[iVar4][0], DrawItemInfoBox_glColor[iVar4][1], DrawItemInfoBox_glColor[iVar4][2]);
                     m_dwTextColor = DrawItemInfoBox_TextColor[iVar4];
                 }
                 // 5 = rojo del 0.97k; 7 y 8 los agrega la 0.98 (5.2 SetBgColor
-                // (0, 0, 160) y (160, 102, 0)), en el mismo formato ABGR.
+                // (0, 0, 160) y (160, 102, 0)) y 9 la 0.99 (60, 60, 200), en el
+                // mismo formato ABGR.
                 m_dwBackColor = TextListColor[iVar1] == 5 ? 0xff0000a0
                               : TextListColor[iVar1] == 7 ? 0xffa00000
-                              : TextListColor[iVar1] == 8 ? 0xff0066a0 : 0;
+                              : TextListColor[iVar1] == 8 ? 0xff0066a0
+                              : TextListColor[iVar1] == 9 ? 0xffc83c3c : 0;
                 fAdvance = RenderText_0040fb70((int)x, (int)y, pCVar3,
                                         (int)((local_18 - 2.0f) * fTexScaleX),
                                         param_5, 0x280);
