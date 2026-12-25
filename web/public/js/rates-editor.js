@@ -47,6 +47,7 @@
       'PK Settings': 'PK',
       'Guild Settings': 'Guild',
       'Guild War/Soccer Settings': 'Guild War / Soccer',
+      '0.99: Guild Alliance Settings': 'Guild - Alianzas (0.99)',
       'Experience Settings': 'Experiencia',
       'Item Drop Settings': 'Drop de Items',
       'Money Drop Settings': 'Drop de Zen',
@@ -122,6 +123,12 @@
         'Permite crear guild (0 = No / 1 = Si).',
       'Enable Guild Delete (0 = No / 1 = Yes)':
         'Permite borrar guild (0 = No / 1 = Si).',
+      'Alliances and hostile guilds (0 = Off / 1 = On)':
+        'Alianzas y guild hostil (0 = No / 1 = Si).',
+      'Members the guild that is asked needs to accept an alliance':
+        'Miembros que necesita el guild al que se le pide la alianza.',
+      'Guilds in one alliance, counting the head guild (Webzen: 5)':
+        'Guilds por alianza, contando el guild cabeza (Webzen: 5).',
       'Min Level required to create guild':
         'Nivel minimo para crear guild.',
       'Min Reset required to create guild':
