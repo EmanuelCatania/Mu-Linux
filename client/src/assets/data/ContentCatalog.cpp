@@ -1228,7 +1228,9 @@ void CContentCatalog::Publish()
 
     memset(s_Monsters, 0, sizeof(s_Monsters));
     const int monsterSize = s_PendingMonsters.recordSize;
-    for (size_t off = 0; off + monsterSize <= s_PendingMonsters.records.size(); off += monsterSize) {
+    // Si la conexión se cierra mientras se cargan los modelos de los items,
+    // Clear() ya vació esta sección y monsterSize vale 0.
+    for (size_t off = 0; monsterSize > 0 && off + monsterSize <= s_PendingMonsters.records.size(); off += monsterSize) {
         Proto::CATALOG_MONSTER row = {};
         memcpy(&row, &s_PendingMonsters.records[off], (std::min)((int)sizeof(row), monsterSize));
         if (row.Index >= MAX_CATALOG_MONSTER) continue;
