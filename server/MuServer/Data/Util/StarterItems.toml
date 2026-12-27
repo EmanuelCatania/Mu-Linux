@@ -1,0 +1,42 @@
+# Ítems iniciales (0.98): lo que recibe un personaje la primera vez que entra
+# al juego.  Se edita también desde el panel web (Editor servidor > Ítems
+# iniciales).
+#
+# Cada [[pack]] es un grupo de ítems y dice qué clases lo reciben.  Un
+# personaje recibe todos los packs de su clase, una sola vez.
+#
+#   [[pack]]
+#   name    = "Nombre del pack"            sólo para reconocerlo en el panel
+#   classes = ["DW", "DK", "FE", "MG"]     DW mago, DK caballero, FE elfa, MG gladiador (sin la clave, todas)
+#   items   = [
+#     { item = [sección, índice], level = 0, skill = false, luck = false, option = 0, excellent = 0, durability = 0 },
+#   ]
+#
+# Del ítem sólo `item` es obligatorio.
+#   level       0 a 15 (en los anillos 13,20: 1 = Ring of Warrior, 2 = Ring of Honor)
+#   option      0 a 7; cada punto son +4 (o +1% en los que dan vida)
+#   excellent   máscara de opciones excelentes, 0 a 63
+#   durability  0 = la que le toca al ítem
+#
+# Hasta 32 packs de 32 ítems.  Lo que no entra en el inventario se pierde.
+# Los cambios se toman al recargar Util y valen para los personajes que
+# todavía no entraron nunca.
+#
+# Ejemplo para copiar (sin el # de adelante): una espada +3 con suerte para
+# el caballero y el gladiador.
+# [[pack]]
+# name = "Arma del guerrero"
+# classes = ["DK", "MG"]
+# items = [
+#   { item = [0, 1], level = 3, luck = true },
+# ]
+
+# Los anillos de inicio: se sueltan al piso desde el nivel 40 y 80
+# (StarterRing1Level / StarterRing2Level) y dan un premio.
+[[pack]]
+name = "Anillos de inicio"
+classes = ["DW", "DK", "FE", "MG"]
+items = [
+  { item = [13, 20], level = 1 },
+  { item = [13, 20], level = 2 },
+]

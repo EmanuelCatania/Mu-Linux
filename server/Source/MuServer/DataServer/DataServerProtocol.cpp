@@ -939,7 +939,22 @@ void GDCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg, int index)
 
 		pMsg.FruitSubPoint = (WORD)gQueryManager.GetAsInteger("FruitSubPoint");
 
+		// Ítems iniciales (0.98): la marca se gasta acá, la primera vez que se
+		// carga el personaje, así no se cobran dos veces.
+		pMsg.StarterPending = ((gQueryManager.GetAsInteger("StarterGiven") == 0) ? 1 : 0);
+
 		gQueryManager.Close();
+
+	#ifdef MYSQL
+
+		if (pMsg.StarterPending != 0)
+		{
+			gQueryManager.ExecUpdateQuery("UPDATE `Character` SET StarterGiven=1 WHERE AccountID='%s' AND Name='%s'", lpMsg->account, lpMsg->name);
+
+			gQueryManager.Close();
+		}
+
+	#endif
 
 	#ifndef MYSQL
 
@@ -1505,6 +1520,33 @@ void DataServerMigrateInventory()
 		}
 
 		gQueryManager.ExecUpdateQuery(table.fill);
+
+		gQueryManager.Close();
+	}
+
+	// Ítems iniciales: Character.StarterGiven dice si el personaje ya los
+	// recibió.  La columna nace con 1 para los personajes que ya existen (no
+	// les toca nada) y después queda en 0 para los que se creen.
+	int column = 0;
+
+	if (gQueryManager.ExecResultQuery("SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Character' AND COLUMN_NAME = 'StarterGiven'") && gQueryManager.Fetch())
+	{
+		column = gQueryManager.GetAsInteger("n");
+	}
+	else
+	{
+		column = -1; // no se pudo consultar: no se toca la tabla
+	}
+
+	gQueryManager.Close();
+
+	if (column == 0)
+	{
+		gQueryManager.ExecUpdateQuery("ALTER TABLE `Character` ADD COLUMN `StarterGiven` TINYINT NOT NULL DEFAULT 1");
+
+		gQueryManager.Close();
+
+		gQueryManager.ExecUpdateQuery("ALTER TABLE `Character` ALTER COLUMN `StarterGiven` SET DEFAULT 0");
 
 		gQueryManager.Close();
 	}

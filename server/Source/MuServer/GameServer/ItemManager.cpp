@@ -1083,29 +1083,6 @@ void CItemManager::ExpireStarterRings(LPOBJ lpObj, bool notify)
 	}
 }
 
-// Entrega los dos anillos la primera vez que un personaje nuevo entra al juego
-// (StarterRingOnCreate).  "Nuevo" = nivel 1 sin experiencia y sin los anillos.
-void CItemManager::GiveStarterRings(LPOBJ lpObj)
-{
-	if (gServerInfo.m_StarterRingOnCreate == 0 || lpObj->Level != 1 || lpObj->Experience != 0)
-	{
-		return;
-	}
-
-	for (int n = 0; n < INVENTORY_SIZE; n++)
-	{
-		if (this->IsStarterRing(&lpObj->Inventory[n]))
-		{
-			return;
-		}
-	}
-
-	for (int level = 1; level <= 2; level++)
-	{
-		GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(13, 20), (BYTE)level, (BYTE)this->GetItemDurability(GET_ITEM(13, 20), level, 0), 0, 0, 0, -1, 0);
-	}
-}
-
 bool CItemManager::CheckItemMoveToTrade(LPOBJ lpObj, CItem* lpItem, BYTE TargetFlag)
 {
 	if (lpItem->IsItem() == 0)
