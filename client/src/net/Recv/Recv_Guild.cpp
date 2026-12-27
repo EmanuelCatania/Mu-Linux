@@ -77,6 +77,60 @@ extern "C" const BYTE* Guild_GetMarkPixels(int row)
         ? GuildMark_Record(row) + 9 : nullptr;
 }
 
+// Sin la fila de la marca, 0x5B no asocia a la entidad (deja +474 como estaba):
+// el enlace queda pendiente y se pide el gremio una sola vez por clave hasta
+// que su informacion (0x5A) lo complete, aunque el paquete llegue despues.
+static WORD s_GuildPendingEntity[400];
+static int  s_GuildPendingKey[400];
+static int  s_GuildPendingCount;
+static int  s_GuildInfoAsked[kGuildMarkRecordCount];
+static int  s_GuildInfoAskedCount;
+
+static void GuildMark_AskInfo(int guildKey)
+{
+    for (int i = 0; i < s_GuildInfoAskedCount; ++i)
+        if (s_GuildInfoAsked[i] == guildKey) return;
+    if (s_GuildInfoAskedCount >= kGuildMarkRecordCount) return;
+    s_GuildInfoAsked[s_GuildInfoAskedCount++] = guildKey;
+
+    Proto::PMSG_GUILD_INFO_RECV packet = {};
+    packet.header = { 0xC1, (BYTE)sizeof(packet), 0x66 };
+    packet.GuildNumber = (DWORD)guildKey;
+    gNetwork.SendC1((BYTE*)&packet, (int)sizeof(packet));
+    NetLog("NET: GuildMark pedido de informacion guild=%d", guildKey);
+}
+
+static void GuildMark_Pending(int guildKey, WORD entityKey)
+{
+    for (int i = 0; i < s_GuildPendingCount; ++i)
+        if (s_GuildPendingEntity[i] == entityKey && s_GuildPendingKey[i] == guildKey) return;
+    if (s_GuildPendingCount >= 400) return;
+    s_GuildPendingEntity[s_GuildPendingCount] = entityKey;
+    s_GuildPendingKey[s_GuildPendingCount] = guildKey;
+    ++s_GuildPendingCount;
+}
+
+// La fila recien creada por 0x5A completa los enlaces que esperaban su clave.
+static void GuildMark_CompletePending(int guildKey)
+{
+    const int row = GuildMark_FindRecordByKey(guildKey);
+    if (row < 0) return;
+    BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
+    for (int i = 0; i < s_GuildPendingCount;) {
+        if (s_GuildPendingKey[i] != guildKey) { ++i; continue; }
+        const int entitySlot = FindCharacterIndex(s_GuildPendingEntity[i]);
+        if (base && entitySlot >= 0 && entitySlot < 400) {
+            BYTE* entity = base + entitySlot * CHARACTER_STRIDE;
+            AsCharacter(entity)->GuildMarkIndex = (short)row;
+            GuildWar_UpdateEntityRelation(reinterpret_cast<uintptr_t>(entity), 0, 0, 0);
+        }
+        --s_GuildPendingCount;
+        s_GuildPendingEntity[i] = s_GuildPendingEntity[s_GuildPendingCount];
+        s_GuildPendingKey[i] = s_GuildPendingKey[s_GuildPendingCount];
+    }
+    if (s_GuildPendingCount) GuildWar_RefreshEntityRelations();
+}
+
 // ── Guerra de guild (IDA: FUN_00435390 / E0 / 4F0 / AA0) ────────────────────
 // Estos controladores cubren deliberadamente sólo el estado de paquetes y el ciclo
 // de relaciones demostrados. Las acciones de celebración y el resto de la UI
@@ -411,13 +465,14 @@ void NetRecv_5A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (Size < 5 + (int)count * entrySize) return;
     for (int i = 0; i < count; ++i) {
         const BYTE* entry = Msg + 5 + i * entrySize;
-        const int row = GuildMark_UpsertRecord((entry[0] << 8) | entry[1],
-                                               entry + 2, entry + 2 + NAME);
+        const int guildKey = (entry[0] << 8) | entry[1];
+        const int row = GuildMark_UpsertRecord(guildKey, entry + 2, entry + 2 + NAME);
 #if MU_VERSION >= MU_VERSION_099
         GuildWindow::SetUnionName(row, entry + 2 + NAME + 32);
 #else
         (void)row;
 #endif
+        GuildMark_CompletePending(guildKey);
     }
     NetLog("NET: GuildMark batch count=%u", (unsigned)count);
 }
@@ -554,6 +609,10 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // +474 queda como estaba (el bucle sale sin escribir).
             if (guildRow >= 0)
                 AsCharacter(slot)->GuildMarkIndex = (short)guildRow;
+            else {
+                GuildMark_Pending(guildKey, entityId);
+                GuildMark_AskInfo(guildKey);
+            }
             if (!AsCharacter(slot)->Object.Live) continue;          // entidad inactiva
             AsCharacter(slot)->GuildTeam = 0;
             // Mismo guild que el heroe.  IDA no excluye al heroe: el
