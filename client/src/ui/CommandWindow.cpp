@@ -216,6 +216,9 @@ void Toggle()
     GuildOpened = 0;
     CommandWindowOpened = 1;
     PlayBuffer(25, 0, 0);
+    // La ayuda es nuestra (la 5.2 no avisa nada: sólo marca el botón): se dice
+    // una vez, al abrir, y no con cada comando que se elige.
+    Notice(T(ClientTextId::CmdHint), 1);
 }
 
 void Close()
@@ -253,7 +256,6 @@ void UpdateMouse()
                 PlayBuffer(25, 0, 0);
                 if (!Enabled(i)) { Notice(T(ClientTextId::CmdDuelUnavailable)); return; }
                 s_Command = (s_Command == i) ? None : i;
-                if (s_Command != None) Notice(T(ClientTextId::CmdHint), 1);
                 return;
             }
             if (Inside(x + 25, 395, 24, 24)) {
