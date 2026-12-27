@@ -10,6 +10,7 @@
 #include "app/config/UserSettings.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
+#include "game/core/CharacterClass.h"
 
 extern "C" const char* Guild_GetMarkName(int row);
 // El owner se transporta como puntero nativo, sin pasar sus bits por float.
@@ -37,17 +38,30 @@ static ClothWidget *ClothNewArray(int count) {
 }
 
 // 0.99: las telas del Dark Lord (0.99B RenderCharacter; 5.2 ZzzCharacter.cpp,
-// rama CLASS_DARK_LORD de bCloak).  Son tres y existen siempre: [0] y [1] el
-// pelo largo, [2] la Capa del Lord, que sólo se dibuja con la capa puesta
+// rama CLASS_DARK_LORD de bCloak).  Tres existen siempre: [0] y [1] el pelo
+// largo, [2] la Capa del Lord, que sólo se dibuja con la capa puesta
 // (Entity_UpdateRender.cpp).  Los números del pelo salen del binario 0.99B:
 //     Create(o, 20, 0, 0, 20, 6, 5, 30, 70, 598, 598, 0xC0000205)
 //     Create(o, 20, 0, 5, 18, 5, 5, 30, 70, 598, 598, 0x80002205)
 // y el viento y las esferas de choque, de 5.2 (SetWindMinMax, AddCollisionSphere).
+// La cuarta, [3], es el faldón de atrás del cuerpo sin armadura (ArmorClass05):
+// existe sólo mientras el pecho es el de la clase.  0.99B (0x004C8E7C):
+//     Create(o, 18, 0, 10, -5, 5, 5, 50, 90, 0x6A0, 0x6A0, 0x1406)
+//     AddCollisionSphere(0, -15, -20, 30, 2)
+// PCT_MASK_ALPHA | PCT_HEAVY | PCT_STICKED | PCT_SHORT_SHOULDER.  Si el pecho
+// vuelve a ser el de la clase después de haber tenido una armadura, el binario
+// la arma de nuevo con otros números (0x004C8FCE): y = 8 y 0x1407.
 static void DarkLordCloth_Tick(CHARACTER* character)
 {
     OBJECT& object = character->Object;
+    const bool bodyArmor = character->BodyPart[2].Type == MODEL_BODY_DARK_LORD + 1;
+    const auto createSkirt = [&object](ClothWidget* skirt, float y, int flags) {
+        GridSpring_Create(skirt, &object, 18, y, -5.0f, 5, 5, 50.0f, 90.0f,
+                     BITMAP_SKIRT_DARK_LORD, BITMAP_SKIRT_DARK_LORD, flags);
+        VerletNode_AddToSystem(skirt, 0.0f, -15.0f, -20.0f, 30.0f, 2);
+    };
     if (object.Cloth == nullptr) {
-        ClothWidget* cloth = ClothNewArray(3);
+        ClothWidget* cloth = ClothNewArray(4);
         if (!cloth) return;
         // PCT_CURVED | PCT_RUBBER2 | PCT_MASK_LIGHT | PCT_SHORT_SHOULDER | PCT_OPT_HAIR
         GridSpring_Create(&cloth[0], &object, 20, 0.0f, 20.0f, 6, 5, 30.0f, 70.0f,
@@ -72,8 +86,19 @@ static void DarkLordCloth_Tick(CHARACTER* character)
         VerletNode_AddToSystem(&cloth[2],  10.0f, -10.0f,  20.0f, 27.0f, 17);
         object.Cloth = cloth;
         object.ClothCount = 3;
+        if (bodyArmor) {
+            createSkirt(&cloth[3], 10.0f, 0x1406);
+            object.ClothCount = 4;
+        }
     }
     ClothWidget* cloth = static_cast<ClothWidget*>(object.Cloth);
+    if (!bodyArmor && object.ClothCount == 4) {
+        Widget_Release(&cloth[3], 0, 0);   // 5.2 pCloth[3].Destroy()
+        object.ClothCount = 3;
+    } else if (bodyArmor && object.ClothCount == 3) {
+        createSkirt(&cloth[3], 8.0f, 0x1407);
+        object.ClothCount = 4;
+    }
     const int count = object.ClothCount;
     for (int i = 0; i < count; ++i) {
         if (!Widget_CheckState(cloth + i, 0x3ba3d70a, 5)) {
@@ -145,8 +170,9 @@ static void DarkLordHair_Render(ClothWidget* widget)
     }
 }
 
-// 5.2 saltea la capa ([2]) si no la lleva puesta y el pelo ([0] y [1]) si está
-// transformado en esqueleto (CChangeRingManager::CheckDarkLordHair).
+// 5.2 saltea la capa ([2]) si no la lleva puesta, y el pelo ([0] y [1]) y el
+// faldón ([3]) si está transformado en esqueleto
+// (CChangeRingManager::CheckDarkLordHair).
 void DarkLordCloth_Render(CHARACTER* entity)
 {
     OBJECT& object = entity->Object;
@@ -158,6 +184,8 @@ void DarkLordCloth_Render(CHARACTER* entity)
     for (int i = 0; i < count; ++i) {
         if (i == 2) {
             if (wearsCape) ClothWidget_Render(cloth + i);
+        } else if (i == 3) {
+            if (!skeleton) ClothWidget_Render(cloth + i);
         } else if (!skeleton) {
             DarkLordHair_Render(cloth + i);
         }

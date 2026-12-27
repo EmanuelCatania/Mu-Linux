@@ -20,8 +20,9 @@ SOURCES = {
     "src/game/math/Math_3D.cpp": "Vector_Transform BMD_TransformPosition",
 }
 # El Dark Lord tiene siempre tres telas: dos de pelo (viento propio, una con
-# luz) y la de la Capa del Lord, con la capa puesta o sin ella.  Las otras
-# clases con la misma capa equipada no tienen ninguna.
+# luz) y la de la Capa del Lord, con la capa puesta o sin ella; y una cuarta,
+# el faldón de atrás, mientras no lleva armadura.  Las otras clases con la
+# misma capa equipada no tienen ninguna.
 LORD_CAPE = r'''
     for(int kind:{4,12}){
         ResetArena();OwnerReset();owner.MonsterIndex=0;owner.Class=BYTE(kind);owner.Wing.Type=short(MODEL_CAPE_OF_LORD);
@@ -53,8 +54,27 @@ LORD_CAPE = r'''
         DELETE_OWNER
         ResetArena();
     }
+    {
+        // El faldón de atrás existe sólo con el pecho de la clase: se va al
+        // ponerse una armadura y vuelve al sacársela (con los otros números).
+        ResetArena();OwnerReset();owner.MonsterIndex=0;owner.Class=4;owner.BodyPart[2].Type=short(MODEL_BODY_DARK_LORD+1);
+        MoveSceneFrame=0;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth!=nullptr&&owner.Object.ClothCount==4);
+        auto* w=static_cast<ClothWidget*>(owner.Object.Cloth);
+        Require(w[3].FrontTexture==BITMAP_SKIRT_DARK_LORD&&w[3].BackTexture==BITMAP_SKIRT_DARK_LORD&&w[3].Flags==0x1406u);
+        Require(w[3].Bone==18&&w[3].Columns==5&&w[3].Rows==5&&w[3].AnchorCount==1&&w[3].OriginU==10.0f&&w[3].OriginV==-5.0f);
+        State(w+3);Draw(w+3);
+        owner.BodyPart[2].Type=674;MoveSceneFrame=1;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth==w&&owner.Object.ClothCount==3&&w[3].Nodes==nullptr&&w[3].AnchorCount==0);
+        owner.BodyPart[2].Type=short(MODEL_BODY_DARK_LORD+1);MoveSceneFrame=2;ClothPresentation_BeginStep();TICK_CHARACTER
+        Require(owner.Object.Cloth==w&&owner.Object.ClothCount==4&&w[3].Flags==0x1407u&&w[3].OriginU==8.0f&&w[3].NodeCount==25);
+        State(w+3);Draw(w+3);
+        DELETE_OWNER
+        Require(owner.Object.Cloth==nullptr&&owner.Object.ClothCount==0);
+        ResetArena();
+    }
     Require(allocated==freed);
-    std::puts("Dark Lord: tres telas (pelo y capa), las demas clases ninguna");
+    std::puts("Dark Lord: tres telas (pelo y capa) y el faldon sin armadura, las demas clases ninguna");
 '''
 
 def function(source,name):
@@ -275,7 +295,7 @@ def harness(revision=None):
     # Va después del oráculo x86: no cambia ni los contadores ni la línea impresa.
     lord=""
     if "DarkLordCloth_Tick" in code:
-        for path,name in (("src/game/item/ItemDefines.h","MODEL_CAPE_OF_LORD"),("src/render/EffectIds.h","BITMAP_ROBE_DARK_LORD"),("src/render/EffectIds.h","BITMAP_HAIR_DARK_LORD")):
+        for path,name in (("src/game/item/ItemDefines.h","MODEL_CAPE_OF_LORD"),("src/render/EffectIds.h","BITMAP_ROBE_DARK_LORD"),("src/render/EffectIds.h","BITMAP_HAIR_DARK_LORD"),("src/render/EffectIds.h","BITMAP_SKIRT_DARK_LORD"),("src/game/core/CharacterClass.h","MODEL_BODY_DARK_LORD")):
             value=re.search(r'constexpr int '+name+r'\s*=\s*([^;]+);',read_source(path,revision)).group(1)
             value=value.replace("MODEL_HELPER","816")
             constants+=f"constexpr int {name} = {value};\n"

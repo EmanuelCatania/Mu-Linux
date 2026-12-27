@@ -34,6 +34,8 @@
 1521 = ["Player/DarklordRobe.tga", "nearest", "clamp"]
 # 0.99: la tela del pelo del Dark Lord (5.2 BITMAP_ROBE + 6).
 1532 = ["Monster/iui06.jpg", "nearest", "clamp"]
+# 0.99: el faldón trasero del Dark Lord sin armadura (5.2 BITMAP_DARK_LOAD_SKIRT).
+1533 = ["Player/kaa.tga", "nearest", "clamp"]
 # 0.99: skills del Dark Lord (5.2 BITMAP_PIERCING, BITMAP_MAGIC_EMBLEM y BITMAP_SHOCK_WAVE).
 1522 = ["Effect/Piercing.jpg", "linear", "repeat"]
 1523 = ["Effect/Magic_b.jpg", "linear", "clamp"]

@@ -268,6 +268,13 @@ void __cdecl GridSpring_Create(void *widget, OBJECT* entity, int p3, float p4, f
                 frac += frac;
                 ly = 20.0f - frac * frac * 10.0f;
             }
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99B Create (0x004312EE; 5.2 PCT_STICKED): la tela nace pegada
+            // al hueso en vez de separada 20 unidades.
+            else if ((ClothSystem(thiz).Flags & 3) == 2) {
+                ly = 0.0f;
+            }
+#endif
             float lz = vOffset;
 
             float nx, ny, nz;

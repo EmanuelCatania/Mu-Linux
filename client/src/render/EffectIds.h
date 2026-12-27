@@ -105,6 +105,9 @@ constexpr int BITMAP_ROBE_DARK_LORD = 1521;
 // La tela del pelo del Dark Lord (0.99B: Monster\iui06.jpg en la textura 598;
 // 5.2 BITMAP_ROBE + 6).
 constexpr int BITMAP_HAIR_DARK_LORD = 1532;
+// El faldón trasero del Dark Lord sin armadura (0.99B: Player\kaa.tga en la
+// textura 0x6A0; 5.2 BITMAP_DARK_LOAD_SKIRT).
+constexpr int BITMAP_SKIRT_DARK_LORD = 1533;
 
 // 0.99: skills del Dark Lord, en slots fijos del cliente (Content/skill/models.toml
 // y Content/interface/textures.toml).  Los mueve game/combat/Skills099.cpp.
