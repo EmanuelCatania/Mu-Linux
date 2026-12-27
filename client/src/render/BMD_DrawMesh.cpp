@@ -201,6 +201,20 @@ void __cdecl BMD__RenderMesh(void *bmd_obj, float meshIdx, int flags,
     } else if (local_10 == 0x41) {  // BITMAP_WATER
         local_10 = WaterTextureNumber + 0x41;  // BITMAP_WATER + WaterTextureNumber
     }
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99B RenderMesh (0x004AC18C), BITMAP_HAIR: la malla de pelo de la cabeza
+    // del Dark Lord y de sus cascos.  Como la piel, no se dibuja cuando la pieza
+    // se muestra sola (inventario, suelo, tienda):
+    //     cmp eax, 137h / mov al, [esi+99h] (HideSkin) / jnz fin
+    //     movsx eax, [esi+98h] (Skin) / add eax, 12Fh
+    // o sea BITMAP_HAIR + (Skin - 8).  El Dark Lord es la única piel con pelo
+    // (Skin 8), así que acá es siempre la textura 0x136 (PlayerTextures.cpp).
+    else if (local_10 == 0x136) {
+        if (bmd->HideSkin != '\0') {
+            return;
+        }
+    }
+#endif
 
     // Override texture if specified
     if (texOverride != 0xffffffff)

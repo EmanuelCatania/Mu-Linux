@@ -359,6 +359,14 @@ void __cdecl OpenTexture(int Model, const char* SubFolder, int Type, char Check)
         } else if (c0 == 'h' && c1 == 'i' && c2 == 'd') {
             indexTexture[i] = 300;     // BITMAP_HIDE
         }
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99 (5.2 LoadData.cpp): "hair*" es el pelo del Dark Lord, en su
+        // cabeza y en sus cascos.  Va a la textura común (PlayerTextures.cpp)
+        // para que BMD__RenderMesh la reconozca y la oculte con HideSkin.
+        else if (c0 == 'h' && c1 == 'a' && c2 == 'i' && Name[3] == 'r') {
+            indexTexture[i] = 0x136;   // BITMAP_HAIR
+        }
+#endif
 
         // DIAG: log Ship (0x3c) mesh→texture mapping so we can see
         // which mesh gets which texture slot and whether the BMD's texture

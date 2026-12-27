@@ -33,7 +33,15 @@ void __cdecl Model_LoadPlayerEquipmentTextures(void)
 
     // Texturas de los modelos del personaje y de la capa del Magic Gladiator:
     // [textures] de Content/player/models.toml.
+#if MU_VERSION >= MU_VERSION_099
+    // 0.99B (0x005A3D8E): LoadBitmap("Player\hair_r.jpg", BITMAP_HAIR, GL_NEAREST,
+    // GL_CLAMP).  El pelo del Dark Lord, común a su cabeza y a sus cascos; las
+    // mallas "hair*" se apuntan acá al cargar el modelo (BMD_LegacyLoading.cpp).
+    OpenJPG("Player\\hair_R.jpg",            0x136, 0x2600, 0x2900, 0, '\x01');
+    SetMaxTextures(0x137);
+#else
     SetMaxTextures(0x136);
+#endif
     // 490..492 son las capas del Magic Gladiator.
     AssetList_Load("player/models.toml", "textures", 490);
 }

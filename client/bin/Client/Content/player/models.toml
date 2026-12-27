@@ -162,6 +162,15 @@
 971 = ["Data/Player/", "PantClass", 5]
 972 = ["Data/Player/", "GloveClass", 5]
 973 = ["Data/Player/", "BootClass", 5]
+# 0.99: los cascos clásicos que el Dark Lord usa en su variante abierta, que
+# deja ver la cara y el pelo (0.99B y 5.2: MODEL_MASK_HELM + índice del casco,
+# para Bronze, Leather, Scale, Brass y Plate).  El cambio de modelo se hace al
+# dibujar (Entity_UpdateRender.cpp).
+985 = ["Data/Player/", "MaskHelmMale", 1]
+986 = ["Data/Player/", "MaskHelmMale", 6]
+987 = ["Data/Player/", "MaskHelmMale", 7]
+988 = ["Data/Player/", "MaskHelmMale", 9]
+989 = ["Data/Player/", "MaskHelmMale", 10]
 
 [textures]
 912 = "Player/"
@@ -313,6 +322,12 @@
 971 = "Player/"
 972 = "Player/"
 973 = "Player/"
+# 0.99: cascos abiertos del Dark Lord (MaskHelmMale).
+985 = "Player/"
+986 = "Player/"
+987 = "Player/"
+988 = "Player/"
+989 = "Player/"
 490 = ["Player/Robe01.jpg", "nearest", "clamp"]
 491 = ["Player/Robe02.jpg", "nearest", "clamp"]
 492 = ["Player/Robe03.tga", "nearest", "clamp"]

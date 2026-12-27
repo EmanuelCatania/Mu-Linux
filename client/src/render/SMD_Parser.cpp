@@ -191,7 +191,12 @@ void __cdecl BMD__Release(BMD* model) {
             mesh.TextureFlags = nullptr;
         }
         const int texture = model->IndexTexture[mesh.TextureIndex];
+#if MU_VERSION >= MU_VERSION_099
+        // 0.99: el pelo del Dark Lord (0x136) es de todos los modelos, como la piel.
+        if (texture != 0x12d && texture != 0x136) UnloadImage(texture);
+#else
         if (texture != 0x12d) UnloadImage(texture);
+#endif
     }
     if (model->Meshs != nullptr) { operator_delete(model->Meshs); model->Meshs = nullptr; }
     if (model->Bones != nullptr) { operator_delete(model->Bones); model->Bones = nullptr; }

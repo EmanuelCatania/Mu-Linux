@@ -195,6 +195,22 @@ static void RenderAttackBuffSparkles(BYTE* entity)
     }
 }
 
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: el casco abierto del Dark Lord (Content/player/models.toml, 985..989:
+// MaskHelmMale01, 06, 07, 09 y 10) para los cascos 0, 5, 6, 8 y 9.
+static int DarkLordMaskHelm(int type)
+{
+    switch (type - MODEL_HELM) {
+    case 0: return 985;
+    case 5: return 986;
+    case 6: return 987;
+    case 8: return 988;
+    case 9: return 989;
+    }
+    return type;
+}
+#endif
+
 void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
 {
     int *param_1  = (int *)param_1_;
@@ -541,6 +557,19 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
                 // 0.97.20: modelo propio de la pieza (catálogo).
                 iVar9 = gContentCatalog.EntityDrawModel(param_1, iVar9);
                 BYTE bClassByte = *(BYTE *)&((CHARACTER*)(uintptr_t)(param_1))->Class;
+#if MU_VERSION >= MU_VERSION_099
+                // 0.99B RenderCharacter (0x004C8A88; 5.2 ZzzCharacter.cpp), con
+                // el casco del Dark Lord:
+                //     o->BlendMeshLight = sinf(WorldTime * 0.001f) * 0.1f + 0.7f;
+                //     index = Type - MODEL_HELM;
+                //     if (index == 0 || 5 || 6 || 8 || 9) Type = MODEL_MASK_HELM + index;
+                // Los cascos Bronze, Leather, Scale, Brass y Plate tienen una
+                // variante abierta (MaskHelmMale) que deja ver su cara y su pelo.
+                if ((bClassByte & 7) == 4 && piVar16 == &AsCharacter(param_1)->BodyPart[1]) {
+                    AsObject((char *)puVar13)->BlendMeshLight = sinf(WorldTime * 0.001f) * 0.1f + 0.7f;
+                    if (iVar9 == sSlot) iVar9 = DarkLordMaskHelm(iVar9);   // una pieza con modelo propio queda como está
+                }
+#endif
                 *(BYTE *)(Models + iVar9 * BMD_STRIDE + 0x98 + BMD_FIELD_SHIFT) =
                     (BYTE)(((bClassByte & 7) << 1) | (bClassByte >> 3));
                 {
