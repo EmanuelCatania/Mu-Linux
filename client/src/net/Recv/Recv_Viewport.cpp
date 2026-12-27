@@ -921,6 +921,10 @@ void NetRecv_20(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 else if (lvl == 2) { *(WORD*)(ip + 74) = 546; *(int*)(ip + 8) = 0; }
             } else if (itemType == 457 && lvl == 1) {
                 *(WORD*)(ip + 74) = 954;
+#if MU_VERSION >= MU_VERSION_098
+            } else if (itemType == 436 && (lvl == 1 || lvl == 2)) {  // Ring of Warrior / Honor
+                *(WORD*)(ip + 74) = 961;
+#endif
             } else if (QuestItemVariantModel(itemType, lvl) > 0) {   // 0.98
                 *(WORD*)(ip + 74) = (WORD)QuestItemVariantModel(itemType, lvl);
             }

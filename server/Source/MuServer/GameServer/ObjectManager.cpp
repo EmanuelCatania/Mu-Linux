@@ -1104,6 +1104,8 @@ bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxL
 		}
 	}
 
+	gItemManager.ExpireStarterRings(lpObj, true);
+
 	this->CharacterCalcAttribute(lpObj->Index);
 
 	lpObj->Life = lpObj->MaxLife + lpObj->AddLife;
@@ -1953,7 +1955,7 @@ void CObjectManager::CharacterItemDurationDown(LPOBJ lpObj)
 
 	for (int n = 10; n < 12; n++)
 	{
-		if (lpObj->Inventory[n].IsItem() != 0)
+		if (lpObj->Inventory[n].IsItem() != 0 && gItemManager.IsStarterRing(&lpObj->Inventory[n]) == false)
 		{
 			bool result = false;
 

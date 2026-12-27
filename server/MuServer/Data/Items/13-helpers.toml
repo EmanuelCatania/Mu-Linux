@@ -65,8 +65,8 @@ value = [
 	{ level = 0, buy = 3000 },
 ]
 levels = [
-	{ level = 1, name = { Eng = "Ring of Warrior", Spn = "Anillo del Guerrero", Por = "Anel do Guerreiro" }, tooltip = { Eng = ["Can be dropped from level 40", "Cannot be traded, stored or sold"], Spn = ["Se puede soltar desde el nivel 40", "No se comercia, no va al baúl ni se vende"], Por = ["Pode ser solto a partir do nível 40", "Não pode ser negociado, guardado nem vendido"] } },
-	{ level = 2, name = { Eng = "Ring of Warrior", Spn = "Anillo del Guerrero", Por = "Anel do Guerreiro" }, tooltip = { Eng = ["Can be dropped from level 80", "Cannot be traded, stored or sold"], Spn = ["Se puede soltar desde el nivel 80", "No se comercia, no va al baúl ni se vende"], Por = ["Pode ser solto a partir do nível 80", "Não pode ser negociado, guardado nem vendido"] } },
+	{ level = 1, name = { Eng = "Ring of Warrior", Spn = "Anillo del Guerrero", Por = "Anel do Guerreiro" }, tooltip = { Eng = ["Gives its bonus until level 40", "From level 40, drop it for a reward", "Cannot be traded, stored or sold"], Spn = ["Da su bonus hasta el nivel 40", "Desde el nivel 40, soltalo para recibir un premio", "No se comercia, no va al baúl ni se vende"], Por = ["Dá seu bônus até o nível 40", "A partir do nível 40, solte-o para receber um prêmio", "Não pode ser negociado, guardado nem vendido"] } },
+	{ level = 2, name = { Eng = "Ring of Honor", Spn = "Anillo de Honor", Por = "Anel da Honra" }, tooltip = { Eng = ["Gives its bonus until level 80", "From level 80, drop it for a reward", "Cannot be traded, stored or sold"], Spn = ["Da su bonus hasta el nivel 80", "Desde el nivel 80, soltalo para recibir un premio", "No se comercia, no va al baúl ni se vende"], Por = ["Dá seu bônus até o nível 80", "A partir do nível 80, solte-o para receber um prêmio", "Não pode ser negociado, guardado nem vendido"] } },
 ]
 
 # Armor of Guardsman (0.98.22): la entrada a Chaos Castle.

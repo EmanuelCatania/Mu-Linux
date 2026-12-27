@@ -673,6 +673,8 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
             (type >= 384 && type <= 390);
         if (!hasDur && !ip->Durability) {
             if (type == 426) RII_ADD(0, 0, GlobalText[95], ip->Durability);
+        } else if (type == 436 && (Level == 1 || Level == 2)) {
+            // Ring of Warrior / Honor: sin línea de durabilidad (5.2 RenderItemInfo).
         } else if (type >= 430 && type <= 435) {
             // LABEL_318: sin linea salvo el 426 (que no cae en este rango)
         } else if ((type >= 448 && type <= 456) || type == 135 || type == 143 ||

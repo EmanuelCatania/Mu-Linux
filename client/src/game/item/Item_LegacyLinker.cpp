@@ -261,7 +261,12 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
         for (int i = 0; i < lvl - 9; ++i) add += (i == 0) ? 4 : 5;
         return add;
     };
+    // 0.98: el Ring of Warrior / Honor (13,20 +1 y +2) deja de dar sus opciones
+    // al nivel en que se puede soltar; el server lo manda con durabilidad 0.
+    const bool starterRingSpent = (wType == 436 && ip->Durability == 0 &&
+                                   (((Attribute1 >> 3) & 0xF) == 1 || ((Attribute1 >> 3) & 0xF) == 2));
     auto push_special = [&](BYTE code, BYTE value = 0) {
+        if (starterRingSpent) return;
         if (ip->SpecialNum < MAX_SPECIAL_OPTION) {
             ip->SpecialValue[ip->SpecialNum] = value;
             ip->Special[ip->SpecialNum] = code;

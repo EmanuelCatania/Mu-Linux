@@ -826,6 +826,8 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 
 	gGuild.GDGuildMemberGetInfoSend(lpObj->Index, lpObj->Name);
 
+	gItemManager.ExpireStarterRings(lpObj, false);
+
 	gItemManager.GCItemListSend(lpObj->Index);
 
 	gSkillManager.GCSkillListSend(lpObj);

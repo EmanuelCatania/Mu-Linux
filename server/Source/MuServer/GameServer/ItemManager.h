@@ -392,6 +392,8 @@ public:
 	bool CheckItemMoveToInventory(LPOBJ lpObj, CItem* lpItem, int slot);
 
 	bool IsStarterRing(CItem* lpItem);
+	bool IsStarterRingExpired(LPOBJ lpObj, CItem* lpItem);
+	void ExpireStarterRings(LPOBJ lpObj, bool notify);
 	void GiveStarterRings(LPOBJ lpObj);
 	bool CheckItemMoveToTrade(LPOBJ lpObj, CItem* lpItem, BYTE TargetFlag);
 
