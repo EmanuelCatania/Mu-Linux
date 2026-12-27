@@ -8,15 +8,15 @@
 //=====================================
 0
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	DmgMin	DmgMax	AtkSped	Durab	MagiDur	MagiDmg	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	0	0	1	2	1	1	1	"Kris"					6	6	11	50	20	0	0	0	40	40	0	0	1	1	1	1	1
-1	0	0	1	3	1	1	1	"Short Sword"					3	3	7	20	22	0	0	0	60	0	0	0	1	1	1	1	1
-2	0	0	1	3	1	1	1	"Rapier"					9	9	15	40	23	0	0	0	50	40	0	0	1	0	1	1	1
-3	0	20	1	3	1	1	1	"Katana"					16	16	26	35	27	0	0	0	80	40	0	0	1	0	1	0	1
-4	0	21	1	3	1	1	1	"Sword of Assassin"					12	12	18	30	24	0	0	0	60	40	0	0	1	0	1	0	1
-5	0	22	1	3	1	1	1	"Blade"					36	36	47	30	39	0	0	0	80	50	0	0	1	1	1	1	1
-6	0	20	1	3	1	1	1	"Gladius"					20	20	30	20	30	0	0	0	110	0	0	0	1	0	1	1	1
-7	0	21	1	3	1	1	1	"Falchion"					24	24	34	25	34	0	0	0	120	0	0	0	1	0	1	0	1
-8	0	21	1	3	1	1	1	"Serpent Sword"					30	30	40	20	36	0	0	0	130	0	0	0	1	0	1	0	1
+0	0	0	1	2	1	1	1	"Kris"					6	6	11	50	20	0	0	0	40	40	0	0	1	1	1	1	1	DL=1
+1	0	0	1	3	1	1	1	"Short Sword"					3	3	7	20	22	0	0	0	60	0	0	0	1	1	1	1	1	DL=1
+2	0	0	1	3	1	1	1	"Rapier"					9	9	15	40	23	0	0	0	50	40	0	0	1	0	1	1	1	DL=1
+3	0	20	1	3	1	1	1	"Katana"					16	16	26	35	27	0	0	0	80	40	0	0	1	0	1	0	1	DL=1
+4	0	21	1	3	1	1	1	"Sword of Assassin"					12	12	18	30	24	0	0	0	60	40	0	0	1	0	1	0	1	DL=1
+5	0	22	1	3	1	1	1	"Blade"					36	36	47	30	39	0	0	0	80	50	0	0	1	1	1	1	1	DL=1
+6	0	20	1	3	1	1	1	"Gladius"					20	20	30	20	30	0	0	0	110	0	0	0	1	0	1	1	1	DL=1
+7	0	21	1	3	1	1	1	"Falchion"					24	24	34	25	34	0	0	0	120	0	0	0	1	0	1	0	1	DL=1
+8	0	21	1	3	1	1	1	"Serpent Sword"					30	30	40	20	36	0	0	0	130	0	0	0	1	0	1	0	1	DL=1
 9	0	20	2	3	1	1	1	"Sword of Salamander"					32	32	46	30	40	0	0	0	103	0	0	0	1	0	1	0	1
 10	0	22	2	4	1	1	1	"Light Saber"					40	47	61	25	50	0	0	0	80	60	0	0	1	0	1	1	1
 11	0	20	2	3	1	1	1	"Legendary Sword"					44	56	72	20	54	0	0	0	120	0	0	0	1	0	1	0	1
@@ -27,7 +27,7 @@
 16	0	22	1	4	1	1	1	"Sword of Destruction"					82	82	90	35	84	0	0	0	160	60	0	0	1	0	1	0	1
 17	0	23	2	4	1	1	1	"Dark Breaker"					104	128	153	40	89	0	0	0	180	50	0	0	1	0	2	0	0
 18	0	23	2	3	1	1	1	"Thunder Blade"					105	140	168	40	86	0	0	0	180	50	0	0	1	0	0	0	1
-19	0	22	1	4	1	1	0	"Absolute Sword of Archangel"					86	120	130	35	168	0	0	0	140	50	0	0	0	0	1	0	1
+19	0	22	1	4	1	1	0	"Absolute Sword of Archangel"					86	120	130	35	168	0	0	0	140	50	0	0	0	0	1	0	1	DL=1
 20	0	22	1	4	1	1	0	"Knight Blade"					140	107	115	35	90	0	0	0	116	38	0	0	0	0	2	0	0
 21	0	56	2	4	1	1	0	"Dark Reign Blade"					140	115	142	35	100	0	115	0	116	53	9	0	1	0	0	0	1
 31	0	56	2	4	1	1	1	"Rune Blade"					100	104	130	35	93	0	104	0	135	62	9	0	3	0	0	0	1
@@ -41,10 +41,10 @@ end
 //=====================================
 1
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	DmgMin	DmgMax	AtkSped	Durab	MagiDur	MagiDmg	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	0	0	1	3	1	1	1	"Small Axe"					1	1	6	20	18	0	0	0	50	0	0	0	1	1	1	1	1
-1	0	0	1	3	1	1	1	"Hand Axe"					4	4	9	30	20	0	0	0	70	0	0	0	1	1	1	1	1
-2	0	19	1	3	1	1	1	"Double Axe"					14	14	24	20	26	0	0	0	90	0	0	0	1	0	1	0	1
-3	0	19	1	3	1	1	1	"Tomahawk"					18	18	28	30	28	0	0	0	100	0	0	0	1	0	1	0	1
+0	0	0	1	3	1	1	1	"Small Axe"					1	1	6	20	18	0	0	0	50	0	0	0	1	1	1	1	1	DL=1
+1	0	0	1	3	1	1	1	"Hand Axe"					4	4	9	30	20	0	0	0	70	0	0	0	1	1	1	1	1	DL=1
+2	0	19	1	3	1	1	1	"Double Axe"					14	14	24	20	26	0	0	0	90	0	0	0	1	0	1	0	1	DL=1
+3	0	19	1	3	1	1	1	"Tomahawk"					18	18	28	30	28	0	0	0	100	0	0	0	1	0	1	0	1	DL=1
 4	0	0	1	3	1	1	1	"Elven Axe"					26	26	38	40	32	0	0	0	50	70	0	0	1	1	0	1	1
 5	0	19	2	3	1	1	1	"Battle Axe"					30	36	44	20	36	0	0	0	120	0	0	0	1	0	1	1	1
 6	0	19	2	3	1	1	1	"Nikea Axe"					34	38	50	30	44	0	0	0	130	0	0	0	1	0	1	1	1
@@ -57,9 +57,9 @@ end
 //=====================================
 2
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	DmgMin	DmgMax	AtkSped	Durab	MagiDur	MagiDmg	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	0	0	1	3	1	1	1	"Mace"					7	7	13	15	21	0	0	0	100	0	0	0	1	0	1	0	1
-1	0	19	1	3	1	1	1	"Morning Star"					13	13	22	15	25	0	0	0	100	0	0	0	1	0	1	0	1
-2	0	0	1	3	1	1	1	"Flail"					22	22	32	15	32	0	0	0	80	50	0	0	1	0	1	0	1
+0	0	0	1	3	1	1	1	"Mace"					7	7	13	15	21	0	0	0	100	0	0	0	1	0	1	0	1	DL=1
+1	0	19	1	3	1	1	1	"Morning Star"					13	13	22	15	25	0	0	0	100	0	0	0	1	0	1	0	1	DL=1
+2	0	0	1	3	1	1	1	"Flail"					22	22	32	15	32	0	0	0	80	50	0	0	1	0	1	0	1	DL=1
 3	0	19	2	3	1	1	1	"Great Hammer"					38	45	56	15	50	0	0	0	150	0	0	0	1	0	1	0	1
 4	0	19	2	3	1	1	1	"Crystal Morning Star"					66	78	107	30	72	0	0	0	130	0	0	0	1	1	1	1	1
 5	0	23	2	4	1	1	1	"Crystal Sword"					72	89	120	40	76	0	0	0	130	70	0	0	1	1	1	1	1
@@ -145,18 +145,18 @@ end
 //=====================================
 6
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	DefRate	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	1	0	2	2	1	1	1	"Small Shield"					3	1	3	22	0	70	0	0	0	4	1	1	1	1
-1	1	0	2	2	1	1	1	"Horn Shield"					9	3	9	28	0	100	0	0	0	4	0	1	0	1
-2	1	0	2	2	1	1	1	"Kite Shield"					12	4	12	32	0	110	0	0	0	4	0	1	0	1
+0	1	0	2	2	1	1	1	"Small Shield"					3	1	3	22	0	70	0	0	0	4	1	1	1	1	DL=1
+1	1	0	2	2	1	1	1	"Horn Shield"					9	3	9	28	0	100	0	0	0	4	0	1	0	1	DL=1
+2	1	0	2	2	1	1	1	"Kite Shield"					12	4	12	32	0	110	0	0	0	4	0	1	0	1	DL=1
 3	1	0	2	2	1	1	1	"Elven Shield"					21	8	21	36	0	30	100	0	0	4	0	0	1	0
-4	1	18	2	2	1	1	1	"Buckler"					6	2	6	24	0	80	0	0	0	4	1	1	1	1
-5	1	18	2	2	1	1	1	"Dragon Slayer Shield"					35	10	36	44	0	100	40	0	0	4	0	1	0	1
-6	1	18	2	2	1	1	1	"Skull Shield"					15	5	15	34	0	110	0	0	0	4	1	1	1	1
-7	1	18	2	2	1	1	1	"Spiked Shield"					30	9	30	40	0	130	0	0	0	4	0	1	0	1
-8	1	18	2	2	1	1	1	"Tower Shield"					40	11	40	46	0	130	0	0	0	4	0	1	1	1
-9	1	18	2	2	1	1	1	"Plate Shield"					25	8	25	38	0	120	0	0	0	4	0	1	0	1
-10	1	18	2	2	1	1	1	"Large Round Shield"					18	6	18	35	0	120	0	0	0	4	0	1	0	1
-11	1	18	2	2	1	1	1	"Serpent Shield"					45	12	45	48	0	130	0	0	0	4	0	1	1	1
+4	1	18	2	2	1	1	1	"Buckler"					6	2	6	24	0	80	0	0	0	4	1	1	1	1	DL=1
+5	1	18	2	2	1	1	1	"Dragon Slayer Shield"					35	10	36	44	0	100	40	0	0	4	0	1	0	1	DL=1
+6	1	18	2	2	1	1	1	"Skull Shield"					15	5	15	34	0	110	0	0	0	4	1	1	1	1	DL=1
+7	1	18	2	2	1	1	1	"Spiked Shield"					30	9	30	40	0	130	0	0	0	4	0	1	0	1	DL=1
+8	1	18	2	2	1	1	1	"Tower Shield"					40	11	40	46	0	130	0	0	0	4	0	1	1	1	DL=1
+9	1	18	2	2	1	1	1	"Plate Shield"					25	8	25	38	0	120	0	0	0	4	0	1	0	1	DL=1
+10	1	18	2	2	1	1	1	"Large Round Shield"					18	6	18	35	0	120	0	0	0	4	0	1	0	1	DL=1
+11	1	18	2	2	1	1	1	"Serpent Shield"					45	12	45	48	0	130	0	0	0	4	0	1	1	1	DL=1
 12	1	18	2	2	1	1	1	"Bronze Shield"					54	13	54	52	0	140	0	0	0	4	0	1	0	1
 13	1	18	2	2	1	1	1	"Dragon Shield"					60	14	60	60	0	120	40	0	0	4	0	1	0	1
 14	1	0	2	3	1	1	1	"Legendary Shield"					48	7	48	50	0	90	25	0	0	4	1	0	1	1
@@ -169,13 +169,13 @@ end
 //=====================================
 7
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	MagiDef	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	2	0	2	2	1	1	1	"Bronze Helm"					16	9	0	34	0	80	20	0	0	4	0	1	0	0
+0	2	0	2	2	1	1	1	"Bronze Helm"					16	9	0	34	0	80	20	0	0	4	0	1	0	0	DL=1
 1	2	0	2	2	1	1	1	"Dragon Helm"					57	24	0	68	0	120	30	0	0	4	0	1	0	0
 2	2	0	2	2	1	1	1	"Pad Helm"					5	4	0	28	0	20	0	0	0	4	1	0	0	0
 3	2	0	2	2	1	1	1	"Legendary Helm"					50	18	0	42	0	30	0	0	0	4	1	0	0	0
 4	2	0	2	2	1	1	1	"Bone Helm"					18	9	0	30	0	30	0	0	0	4	1	0	0	0
-5	2	0	2	2	1	1	1	"Leather Helm"					6	5	0	30	0	80	0	0	0	4	0	1	0	0
-6	2	0	2	2	1	1	1	"Scale Helm"					26	12	0	40	0	110	0	0	0	4	0	1	0	0
+5	2	0	2	2	1	1	1	"Leather Helm"					6	5	0	30	0	80	0	0	0	4	0	1	0	0	DL=1
+6	2	0	2	2	1	1	1	"Scale Helm"					26	12	0	40	0	110	0	0	0	4	0	1	0	0	DL=1
 7	2	0	2	2	1	1	1	"Sphinx Helm"					32	13	0	36	0	30	0	0	0	4	1	0	0	0
 8	2	0	2	2	1	1	1	"Brass Helm"					36	17	0	44	0	100	30	0	0	4	0	1	0	0
 9	2	0	2	2	1	1	1	"Plate Helm"					46	20	0	50	0	130	0	0	0	4	0	1	0	0
@@ -202,13 +202,13 @@ end
 //=====================================
 8
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	MagiDef	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	3	0	2	2	1	1	1	"Bronze Armor"					18	14	0	34	0	80	20	0	0	4	0	1	0	1
+0	3	0	2	2	1	1	1	"Bronze Armor"					18	14	0	34	0	80	20	0	0	4	0	1	0	1	DL=1
 1	3	0	2	3	1	1	1	"Dragon Armor"					59	37	0	68	0	120	30	0	0	4	0	1	0	1
 2	3	0	2	2	1	1	1	"Pad Armor"					10	7	0	28	0	30	0	0	0	4	1	0	0	1
 3	3	0	2	2	1	1	1	"Legendary Armor"					56	22	0	42	0	40	0	0	0	4	1	0	0	1
 4	3	0	2	2	1	1	1	"Bone Armor"					22	13	0	30	0	40	0	0	0	4	1	0	0	1
-5	3	0	2	3	1	1	1	"Leather Armor"					10	10	0	30	0	80	0	0	0	4	0	1	0	1
-6	3	0	2	2	1	1	1	"Scale Armor"					28	18	0	40	0	110	0	0	0	4	0	1	0	1
+5	3	0	2	3	1	1	1	"Leather Armor"					10	10	0	30	0	80	0	0	0	4	0	1	0	1	DL=1
+6	3	0	2	2	1	1	1	"Scale Armor"					28	18	0	40	0	110	0	0	0	4	0	1	0	1	DL=1
 7	3	0	2	3	1	1	1	"Sphinx Armor"					38	17	0	36	0	40	0	0	0	4	1	0	0	1
 8	3	0	2	2	1	1	1	"Brass Armor"					38	22	0	44	0	100	30	0	0	4	0	1	0	1
 9	3	0	2	2	1	1	1	"Plate Armor"					48	30	0	50	0	130	0	0	0	4	0	1	0	1
@@ -238,13 +238,13 @@ end
 //=====================================
 9
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	MagiDef	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	4	0	2	2	1	1	1	"Bronze Pants"					15	10	0	34	0	80	20	0	0	4	0	1	0	1
+0	4	0	2	2	1	1	1	"Bronze Pants"					15	10	0	34	0	80	20	0	0	4	0	1	0	1	DL=1
 1	4	0	2	2	1	1	1	"Dragon Pants"					55	26	0	68	0	120	30	0	0	4	0	1	0	1
 2	4	0	2	2	1	1	1	"Pad Pants"					8	5	0	28	0	30	0	0	0	4	1	0	0	1
 3	4	0	2	2	1	1	1	"Legendary Pants"					53	20	0	42	0	40	0	0	0	4	1	0	0	1
 4	4	0	2	2	1	1	1	"Bone Pants"					20	10	0	30	0	40	0	0	0	4	1	0	0	1
-5	4	0	2	2	1	1	1	"Leather Pants"					8	7	0	30	0	80	0	0	0	4	0	1	0	1
-6	4	0	2	2	1	1	1	"Scale Pants"					25	14	0	40	0	110	0	0	0	4	0	1	0	1
+5	4	0	2	2	1	1	1	"Leather Pants"					8	7	0	30	0	80	0	0	0	4	0	1	0	1	DL=1
+6	4	0	2	2	1	1	1	"Scale Pants"					25	14	0	40	0	110	0	0	0	4	0	1	0	1	DL=1
 7	4	0	2	2	1	1	1	"Sphinx Pants"					34	15	0	36	0	40	0	0	0	4	1	0	0	1
 8	4	0	2	2	1	1	1	"Brass Pants"					35	18	0	44	0	100	30	0	0	4	0	1	0	1
 9	4	0	2	2	1	1	1	"Plate Pants"					45	22	0	50	0	130	0	0	0	4	0	1	0	1
@@ -274,13 +274,13 @@ end
 //=====================================
 10
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	AtkSped	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	5	0	2	2	1	1	1	"Bronze Gloves"					13	4	0	34	0	80	20	0	0	4	0	1	0	1
+0	5	0	2	2	1	1	1	"Bronze Gloves"					13	4	0	34	0	80	20	0	0	4	0	1	0	1	DL=1
 1	5	0	2	2	1	1	1	"Dragon Gloves"					52	14	0	68	0	120	30	0	0	4	0	1	0	1
 2	5	0	2	2	1	1	1	"Pad Gloves"					3	2	0	28	0	20	0	0	0	4	1	0	0	1
 3	5	0	2	2	1	1	1	"Legendary Gloves"					44	11	0	42	0	20	0	0	0	4	1	0	0	1
 4	5	0	2	2	1	1	1	"Bone Gloves"					14	5	0	30	0	20	0	0	0	4	1	0	0	1
-5	5	0	2	2	1	1	1	"Leather Gloves"					4	2	0	30	0	80	0	0	0	4	0	1	0	1
-6	5	0	2	2	1	1	1	"Scale Gloves"					22	7	0	40	0	110	0	0	0	4	0	1	0	1
+5	5	0	2	2	1	1	1	"Leather Gloves"					4	2	0	30	0	80	0	0	0	4	0	1	0	1	DL=1
+6	5	0	2	2	1	1	1	"Scale Gloves"					22	7	0	40	0	110	0	0	0	4	0	1	0	1	DL=1
 7	5	0	2	2	1	1	1	"Sphinx Gloves"					28	8	0	36	0	20	0	0	0	4	1	0	0	1
 8	5	0	2	2	1	1	1	"Brass Gloves"					32	9	0	44	0	100	30	0	0	4	0	1	0	1
 9	5	0	2	2	1	1	1	"Plate Gloves"					42	12	0	50	0	130	0	0	0	4	0	1	0	1
@@ -310,13 +310,13 @@ end
 //=====================================
 11
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Defense	WalkSpd	Durab	ReqLvl	ReqStr	ReqAgi	ReqEne	ReqVit	Atrib	DW	DK	ELF	MG
-0	6	0	2	2	1	1	1	"Bronze Boots"					12	4	0	34	0	80	20	0	0	4	0	1	0	1
+0	6	0	2	2	1	1	1	"Bronze Boots"					12	4	0	34	0	80	20	0	0	4	0	1	0	1	DL=1
 1	6	0	2	2	1	1	1	"Dragon Boots"					54	15	0	68	0	120	30	0	0	4	0	1	0	1
 2	6	0	2	2	1	1	1	"Pad Boots"					4	3	0	28	0	20	0	0	0	4	1	0	0	1
 3	6	0	2	2	1	1	1	"Legendary Boots"					46	12	0	42	0	30	0	0	0	4	1	0	0	1
 4	6	0	2	2	1	1	1	"Bone Boots"					16	6	0	30	0	30	0	0	0	4	1	0	0	1
-5	6	0	2	2	1	1	1	"Leather Boots"					5	2	0	30	0	80	0	0	0	4	0	1	0	1
-6	6	0	2	2	1	1	1	"Scale Boots"					22	8	0	40	0	110	0	0	0	4	0	1	0	1
+5	6	0	2	2	1	1	1	"Leather Boots"					5	2	0	30	0	80	0	0	0	4	0	1	0	1	DL=1
+6	6	0	2	2	1	1	1	"Scale Boots"					22	8	0	40	0	110	0	0	0	4	0	1	0	1	DL=1
 7	6	0	2	2	1	1	1	"Sphinx Boots"					30	9	0	36	0	30	0	0	0	4	1	0	0	1
 8	6	0	2	2	1	1	1	"Brass Boots"					32	10	0	44	0	100	30	0	0	4	0	1	0	1
 9	6	0	2	2	1	1	1	"Plate Boots"					42	12	0	50	0	130	0	0	0	4	0	1	0	1
@@ -361,7 +361,7 @@ end
 12	-1	0	1	1	1	1	1	"Orb of Rageful Blow"					78	0	0	170	0	0	0	150000	0	2	0	0
 13	-1	0	1	1	1	1	1	"Orb of Impale"					20	0	0	28	0	0	0	10000	0	1	0	1
 14	-1	0	1	1	1	1	1	"Orb of Greater Fortitude"					60	0	0	120	0	0	0	43000	0	1	0	0
-15	-1	0	1	1	1	1	0	"Jewel of Chaos"					12	0	1	0	0	0	0	0	1	1	1	1
+15	-1	0	1	1	1	1	0	"Jewel of Chaos"					12	0	1	0	0	0	0	0	1	1	1	1	DL=1
 16	-1	0	1	1	1	1	1	"Orb of Fire Slash"					60	0	0	0	0	320	0	51000	0	0	0	1
 17	-1	0	1	1	1	1	1	"Orb of Penetration"					64	0	0	130	0	0	0	72000	0	0	1	0
 18	-1	0	1	1	1	1	1	"Orb of Ice Arrow"					81	0	0	0	0	0	258	195000	0	0	2	0
@@ -378,40 +378,40 @@ end
 //=====================================
 13
 //Index	Slot	Skill	Width	Height	Serial	Option	Drop	Name					Level	Durab	Ice	Poison	Lightin	Fire	Atrib	DW	DK	ELF	MG
-0	8	0	1	1	1	1	1	"Guardian Angel"					23	-1	0	0	0	0	0	1	1	1	1
-1	8	0	1	1	1	1	1	"Imp"					28	-1	0	0	0	0	0	1	1	1	1
-2	8	0	1	1	1	1	1	"Horn of Uniria"					25	-1	0	0	0	0	0	1	1	1	1
-3	8	49	1	1	1	1	0	"Horn of Dinorant"					110	-1	0	0	0	0	0	1	1	1	1
+0	8	0	1	1	1	1	1	"Guardian Angel"					23	-1	0	0	0	0	0	1	1	1	1	DL=1
+1	8	0	1	1	1	1	1	"Imp"					28	-1	0	0	0	0	0	1	1	1	1	DL=1
+2	8	0	1	1	1	1	1	"Horn of Uniria"					25	-1	0	0	0	0	0	1	1	1	1	DL=1
+3	8	49	1	1	1	1	0	"Horn of Dinorant"					110	-1	0	0	0	0	0	1	1	1	1	DL=1
 // 0.99: mascotas del Dark Lord (Webzen 0.99.15).  El caballo va en el slot del helper y el cuervo en la mano izquierda;
 // su nivel y su experiencia se guardan por serial (GameServer/DarkLordPet.h).  El caballo da Earthshake (ItemOption.txt).
 4	8	62	1	1	1	0	0	"Dark Horse"					218	255	0	0	0	0	0	0	0	0	0	DL=1
 5	1	0	1	1	1	0	0	"Dark Raven"					0	255	0	0	0	0	0	0	0	0	0	DL=1
 400	8	0	1	1	1	1	0	"Pet Rudolph"					28	255	0	0	0	0	0	1	1	1	1	*	"Item\13-helpers\400\"	"xmas_deer"	*
-8	10	0	1	1	1	1	1	"Ring of Ice"					20	50	1	0	0	0	2	1	1	1	1
-9	10	0	1	1	1	1	1	"Ring of Poison"					17	50	0	1	0	0	4	1	1	1	1
-10	10	0	1	1	1	1	1	"Transformation Ring"					0	200	0	0	0	0	0	1	1	1	1
-12	9	0	1	1	1	1	1	"Pendant of Lightning"					21	50	0	0	1	0	3	1	1	1	1
-13	9	0	1	1	1	1	1	"Pendant of Fire"					13	50	0	0	0	1	1	1	1	1	1
-14	-1	0	1	2	1	1	0	"Loch's Feather"					78	0	0	0	0	0	0	1	1	1	1
-15	-1	0	1	1	1	1	0	"Fruit"					0	0	0	0	0	0	0	1	1	1	1
-16	-1	0	1	2	1	1	0	"Scroll of Archangel"					0	128	0	0	0	0	0	1	1	1	1
-17	-1	0	1	2	1	1	0	"Blood Bone"					0	128	0	0	0	0	0	1	1	1	1
-18	-1	0	2	2	1	1	0	"Cloak of Invisibility"					0	-1	0	0	0	0	0	1	1	1	1
-19	-1	0	1	2	1	1	0	"Absolute Weapon of Archangel"					0	-1	0	0	0	0	0	1	1	1	1
-20	10	0	1	1	1	1	0	"Wizard's Ring"					0	30	0	0	0	0	0	1	1	1	1
-21	10	0	1	1	1	1	1	"Ring of Fire"					30	50	0	0	0	1	3	1	1	1	1
-22	10	0	1	1	1	1	1	"Ring of Earth"					38	50	0	0	0	0	1	1	1	1	1
-23	10	0	1	1	1	1	1	"Ring of Wind"					44	50	0	0	0	0	2	1	1	1	1
-24	10	0	1	1	1	1	1	"Ring of Magic"					47	50	0	0	0	0	0	1	1	1	1
-25	9	0	1	1	1	1	1	"Pendant of Ice"					34	50	1	0	0	0	1	1	1	1	1
-26	9	0	1	1	1	1	1	"Pendant of Wind"					42	50	0	0	0	0	2	1	1	1	1
-27	9	0	1	1	1	1	1	"Pendant of Water"					46	50	0	0	0	0	4	1	1	1	1
-28	9	0	1	1	1	1	1	"Pendant of Ability"					50	50	0	0	0	0	0	1	1	1	1
-29	-1	0	2	2	1	1	0	"Armor of Guardsman"					0	0	0	0	0	0	0	1	1	1	1
+8	10	0	1	1	1	1	1	"Ring of Ice"					20	50	1	0	0	0	2	1	1	1	1	DL=1
+9	10	0	1	1	1	1	1	"Ring of Poison"					17	50	0	1	0	0	4	1	1	1	1	DL=1
+10	10	0	1	1	1	1	1	"Transformation Ring"					0	200	0	0	0	0	0	1	1	1	1	DL=1
+12	9	0	1	1	1	1	1	"Pendant of Lightning"					21	50	0	0	1	0	3	1	1	1	1	DL=1
+13	9	0	1	1	1	1	1	"Pendant of Fire"					13	50	0	0	0	1	1	1	1	1	1	DL=1
+14	-1	0	1	2	1	1	0	"Loch's Feather"					78	0	0	0	0	0	0	1	1	1	1	DL=1
+15	-1	0	1	1	1	1	0	"Fruit"					0	0	0	0	0	0	0	1	1	1	1	DL=1
+16	-1	0	1	2	1	1	0	"Scroll of Archangel"					0	128	0	0	0	0	0	1	1	1	1	DL=1
+17	-1	0	1	2	1	1	0	"Blood Bone"					0	128	0	0	0	0	0	1	1	1	1	DL=1
+18	-1	0	2	2	1	1	0	"Cloak of Invisibility"					0	-1	0	0	0	0	0	1	1	1	1	DL=1
+19	-1	0	1	2	1	1	0	"Absolute Weapon of Archangel"					0	-1	0	0	0	0	0	1	1	1	1	DL=1
+20	10	0	1	1	1	1	0	"Wizard's Ring"					0	30	0	0	0	0	0	1	1	1	1	DL=1
+21	10	0	1	1	1	1	1	"Ring of Fire"					30	50	0	0	0	1	3	1	1	1	1	DL=1
+22	10	0	1	1	1	1	1	"Ring of Earth"					38	50	0	0	0	0	1	1	1	1	1	DL=1
+23	10	0	1	1	1	1	1	"Ring of Wind"					44	50	0	0	0	0	2	1	1	1	1	DL=1
+24	10	0	1	1	1	1	1	"Ring of Magic"					47	50	0	0	0	0	0	1	1	1	1	DL=1
+25	9	0	1	1	1	1	1	"Pendant of Ice"					34	50	1	0	0	0	1	1	1	1	1	DL=1
+26	9	0	1	1	1	1	1	"Pendant of Wind"					42	50	0	0	0	0	2	1	1	1	1	DL=1
+27	9	0	1	1	1	1	1	"Pendant of Water"					46	50	0	0	0	0	4	1	1	1	1	DL=1
+28	9	0	1	1	1	1	1	"Pendant of Ability"					50	50	0	0	0	0	0	1	1	1	1	DL=1
+29	-1	0	2	2	1	1	0	"Armor of Guardsman"					0	0	0	0	0	0	0	1	1	1	1	DL=1
 // 0.99: Capa del Lord (Webzen 0.99.15).  Se comporta como un ala: ver `wing` en Items/13-helpers.toml.
 30	7	0	2	3	1	1	0	"Cape of Lord"					180	200	0	0	0	0	0	0	0	0	0	DL=1	Def=15
 // 0.99: el alma de una mascota; el nivel dice de cual (0 Dark Horse, 1 Dark Raven).  Se mezcla en el entrenador.
-31	-1	0	1	1	1	0	0	"Spirit"					0	0	0	0	0	0	0	1	1	1	1
+31	-1	0	1	1	1	0	0	"Spirit"					0	0	0	0	0	0	0	1	1	1	1	DL=1
 end
 
 //=====================================

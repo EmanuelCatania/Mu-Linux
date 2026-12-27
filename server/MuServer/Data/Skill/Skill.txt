@@ -20,12 +20,12 @@
 15	"Teleport Party"		0	90	25	6	0	0	*	0	0	0	2	0	0	0
 16	"Mana Shield"			0	70	22	6	0	0	*	4	0	0	1	0	0	0
 17	"Energy Ball"			3	1	0	6	0	0	*	0	0	0	1	0	0	1
-18	"Defense"			0	30	0	0	0	0	*	0	0	0	0	1	0	1
-19	"Falling Slash"			0	9	0	3	0	0	*	0	0	0	0	1	0	1
-20	"Lunge"				0	9	0	2	0	0	*	0	0	0	0	1	0	1
-21	"Uppercut"			0	8	0	2	0	0	*	0	0	0	0	1	0	1
-22	"Cyclone"			0	9	0	2	0	0	*	0	0	0	0	1	0	1
-23	"Slash"				0	10	0	2	0	0	*	0	0	0	0	1	0	1
+18	"Defense"			0	30	0	0	0	0	*	0	0	0	0	1	0	1	DL=1
+19	"Falling Slash"			0	9	0	3	0	0	*	0	0	0	0	1	0	1	DL=1
+20	"Lunge"				0	9	0	2	0	0	*	0	0	0	0	1	0	1	DL=1
+21	"Uppercut"			0	8	0	2	0	0	*	0	0	0	0	1	0	1	DL=1
+22	"Cyclone"			0	9	0	2	0	0	*	0	0	0	0	1	0	1	DL=1
+23	"Slash"				0	10	0	2	0	0	*	0	0	0	0	1	0	1	DL=1
 24	"Triple Shot"			0	5	0	6	6	0	*	0	0	0	0	0	1	0
 26	"Heal"				0	20	0	6	0	0	*	0	0	0	0	0	1	0
 27	"Greater Defense"		0	30	0	6	0	0	*	2	0	0	0	0	1	0
