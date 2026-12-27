@@ -141,8 +141,16 @@ void CSlideHelp::Render()
     visible[bytes] = 0;
 
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(entry.notice ? FONT_BOLD : FONT_NORMAL));
+    // Los colores del texto son globales y esta franja es casi lo último que
+    // se dibuja: los nombres de los ítems del suelo, que son lo primero del
+    // cuadro siguiente y no fijan su fondo (RenderItemName, igual que en el
+    // binario), heredaban el transparente de acá y perdían el recuadro negro
+    // mientras cruzaba un texto.  Se reponen los dos.
+    const DWORD back = m_dwBackColor, fore = m_dwTextColor;
     m_dwBackColor = 0;
     m_dwTextColor = entry.notice ? NoticeColor : HelpColor;
     RenderText((int)(m_Position + m_Width[first]), 2, visible, 0, 0, nullptr);
+    m_dwBackColor = back;
+    m_dwTextColor = fore;
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
 }
