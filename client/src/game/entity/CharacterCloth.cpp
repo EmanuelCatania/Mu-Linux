@@ -6,6 +6,8 @@
 #include "game/entity/ObjectPose.h"
 #include "game/entity/ClothPresentation.h"
 #include "render/BufferedDraw.h"
+#include "render/Gfx.h"
+#include "app/config/UserSettings.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
 
@@ -115,11 +117,17 @@ static void DarkLordHair_Render(ClothWidget* widget)
     const bool light = (widget->Flags & CLOTH_LIGHT) != 0;
     if (light) {
         const float lum = sinf(WorldTime * 0.001f) * 0.1f + 0.4f;
+        // DESVIACION: el 0.99B (Render, 0x00431FE0) no tiene resplandor de
+        // imagen.  Con el nuestro encendido la banda blanca del pelo ya suelta
+        // su propio halo, y sumarle los treinta destellos enteros lo dobla: el
+        // mechón queda como una mancha.  Se les descuenta la parte que pone el
+        // resplandor (0.35 en suave, 0.65 en fuerte); apagado, van enteros.
+        const float glow = Gfx::SceneEffectsSupported() ? 1.0f - gUserSettings.BloomAmount() : 1.0f;
         int offset = 0;
         for (int i = 0; i < cols; ++i)
             for (int j = 0; j < rows; ++j) {
                 const float scale = i * 0.2f + 0.4f;
-                const float lum2 = lum * (cols - i) / 5.0f;
+                const float lum2 = lum * (cols - i) / 5.0f * glow;
                 float spark[3] = { lum2, lum2, lum2 };
                 CreateSprite(BITMAP_LIGHT, &verts[3 * offset], scale, spark, 0, 0.0f, 0);
                 ++offset;
