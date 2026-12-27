@@ -86,6 +86,7 @@ struct SDHP_CHARACTER_INFO_RECV
 	BYTE Effect[MAX_EFFECT_LIST][13];
 	DWORD Reset;
 	DWORD GrandReset;
+	BYTE StarterPending; // 0.98: primer ingreso, le tocan los ítems iniciales
 };
 
 struct SDHP_CREATE_ITEM_RECV

@@ -189,6 +189,13 @@ void __cdecl RenderItemName(int i, const OBJECT* object, int ItemLevel, int Item
             snprintf(String, sizeof(String), "%s", GlobalText[810]);
         goto renderLabel;
 #if MU_VERSION >= MU_VERSION_098
+    case 961:                                   // Ring of Warrior / Ring of Honor
+        Gfx::Color3f(1.0f, 0.8f, 0.1f);
+        if (const char* name = gContentCatalog.GetItemLevelName(436, v6))
+            snprintf(String, sizeof(String), "%s", name);
+        else
+            snprintf(String, sizeof(String), "%s", "Ring of Warrior");
+        goto renderLabel;
     case 959:                                   // Ring of Glory
     case 960:                                   // Dark Stone
         snprintf(String, sizeof(String), "%s", QuestItemVariantNameByModel(v7));

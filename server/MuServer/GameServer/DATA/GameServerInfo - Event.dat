@@ -66,9 +66,8 @@ ChaosMixMinLevel=0
 ;==================================================
 ; Se sueltan al piso desde el nivel indicado y dan el premio de su bolsa
 ; (EventItemBag 039 y 040). No se venden, no se comercian ni van al baul.
-; Darlos al crear el personaje (0 = No / 1 = Si). Se entregan la primera vez
-; que el personaje entra al juego.
-StarterRingOnCreate=0
+; Se entregan con los items iniciales: Data/Util/StarterItems.toml (panel
+; web > Editor servidor > Items iniciales).
 
 ; Nivel para soltar cada anillo (Webzen: 40 y 80)
 StarterRing1Level=40

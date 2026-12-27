@@ -3,6 +3,7 @@
 #include "CustomPet.h"
 #include "ServerInfo.h"
 #include "SlideHelp.h"
+#include "StarterItems.h"
 #include "SkinSystem.h"
 #include "Blacklist.h"
 #include "BloodCastle.h"
@@ -596,6 +597,8 @@ void CServerInfo::ReadUtilInfo()
 	gNotice.Load(gPath.GetFullPath("Util\\Notice.txt"));
 
 	gSlideHelp.Load(gPath.GetFullPath("Util\\Slide.toml"));
+
+	gStarterItems.Load(gPath.GetFullPath("Util\\StarterItems.toml"));
 
 	gResetTable.Load(gPath.GetFullPath("Util\\ResetTable.txt"));
 
@@ -2165,10 +2168,8 @@ void CServerInfo::ReadEventInfo(const char* section, const char* path)
 	this->m_ChaosMixMinLevel = GetPrivateProfileInt(section, "ChaosMixMinLevel", 0, path);
 
 	// Anillos de inicio (13,20 +1 y +2, Webzen 0.98.10): se sueltan desde un
-	// nivel y dan el premio de su bolsa.  Darlos al crear el personaje es
-	// opcional; Webzen los entregaba en un evento.
-	this->m_StarterRingOnCreate = GetPrivateProfileInt(section, "StarterRingOnCreate", 0, path);
-
+	// nivel y dan el premio de su bolsa.  Se entregan con los ítems iniciales
+	// (Data/Util/StarterItems.toml); Webzen los daba en un evento.
 	this->m_StarterRingLevel[0] = GetPrivateProfileInt(section, "StarterRing1Level", 40, path);
 
 	this->m_StarterRingLevel[1] = GetPrivateProfileInt(section, "StarterRing2Level", 80, path);

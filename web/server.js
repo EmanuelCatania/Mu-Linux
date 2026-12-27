@@ -18,6 +18,7 @@ const customItems = require('./lib/custom-items');
 const itemRows = require('./lib/item-rows');
 const itemExtras = require('./lib/item-extras');
 const noticeLimits = require('./lib/notices');
+const starterItems = require('./lib/starter-items');
 const accountPassword = require('./lib/account-password');
 const accountSecurity = require('./lib/account-security');
 const characterStats = require('./lib/character-stats');
@@ -2445,6 +2446,10 @@ app.get('/admin/server-editor/notices', requireAdmin, requireAdminPasswordChange
   res.render('admin_notice_editor');
 });
 
+app.get('/admin/server-editor/starter-items', requireAdmin, requireAdminPasswordChange, (req, res) => {
+  res.render('admin_starter_items_editor');
+});
+
 app.get('/admin/server-editor/texts', requireAdmin, requireAdminPasswordChange, (req, res) => {
   res.render('admin_texts_editor');
 });
@@ -3627,6 +3632,55 @@ app.post('/admin/server-editor/api/notices', requireAdmin, requireAdminPasswordC
       path: 'Data/Util/Notice.txt',
       content
     });
+    return res.json({ ok: true, backups: data.backups || [] });
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+// ── Ítems iniciales (Data/Util/StarterItems.toml) ────────────────────────────
+// Packs de ítems por clase que recibe un personaje la primera vez que entra al
+// juego.  El formato y los límites están en lib/starter-items.js.
+// El Dark Lord entra en la 0.99; antes no se ofrece.
+const starterClasses = starterItems.CLASSES.filter((entry) => entry !== 'DL' || muVersion.atLeast(muVersion.MU_VERSION_099));
+
+app.get('/admin/server-editor/api/starter-items', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  try {
+    let content = '';
+    try {
+      const data = await editorRequest('GET', `/api/file?path=${encodeURIComponent(starterItems.FILE)}`);
+      content = data.content || '';
+    } catch (err) {
+      // Un server que todavía no tiene el archivo arranca sin packs.
+      if (err.status !== 404) throw err;
+    }
+    return res.json({
+      packs: starterItems.parseStarterItems(content),
+      classes: starterClasses,
+      maxPacks: starterItems.MAX_PACKS,
+      maxItems: starterItems.MAX_PACK_ITEMS,
+      maxName: starterItems.MAX_NAME_LENGTH
+    });
+  } catch (err) {
+    return res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.post('/admin/server-editor/api/starter-items', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+  if (!editorEnabled) {
+    return res.status(503).json({ error: 'Editor disabled' });
+  }
+  let content;
+  try {
+    content = starterItems.buildStarterItems(req.body?.packs);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  try {
+    const data = await editorRequest('POST', '/api/file', { path: starterItems.FILE, content });
     return res.json({ ok: true, backups: data.backups || [] });
   } catch (err) {
     return res.status(err.status || 502).json({ error: err.message });

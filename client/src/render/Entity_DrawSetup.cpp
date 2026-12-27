@@ -85,6 +85,9 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         case 960:   // 0.98: Dark Stone
             ItemLevelFx = 0;   // IDA LABEL_17
             break;
+        case 961:   // 0.98: Ring of Warrior / Honor (5.2 MODEL_EVENT+14: Level += 7)
+            ItemLevelFx = ItemLevelFx + 7;
+            break;
         case 957:
             ItemLevelFx = ItemLevelFx * 2 - 15;
             break;
@@ -202,6 +205,22 @@ void __cdecl RenderPartObjectEffect(intptr_t param_1, int param_2, float *param_
         BMD__RenderBody(this_, 0x44, *(float *)&((OBJECT*)(uintptr_t)(param_1))->Alpha, *(int *)(param_1 + 100),
                      *(float *)(param_1 + 0x68), *(float *)(param_1 + 0x6c),
                      *(float *)(param_1 + 0x70), *(int *)(param_1 + 0x58), 1171);
+        return;
+    }
+    else if (effectType == 961 && itemLevel == 2) {
+        // Ring of Honor (13,20 +2): 5.2 RenderPartObjectBody, MODEL_EVENT+14 nivel 9.
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = 0.3f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = 0.8f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = 1.0f;
+        BMD__RenderBody(this_, 2, *(float *)&((OBJECT*)(uintptr_t)(param_1))->Alpha, *(int *)(param_1 + 100),
+                     *(float *)(param_1 + 0x68), *(float *)(param_1 + 0x6c),
+                     *(float *)(param_1 + 0x70), -1, -1);
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[0] = 1.0f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[1] = 0.8f;
+        *(float *)&((BMD*)(uintptr_t)(this_))->BodyLight[2] = 0.3f;
+        BMD__RenderBody(this_, 0x44, *(float *)&((OBJECT*)(uintptr_t)(param_1))->Alpha, *(int *)(param_1 + 100),
+                     *(float *)(param_1 + 0x68), *(float *)(param_1 + 0x6c),
+                     *(float *)(param_1 + 0x70), -1, 1171);
         return;
     }
     else if (effectType == 958) {

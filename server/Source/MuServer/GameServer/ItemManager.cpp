@@ -1131,26 +1131,32 @@ bool CItemManager::IsStarterRing(CItem* lpItem)
 	return lpItem->IsItem() != 0 && lpItem->m_Index == GET_ITEM(13, 20) && (lpItem->m_Level == 1 || lpItem->m_Level == 2);
 }
 
-// Entrega los dos anillos la primera vez que un personaje nuevo entra al juego
-// (StarterRingOnCreate).  "Nuevo" = nivel 1 sin experiencia y sin los anillos.
-void CItemManager::GiveStarterRings(LPOBJ lpObj)
+// Los anillos de inicio ayudan hasta el nivel en que se pueden soltar: desde
+// ahí no dan sus opciones.  El cliente lo ve como durabilidad 0.
+bool CItemManager::IsStarterRingExpired(LPOBJ lpObj, CItem* lpItem)
 {
-	if (gServerInfo.m_StarterRingOnCreate == 0 || lpObj->Level != 1 || lpObj->Experience != 0)
-	{
-		return;
-	}
+	return this->IsStarterRing(lpItem) && lpObj->Level >= gServerInfo.m_StarterRingLevel[lpItem->m_Level - 1];
+}
 
+void CItemManager::ExpireStarterRings(LPOBJ lpObj, bool notify)
+{
 	for (int n = 0; n < INVENTORY_SIZE; n++)
 	{
-		if (this->IsStarterRing(&lpObj->Inventory[n]))
-		{
-			return;
-		}
-	}
+		CItem* lpItem = &lpObj->Inventory[n];
 
-	for (int level = 1; level <= 2; level++)
-	{
-		GDCreateItemSend(lpObj->Index, 0xEB, 0, 0, GET_ITEM(13, 20), (BYTE)level, (BYTE)this->GetItemDurability(GET_ITEM(13, 20), level, 0), 0, 0, 0, -1, 0);
+		if (this->IsStarterRingExpired(lpObj, lpItem) == false || lpItem->m_Durability == 0)
+		{
+			continue;
+		}
+
+		lpItem->m_Durability = 0;
+
+		lpItem->m_DurabilitySmall = 0;
+
+		if (notify)
+		{
+			this->GCItemModifySend(lpObj->Index, (BYTE)n);
+		}
 	}
 }
 
@@ -2238,6 +2244,11 @@ bool CItemManager::RepairItem(LPOBJ lpObj, CItem* lpItem, int slot, int type, DW
 	}
 
 	if (lpItem->GetKind() == GET_ITEM(13, 10)) // Rings
+	{
+		return false;
+	}
+
+	if (this->IsStarterRing(lpItem)) // no se gastan ni se reparan
 	{
 		return false;
 	}

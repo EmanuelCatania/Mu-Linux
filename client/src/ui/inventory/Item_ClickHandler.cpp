@@ -1429,6 +1429,11 @@ void __cdecl Inventory_DropDispatch(void)
                     pickType == 435 ||
                     (pickLevel > 4 && pickType < ITEM_WING_ELF) ||
                     ((excByte & 0x3F) != 0);
+#if MU_VERSION >= MU_VERSION_098
+                // Ring of Warrior / Honor (13,20 +1 y +2): se sueltan para cobrar
+                // su premio; el nivel lo valida el server.
+                if (pickType == 436 && (pickLevel == 1 || pickLevel == 2)) bForbidden = false;
+#endif
                 if (bForbidden) {
                     // (byte_7EAA194 en IDA es el buffer de sender; acá va vacío
                     //  como en el resto de los mensajes de sistema del archivo.)

@@ -218,6 +218,11 @@ void CItemOption::CalcItemCommonOption(LPOBJ lpObj)
 	{
 		if (lpObj->Inventory[n].IsItem() != 0 && lpObj->Inventory[n].m_IsValidItem != 0 && lpObj->Inventory[n].m_Durability != 0)
 		{
+			if (gItemManager.IsStarterRingExpired(lpObj, &lpObj->Inventory[n]))
+			{
+				continue;
+			}
+
 			this->InsertOption(lpObj, &lpObj->Inventory[n]);
 		}
 	}

@@ -152,6 +152,13 @@ int ItemMaterials_ResolvePreviewModel(int itemType, int Level, int *adjustedLeve
             if ((Level >> 3) == 1 || (Level >> 3) == 2) modelId = 958; // Stone y Friendship Stone
             break;
         }
+#if MU_VERSION >= MU_VERSION_098
+        case 436: { // ITEM_HELPER+20: Ring of Warrior (+1) y Ring of Honor (+2), 5.2
+            const int lvl3 = (Level >> 3) & 0x0F;
+            if (lvl3 == 1 || lvl3 == 2) modelId = 961;
+            break;
+        }
+#endif
         case 471:   // ITEM_POTION+23 / +24: 0.98, 5.2 RenderItem3D
         case 472: {
             const int variant = QuestItemVariantModel(Type, (Level >> 3) & 0x0F);
@@ -326,7 +333,8 @@ static void RenderItem3DBody(float sx, float sy, float Width, float Height,
                 //      else                      LABEL_93 (SIN offset)
                 int lvl3 = Level >> 3;
                 if (lvl3 == 0)      { ofsXmul = 0.50f; ofsYmul = 0.50f; }
-                else if (lvl3 == 1) { ofsXmul = 0.40f; ofsYmul = 0.80f; }
+                // La Friendship Stone (+2) usa el modelo de la Stone: mismo ancla.
+                else if (lvl3 == 1 || lvl3 == 2) { ofsXmul = 0.40f; ofsYmul = 0.80f; }
                 else                { ofsXmul = 0.00f; ofsYmul = 0.00f; }
                 resolved = true;
                 break;

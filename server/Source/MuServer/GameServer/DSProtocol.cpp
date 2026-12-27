@@ -33,6 +33,7 @@
 #include "Reconnect.h"
 #include "ServerInfo.h"
 #include "SlideHelp.h"
+#include "StarterItems.h"
 #include "SkinSystem.h"
 #include "Util.h"
 #include "Viewport.h"
@@ -942,13 +943,18 @@ void DGCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg)
 
 	gGuild.GDGuildMemberGetInfoSend(lpObj->Index, lpObj->Name);
 
+	gItemManager.ExpireStarterRings(lpObj, false);
+
 	gItemManager.GCItemListSend(lpObj->Index);
 
 	gSkillManager.GCSkillListSend(lpObj);
 
 	gQuest.GCQuestInfoSend(lpObj->Index);
 
-	gItemManager.GiveStarterRings(lpObj);
+	if (lpMsg->StarterPending != 0)
+	{
+		gStarterItems.Give(lpObj);
+	}
 
 	gSlideHelp.OnEnter(lpObj);
 
