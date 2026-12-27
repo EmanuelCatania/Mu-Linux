@@ -266,6 +266,8 @@ void __cdecl ClothNode_ApplyForces(uintptr_t _this, int a2, short a3)
 
   if ((a3 & 0x300) == 256)
     ClothPoint(_this).Acceleration[2] = (float)((_DAT_00590af0 + 0.1) * v4 + ClothPoint(_this).Acceleration[2]);
+  else if ((a3 & 0x300) == 0x200)   // 0.99, PCT_RUBBER2: `m_vForce[2] += fRand * fWind`, sin el 0.1
+    ClothPoint(_this).Acceleration[2] = (float)(_DAT_00590af0 * v4 + ClothPoint(_this).Acceleration[2]);
 
   double v9 = _DAT_0055906c * _DAT_00559068;
   if ((a3 & 0xC00) == 1024)

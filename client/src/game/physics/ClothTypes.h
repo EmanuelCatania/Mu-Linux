@@ -106,6 +106,25 @@ static_assert(alignof(ClothWidget) == 1 && alignof(ClothNode) == 1);
 static_assert(std::is_standard_layout_v<ClothWidget> && std::is_trivially_copyable_v<ClothWidget>);
 static_assert(std::is_standard_layout_v<ClothNode> && std::is_trivially_copyable_v<ClothNode>);
 
+// Banderas de ClothWidget::Flags que agregó la 0.99 para el pelo del Dark Lord
+// (5.2 PhysicsManager.h; el 0.97k sólo conoce hasta PCT_MASK_ALPHA = 0x1000).
+constexpr std::uint32_t CLOTH_ELASTIC_MASK = 0x00000300;   // PCT_MASK_ELASTIC
+constexpr std::uint32_t CLOTH_RUBBER2      = 0x00000200;   // PCT_RUBBER2: viento propio, al azar
+constexpr std::uint32_t CLOTH_DRAW_MASK    = 0x00003000;   // PCT_MASK_DRAW
+constexpr std::uint32_t CLOTH_DRAW_BLEND   = 0x00002000;   // PCT_MASK_BLEND: se suma al fondo
+constexpr std::uint32_t CLOTH_LIGHT        = 0x40000000;   // PCT_MASK_LIGHT: brillo en cada nodo
+constexpr std::uint32_t CLOTH_OPT_HAIR     = 0x80000000;   // PCT_OPT_HAIR (5.2 no la consulta)
+// DESVIACION: 5.2 guarda el viento de una tela PCT_RUBBER2 en dos campos del
+// objeto (SetWindMinMax).  El ClothWidget del 0.97k no tiene lugar para ellos,
+// así que viajan en bits que ninguna versión usa: mínimo en 16..21 y máximo
+// en 22..27.
+constexpr std::uint32_t ClothWindBits(int minimum, int maximum)
+{
+    return (static_cast<std::uint32_t>(minimum & 63) << 16) | (static_cast<std::uint32_t>(maximum & 63) << 22);
+}
+constexpr int ClothWindMin(std::uint32_t flags) { return static_cast<int>((flags >> 16) & 63); }
+constexpr int ClothWindMax(std::uint32_t flags) { return static_cast<int>((flags >> 22) & 63); }
+
 inline ClothWidget& ClothSystem(void* p) { return *static_cast<ClothWidget*>(p); }
 inline const ClothWidget& ClothSystem(const void* p) { return *static_cast<const ClothWidget*>(p); }
 inline ClothWidget& ClothSystem(std::uintptr_t p) { return *reinterpret_cast<ClothWidget*>(p); }

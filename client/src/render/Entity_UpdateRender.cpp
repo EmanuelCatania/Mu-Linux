@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "game/item/ItemDefines.h"
 #include "game/core/ChaosCastle.h"
+#include "game/entity/CharacterCloth.h"
 #include "game/core/Kalima.h"
 #include "game/combat/Skills098.h"
 #include "game/combat/Skills099.h"
@@ -635,10 +636,17 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
                 }
             }
 
+            bool chaosCastle = false;
 #if MU_VERSION >= MU_VERSION_098
-            if (IsChaosCastleMap(gMapManager.GetCurrentMap())) bCape = false;   // 5.2: sin capa
+            chaosCastle = IsChaosCastleMap(gMapManager.GetCurrentMap());
+            if (chaosCastle) bCape = false;   // 5.2: sin capa
 #endif
-            if (bCape && AsObject(param_1)->Cloth)
+            // 0.99: el Dark Lord tiene tres telas (CharacterCloth.cpp): el pelo
+            // y la Capa del Lord.  Antes la capa se creaba y nunca se dibujaba.
+            const bool darkLord = ((AsCharacter(cb)->Class & 7) == 4) && (*(short*)((char*)puVar13 + 2) == 390);
+            if (darkLord) {
+                if (!chaosCastle) DarkLordCloth_Render(AsCharacter(cb));
+            } else if (bCape && AsObject(param_1)->Cloth)
                 ClothWidget_Render((void *)AsObject(param_1)->Cloth);
         }
     }

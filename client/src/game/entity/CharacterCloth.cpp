@@ -4,6 +4,8 @@
 #include "game/physics/ClothTypes.h"
 #include "game/entity/CharacterCloth.h"
 #include "game/entity/ObjectPose.h"
+#include "game/entity/ClothPresentation.h"
+#include "render/BufferedDraw.h"
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
 
@@ -21,8 +23,138 @@ static inline void *ClothNew(void) {
     return Widget_CtorBase(raw + 1);     // el ctor recibe el objeto, no el bloque
 }
 
+// Lo mismo para varias telas de un objeto (el `eh vector` con count > 1 que
+// DeleteCloth ya recorre con OBJECT::ClothCount).
+static ClothWidget *ClothNewArray(int count) {
+    int *raw = (int *)operator_new(sizeof(ClothWidget) * count + 4);
+    if (!raw) return nullptr;
+    raw[0] = count;
+    ClothWidget *widgets = reinterpret_cast<ClothWidget*>(raw + 1);
+    for (int i = 0; i < count; ++i) Widget_CtorBase(widgets + i);
+    return widgets;
+}
+
+// 0.99: las telas del Dark Lord (0.99B RenderCharacter; 5.2 ZzzCharacter.cpp,
+// rama CLASS_DARK_LORD de bCloak).  Son tres y existen siempre: [0] y [1] el
+// pelo largo, [2] la Capa del Lord, que sólo se dibuja con la capa puesta
+// (Entity_UpdateRender.cpp).  Los números del pelo salen del binario 0.99B:
+//     Create(o, 20, 0, 0, 20, 6, 5, 30, 70, 598, 598, 0xC0000205)
+//     Create(o, 20, 0, 5, 18, 5, 5, 30, 70, 598, 598, 0x80002205)
+// y el viento y las esferas de choque, de 5.2 (SetWindMinMax, AddCollisionSphere).
+static void DarkLordCloth_Tick(CHARACTER* character)
+{
+    OBJECT& object = character->Object;
+    if (object.Cloth == nullptr) {
+        ClothWidget* cloth = ClothNewArray(3);
+        if (!cloth) return;
+        // PCT_CURVED | PCT_RUBBER2 | PCT_MASK_LIGHT | PCT_SHORT_SHOULDER | PCT_OPT_HAIR
+        GridSpring_Create(&cloth[0], &object, 20, 0.0f, 20.0f, 6, 5, 30.0f, 70.0f,
+                     BITMAP_HAIR_DARK_LORD, BITMAP_HAIR_DARK_LORD,
+                     (int)(0xC0000205u | ClothWindBits(10, 50)));
+        VerletNode_AddToSystem(&cloth[0], -10.0f, 20.0f, 20.0f, 27.0f, 17);
+        VerletNode_AddToSystem(&cloth[0],  10.0f, 20.0f, 20.0f, 27.0f, 17);
+        // PCT_CURVED | PCT_RUBBER2 | PCT_MASK_BLEND | PCT_SHORT_SHOULDER | PCT_OPT_HAIR
+        GridSpring_Create(&cloth[1], &object, 20, 5.0f, 18.0f, 5, 5, 30.0f, 70.0f,
+                     BITMAP_HAIR_DARK_LORD, BITMAP_HAIR_DARK_LORD,
+                     (int)(0x80002205u | ClothWindBits(8, 40)));
+        VerletNode_AddToSystem(&cloth[1], -10.0f, 20.0f, 20.0f, 27.0f, 17);
+        VerletNode_AddToSystem(&cloth[1],  10.0f, 20.0f, 20.0f, 27.0f, 17);
+        // 5.2: Create(o, 19, 0, 8, 10, 10, 10, 180, 180, BITMAP_ROBE+7,
+        // BITMAP_ROBE+7, PCT_CURVED | PCT_SHORT_SHOULDER | PCT_MASK_ALPHA);
+        // el 0.99B pasa las mismas banderas (0x1005).
+        GridSpring_Create(&cloth[2], &object, 19, 8.0f, 10.0f,
+                     10, 10, 180.0f, 180.0f, BITMAP_ROBE_DARK_LORD, BITMAP_ROBE_DARK_LORD, 0x1005);
+        VerletNode_AddToSystem(&cloth[2], -10.0f, -10.0f, -10.0f, 25.0f, 17);
+        VerletNode_AddToSystem(&cloth[2],  10.0f, -10.0f, -10.0f, 25.0f, 17);
+        VerletNode_AddToSystem(&cloth[2], -10.0f, -10.0f,  20.0f, 27.0f, 17);
+        VerletNode_AddToSystem(&cloth[2],  10.0f, -10.0f,  20.0f, 27.0f, 17);
+        object.Cloth = cloth;
+        object.ClothCount = 3;
+    }
+    ClothWidget* cloth = static_cast<ClothWidget*>(object.Cloth);
+    const int count = object.ClothCount;
+    for (int i = 0; i < count; ++i) {
+        if (!Widget_CheckState(cloth + i, 0x3ba3d70a, 5)) {
+            DeleteCloth(character, &object, nullptr);   // se rompió: se arma de nuevo en el paso siguiente
+            return;
+        }
+    }
+}
 
 
+
+
+void __fastcall SpringNode_GetPos(void *node, float *out);
+
+// 0.99 (5.2 CPhysicsCloth::Render con PCT_MASK_BLEND y PCT_MASK_LIGHT): el
+// pelo del Dark Lord se suma al fondo, y la tela con PCT_MASK_LIGHT además
+// brilla: un destello en cada nodo, más chico y más fuerte hacia la primera
+// columna, y una luz que late.  El índice del nodo avanza de corrido mientras
+// el bucle recorre columnas por filas, igual que en el original.
+// Va aparte de ClothWidget_Render (0x00408FF0), que queda como en el 0.97k.
+static void DarkLordHair_Render(ClothWidget* widget)
+{
+    const int cols = widget->Columns;
+    const int rows = widget->Rows;
+    const int count = widget->NodeCount;
+    ClothNode* nodes = widget->Nodes;
+    float verts[3 * 64];
+    if (cols < 2 || rows < 2 || count <= 0 || count > 64 || !nodes) return;
+
+    for (int r = 0; r < rows; ++r)
+        for (int c = 0; c < cols; ++c) {
+            const int index = c + r * cols;
+            SpringNode_GetPos(nodes + index, &verts[3 * index]);
+            ClothPresentation_Vertex(widget, index, &verts[3 * index]);
+        }
+
+    // PCT_MASK_BLEND llega a EnableAlphaBlend directo; la tela con luz pasa
+    // por DisableAlphaBlend y termina en el mismo estado.
+    GL_SetBlendAdditive();
+    BufferedDraw::Color3f(1.0f, 1.0f, 1.0f);
+    const bool light = (widget->Flags & CLOTH_LIGHT) != 0;
+    if (light) {
+        const float lum = sinf(WorldTime * 0.001f) * 0.1f + 0.4f;
+        int offset = 0;
+        for (int i = 0; i < cols; ++i)
+            for (int j = 0; j < rows; ++j) {
+                const float scale = i * 0.2f + 0.4f;
+                const float lum2 = lum * (cols - i) / 5.0f;
+                float spark[3] = { lum2, lum2, lum2 };
+                CreateSprite(BITMAP_LIGHT, &verts[3 * offset], scale, spark, 0, 0.0f, 0);
+                ++offset;
+            }
+        BufferedDraw::Color3f(lum, lum, lum);
+    }
+
+    float texture;
+    std::memcpy(&texture, &widget->FrontTexture, 4);   // el id viaja en los bits del float
+    ClothWidget_EmitQuads(widget, nullptr, 1, texture, verts);
+    // 5.2: sin cara de atrás si la tela es a la vez PCT_MASK_BLEND y PCT_MASK_LIGHT.
+    if ((widget->Flags & CLOTH_DRAW_MASK) != CLOTH_DRAW_BLEND || !light) {
+        std::memcpy(&texture, &widget->BackTexture, 4);
+        ClothWidget_EmitQuads(widget, nullptr, 0, texture, verts);
+    }
+}
+
+// 5.2 saltea la capa ([2]) si no la lleva puesta y el pelo ([0] y [1]) si está
+// transformado en esqueleto (CChangeRingManager::CheckDarkLordHair).
+void DarkLordCloth_Render(CHARACTER* entity)
+{
+    OBJECT& object = entity->Object;
+    ClothWidget* cloth = static_cast<ClothWidget*>(object.Cloth);
+    if (!cloth) return;
+    const bool wearsCape = entity->Wing.Type == MODEL_CAPE_OF_LORD;
+    const bool skeleton = object.SubType >= 206 && object.SubType <= 208;
+    const int count = object.ClothCount;
+    for (int i = 0; i < count; ++i) {
+        if (i == 2) {
+            if (wearsCape) ClothWidget_Render(cloth + i);
+        } else if (!skeleton) {
+            DarkLordHair_Render(cloth + i);
+        }
+    }
+}
 
 // IDA: Calc_RenderObject precedía a SpringMesh_Create dentro de RenderCharacter.
 // DESVIACION: recrear su geometría SIM antes del alta, sin heredar vértices del draw.
@@ -170,17 +302,14 @@ void CharacterCloth_Tick(CHARACTER* entity)
 
         }
     }
-    if (object.Type == 390) {
+    if (object.Type == 390 && (AsCharacter(entity)->Class & 7) == 4) {
+        DarkLordCloth_Tick(character);
+    } else if (object.Type == 390) {
         BYTE* cb = reinterpret_cast<BYTE*>(character);
         bool bCape = false;
         if (((AsCharacter(cb)->Class & 7) == 3) && (character->Object.Type == 390))
             bCape = true;                    // Magic Gladiator
         if (AsCharacter(cb)->MonsterIndex == 55)
-            bCape = true;
-
-        // 0.99: el Dark Lord con la Capa del Lord puesta (5.2 pCloth[2]).
-        const bool lordCape = ((AsCharacter(cb)->Class & 7) == 4) && character->Wing.Type == MODEL_CAPE_OF_LORD;
-        if (lordCape)
             bCape = true;
 
         // IDA RenderCharacter: Soccer gives the standard cloth cape to
@@ -214,18 +343,6 @@ void CharacterCloth_Tick(CHARACTER* entity)
                     VerletNode_AddToSystem(cloth, -10.0f, -10.0f, -10.0f, 35.0f, 17);
                     VerletNode_AddToSystem(cloth,  10.0f, -10.0f, -10.0f, 35.0f, 17);
                     VerletNode_AddToSystem(cloth,   0.0f, -10.0f, -20.0f, 50.0f, 19);
-                } else if (lordCape) {
-                    // 5.2: Create(o, 19, 0, 8, 10, 10, 10, 180, 180, BITMAP_ROBE+7,
-                    // BITMAP_ROBE+7, PCT_CURVED | PCT_SHORT_SHOULDER | PCT_MASK_ALPHA).
-                    // Las banderas son las del 0.97k: curva y hombro corto de la
-                    // capa del Magic Gladiator (1029 sin el 0x400 de "pesada") y
-                    // la máscara alfa de la capa del evento (0x1000).
-                    GridSpring_Create(cloth, &character->Object, 19, 8.0f, 10.0f,
-                                 10, 10, 180.0f, 180.0f, BITMAP_ROBE_DARK_LORD, BITMAP_ROBE_DARK_LORD, 0x1005);
-                    VerletNode_AddToSystem(cloth, -10.0f, -10.0f, -10.0f, 25.0f, 17);
-                    VerletNode_AddToSystem(cloth,  10.0f, -10.0f, -10.0f, 25.0f, 17);
-                    VerletNode_AddToSystem(cloth, -10.0f, -10.0f,  20.0f, 27.0f, 17);
-                    VerletNode_AddToSystem(cloth,  10.0f, -10.0f,  20.0f, 27.0f, 17);
                 } else {
                     GridSpring_Create(cloth, &character->Object, 19, 10.0f, 0.0f,
                                  10, 10, 75.0f, 120.0f, 490, 491, 1029);
@@ -244,9 +361,6 @@ void CharacterCloth_Tick(CHARACTER* entity)
                     DeleteCloth(character, &character->Object, nullptr);
                 }
             }
-        } else if (((AsCharacter(cb)->Class & 7) == 4) && character->Object.Cloth != 0) {
-            // El Dark Lord se sacó la capa: la tela se va con ella.
-            DeleteCloth(character, &character->Object, nullptr);
         }
     }
 }

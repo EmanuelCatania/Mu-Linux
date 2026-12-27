@@ -102,6 +102,9 @@ constexpr int BITMAP_POUNDING_BALL  = 1383;
 // Slot fijo del cliente (Content/interface/textures.toml): la tela de la Capa
 // del Lord (0.99).
 constexpr int BITMAP_ROBE_DARK_LORD = 1521;
+// La tela del pelo del Dark Lord (0.99B: Monster\iui06.jpg en la textura 598;
+// 5.2 BITMAP_ROBE + 6).
+constexpr int BITMAP_HAIR_DARK_LORD = 1532;
 
 // 0.99: skills del Dark Lord, en slots fijos del cliente (Content/skill/models.toml
 // y Content/interface/textures.toml).  Los mueve game/combat/Skills099.cpp.

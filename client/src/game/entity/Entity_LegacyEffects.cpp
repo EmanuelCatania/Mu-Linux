@@ -127,9 +127,20 @@ void __cdecl Entity_UpdateSparkleEffect(OBJECT* object)
 // IDA `sub_408940` devuelve `sub_408E30(this) != 0` — el "¿convergió?" que usa
 // el bucle de `sub_408900`. El port lo descartaba (void).
 int __cdecl Sound_UpdateChannel3D_Tick(int *param_1, float dt) {
+    // 0.99 (5.2 CPhysicsCloth::Move): una tela PCT_RUBBER2 -- el pelo del Dark
+    // Lord -- no usa el viento del mapa sino uno propio, al azar en cada paso:
+    //     m_fWind = (rand() % m_byWindMax + m_byWindMin) / 100.f;
+    // El viento es un global en el 0.97k, así que se cambia por el de la tela
+    // mientras dura el paso y se repone al salir.
+    const float mapWind = _DAT_00590af0;
+    const std::uint32_t flags = ClothSystem(param_1).Flags;
+    if ((flags & CLOTH_ELASTIC_MASK) == CLOTH_RUBBER2 && ClothWindMax(flags) > 0)
+        _DAT_00590af0 = (float)(rand() % ClothWindMax(flags) + ClothWindMin(flags)) / 100.0f;
     double angle = (ClothSystem(param_1).Owner->Angle[2] + 180.0f) * 0.017453292f;
     DAT_00590af4 = (float)(sin(angle)  * *(float*)&_DAT_00590af0);
     DAT_00590af8 = (float)(-cos(angle) * *(float*)&_DAT_00590af0);
     Cloth_Integrate(param_1, dt);
-    return Cloth_Solve((DWORD *)param_1) != 0;
+    const int alive = Cloth_Solve((DWORD *)param_1) != 0;
+    _DAT_00590af0 = mapWind;
+    return alive;
 }

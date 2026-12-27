@@ -19,20 +19,31 @@ SOURCES = {
     "src/render/Render_LegacyBillboards.cpp": "DeleteCloth",
     "src/game/math/Math_3D.cpp": "Vector_Transform BMD_TransformPosition",
 }
-# Con la capa puesta el Dark Lord tiene una tela; sin ella (o si se la saca), no.
-# Las otras clases con la misma capa equipada tampoco.
+# El Dark Lord tiene siempre tres telas: dos de pelo (viento propio, una con
+# luz) y la de la Capa del Lord, con la capa puesta o sin ella.  Las otras
+# clases con la misma capa equipada no tienen ninguna.
 LORD_CAPE = r'''
     for(int kind:{4,12}){
         ResetArena();OwnerReset();owner.MonsterIndex=0;owner.Class=BYTE(kind);owner.Wing.Type=short(MODEL_CAPE_OF_LORD);
         MoveSceneFrame=0;ClothPresentation_BeginStep();TICK_CHARACTER
-        Require(owner.Object.Cloth!=nullptr);
-        {auto* w=static_cast<ClothWidget*>(owner.Object.Cloth);State(w);Draw(w);}
-        const unsigned before=freed;
+        Require(owner.Object.Cloth!=nullptr&&owner.Object.ClothCount==3);
+        {
+            auto* w=static_cast<ClothWidget*>(owner.Object.Cloth);
+            for(int n=0;n<3;++n){State(w+n);Draw(w+n);}
+            Require((w[0].Flags&CLOTH_ELASTIC_MASK)==CLOTH_RUBBER2&&(w[0].Flags&CLOTH_LIGHT)!=0&&ClothWindMin(w[0].Flags)==10&&ClothWindMax(w[0].Flags)==50);
+            Require((w[1].Flags&CLOTH_ELASTIC_MASK)==CLOTH_RUBBER2&&(w[1].Flags&CLOTH_DRAW_MASK)==CLOTH_DRAW_BLEND&&ClothWindMin(w[1].Flags)==8&&ClothWindMax(w[1].Flags)==40);
+            Require(w[0].FrontTexture==BITMAP_HAIR_DARK_LORD&&w[0].Columns==6&&w[0].Rows==5&&w[1].Columns==5&&w[1].Rows==5);
+            Require(w[2].FrontTexture==BITMAP_ROBE_DARK_LORD&&(w[2].Flags&CLOTH_DRAW_MASK)==0x1000&&w[2].Columns==10);
+        }
+        // El viento del mapa queda como estaba después del paso del pelo.
+        const float wind=_DAT_00590af0;
+        const void* first=owner.Object.Cloth;
         owner.Wing.Type=-1;MoveSceneFrame=1;ClothPresentation_BeginStep();TICK_CHARACTER
-        Require(owner.Object.Cloth==nullptr&&freed>before);
+        Require(owner.Object.Cloth==first&&owner.Object.ClothCount==3&&_DAT_00590af0==wind);
         MoveSceneFrame=2;ClothPresentation_BeginStep();TICK_CHARACTER
-        Require(owner.Object.Cloth==nullptr);
+        Require(owner.Object.Cloth==first);
         DELETE_OWNER
+        Require(owner.Object.Cloth==nullptr&&owner.Object.ClothCount==0);
         ResetArena();
     }
     for(int kind:{0,1,2}){
@@ -43,7 +54,7 @@ LORD_CAPE = r'''
         ResetArena();
     }
     Require(allocated==freed);
-    std::puts("Capa del Lord: tela con la capa puesta, sin ella no");
+    std::puts("Dark Lord: tres telas (pelo y capa), las demas clases ninguna");
 '''
 
 def function(source,name):
@@ -226,6 +237,10 @@ def harness(revision=None):
     units=[function(read_source(path,revision),name) for path,names in SOURCES.items() for name in names.split()]
     legacy_abi='float entity,' in function(read_source("src/ui/UI_LegacyWidgetSystem.cpp",revision),"GridSpring_Create")
     if legacy_abi:units.append(function(read_source("src/game/entity/CharacterCloth.cpp",revision),"PtrAsFloatBits"))
+    # 0.99: las telas del Dark Lord; una revisión anterior no las tiene.
+    character_cloth=read_source("src/game/entity/CharacterCloth.cpp",revision)
+    for name in ("ClothNewArray","DarkLordCloth_Tick"):
+        if re.search(r'\b'+name+r'\s*\(',character_cloth):units.append(function(character_cloth,name))
     code="\n".join(units)
     header=read_source("src/game/entity/EntityTypes.h",revision)
     types="\n#pragma pack(push,1)\n"+"\n".join(record(header,n) for n in ["OBJECT","PART_t","CHARACTER"])+"\n#pragma pack(pop)\n"
@@ -256,11 +271,11 @@ def harness(revision=None):
         text=read_source(path,revision)
         for name in names:
             tables+=re.search(r'(?:static\s+)?void\s*\*\s*'+name+r'\[[^\]]*\]\s*=\s*\{.*?\};',text,re.S).group()+"\n"
-    # 0.99: la Capa del Lord es una tela del Dark Lord (clase 4) con el ala 13,30.
+    # 0.99: las telas del Dark Lord (clase 4): el pelo y la Capa del Lord (ala 13,30).
     # Va después del oráculo x86: no cambia ni los contadores ni la línea impresa.
     lord=""
-    if "MODEL_CAPE_OF_LORD" in code:
-        for path,name in (("src/game/item/ItemDefines.h","MODEL_CAPE_OF_LORD"),("src/render/EffectIds.h","BITMAP_ROBE_DARK_LORD")):
+    if "DarkLordCloth_Tick" in code:
+        for path,name in (("src/game/item/ItemDefines.h","MODEL_CAPE_OF_LORD"),("src/render/EffectIds.h","BITMAP_ROBE_DARK_LORD"),("src/render/EffectIds.h","BITMAP_HAIR_DARK_LORD")):
             value=re.search(r'constexpr int '+name+r'\s*=\s*([^;]+);',read_source(path,revision)).group(1)
             value=value.replace("MODEL_HELPER","816")
             constants+=f"constexpr int {name} = {value};\n"
