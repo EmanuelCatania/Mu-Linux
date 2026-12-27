@@ -8,10 +8,10 @@ const { CLASSES, MAX_PACKS, MAX_PACK_ITEMS, parseStarterItems, buildStarterItems
 
 const shipped = path.join(__dirname, '..', '..', 'server', 'MuServer', 'Data', 'Util', 'StarterItems.toml');
 
-test('el archivo que trae el server da los dos anillos a las cuatro clases', () => {
+test('el archivo que trae el server da los dos anillos a todas las clases', () => {
   const packs = parseStarterItems(fs.readFileSync(shipped, 'utf8'));
   assert.equal(packs.length, 1);
-  assert.deepEqual(packs[0].classes, ['DW', 'DK', 'FE', 'MG']);
+  assert.deepEqual(packs[0].classes, ['DW', 'DK', 'FE', 'MG', 'DL']);   // 0.99: también el Dark Lord
   assert.deepEqual(packs[0].items.map((item) => [item.section, item.index, item.level]), [[13, 20, 1], [13, 20, 2]]);
 });
 

@@ -7,7 +7,7 @@
 #
 #   [[pack]]
 #   name    = "Nombre del pack"            sólo para reconocerlo en el panel
-#   classes = ["DW", "DK", "FE", "MG"]     DW mago, DK caballero, FE elfa, MG gladiador (sin la clave, todas)
+#   classes = ["DW", "DK", "FE", "MG", "DL"]   DW mago, DK caballero, FE elfa, MG gladiador, DL lord (sin la clave, todas)
 #   items   = [
 #     { item = [sección, índice], level = 0, skill = false, luck = false, option = 0, excellent = 0, durability = 0 },
 #   ]
@@ -35,7 +35,7 @@
 # (StarterRing1Level / StarterRing2Level) y dan un premio.
 [[pack]]
 name = "Anillos de inicio"
-classes = ["DW", "DK", "FE", "MG"]
+classes = ["DW", "DK", "FE", "MG", "DL"]
 items = [
   { item = [13, 20], level = 1 },
   { item = [13, 20], level = 2 },

@@ -23,7 +23,7 @@ const HEADER = `# Ítems iniciales (0.98): lo que recibe un personaje la primera
 #
 #   [[pack]]
 #   name    = "Nombre del pack"            sólo para reconocerlo en el panel
-#   classes = ["DW", "DK", "FE", "MG"]     DW mago, DK caballero, FE elfa, MG gladiador (sin la clave, todas)
+#   classes = ["DW", "DK", "FE", "MG", "DL"]   DW mago, DK caballero, FE elfa, MG gladiador, DL lord (sin la clave, todas)
 #   items   = [
 #     { item = [sección, índice], level = 0, skill = false, luck = false, option = 0, excellent = 0, durability = 0 },
 #   ]
