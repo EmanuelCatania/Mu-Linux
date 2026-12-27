@@ -153,6 +153,7 @@ int GuildMark_FindRecordByName(const char* name);
 void __cdecl GuildWar_UpdateEntityRelation(uintptr_t entityAddress, int, int, int);
 void GuildWar_RefreshEntityRelations();
 extern "C" void GuildWar_ResetClientState();
+extern "C" void GuildMark_ResetRequests();
 void ReceiveDeclareWar97k(const BYTE* packet, int size);
 void ReceiveDeclareWarResult97k(const BYTE* packet, int size);
 void ReceiveGuildBeginWar97k(const BYTE* packet, int size);

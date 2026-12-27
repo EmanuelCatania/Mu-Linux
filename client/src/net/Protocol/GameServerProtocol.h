@@ -746,8 +746,11 @@ static_assert(sizeof(PMSG_GUILD_WAR_DECLARE_SEND) == 36, "C1:61");
 static_assert(offsetof(PMSG_GUILD_WAR_DECLARE_SEND, GuildName) == 3, "C1:61 GuildName");
 static_assert(offsetof(PMSG_GUILD_WAR_DECLARE_SEND, type) == 35, "C1:61 type");
 
-// Guild.h del server: PMSG_GUILD_INFO_RECV (C1:66), el numero de gremio del
-// que el cliente pide nombre y marca cuando todavia no los conoce.
+// Protocolo original: C1:66, el número de gremio del que el cliente pide nombre
+// y marca cuando todavía no los conoce.  El server de este repo manda el 0x5A
+// de cada gremio junto con el 0x5B, así que con él no hace falta pedirlo; lo
+// atiende igual (Viewport.h: PMSG_VIEWPORT_GUILD_INFO_RECV) para un cliente
+// que haya perdido ese 0x5A.
 struct PMSG_GUILD_INFO_RECV
 {
     PBMSG_HEAD header;

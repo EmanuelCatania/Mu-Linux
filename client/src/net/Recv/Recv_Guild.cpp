@@ -9,6 +9,7 @@
 #include "platform/Text.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include "net/Recv/NetRecv.h"
+#include "platform/ITimer.h"
 
 int  s_GuildRecordKey[kGuildMarkRecordCount] = { 0 };
 
@@ -78,20 +79,54 @@ extern "C" const BYTE* Guild_GetMarkPixels(int row)
 }
 
 // Sin la fila de la marca, 0x5B no asocia a la entidad (deja +474 como estaba):
-// el enlace queda pendiente y se pide el gremio una sola vez por clave hasta
-// que su informacion (0x5A) lo complete, aunque el paquete llegue despues.
-static WORD s_GuildPendingEntity[400];
-static int  s_GuildPendingKey[400];
-static int  s_GuildPendingCount;
-static int  s_GuildInfoAsked[kGuildMarkRecordCount];
-static int  s_GuildInfoAskedCount;
+// el enlace queda pendiente y se pide el gremio hasta que su información
+// (0x5A) lo complete, aunque el paquete llegue después.  Un pedido sin
+// respuesta se repite cuando el gremio vuelve a aparecer, pasado un rato.
+static WORD  s_GuildPendingEntity[400];
+static int   s_GuildPendingKey[400];
+static int   s_GuildPendingCount;
+static int   s_GuildInfoAsked[kGuildMarkRecordCount];
+static DWORD s_GuildInfoAskedTick[kGuildMarkRecordCount];
+static int   s_GuildInfoAskedCount;
+
+static const DWORD kGuildInfoRetryMs = 10000;
+
+// Lo pedido y lo pendiente son de una conexión: las claves de gremio y de
+// entidad las reparte cada server.
+extern "C" void GuildMark_ResetRequests()
+{
+    s_GuildPendingCount = 0;
+    s_GuildInfoAskedCount = 0;
+}
+
+// La fila llegó o se dio de baja: si vuelve a faltar, se pide otra vez.
+static void GuildMark_ForgetAsked(int guildKey)
+{
+    for (int i = 0; i < s_GuildInfoAskedCount; ++i) {
+        if (s_GuildInfoAsked[i] != guildKey) continue;
+        --s_GuildInfoAskedCount;
+        s_GuildInfoAsked[i] = s_GuildInfoAsked[s_GuildInfoAskedCount];
+        s_GuildInfoAskedTick[i] = s_GuildInfoAskedTick[s_GuildInfoAskedCount];
+        return;
+    }
+}
 
 static void GuildMark_AskInfo(int guildKey)
 {
-    for (int i = 0; i < s_GuildInfoAskedCount; ++i)
-        if (s_GuildInfoAsked[i] == guildKey) return;
-    if (s_GuildInfoAskedCount >= kGuildMarkRecordCount) return;
-    s_GuildInfoAsked[s_GuildInfoAskedCount++] = guildKey;
+    const DWORD now = Platform::GetTimer().Ticks();
+    int slot = -1;
+    for (int i = 0; i < s_GuildInfoAskedCount; ++i) {
+        if (s_GuildInfoAsked[i] != guildKey) continue;
+        if (now - s_GuildInfoAskedTick[i] < kGuildInfoRetryMs) return;
+        slot = i;
+        break;
+    }
+    if (slot < 0) {
+        if (s_GuildInfoAskedCount >= kGuildMarkRecordCount) return;
+        slot = s_GuildInfoAskedCount++;
+        s_GuildInfoAsked[slot] = guildKey;
+    }
+    s_GuildInfoAskedTick[slot] = now;
 
     Proto::PMSG_GUILD_INFO_RECV packet = {};
     packet.header = { 0xC1, (BYTE)sizeof(packet), 0x66 };
@@ -115,6 +150,7 @@ static void GuildMark_CompletePending(int guildKey)
 {
     const int row = GuildMark_FindRecordByKey(guildKey);
     if (row < 0) return;
+    GuildMark_ForgetAsked(guildKey);
     BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
     for (int i = 0; i < s_GuildPendingCount;) {
         if (s_GuildPendingKey[i] != guildKey) { ++i; continue; }

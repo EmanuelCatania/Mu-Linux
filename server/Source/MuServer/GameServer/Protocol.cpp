@@ -418,6 +418,16 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 			break;
 		}
 
+		case 0x66:
+		{
+			if (size >= (int)sizeof(PMSG_VIEWPORT_GUILD_INFO_RECV))
+			{
+				gViewport.CGViewportGuildInfoRecv((PMSG_VIEWPORT_GUILD_INFO_RECV*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
 #if MU_VERSION >= MU_VERSION_099
 
 		// Cargos de guild, alianza y guild hostil.
