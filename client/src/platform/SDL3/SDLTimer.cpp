@@ -51,7 +51,11 @@ public:
 #else
             timespec remaining{static_cast<time_t>(nanoseconds / 1000000000),
                                static_cast<long>(nanoseconds % 1000000000)};
+#ifdef __APPLE__
+            while (nanosleep(&remaining, &remaining) == -1 && errno == EINTR) {}
+#else
             while (clock_nanosleep(CLOCK_MONOTONIC, 0, &remaining, &remaining) == EINTR) {}
+#endif
 #endif
         }
     }

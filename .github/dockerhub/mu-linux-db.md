@@ -28,7 +28,8 @@ scripts only run the first time, on an empty data volume.
 
 Data is stored in utf8mb4. To upgrade an existing database (from MySQL 5.7 or
 8.0, or from an older schema), follow the migration guides in the repository's
-`docs/` folder and the *"Upgrading from …"* section of the README: a new image
+`docs/` folder and the *"Upgrading from …"* section of the changelog
+(`CHANGELOG.en.md`): a new image
 does not touch an existing volume.
 
 - [Repository](https://github.com/EmanuelCatania/Mu-Linux)

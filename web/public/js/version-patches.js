@@ -169,9 +169,14 @@
 
   function renderFolder(folder) {
     const pending = folderPending(folder);
+    // Los .toml de Content no van en el parche: el server los reparte desde
+    // Data/ClientContent.  Cada carpeta de set o de item trae el suyo, así que
+    // se marcan para que no pasen sin verse.
+    const isToml = (f) => /\.toml$/i.test(f.path);
+    const hasToml = folder.files.some(isToml);
     const files = folder.files.map((f) => H`
       <li>
-        <span><code>${esc(f.path)}</code></span>
+        <span><code>${esc(f.path)}</code>${isToml(f) ? H` <strong class="vp-toml">no va en el parche</strong>` : ''}</span>
         <span class="meta">${esc(size(f.size))}</span>
         <button type="button" class="link-button" data-delete-file="${esc(f.path)}" data-folder="${esc(folder.name)}">Quitar</button>
       </li>`).join('');
@@ -181,6 +186,7 @@
           <h4>${esc(folder.name)} <span class="muted">· ${esc(!folder.files.length ? T('vacío') : pending ? T('pendiente de publicar') : T('publicado'))}</span></h4>
           <button type="button" class="link-button" data-delete-folder="${esc(folder.name)}">Borrar parche</button>
         </div>
+        ${hasToml ? H`<p class="alert warning">Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin "Content/", y quitalos de acá.</p>` : ''}
         <ul class="list">${files || H`<li><span class="muted">Carpeta vacía: subí archivos.</span></li>`}</ul>
         <div class="vp-drop">
           <p>Arrastrá acá archivos, carpetas o comprimidos (.zip, .rar, .7z, .tar.gz). Los comprimidos se descomprimen en el parche.</p>

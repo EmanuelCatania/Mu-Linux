@@ -989,6 +989,9 @@ void TestPublish(const std::string& dir)
 
 	// Un parche más: sólo lo nuevo en zips nuevos; lo demás se reusa sin copiar.
 	Write(JoinPath(patches, "02122026-1/Content/item/nuevo.ozj"), Random(4000, 65));
+	// Un .toml subido sin querer (cada carpeta de set o de item trae el suyo) se
+	// deja afuera con un aviso: no corta la publicación ni entra al manifiesto.
+	Write(JoinPath(patches, "02122026-1/Content/set/29-Nuevo/set.toml"), std::string("source = \"Player\"\n"));
 	Require(MuPatch::PublishPatches(o, &published, &err) && published, ("publish 2: " + err).c_str());
 	Manifest m2;
 	Require(ReadWholeFile(JoinPath(out, "manifest.json"), text) && ParseManifest(text, m2, &err) && m2.sequence == 2, "publish 2: secuencia 2");

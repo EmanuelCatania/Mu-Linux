@@ -1248,5 +1248,7 @@
   "Un pack lleva hasta {max} ítems.": "Um pacote leva até {max} itens.",
   "Elegí un ítem de la lista.": "Escolha um item da lista.",
   "Este pack no tiene ítems.": "Este pacote não tem itens.",
-  "Ninguna clase marcada: no lo recibe nadie.": "Nenhuma classe marcada: ninguém recebe."
+  "Ninguna clase marcada: no lo recibe nadie.": "Nenhuma classe marcada: ninguém recebe.",
+  "no va en el parche": "não vai no patch",
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Os .toml marcados não são publicados com o patch: copie-os para Data/ClientContent do servidor, com o mesmo caminho sem \"Content/\", e remova-os daqui."
 }

@@ -260,7 +260,11 @@ void PostProcess(bool antialias, float sharpen) {
     if (scissor) glEnable(GL_SCISSOR_TEST);
 }
 void ReadPixelsRGB(int x, int y, int width, int height, void* out) {
+    // Filas sin relleno: el buffer es de width * height * 3 bytes.
+    GLint alignment = 0; glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(x, y, width, height, GL_RGB, GL_UNSIGNED_BYTE, out);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
 }
 int MaxTextureSize() { GLint value = 0; glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value); return value; }
 void MaxViewportDims(int out[2]) { GLint value[2]{}; glGetIntegerv(GL_MAX_VIEWPORT_DIMS, value); out[0] = value[0]; out[1] = value[1]; }
