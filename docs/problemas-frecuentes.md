@@ -117,4 +117,4 @@ un proyecto llamado `mu-linux` (`mu-linux-mu-server-1`, `mu-linux-mysql-1`,
   La palabra es lo que se recarga: `all`, `common`, `shop`, `monster`,
   `move`/`gate`, `quest`, `util`, `item`, `skill`, `event`, `eventitembag`,
   `chaosmix`, `command`, `custom`, `character`, `map` o `hack`. Ver
-  "Administración: eventos GM y recargas" en el README.
+  "Administración: eventos GM y recargas" en el [historial de cambios](../CHANGELOG.md#administración-eventos-gm-y-recargas).

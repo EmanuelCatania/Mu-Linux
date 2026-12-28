@@ -62,8 +62,9 @@ connected.
 ## Upgrading
 
 `docker pull` does **not** update files that live in a volume (`Data/` and the
-`.ini` files). Each release's README section *"Upgrading from …"* says which
-files are new or changed and whether you need them.
+`.ini` files). Each release's *"Upgrading from …"* section in the
+[changelog](https://github.com/EmanuelCatania/Mu-Linux/blob/main/CHANGELOG.en.md)
+says which files are new or changed and whether you need them.
 
 - [Repository and README](https://github.com/EmanuelCatania/Mu-Linux)
 - [Releases](https://github.com/EmanuelCatania/Mu-Linux/releases)

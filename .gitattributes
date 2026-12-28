@@ -6,3 +6,4 @@
 # contenido tienen que coincidir con la Release, que se arma con LF.
 client/bin/Client/Content/** eol=lf
 *.cmd text eol=crlf
+*.bat text eol=crlf

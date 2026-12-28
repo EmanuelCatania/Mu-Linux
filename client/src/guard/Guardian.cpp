@@ -51,7 +51,9 @@ extern "C" void DbgLogPublic(const char* msg);
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
+#ifndef __APPLE__
 #include <sys/prctl.h>
+#endif
 #include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -990,7 +992,22 @@ void StartGameRole()
 	::unsetenv(kPipeVar);
 	::unsetenv(kParentVar);
 	// Si el guardián muere, el kernel le manda SIGKILL al juego.
+#ifdef __APPLE__
+	// No PDEATHSIG on macOS: poll for the guardian's death instead.
+	if (parentPid != 0)
+	{
+		std::thread([parentPid]() {
+			while (static_cast<unsigned long long>(::getppid()) == parentPid)
+			{
+				std::this_thread::sleep_for(std::chrono::milliseconds(200));
+			}
+			DbgLogPublic("MU-Guard: el guardian termino; se cierra el juego");
+			::_exit(0);
+		}).detach();
+	}
+#else
 	::prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif
 	if (parentPid != 0 && static_cast<unsigned long long>(::getppid()) != parentPid) ::_exit(0);
 #endif
 	Log("MU-Guard: juego lanzado por el guardian (pid %llu)", parentPid);
@@ -1244,7 +1261,9 @@ bool Run(const char* host, unsigned short port, char** argv, int* exitCode)
 	// Nadie del mismo usuario lee la memoria del guardián (tiene las claves de
 	// los tickets).  El juego no hereda esto: el exec lo vuelve a dejar legible,
 	// y en Linux lo protege Yama (ptrace_scope >= 1: sólo un ancestro).
+#ifndef __APPLE__
 	::prctl(PR_SET_DUMPABLE, 0);
+#endif
 	// El extremo del guardián no se hereda; el del juego sí.
 	::fcntl(pair[0], F_SETFD, FD_CLOEXEC);
 	::setenv(kPipeVar, std::to_string(pair[1]).c_str(), 1);

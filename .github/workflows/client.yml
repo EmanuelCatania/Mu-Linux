@@ -242,6 +242,34 @@ jobs:
             client/build/linux-x64-release/ldd.txt
           if-no-files-found: error
 
+  # macOS Intel: SDL3 y OpenGL, sin WebGPU (sin vcpkg: las dependencias base
+  # salen de FetchContent).  Nadie del equipo tiene una Mac a mano, así que este
+  # job es el que avisa si un cambio rompe la compilación.  No entra en el check
+  # obligatorio: informa en el PR y no bloquea el merge.
+  macos-x64:
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    name: macOS Intel (SDL3 + OpenGL, Release)
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dependencias de sistema
+        run: brew install ninja
+      - name: Configurar
+        run: cmake -S . -B build/macos-x64-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DMU_PLATFORM_BACKEND=SDL3 -DMU_PLATFORM_ONLY=OFF -DMU_RENDER_WEBGPU=OFF
+      - name: Compilar
+        run: cmake --build build/macos-x64-release --target mu97k --parallel 4
+      # Quedan fuera bmd_device (su línea de enlace pide -lGL) y update (Clang
+      # rechaza una lambda de InstallPlan.cpp): fallas que ya estaban, issue #338.
+      - name: Pruebas unitarias
+        run: |
+          cmake --build build/macos-x64-release --target mu_resource_tables_test mu_frame_pointer_set_test mu_server_trust_test mu_secure_channel_test mu_content_sync_test mu_content_pack_test mu_content_layers_list_test mu_item_option_table_test mu_text_core_test mu_text_shaper_test mu_transform_workers_test mu_render_profile_test mu_render_profile_flow_test mu_terrain_draw_flow_test mu_panel_anchor_test --parallel 4
+          ctest --test-dir build/macos-x64-release -E "^(bmd_device|update)$" --output-on-failure
+      - name: Dependencias del ejecutable
+        run: |
+          file build/macos-x64-release/bin/main
+          otool -L build/macos-x64-release/bin/main
+
   # Windows x64 con MinGW-w64 (issue #23), en compilación cruzada desde Linux:
   # SDL3 y OpenGL, sin WebGPU. El exe sale estático: no tiene que pedir las DLL
   # del toolchain.

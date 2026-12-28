@@ -88,8 +88,23 @@ std::vector<std::pair<std::uint64_t, std::string>> HistoryDirs(const std::string
 	return out;
 }
 
+// Los .toml de Content los reparte el ConnectServer (Data/ClientContent), no el
+// parche.  Cada carpeta de item o de set trae el suyo, así que es fácil subirlos
+// sin querer: se dejan afuera con un aviso en vez de cortar la publicación.
+bool IsToml(const std::string& rel)
+{
+	const std::string lower = Lower(rel);
+	return lower.size() > 5 && lower.compare(lower.size() - 5, 5, ".toml") == 0;
+}
+
+void WarnToml(const Log& log, const std::string& where, const std::string& rel)
+{
+	Say(log, "AVISO: " + where + ": " + rel + " no va en el parche y se deja afuera; si es de un item, set o "
+	         "monstruo agregado, copialo a Data/ClientContent (misma ruta, sin \"Content/\")");
+}
+
 // Junta un parche en staging.  deleted queda con las rutas que se borran.
-bool ApplyPatch(const std::string& dir, const std::string& staging, std::set<std::string>& deleted, std::string* error)
+bool ApplyPatch(const std::string& dir, const std::string& staging, std::set<std::string>& deleted, const Log& log, std::string* error)
 {
 	std::vector<std::string> files;
 	if (!ListFiles(dir, files, error)) return false;
@@ -132,6 +147,7 @@ bool ApplyPatch(const std::string& dir, const std::string& staging, std::set<std
 			{
 				if (!e.name.empty() && e.name.back() == '/') continue;   // carpeta
 				if (!IsSafeRelativePath(e.name)) return Fail(error, src + ": ruta no válida adentro del zip: " + e.name);
+				if (IsToml(e.name)) { WarnToml(log, src, e.name); continue; }
 				std::vector<std::uint8_t> data;
 				if (!ZipExtract(src, e, data, &why)) return Fail(error, src + ": " + why);
 				if (!WriteFileAtomic(JoinPath(staging, e.name), data.data(), data.size()))
@@ -140,6 +156,7 @@ bool ApplyPatch(const std::string& dir, const std::string& staging, std::set<std
 			}
 			continue;
 		}
+		if (IsToml(rel)) { WarnToml(log, dir, rel); continue; }
 		if (!CopyFileTo(src, JoinPath(staging, rel))) return Fail(error, "no se puede copiar " + src);
 		deleted.erase(rel);
 	}
@@ -221,7 +238,7 @@ bool PublishPatches(const PublishOptions& o, bool* published, std::string* error
 	if (!MakeDirs(staging)) return Fail(error, "no se puede crear " + staging);
 	std::set<std::string> deleted;
 	for (const auto& f : folders)
-		if (!ApplyPatch(f.second, staging, deleted, error)) return false;
+		if (!ApplyPatch(f.second, staging, deleted, o.log, error)) return false;
 
 	// ── ¿Cambió algo? ─────────────────────────────────────────────────────
 	Manifest current;
