@@ -102,6 +102,7 @@ tests/EffectModelPointer.py --architecture x64
 tests/ExperiencePointer.py --architecture x64
 tests/JpegBufferPointer.py --architecture x64
 tests/GuildRelationPointer.py --architecture x64
+tests/GuildViewportPackets.py --architecture x64
 tests/FloatingLabelPointer.py --architecture x64
 tests/ClassActionPointer.py --architecture x64
 tests/EquipAnimationPointer.py --architecture x64

@@ -1109,6 +1109,130 @@ void CViewport::GCViewportChangeSend(int aIndex)
 	}
 }
 
+#if MU_VERSION >= MU_VERSION_099
+
+// Junta las entradas del C2:65 y del C2:67 de un mismo espectador.  Salen los
+// dos juntos y en ese orden: el 0x65 le quita la alianza al gremio y el 0x67 se
+// la vuelve a poner.
+struct GuildViewportWriter
+{
+	LPOBJ lpViewer;
+	BYTE guild[sizeof(PMSG_VIEWPORT_SEND) + (MAX_VIEWPORT * sizeof(PMSG_VIEWPORT_GUILD))];
+	BYTE alliance[sizeof(PMSG_VIEWPORT_SEND) + (MAX_VIEWPORT * sizeof(PMSG_VIEWPORT_UNION))];
+	int guildCount;
+	int allianceCount;
+
+	explicit GuildViewportWriter(LPOBJ lpObj) : lpViewer(lpObj), guildCount(0), allianceCount(0)
+	{
+	}
+
+	void Add(LPOBJ lpTarget)
+	{
+		GUILD_INFO* lpGuild = lpTarget->Guild;
+
+		if (lpGuild == 0 || this->guildCount >= MAX_VIEWPORT)
+		{
+			return;
+		}
+
+		PMSG_VIEWPORT_GUILD info;
+
+		info.number = lpGuild->Number;
+
+		info.status = ((lpTarget->GuildStatus < 0) ? 0 : (BYTE)lpTarget->GuildStatus);
+
+		info.type = 0;
+
+		info.relationship = (BYTE)gGuildUnion.Relation(this->lpViewer->Guild, lpGuild);
+
+		info.index[0] = SET_NUMBERHB(lpTarget->Index);
+
+		info.index[1] = SET_NUMBERLB(lpTarget->Index);
+
+		memcpy(&this->guild[sizeof(PMSG_VIEWPORT_SEND) + (this->guildCount * sizeof(info))], &info, sizeof(info));
+
+		this->guildCount++;
+
+		if (lpGuild->Union == 0)
+		{
+			return;
+		}
+
+		PMSG_VIEWPORT_UNION alliance;
+
+		alliance.index[0] = info.index[0];
+
+		alliance.index[1] = info.index[1];
+
+		alliance.number = info.number;
+
+		alliance.relationship = info.relationship;
+
+		TextField::Copy(alliance.UnionName, lpGuild->UnionName);
+
+		memcpy(&this->alliance[sizeof(PMSG_VIEWPORT_SEND) + (this->allianceCount * sizeof(alliance))], &alliance, sizeof(alliance));
+
+		this->allianceCount++;
+	}
+
+	void Send()
+	{
+		this->SendList(this->guild, 0x65, this->guildCount, sizeof(PMSG_VIEWPORT_GUILD));
+
+		this->SendList(this->alliance, 0x67, this->allianceCount, sizeof(PMSG_VIEWPORT_UNION));
+	}
+
+	void SendList(BYTE* send, BYTE head, int count, int entry)
+	{
+		if (count == 0)
+		{
+			return;
+		}
+
+		int size = sizeof(PMSG_VIEWPORT_SEND) + (count * entry);
+
+		PMSG_VIEWPORT_SEND pMsg;
+
+		pMsg.header.set(head, size);
+
+		pMsg.count = (BYTE)count;
+
+		memcpy(send, &pMsg, sizeof(pMsg));
+
+		DataSend(this->lpViewer->Index, send, size);
+	}
+};
+
+void CViewport::GCViewportGuildSend(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	GuildViewportWriter writer(lpObj);
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer[n].state != VIEWPORT_SEND || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == false)
+		{
+			continue;
+		}
+
+		writer.Add(&gObj[lpObj->VpPlayer[n].index]);
+	}
+
+	writer.Send();
+}
+
+void CViewport::GCViewportGuildSend(int aIndex, LPOBJ lpTarget)
+{
+	GuildViewportWriter writer(&gObj[aIndex]);
+
+	writer.Add(lpTarget);
+
+	writer.Send();
+}
+
+#else
+
 void CViewport::GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild)
 {
 	lpInfo->index[0] = SET_NUMBERHB(lpGuild->Number);
@@ -1118,15 +1242,9 @@ void CViewport::GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGu
 	TextField::Copy(lpInfo->GuildName, lpGuild->Name);
 
 	memcpy(lpInfo->Mark, lpGuild->Mark, sizeof(lpInfo->Mark));
-
-#if MU_VERSION >= MU_VERSION_099
-
-	TextField::Copy(lpInfo->UnionName, lpGuild->UnionName);
-
-#endif
 }
 
-void CViewport::GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpViewer, LPOBJ lpTarget)
+void CViewport::GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpTarget)
 {
 	lpInfo->userIndex[0] = SET_NUMBERHB(lpTarget->Index);
 
@@ -1135,14 +1253,6 @@ void CViewport::GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpView
 	lpInfo->guildIndex[0] = SET_NUMBERHB(lpTarget->Guild->Number);
 
 	lpInfo->guildIndex[1] = SET_NUMBERLB(lpTarget->Guild->Number);
-
-#if MU_VERSION >= MU_VERSION_099
-
-	lpInfo->status = ((lpTarget->GuildStatus < 0) ? 0 : (BYTE)lpTarget->GuildStatus);
-
-	lpInfo->relation = (BYTE)gGuildUnion.Relation(lpViewer->Guild, lpTarget->Guild);
-
-#endif
 }
 
 void CViewport::GCViewportGuildInfoSend(int aIndex)
@@ -1206,71 +1316,6 @@ void CViewport::GCViewportGuildInfoSend(int aIndex)
 	}
 }
 
-// El 0x5A de cada gremio sale con el viewport (GCViewportGuildInfoSend), así
-// que este pedido sólo llega de un cliente que lo perdió.  Se contesta sólo por
-// un gremio que el jugador tiene a la vista: no sirve para recorrer la lista
-// de gremios del server.
-void CViewport::CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex)
-{
-	if (gObjIsConnectedGP(aIndex) == 0)
-	{
-		return;
-	}
-
-	LPOBJ lpObj = &gObj[aIndex];
-
-	GUILD_INFO* lpGuild = 0;
-
-	if (lpObj->Guild != 0 && (DWORD)lpObj->Guild->Number == lpMsg->GuildNumber)
-	{
-		lpGuild = lpObj->Guild;
-	}
-
-	for (int n = 0; n < MAX_VIEWPORT && lpGuild == 0; n++)
-	{
-		if (lpObj->VpPlayer[n].state == VIEWPORT_NONE || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == false)
-		{
-			continue;
-		}
-
-		LPOBJ lpTarget = &gObj[lpObj->VpPlayer[n].index];
-
-		if (lpTarget->Guild != 0 && (DWORD)lpTarget->Guild->Number == lpMsg->GuildNumber)
-		{
-			lpGuild = lpTarget->Guild;
-		}
-	}
-
-	if (lpGuild == 0)
-	{
-		return;
-	}
-
-	BYTE send[sizeof(PMSG_VIEWPORT_SEND) + sizeof(PMSG_VIEWPORT_GUILD_INFO)];
-
-	PMSG_VIEWPORT_SEND pMsg;
-
-	pMsg.header.set(0x5A, sizeof(send));
-
-	pMsg.count = 1;
-
-	PMSG_VIEWPORT_GUILD_INFO info;
-
-	info.index[0] = SET_NUMBERHB(lpGuild->Number);
-
-	info.index[1] = SET_NUMBERLB(lpGuild->Number);
-
-	TextField::Copy(info.GuildName, lpGuild->Name);
-
-	memcpy(info.Mark, lpGuild->Mark, sizeof(info.Mark));
-
-	memcpy(send, &pMsg, sizeof(pMsg));
-
-	memcpy(&send[sizeof(pMsg)], &info, sizeof(info));
-
-	DataSend(aIndex, send, sizeof(send));
-}
-
 void CViewport::GCViewportGuildMemberSend(int aIndex)
 {
 	LPOBJ lpObj = &gObj[aIndex];
@@ -1311,7 +1356,7 @@ void CViewport::GCViewportGuildMemberSend(int aIndex)
 			continue;
 		}
 
-		this->GuildMemberFill(&info, lpObj, lpTarget);
+		this->GuildMemberFill(&info, lpTarget);
 
 		memcpy(&send[size], &info, sizeof(info));
 
@@ -1330,6 +1375,91 @@ void CViewport::GCViewportGuildMemberSend(int aIndex)
 
 		DataSend(aIndex, send, size);
 	}
+}
+
+#endif
+
+// En la 0.99 el cliente pide así cada gremio que no conoce.  En las otras líneas
+// el 0x5A sale con el viewport (GCViewportGuildInfoSend) y este pedido sólo
+// llega de un cliente que lo perdió.  Se contesta sólo por un gremio que el
+// jugador tiene a la vista: no sirve para recorrer la lista de gremios del server.
+void CViewport::CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex)
+{
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	GUILD_INFO* lpGuild = 0;
+
+	if (lpObj->Guild != 0 && (DWORD)lpObj->Guild->Number == lpMsg->GuildNumber)
+	{
+		lpGuild = lpObj->Guild;
+	}
+
+	for (int n = 0; n < MAX_VIEWPORT && lpGuild == 0; n++)
+	{
+		if (lpObj->VpPlayer[n].state == VIEWPORT_NONE || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == false)
+		{
+			continue;
+		}
+
+		LPOBJ lpTarget = &gObj[lpObj->VpPlayer[n].index];
+
+		if (lpTarget->Guild != 0 && (DWORD)lpTarget->Guild->Number == lpMsg->GuildNumber)
+		{
+			lpGuild = lpTarget->Guild;
+		}
+	}
+
+	if (lpGuild == 0)
+	{
+		return;
+	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	PMSG_GUILD_VIEWPORT_SEND pMsg;
+
+	pMsg.header.set(0x66, sizeof(pMsg));
+
+	pMsg.unk = 0;
+
+	pMsg.GuildNumber = lpGuild->Number;
+
+	pMsg.type = 0;
+
+	TextField::Copy(pMsg.UnionName, lpGuild->UnionName);
+
+	TextField::Copy(pMsg.GuildName, lpGuild->Name);
+
+	memcpy(pMsg.Mark, lpGuild->Mark, sizeof(pMsg.Mark));
+
+	DataSend(aIndex, (BYTE*)&pMsg, sizeof(pMsg));
+
+#else
+
+	BYTE send[sizeof(PMSG_VIEWPORT_SEND) + sizeof(PMSG_VIEWPORT_GUILD_INFO)];
+
+	PMSG_VIEWPORT_SEND pMsg;
+
+	pMsg.header.set(0x5A, sizeof(send));
+
+	pMsg.count = 1;
+
+	PMSG_VIEWPORT_GUILD_INFO info;
+
+	this->GuildInfoFill(&info, lpGuild);
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	memcpy(&send[sizeof(pMsg)], &info, sizeof(info));
+
+	DataSend(aIndex, send, sizeof(send));
+
+#endif
 }
 
 void CViewport::GCViewportSimpleDestroySend(LPOBJ lpObj)
@@ -1635,6 +1765,8 @@ void CViewport::GCViewportSimpleChangeSend(LPOBJ lpObj)
 	MsgSendV2(lpObj, send, size);
 }
 
+#if MU_VERSION < MU_VERSION_099
+
 void CViewport::GCViewportSimpleGuildInfoSend(LPOBJ lpObj)
 {
 	if (lpObj->Guild == 0)
@@ -1690,15 +1822,6 @@ void CViewport::GCViewportSimpleGuildMemberSend(LPOBJ lpObj)
 
 	pMsg.count = 0;
 
-#if MU_VERSION >= MU_VERSION_099
-
-	// La relación depende de quién mira: un paquete por espectador.
-	gGuildUnion.NotifyViewers(lpObj);
-
-	return;
-
-#endif
-
 	PMSG_VIEWPORT_GUILD_MEMBER info;
 
 	info.userIndex[0] = SET_NUMBERHB(lpObj->Index);
@@ -1725,3 +1848,5 @@ void CViewport::GCViewportSimpleGuildMemberSend(LPOBJ lpObj)
 
 	MsgSendV2(lpObj, send, size);
 }
+
+#endif

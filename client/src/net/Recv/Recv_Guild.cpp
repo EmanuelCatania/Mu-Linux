@@ -42,7 +42,13 @@ int GuildMark_UpsertRecord(int key, const BYTE* serverName, const BYTE* mark32)
     if (row < 0) row = 0; // misma alternativa de tabla acotada que 00434DC0.
 
     BYTE* dst = GuildMark_Record(row);
+#if MU_VERSION >= MU_VERSION_099
+    // El 0x5C no trae el número de gremio: no borra el que la fila ya tenía.
+    const bool keepKey = key < 0 && dst[0] != 0 && strcmp(s_GuildMarkName[row], name) == 0;
+    if (!keepKey) s_GuildRecordKey[row] = key;
+#else
     s_GuildRecordKey[row] = key;
+#endif
     memset(dst, 0, 80);
     TextEngine::CopyTruncated((char*)dst, 9, name);
     TextEngine::CopyTruncated(s_GuildMarkName[row], sizeof(s_GuildMarkName[row]), name);
@@ -78,10 +84,11 @@ extern "C" const BYTE* Guild_GetMarkPixels(int row)
         ? GuildMark_Record(row) + 9 : nullptr;
 }
 
-// Sin la fila de la marca, 0x5B no asocia a la entidad (deja +474 como estaba):
-// el enlace queda pendiente y se pide el gremio hasta que su información
-// (0x5A) lo complete, aunque el paquete llegue después.  Un pedido sin
-// respuesta se repite cuando el gremio vuelve a aparecer, pasado un rato.
+// Sin la fila de la marca, 0x5B (0x65 en la 0.99) no asocia a la entidad (deja
+// +474 como estaba): el enlace queda pendiente y se pide el gremio hasta que su
+// información (0x5A; 0x66 en la 0.99) lo complete, aunque el paquete llegue
+// después.  Un pedido sin respuesta se repite cuando el gremio vuelve a
+// aparecer, pasado un rato.
 static WORD  s_GuildPendingEntity[400];
 static int   s_GuildPendingKey[400];
 static int   s_GuildPendingCount;
@@ -97,6 +104,15 @@ extern "C" void GuildMark_ResetRequests()
 {
     s_GuildPendingCount = 0;
     s_GuildInfoAskedCount = 0;
+}
+
+extern "C" void GuildMark_ResetTable()
+{
+    for (int i = 0; i < kGuildMarkRecordCount; ++i) {
+        GuildMark_Record(i)[0] = 0;
+        s_GuildMarkName[i][0] = 0;
+        s_GuildRecordKey[i] = -1;
+    }
 }
 
 // La fila llegó o se dio de baja: si vuelve a faltar, se pide otra vez.
@@ -145,26 +161,29 @@ static void GuildMark_Pending(int guildKey, WORD entityKey)
     ++s_GuildPendingCount;
 }
 
-// La fila recien creada por 0x5A completa los enlaces que esperaban su clave.
+// La fila recien creada por 0x5A (0x66) completa los enlaces que esperaban su clave.
 static void GuildMark_CompletePending(int guildKey)
 {
     const int row = GuildMark_FindRecordByKey(guildKey);
     if (row < 0) return;
     GuildMark_ForgetAsked(guildKey);
     BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
+    bool completed = false;
     for (int i = 0; i < s_GuildPendingCount;) {
         if (s_GuildPendingKey[i] != guildKey) { ++i; continue; }
         const int entitySlot = FindCharacterIndex(s_GuildPendingEntity[i]);
         if (base && entitySlot >= 0 && entitySlot < 400) {
             BYTE* entity = base + entitySlot * CHARACTER_STRIDE;
             AsCharacter(entity)->GuildMarkIndex = (short)row;
-            GuildWar_UpdateEntityRelation(reinterpret_cast<uintptr_t>(entity), 0, 0, 0);
+            completed = true;
         }
         --s_GuildPendingCount;
         s_GuildPendingEntity[i] = s_GuildPendingEntity[s_GuildPendingCount];
         s_GuildPendingKey[i] = s_GuildPendingKey[s_GuildPendingCount];
     }
-    if (s_GuildPendingCount) GuildWar_RefreshEntityRelations();
+    // Al final y para todos: si el que se completó es el héroe, cambia la
+    // relación de los que ya estaban.
+    if (completed) GuildWar_RefreshEntityRelations();
 }
 
 // ── Guerra de guild (IDA: FUN_00435390 / E0 / 4F0 / AA0) ────────────────────
@@ -483,6 +502,7 @@ void NetRecv_52(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
            (unsigned)Msg[4], memberCount, GuildTotalScore);
 }
 
+#if MU_VERSION < MU_VERSION_099
 // 0x5A
 void NetRecv_5A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
@@ -490,28 +510,19 @@ void NetRecv_5A(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // contador es pkt[4]; cada registro (PMSG_VIEWPORT_GUILD_INFO, 0.97.40) es
     // [key:2][name:32][mark:32] = 66 bytes.
     const int NAME = (int)NetText::GuildNameSize;
-#if MU_VERSION >= MU_VERSION_099
-    // 0.99: cada registro suma el nombre de la alianza (32 bytes).
-    const int entrySize = 2 + NAME + 32 + NAME;
-#else
     const int entrySize = 2 + NAME + 32;
-#endif
     if (Size < 5) return;
     const BYTE count = Msg[4];
     if (Size < 5 + (int)count * entrySize) return;
     for (int i = 0; i < count; ++i) {
         const BYTE* entry = Msg + 5 + i * entrySize;
         const int guildKey = (entry[0] << 8) | entry[1];
-        const int row = GuildMark_UpsertRecord(guildKey, entry + 2, entry + 2 + NAME);
-#if MU_VERSION >= MU_VERSION_099
-        GuildWindow::SetUnionName(row, entry + 2 + NAME + 32);
-#else
-        (void)row;
-#endif
+        GuildMark_UpsertRecord(guildKey, entry + 2, entry + 2 + NAME);
         GuildMark_CompletePending(guildKey);
     }
     NetLog("NET: GuildMark batch count=%u", (unsigned)count);
 }
+#endif
 
 // 0x5C
 void NetRecv_5C(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
@@ -607,26 +618,51 @@ void NetRecv_64(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
            GuildWarScore[0], GuildWarScore[1]);
 }
 
+// IDA: sub_435110 @ 0x00435110 (GuildMark_AssociateEntities), una entidad.
+//   guildKey se busca en la tabla de GuildMark_UpsertRecord.
+//   entity+474 recibe la fila encontrada (o -1 si no existe).
+//   entity+745 queda en 0, 1 (misma guild) o 2 (guerra activa).
+static void GuildMark_AssociateEntity(BYTE* slot, WORD entityId, int guildKey)
+{
+    const int guildRow = GuildMark_FindRecordByKey(guildKey);
+    // IDA sub_435110: si la clave no esta en la tabla de marcas,
+    // +474 queda como estaba (el bucle sale sin escribir).
+    if (guildRow >= 0)
+        AsCharacter(slot)->GuildMarkIndex = (short)guildRow;
+    else {
+        GuildMark_Pending(guildKey, entityId);
+        GuildMark_AskInfo(guildKey);
+    }
+    if (!AsCharacter(slot)->Object.Live) return;          // entidad inactiva
+    AsCharacter(slot)->GuildTeam = 0;
+    // Mismo guild que el heroe.  IDA no excluye al heroe: el
+    // propio personaje tambien queda marcado con 1.
+    if (Hero) {
+        const short heroGuild = AsCharacter((BYTE*)Hero)->GuildMarkIndex;
+        if (heroGuild != -1 && AsCharacter(slot)->GuildMarkIndex == heroGuild)
+            AsCharacter(slot)->GuildTeam = 1;
+    }
+    if (!EnableGuildWar) return;
+    // Guerra: si la fila enemiga todavia no se resolvio, se busca
+    // por nombre (el paquete de la guerra pudo llegar antes).
+    if (GuildWarIndex == -1) {
+        if (!GuildWarName[0]) return;
+        GuildWarIndex = GuildMark_FindRecordByName(GuildWarName);
+    }
+    if (GuildWarIndex >= 0 && AsCharacter(slot)->GuildMarkIndex == GuildWarIndex)
+        AsCharacter(slot)->GuildTeam = 2;  // guild enemiga en la guerra activa
+}
+
+#if MU_VERSION < MU_VERSION_099
 // 0x5B
 void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
-    // GuildMark_AssociateEntities — el server reporta la clave de guild de cada
-    // entidad del viewport. IDA: sub_435110 @ 0x00435110.
-    //   [C1][size][0x5B][count][stride 4: id_hi id_lo guild_hi guild_lo]
-    //
-    // Por cada entidad:
-    //   guildKey se busca en la tabla de GuildMark_UpsertRecord.
-    //   entity+474 recibe la fila encontrada (o -1 si no existe).
-    //   entity+745 queda en 0, 1 (misma guild) o 2 (guerra activa).
+    // El server reporta la clave de guild de cada entidad del viewport:
+    //   [C2][size:2][0x5B][count][stride 4: id_hi id_lo guild_hi guild_lo]
     if (Size < 5) return;
     BYTE count = Msg[4];
     NetLog("NET:  → 0x5B EntityGuildList count=%d", count);
-#if MU_VERSION >= MU_VERSION_099
-    // 0.99: cada entrada suma el cargo y la relación con el héroe.
-    const int stride = 6;
-#else
     const int stride = 4;
-#endif
     if (Size < 5 + count * stride) return;
     BYTE* basePtr = (BYTE*)(uintptr_t)CharactersClient;
     for (int i = 0; i < count; ++i) {
@@ -634,42 +670,11 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         WORD entityId = (WORD)((e[0] << 8) | e[1]) & 0x7FFF;
         const int guildKey = (e[2] << 8) | e[3];
         const int entitySlot = FindCharacterIndex(entityId);
-        BYTE* slot = (basePtr && entitySlot >= 0 && entitySlot < 400)
-            ? basePtr + entitySlot * CHARACTER_STRIDE : nullptr;
-#if MU_VERSION >= MU_VERSION_099
-        if (slot) GuildWindow::SetEntity(entitySlot, e[4], e[5]);
-#endif
-        if (slot) {
-            const int guildRow = GuildMark_FindRecordByKey(guildKey);
-            // IDA sub_435110: si la clave no esta en la tabla de marcas,
-            // +474 queda como estaba (el bucle sale sin escribir).
-            if (guildRow >= 0)
-                AsCharacter(slot)->GuildMarkIndex = (short)guildRow;
-            else {
-                GuildMark_Pending(guildKey, entityId);
-                GuildMark_AskInfo(guildKey);
-            }
-            if (!AsCharacter(slot)->Object.Live) continue;          // entidad inactiva
-            AsCharacter(slot)->GuildTeam = 0;
-            // Mismo guild que el heroe.  IDA no excluye al heroe: el
-            // propio personaje tambien queda marcado con 1.
-            if (Hero) {
-                const short heroGuild = AsCharacter((BYTE*)Hero)->GuildMarkIndex;
-                if (heroGuild != -1 && AsCharacter(slot)->GuildMarkIndex == heroGuild)
-                    AsCharacter(slot)->GuildTeam = 1;
-            }
-            if (!EnableGuildWar) continue;
-            // Guerra: si la fila enemiga todavia no se resolvio, se busca
-            // por nombre (el paquete de la guerra pudo llegar antes).
-            if (GuildWarIndex == -1) {
-                if (!GuildWarName[0]) continue;
-                GuildWarIndex = GuildMark_FindRecordByName(GuildWarName);
-            }
-            if (GuildWarIndex >= 0 && AsCharacter(slot)->GuildMarkIndex == GuildWarIndex)
-                AsCharacter(slot)->GuildTeam = 2;  // guild enemiga en la guerra activa
-        }
+        if (basePtr && entitySlot >= 0 && entitySlot < 400)
+            GuildMark_AssociateEntity(basePtr + entitySlot * CHARACTER_STRIDE, entityId, guildKey);
     }
 }
+#endif
 
 #if MU_VERSION >= MU_VERSION_099
 // 0.99: cargos de guild, alianza y guild hostil (ui/GuildWindow.cpp).
@@ -680,6 +685,67 @@ void NetRecv_E9(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnUnionLis
 void NetRecv_EB(BYTE* Msg, int Size, BYTE, BYTE, bool) { GuildWindow::OnUnionKick(Msg, Size); }
 #endif
 
+#if MU_VERSION >= MU_VERSION_099
+// 0.99: gremios a la vista (5.2: ReceiveGuildIDViewport, ReceiveGuildInfo y
+// ReceiveUnionViewportNotify).  El 0x65 trae sólo el número de cada gremio; el
+// nombre y la marca se piden una vez (GuildMark_AskInfo) y llegan en el 0x66.
+// 0x65
+void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    if (Size < 5) return;
+    const int count = Msg[4];
+    if (Size < 5 + count * (int)sizeof(Proto::PMSG_VIEWPORT_GUILD)) return;
+    static const BYTE noUnion[NetText::GuildNameSize] = {};
+    BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
+    for (int i = 0; i < count; ++i) {
+        Proto::PMSG_VIEWPORT_GUILD entry;
+        memcpy(&entry, Msg + 5 + i * sizeof(entry), sizeof(entry));
+        const int guildKey = (int)entry.number;
+        const WORD entityId = (WORD)((entry.index[0] << 8) | entry.index[1]) & 0x7FFF;
+        // Sin alianza hasta que lo diga el 0x67, que sale siempre detrás.
+        const int row = GuildMark_FindRecordByKey(guildKey);
+        if (row >= 0) GuildWindow::SetUnionName(row, noUnion);
+        const int entitySlot = FindCharacterIndex(entityId);
+        if (!base || entitySlot < 0 || entitySlot >= 400) {
+            if (row < 0) GuildMark_AskInfo(guildKey);
+            continue;
+        }
+        GuildWindow::SetEntity(entitySlot, entry.status, entry.relationship);
+        GuildMark_AssociateEntity(base + entitySlot * CHARACTER_STRIDE, entityId, guildKey);
+    }
+    NetLog("NET: Guild viewport count=%d", count);
+}
+
+// 0x66
+void NetRecv_66(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    Proto::PMSG_GUILD_VIEWPORT_SEND info;
+    if (Size < (int)sizeof(info)) return;
+    memcpy(&info, Msg, sizeof(info));
+    const int guildKey = (int)info.GuildNumber;
+    const int row = GuildMark_UpsertRecord(guildKey, info.GuildName, info.Mark);
+    GuildWindow::SetUnionName(row, info.UnionName);
+    GuildMark_CompletePending(guildKey);
+    NetLog("NET: GuildMark guild=%d row=%d", guildKey, row);
+}
+
+// 0x67
+void NetRecv_67(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    if (Size < 5) return;
+    const int count = Msg[4];
+    if (Size < 5 + count * (int)sizeof(Proto::PMSG_VIEWPORT_UNION)) return;
+    for (int i = 0; i < count; ++i) {
+        Proto::PMSG_VIEWPORT_UNION entry;
+        memcpy(&entry, Msg + 5 + i * sizeof(entry), sizeof(entry));
+        // La relación ya vino en el 0x65.  Un gremio que todavía no tiene fila
+        // recibe el nombre de su alianza con el 0x66.
+        const int row = GuildMark_FindRecordByKey((int)entry.number);
+        if (row >= 0) GuildWindow::SetUnionName(row, entry.UnionName);
+    }
+    NetLog("NET: Guild viewport alianzas count=%d", count);
+}
+#else
 // 0x65
 void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
 {
@@ -690,3 +756,4 @@ void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     // modificar ni el staging de miembros ni la tabla de marks.
     NetLog("NET:  → 0x65 sin asociación a Guild, size=%d", Size);
 }
+#endif

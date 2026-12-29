@@ -39,6 +39,7 @@
 
 extern "C" void DbgLogPublic(const char* msg);
 extern "C" void GuildMark_ResetRequests(); // net/Recv/Recv_Guild.cpp
+extern "C" void GuildMark_ResetTable();
 
 CNetwork gNetwork;
 
@@ -76,6 +77,9 @@ void CNetwork::ResetCharacterData()
 void CNetwork::ResetSessionData()
 {
     ResetCharacterData();
+#if MU_VERSION >= MU_VERSION_099
+    GuildMark_ResetTable();   // las filas se buscan por número, y cada server tiene los suyos
+#endif
     Skins::ResetSession();
     // El catálogo llega una vez por conexión (antes de la respuesta del
     // login), no por personaje: se limpia acá y no en ResetCharacterData.

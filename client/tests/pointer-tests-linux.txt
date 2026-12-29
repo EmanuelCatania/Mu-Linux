@@ -97,6 +97,7 @@ tests/EffectModelPointer.py --generator Ninja
 tests/ExperiencePointer.py --generator Ninja
 tests/JpegBufferPointer.py --generator Ninja
 tests/GuildRelationPointer.py --generator Ninja
+tests/GuildViewportPackets.py --generator Ninja
 tests/FloatingLabelPointer.py --generator Ninja
 tests/ClassActionPointer.py --generator Ninja
 tests/EquipAnimationPointer.py --generator Ninja

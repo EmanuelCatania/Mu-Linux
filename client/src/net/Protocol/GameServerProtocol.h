@@ -747,10 +747,10 @@ static_assert(offsetof(PMSG_GUILD_WAR_DECLARE_SEND, GuildName) == 3, "C1:61 Guil
 static_assert(offsetof(PMSG_GUILD_WAR_DECLARE_SEND, type) == 35, "C1:61 type");
 
 // Protocolo original: C1:66, el número de gremio del que el cliente pide nombre
-// y marca cuando todavía no los conoce.  El server de este repo manda el 0x5A
-// de cada gremio junto con el 0x5B, así que con él no hace falta pedirlo; lo
-// atiende igual (Viewport.h: PMSG_VIEWPORT_GUILD_INFO_RECV) para un cliente
-// que haya perdido ese 0x5A.
+// y marca cuando todavía no los conoce (Viewport.h del server:
+// PMSG_VIEWPORT_GUILD_INFO_RECV).  En la 0.99 es la única forma de recibirlos; en
+// las otras líneas el server manda el 0x5A de cada gremio junto con el 0x5B y
+// este pedido sólo sale si ese 0x5A se perdió.
 struct PMSG_GUILD_INFO_RECV
 {
     PBMSG_HEAD header;
@@ -759,6 +759,38 @@ struct PMSG_GUILD_INFO_RECV
 };
 static_assert(sizeof(PMSG_GUILD_INFO_RECV) == 8, "C1:66");
 static_assert(offsetof(PMSG_GUILD_INFO_RECV, GuildNumber) == 4, "C1:66 GuildNumber");
+
+// 0.99, Viewport.h del server: gremios a la vista.
+#pragma pack(push, 1)
+struct PMSG_VIEWPORT_GUILD            // C2:65, entradas desde el offset 5
+{
+    std::uint32_t number;
+    std::uint8_t status;              // cargo del jugador en su gremio
+    std::uint8_t type;
+    std::uint8_t relationship;        // relación con el héroe (GuildWindow::Relation)
+    std::uint8_t index[2];
+};
+struct PMSG_VIEWPORT_UNION            // C2:67, entradas desde el offset 5
+{
+    std::uint8_t index[2];
+    std::uint32_t number;
+    std::uint8_t relationship;
+    std::uint8_t UnionName[kGuildNameSize];
+};
+struct PMSG_GUILD_VIEWPORT_SEND       // C1:66, respuesta
+{
+    PBMSG_HEAD header;
+    std::uint8_t unk;
+    std::uint32_t GuildNumber;
+    std::uint8_t type;
+    std::uint8_t UnionName[kGuildNameSize];
+    std::uint8_t GuildName[kGuildNameSize];
+    std::uint8_t Mark[32];
+};
+#pragma pack(pop)
+static_assert(sizeof(PMSG_VIEWPORT_GUILD) == 9, "C2:65 entrada");
+static_assert(sizeof(PMSG_VIEWPORT_UNION) == 39, "C2:67 entrada");
+static_assert(sizeof(PMSG_GUILD_VIEWPORT_SEND) == 105, "C1:66 respuesta");
 
 // Protocol.h del server: PMSG_LIVE_CLIENT_RECV (C3:0E).
 struct PMSG_LIVE_CLIENT_RECV

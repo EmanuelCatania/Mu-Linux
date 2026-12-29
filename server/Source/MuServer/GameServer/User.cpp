@@ -1677,9 +1677,18 @@ void gObjViewportListProtocolCreate(LPOBJ lpObj)
 
 		gViewport.GCViewportSimpleChangeSend(lpObj);
 
+#if MU_VERSION >= MU_VERSION_099
+
+		// La relacion depende de quien mira: un paquete por espectador.
+		gGuildUnion.NotifyViewers(lpObj);
+
+#else
+
 		gViewport.GCViewportSimpleGuildInfoSend(lpObj);
 
 		gViewport.GCViewportSimpleGuildMemberSend(lpObj);
+
+#endif
 	}
 	else
 	{
@@ -1719,9 +1728,17 @@ void gObjViewportListProtocol(int aIndex)
 
 		gViewport.GCViewportChangeSend(aIndex);
 
+#if MU_VERSION >= MU_VERSION_099
+
+		gViewport.GCViewportGuildSend(aIndex);
+
+#else
+
 		gViewport.GCViewportGuildInfoSend(aIndex);
 
 		gViewport.GCViewportGuildMemberSend(aIndex);
+
+#endif
 	}
 
 	gObjSetViewport(aIndex, VIEWPORT_SEND);

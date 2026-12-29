@@ -689,7 +689,13 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0x41, NetRecv_41}, {0x42, NetRecv_42}, {0x43, NetRecv_43}, {0x44, NetRecv_44},
     {0x45, NetRecv_45}, {0x46, NetRecv_46}, {0x50, NetRecv_50}, {0x51, NetRecv_51},
     {0x52, NetRecv_52}, {0x53, NetRecv_53}, {0x54, NetRecv_54}, {0x55, NetRecv_55},
-    {0x56, NetRecv_56}, {0x5A, NetRecv_5A}, {0x5B, NetRecv_5B}, {0x5C, NetRecv_5C},
+    {0x56, NetRecv_56},
+#if MU_VERSION >= MU_VERSION_099
+    {0x66, NetRecv_66}, {0x67, NetRecv_67},   // gremios a la vista, con el 0x65
+#else
+    {0x5A, NetRecv_5A}, {0x5B, NetRecv_5B},
+#endif
+    {0x5C, NetRecv_5C},
     {0x5D, NetRecv_5D}, {0x60, NetRecv_60}, {0x61, NetRecv_61}, {0x62, NetRecv_62},
     {0x63, NetRecv_63}, {0x64, NetRecv_64}, {0x65, NetRecv_65}, {0x71, NetRecv_71},
     {0x73, NetRecv_73}, {0x81, NetRecv_81}, {0x82, NetRecv_82}, {0x83, NetRecv_83},

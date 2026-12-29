@@ -53,8 +53,11 @@
 //     miembros (C2:52) lleva el cargo, el tope y el hostil; el viewport de
 //     guild (C2:5A / C2:5B) lleva el nombre de la alianza, el cargo y la
 //     relación; paquetes nuevos E1, E5, E6, E9 y EB.
+// 25 (sólo 0.99): los gremios a la vista van por número (C2:65), con la
+//     alianza aparte (C2:67); el cliente pide el nombre y la marca una vez por
+//     gremio (C1:66).  Dejan de salir C2:5A y C2:5B.
 #if MU_VERSION >= MU_VERSION_099
-#define MU_PROTOCOL_VERSION 24
+#define MU_PROTOCOL_VERSION 25
 #elif MU_VERSION >= MU_VERSION_098
 #define MU_PROTOCOL_VERSION 20
 #else

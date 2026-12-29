@@ -186,35 +186,7 @@ void CGuildUnion::SendMember(int aIndex, LPOBJ lpTarget)
 		return;
 	}
 
-	BYTE send[256];
-
-	PMSG_VIEWPORT_SEND pMsg;
-
-	PMSG_VIEWPORT_GUILD_INFO info;
-
-	gViewport.GuildInfoFill(&info, lpTarget->Guild);
-
-	pMsg.header.set(0x5A, sizeof(pMsg) + sizeof(info));
-
-	pMsg.count = 1;
-
-	memcpy(send, &pMsg, sizeof(pMsg));
-
-	memcpy(&send[sizeof(pMsg)], &info, sizeof(info));
-
-	DataSend(aIndex, send, sizeof(pMsg) + sizeof(info));
-
-	PMSG_VIEWPORT_GUILD_MEMBER member;
-
-	gViewport.GuildMemberFill(&member, &gObj[aIndex], lpTarget);
-
-	pMsg.header.set(0x5B, sizeof(pMsg) + sizeof(member));
-
-	memcpy(send, &pMsg, sizeof(pMsg));
-
-	memcpy(&send[sizeof(pMsg)], &member, sizeof(member));
-
-	DataSend(aIndex, send, sizeof(pMsg) + sizeof(member));
+	gViewport.GCViewportGuildSend(aIndex, lpTarget);
 }
 
 void CGuildUnion::NotifyViewers(LPOBJ lpObj)
@@ -245,9 +217,7 @@ void CGuildUnion::RefreshUser(int aIndex)
 
 	this->SendMember(aIndex, &gObj[aIndex]);
 
-	gViewport.GCViewportGuildInfoSend(aIndex);
-
-	gViewport.GCViewportGuildMemberSend(aIndex);
+	gViewport.GCViewportGuildSend(aIndex);
 }
 
 void CGuildUnion::RefreshGuild(GUILD_INFO* lpGuild)

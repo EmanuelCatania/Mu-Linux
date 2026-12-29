@@ -154,6 +154,7 @@ void __cdecl GuildWar_UpdateEntityRelation(uintptr_t entityAddress, int, int, in
 void GuildWar_RefreshEntityRelations();
 extern "C" void GuildWar_ResetClientState();
 extern "C" void GuildMark_ResetRequests();
+extern "C" void GuildMark_ResetTable();
 void ReceiveDeclareWar97k(const BYTE* packet, int size);
 void ReceiveDeclareWarResult97k(const BYTE* packet, int size);
 void ReceiveGuildBeginWar97k(const BYTE* packet, int size);
@@ -270,6 +271,8 @@ void NetRecv_63(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_64(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+void NetRecv_66(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+void NetRecv_67(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 // Recv_Chat.cpp
 void NetRecv_01(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_02(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);

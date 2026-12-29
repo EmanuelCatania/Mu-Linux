@@ -43,11 +43,16 @@
 //     stats y la opción de set en el pedido F3:EB.
 // 23 (sólo 0.99): +12 y +13: la tabla de nivel del CharSet (tres bits por
 //     pieza) pasa a la de Webzen y entran las mezclas 12 y 13 del Chaos.
+// 24 (sólo 0.99): cargos de guild, alianza y guild hostil: C2:52 con el cargo,
+//     el tope y el hostil; paquetes nuevos E1, E5, E6, E9 y EB.
+// 25 (sólo 0.99): los gremios a la vista van por número (C2:65), con la
+//     alianza aparte (C2:67); el cliente pide el nombre y la marca una vez por
+//     gremio (C1:66).  Dejan de salir C2:5A y C2:5B.
 // Cada línea usa el suyo, igual que el server (Common/ProtocolVersion.h).
 #include "app/config/MuVersion.h"
 
 #if MU_VERSION >= MU_VERSION_099
-constexpr unsigned short MU_PROTOCOL_VERSION = 24;
+constexpr unsigned short MU_PROTOCOL_VERSION = 25;
 #elif MU_VERSION >= MU_VERSION_098
 constexpr unsigned short MU_PROTOCOL_VERSION = 20;
 #else

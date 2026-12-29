@@ -122,18 +122,8 @@ static_assert(sizeof(PMSG_VIEWPORT_MONSTER) == 12 && offsetof(PMSG_VIEWPORT_MONS
 static_assert(offsetof(PMSG_VIEWPORT_SUMMON, type) == 2 && offsetof(PMSG_VIEWPORT_SUMMON, ViewSkillState) == 4, "PMSG_VIEWPORT_SUMMON");
 static_assert(offsetof(PMSG_VIEWPORT_CHANGE, skin) == 4 && offsetof(PMSG_VIEWPORT_CHANGE, ViewSkillState) == 6, "PMSG_VIEWPORT_CHANGE");
 
-struct PMSG_VIEWPORT_GUILD_INFO
-{
-	BYTE index[2];
-	char GuildName[GUILD_NAME_SIZE];
-	BYTE Mark[32];
-#if MU_VERSION >= MU_VERSION_099
-	char UnionName[GUILD_NAME_SIZE]; // nombre de la alianza (el del guild cabeza); vacío si no hay
-#endif
-};
-
 // C1:66 del protocolo original: el cliente pide el nombre y la marca de un
-// gremio del que recibió la asociación (0x5B) sin tener su fila (0x5A).
+// gremio que no conoce.
 struct PMSG_VIEWPORT_GUILD_INFO_RECV
 {
 	PBMSG_HEAD header; // C1:66
@@ -143,18 +133,63 @@ struct PMSG_VIEWPORT_GUILD_INFO_RECV
 
 static_assert(sizeof(PMSG_VIEWPORT_GUILD_INFO_RECV) == 8, "PMSG_VIEWPORT_GUILD_INFO_RECV");
 
+#if MU_VERSION >= MU_VERSION_099
+
+// 0.99: los gremios a la vista van como en las versiones de Webzen con alianzas.
+// El viewport lleva sólo el número de gremio; el nombre y la marca los pide el
+// cliente una vez por gremio (C1:66).  DESVIACION: los nombres son de
+// GUILD_NAME_SIZE y las entradas van sin relleno.
+#pragma pack(push, 1)
+struct PMSG_VIEWPORT_GUILD // C2:65, por cada jugador con gremio
+{
+	DWORD number;
+	BYTE status; // cargo del jugador en su gremio
+	BYTE type; // Guild.G_Type (sin uso)
+	BYTE relationship; // eGuildRelation, según quién recibe el paquete
+	BYTE index[2];
+};
+
+// El C2:65 deja al gremio sin alianza y este paquete, que sale siempre detrás,
+// se la pone a los que la tienen: así el nombre no queda viejo en el cliente.
+struct PMSG_VIEWPORT_UNION // C2:67, por cada jugador cuyo gremio está en una alianza
+{
+	BYTE index[2];
+	DWORD number;
+	BYTE relationship;
+	char UnionName[GUILD_NAME_SIZE]; // el nombre del gremio cabeza
+};
+
+struct PMSG_GUILD_VIEWPORT_SEND // C1:66, respuesta al pedido
+{
+	PBMSG_HEAD header;
+	BYTE unk;
+	DWORD GuildNumber;
+	BYTE type;
+	char UnionName[GUILD_NAME_SIZE]; // vacío si no hay alianza
+	char GuildName[GUILD_NAME_SIZE];
+	BYTE Mark[32];
+};
+#pragma pack(pop)
+
+static_assert(sizeof(PMSG_VIEWPORT_GUILD) == 9, "PMSG_VIEWPORT_GUILD");
+static_assert(sizeof(PMSG_VIEWPORT_UNION) == 7 + GUILD_NAME_SIZE, "PMSG_VIEWPORT_UNION");
+static_assert(sizeof(PMSG_GUILD_VIEWPORT_SEND) == 41 + (GUILD_NAME_SIZE * 2), "PMSG_GUILD_VIEWPORT_SEND");
+
+#else
+
+struct PMSG_VIEWPORT_GUILD_INFO
+{
+	BYTE index[2];
+	char GuildName[GUILD_NAME_SIZE];
+	BYTE Mark[32];
+};
+
 struct PMSG_VIEWPORT_GUILD_MEMBER
 {
 	BYTE userIndex[2];
 	BYTE guildIndex[2];
-#if MU_VERSION >= MU_VERSION_099
-	BYTE status; // cargo del jugador en su guild
-	BYTE relation; // relación con quien recibe el paquete: 1 alianza, 2 hostil; bit 4 = su guild encabeza una alianza
-#endif
 };
 
-#if MU_VERSION >= MU_VERSION_099
-static_assert(sizeof(PMSG_VIEWPORT_GUILD_INFO) == 34 + (GUILD_NAME_SIZE * 2) && sizeof(PMSG_VIEWPORT_GUILD_MEMBER) == 6, "PMSG_VIEWPORT_GUILD");
 #endif
 
 //**********************************************//
@@ -213,15 +248,25 @@ public:
 
 	void GCViewportChangeSend(int aIndex);
 
+	void CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex); // From Client 0x66
+
+#if MU_VERSION >= MU_VERSION_099
+
+	void GCViewportGuildSend(int aIndex); // C2:65 y C2:67, los que entran a la vista
+
+	void GCViewportGuildSend(int aIndex, LPOBJ lpTarget); // lo mismo, un solo jugador
+
+#else
+
 	void GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild);
 
-	void GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpViewer, LPOBJ lpTarget);
+	void GuildMemberFill(PMSG_VIEWPORT_GUILD_MEMBER* lpInfo, LPOBJ lpTarget);
 
 	void GCViewportGuildInfoSend(int aIndex);
 
-	void CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex); // From Client 0x66 | To Client 0x5A
-
 	void GCViewportGuildMemberSend(int aIndex);
+
+#endif
 
 	void GCViewportSimpleDestroySend(LPOBJ lpObj);
 
@@ -233,9 +278,13 @@ public:
 
 	void GCViewportSimpleChangeSend(LPOBJ lpObj);
 
+#if MU_VERSION < MU_VERSION_099
+
 	void GCViewportSimpleGuildInfoSend(LPOBJ lpObj);
 
 	void GCViewportSimpleGuildMemberSend(LPOBJ lpObj);
+
+#endif
 };
 
 extern CViewport gViewport;
