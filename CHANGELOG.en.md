@@ -30,8 +30,8 @@ still available with `MU_VERSION_097`.
   `DataServer.ini`). There are no chat rooms: the Chat button opens a whisper.
 - Skill tooltip with damage for DK, elf and MG, and a level-up sound.
 - 256-entry skill table and a larger icon atlas.
-- Docker Hub images with new names: `mu-linux-server`, `-db`, `-web`,
-  `-editor` and `-pterodactyl`, with the line tag `0.98`. The web panel warns
+- Docker Hub images of its own for 0.98: `mu-linux-98`, `-mysql`, `-web`,
+  `-mu-editor` and `-pterodactyl`. `mu-linux-97k*` stay with 0.97. The web panel warns
   when the server version is not its own.
 
 **Compatibility:** client and server must both be 0.98; a 0.97 client cannot

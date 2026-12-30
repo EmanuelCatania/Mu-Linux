@@ -1,6 +1,6 @@
-# MU Linux — web panel
+# MU Linux {{NAME}} — web panel
 
-Web panel for MU Linux: registration, login, rankings, news and an admin
+Web panel for MU Linux {{NAME}}: registration, login, rankings, news and an admin
 panel with editors for the server data (maps and spawns, custom items,
 translations). Node.js 24. `amd64` and `arm64`.
 
@@ -12,13 +12,15 @@ Part of [Mu-Linux](https://github.com/EmanuelCatania/Mu-Linux). Documentation at
 | Tag | What it is |
 |---|---|
 | `{{VERSION}}` | Panel of the {{VERSION}} release |
-| `{{LINE}}` | The latest release of the {{LINE}} line |
-| `latest` | The latest stable release of the newest line |
+| `latest` | The latest {{LINE}} release |
+
+Each game version has its own images (`mu-linux-97k` for 0.97, `mu-linux-98`
+for 0.98 and so on), so `latest` never moves you to another game version.
 
 ## Use
 
 It runs next to MySQL and, for the data editors, the editor API
-(`mu-linux-editor`), through the repository's compose file
+(`{{IMAGE}}-mu-editor`), through the repository's compose file
 (`docker-compose.images.yml`). It listens on port `8080` inside the container.
 
 | Variable | Use |

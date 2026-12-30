@@ -24,12 +24,10 @@ What's new in each version and the steps to upgrade from the previous one are in
 
 ## Official images
 
-- `emapupi/mu-linux-server` (server), `emapupi/mu-linux-web` (web).
-- `emapupi/mu-linux-editor` (editor API), `emapupi/mu-linux-db` (MySQL/init),
-  `emapupi/mu-linux-pterodactyl` (egg runtime).
-- From 0.98 on the images use these names; the `mu-linux-97k*` ones keep the
-  0.97 line, and their 0.97 tags are also copied to the new ones. Use the line
-  tag (`0.97` or `0.98`) instead of `latest`.
+- `emapupi/mu-linux-98` (server), `emapupi/mu-linux-98-web` (web).
+- `emapupi/mu-linux-98-mu-editor` (editor API), `emapupi/mu-linux-98-mysql` (MySQL/init),
+  `emapupi/mu-linux-98-pterodactyl` (egg runtime).
+- Each game version has its own: the 0.97 ones are `mu-linux-97k*`. `latest` never moves to another version. How they are published (in Spanish): [docs/releases.md](docs/releases.md).
 
 They are published automatically when a GitHub Release is published
 (`.github/workflows/release.yml`): amd64 and arm64, with the Release tag and

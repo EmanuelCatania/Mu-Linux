@@ -30,8 +30,8 @@ continua disponível com `MU_VERSION_097`.
   Não há salas de chat: o botão Chat abre um sussurro.
 - Tooltip de skill com o dano para DK, elfa e MG, e som ao subir de nível.
 - Tabela de skills de 256 e atlas de ícones maior.
-- Imagens do Docker Hub com nome novo: `mu-linux-server`, `-db`, `-web`,
-  `-editor` e `-pterodactyl`, com a tag de linha `0.98`. O painel web avisa se
+- Imagens do Docker Hub próprias da 0.98: `mu-linux-98`, `-mysql`, `-web`,
+  `-mu-editor` e `-pterodactyl`. As `mu-linux-97k*` continuam com a 0.97. O painel web avisa se
   a versão do server não é a dele.
 
 **Compatibilidade:** cliente e server precisam ser os dois 0.98; um cliente
