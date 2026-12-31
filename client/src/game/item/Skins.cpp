@@ -15,6 +15,8 @@
 
 #include <cstring>
 #include <map>
+#include <algorithm>
+#include <vector>
 
 extern "C" void DbgLogPublic(const char* msg);
 

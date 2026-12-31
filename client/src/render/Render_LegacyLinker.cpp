@@ -7,6 +7,7 @@
 #include "render/RenderState.h"
 #include "ui/Cover.h"
 #include "assets/data/ContentCatalog.h"
+#include <vector>
 #if MU_VERSION >= MU_VERSION_098
 #include "ui/PersonalShopWindow.h"
 #endif

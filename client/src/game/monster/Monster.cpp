@@ -493,6 +493,7 @@
 #include "assets/model/MonsterModelTable.h"
 #include "audio/SoundTable.h"
 #include <string>
+#include <map>
 
 // IDA: CreateMonster (0x0045CCF0).
 // La definición vanilla carga el modelo y configura escala, equipo y flags.

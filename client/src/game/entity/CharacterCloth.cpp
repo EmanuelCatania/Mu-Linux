@@ -11,6 +11,7 @@
 #include "render/EquipmentVisuals.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/CharacterClass.h"
+#include <cstring>
 
 extern "C" const char* Guild_GetMarkName(int row);
 // El owner se transporta como puntero nativo, sin pasar sus bits por float.
