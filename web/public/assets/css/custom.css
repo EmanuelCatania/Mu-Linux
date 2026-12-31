@@ -135,6 +135,34 @@ footer a:hover {
   margin-right: auto;
 }
 
+.news-content .img-inline {
+  display: inline-block;
+}
+
+.news-content .align-left {
+  text-align: left;
+}
+
+.news-content .align-right {
+  text-align: right;
+}
+
+.news-content .align-justify {
+  text-align: justify;
+}
+
+.rank-col-num {
+  width: 50px;
+}
+
+.rank-col-country {
+  width: 70px;
+}
+
+.rank-col-status {
+  width: 85px;
+}
+
 .news-body {
   display: block;
 }

@@ -206,7 +206,7 @@
     const buttons = Object.entries(TAB_CONFIG)
       .map(([key, config], index) => {
         const active = index === 0 ? 'active' : '';
-        return `<button type="button" class="tab-btn ${active}" data-tab="${key}">${config.label}</button>`;
+        return window.MuText.html`<button type="button" class="tab-btn ${active}" data-tab="${key}">${config.label}</button>`;
       })
       .join('');
 
@@ -227,10 +227,10 @@
       .join('');
 
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="spawn-toolbar">
         <div class="spawn-toolbar-group">
-          ${buttons}
+          ${window.MuText.raw(buttons)}
         </div>
         <div class="spawn-toolbar-group">
           <button type="button" id="add-row">Agregar</button>
@@ -244,7 +244,7 @@
         <span id="zone-format-label"></span>
         <button type="button" id="convert-zones" class="hidden">Pasar a archivos por mapa</button>
       </div>
-      ${panels}
+      ${window.MuText.raw(panels)}
     `;
   }
 
@@ -254,11 +254,11 @@
     if (!form) return;
     const fields = config.fields
       .map((field) => {
-        const placeholder = field.placeholder ? `placeholder="${field.placeholder}"` : '';
+        const placeholder = field.placeholder || '';
         return window.MuText.html`
           <div class="field">
             <label>${field.label}</label>
-            <input type="${field.type}" data-field="${field.key}" ${placeholder} />
+            <input type="${field.type}" data-field="${field.key}" placeholder="${placeholder}" />
           </div>
         `;
       })
@@ -266,7 +266,7 @@
 
     form.innerHTML = window.MuText.html`
       <h3>Detalle</h3>
-      <div class="custom-form-grid">${fields}</div>
+      <div class="custom-form-grid">${window.MuText.raw(fields)}</div>
       <div class="spawn-actions">
         <button type="button" data-action="update">Actualizar</button>
         <button type="button" class="link-button" data-action="delete">Eliminar</button>

@@ -3,17 +3,21 @@
 <section class="card narrow">
   <h2>Admin</h2>
   <% if (error) { %>
-    <div class="alert"><%= t(error) %></div>
+    <div class="alert" role="alert"><%= t(error) %></div>
   <% } %>
   <form method="post" action="/admin/login">
-    <label><%= t("Usuario") %></label>
-    <input type="text" name="username" required />
+    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
+    <label for="admin-username"><%= t("Usuario") %></label>
+    <input id="admin-username" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus />
 
-    <label><%= t("Contraseña") %></label>
-    <input type="password" name="password" required />
+    <label for="admin-password"><%= t("Contraseña") %></label>
+    <div class="password-field">
+      <input id="admin-password" type="password" name="password" autocomplete="current-password" required />
+      <button type="button" class="password-toggle" data-password-toggle="admin-password" data-show-label="<%= t('Mostrar') %>" data-hide-label="<%= t('Ocultar') %>" data-show-aria="<%= t('Mostrar contraseña') %>" data-hide-aria="<%= t('Ocultar contraseña') %>" aria-label="<%= t('Mostrar contraseña') %>" aria-pressed="false" hidden><%= t("Mostrar") %></button>
+    </div>
 
     <% if (turnstileSiteKey) { %>
-      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>"></div>
+      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-theme="dark"></div>
     <% } %>
 
     <button type="submit"><%= t("Entrar") %></button>

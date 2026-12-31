@@ -110,6 +110,7 @@ services:
       SESSION_SECRET: ${SESSION_SECRET}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+      TURNSTILE_REQUIRED: ${TURNSTILE_REQUIRED:-0}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}
       SMTP_SECURE: ${SMTP_SECURE:-}
@@ -123,7 +124,9 @@ services:
       RANKINGS_RESETS_FIRST: ${RANKINGS_RESETS_FIRST:-0}
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_PASS: ${ADMIN_PASS}
-      TRUST_PROXY: ${TRUST_PROXY}
+      ADMIN_LOGIN_RATE_LIMIT: ${ADMIN_LOGIN_RATE_LIMIT:-10}
+      # Caddy on proxy_net is the only public ingress; the host port below is loopback-only.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
       # Versión web del cliente (lib/play-gateway.js).
       MU_WEB_GATEWAY_KEY: ${MU_WEB_GATEWAY_KEY:-}
       MU_WEB_SERVER_HOST: mu-server
@@ -145,7 +148,8 @@ services:
       - mu_patches:/app/updates:ro
       - ${MU_WEB_CLIENT_PATH:-./web-client}:/app/jugar:ro
     ports:
-      - "8085:8080"
+      # Loopback only: expose the panel publicly through Caddy, never directly.
+      - "127.0.0.1:8085:8080"
     networks:
       - default
       - proxy_net

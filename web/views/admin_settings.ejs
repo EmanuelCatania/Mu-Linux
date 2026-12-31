@@ -3,8 +3,8 @@
   <p class="muted"><%= t(setup ? 'Primer inicio' : 'Administración') %></p>
   <h1><%= t(setup ? 'Configura tu servidor' : 'Configuración de la web') %></h1>
   <p><%= t('Elige el idioma predeterminado de la web y del editor. Los visitantes pueden elegir su propio idioma.') %></p>
-  <% if (saved) { %><div class="alert success"><%= t('Configuración guardada.') %></div><% } %>
-  <% if (error) { %><div class="alert"><%= t(error) %></div><% } %>
+  <% if (saved) { %><div class="alert success" role="alert"><%= t('Configuración guardada.') %></div><% } %>
+  <% if (error) { %><div class="alert" role="alert"><%= t(error) %></div><% } %>
   <div class="editor-connection" role="status" data-editor-status data-connected="<%= t('Editor conectado') %>" data-disconnected="<%= t('Editor sin conexión') %>" data-disabled="<%= t('Editor deshabilitado') %>">
     <span class="status-dot <%= editorStatus %>"></span>
     <span data-status-label><%= t({connected:'Editor conectado',disconnected:'Editor sin conexión',disabled:'Editor deshabilitado'}[editorStatus]) %></span>
@@ -43,9 +43,9 @@
       <tbody>
         <% for (let i = 0; i < rows; i += 1) { const item = siteInfo.items[i] || {}; const example = siteInfoExamples[i] || {}; %>
         <tr>
-          <td><input type="text" name="info_label" maxlength="30" value="<%= item.label || '' %>" placeholder="<%= example.label || '' %>"></td>
-          <td><input type="text" name="info_value" maxlength="30" value="<%= item.value || '' %>" placeholder="<%= example.value || '' %>"></td>
-          <td><input type="text" name="info_detail" maxlength="60" value="<%= item.detail || '' %>" placeholder="<%= example.detail || '' %>"></td>
+          <td><input type="text" name="info_label" maxlength="30" value="<%= item.label || '' %>" placeholder="<%= example.label || '' %>" aria-label="<%= t('Título') %>"></td>
+          <td><input type="text" name="info_value" maxlength="30" value="<%= item.value || '' %>" placeholder="<%= example.value || '' %>" aria-label="<%= t('Valor') %>"></td>
+          <td><input type="text" name="info_detail" maxlength="60" value="<%= item.detail || '' %>" placeholder="<%= example.detail || '' %>" aria-label="<%= t('Detalle (opcional)') %>"></td>
           <td><button type="button" class="site-info-remove" data-remove-row title="<%= t('Quitar fila') %>" aria-label="<%= t('Quitar fila') %>">&times;</button></td>
         </tr>
         <% } %>

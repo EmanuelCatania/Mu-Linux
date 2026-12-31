@@ -223,7 +223,7 @@
   function render() {
     const equipHtml = mode === 'inventory'
       ? window.MuText.html`<div class="equip-grid">
-          ${EQUIP_META.map((slot) => {
+          ${window.MuText.raw(EQUIP_META.map((slot) => {
             const rect = EQUIP_RECTS[slot.index] || { x: 0, y: 0, w: 0, h: 0 };
             return window.MuText.html`
             <div class="equip-slot"
@@ -234,7 +234,7 @@
                  data-h="${rect.h}">
               <span class="slot-label">${slot.label}</span>
             </div>`;
-          }).join('')}
+          }).join(''))}
         </div>`
       : '';
 
@@ -248,8 +248,8 @@
       : window.MuText.html`<div class="frame-overlay frame-overlay--bag"></div>`;
 
     const frameContent = mode === 'inventory'
-      ? window.MuText.html`${overlayHtml}${equipHtml}<div class="inventory-grid" data-grid="bag"></div>`
-      : window.MuText.html`${overlayHtml}<div class="inventory-grid" data-grid="bag"></div>`;
+      ? window.MuText.html`${window.MuText.raw(overlayHtml)}${window.MuText.raw(equipHtml)}<div class="inventory-grid" data-grid="bag"></div>`
+      : window.MuText.html`${window.MuText.raw(overlayHtml)}<div class="inventory-grid" data-grid="bag"></div>`;
 
     const pickerHtml = window.MuText.html`
       <div class="picker">
@@ -275,14 +275,14 @@
     `;
 
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="inventory-editor">
         <div class="inventory-panels">
           <div class="${frameClass}">
-            ${frameContent}
+            ${window.MuText.raw(frameContent)}
           </div>
         </div>
-        ${pickerHtml}
+        ${window.MuText.raw(pickerHtml)}
       </div>
     `;
 

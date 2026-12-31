@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><%= appName %> - Panel</title>
     <link rel="stylesheet" href="/css/app.css?v=<%= cssVersion %>" />
+    <% if (isAdminPage) { %>
+      <meta name="csrf-token" content="<%= csrfToken %>" />
+      <script src="/js/admin-request.js"></script>
+    <% } %>
     <% if (turnstileSiteKey) { %>
       <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <% } %>

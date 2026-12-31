@@ -368,7 +368,7 @@
 
   function buildLayout() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="shop-toolbar">
         <div class="shop-file">
           <label>Shop</label>

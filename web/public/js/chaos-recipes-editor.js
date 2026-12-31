@@ -65,7 +65,7 @@
 
   function itemInput(path, section, index) {
     const unknown = itemName(section, index) === null;
-    return `<input type="text" list="chaos-recipe-items" data-item="${path}" value="${esc(itemLabel(section, index))}" style="min-width:16em">`
+    return `<input type="text" list="chaos-recipe-items" class="chaos-item-input" data-item="${path}" value="${esc(itemLabel(section, index))}">`
       + (unknown ? ` <small class="chaos-recipe-over">${esc(T('No está en Item.txt'))}</small>` : '');
   }
 
@@ -117,9 +117,9 @@
     const ingRows = r.ingredients.map((ing, k) => `
       <tr>
         <td>${itemInput(`${n}.${k}`, ing.section, ing.index)}</td>
-        <td><input type="number" min="1" max="32" data-r="${n}" data-ing="${k}" data-field="count" value="${ing.count}" style="width:5em"></td>
-        <td><input type="number" min="0" max="15" data-r="${n}" data-ing="${k}" data-field="minLevel" value="${ing.minLevel}" style="width:4em">
-          – <input type="number" min="0" max="15" data-r="${n}" data-ing="${k}" data-field="maxLevel" value="${ing.maxLevel}" style="width:4em"></td>
+        <td><input type="number" min="1" max="32" class="chaos-count-input" data-r="${n}" data-ing="${k}" data-field="count" value="${ing.count}"></td>
+        <td><input type="number" min="0" max="15" class="chaos-level-input" data-r="${n}" data-ing="${k}" data-field="minLevel" value="${ing.minLevel}">
+          – <input type="number" min="0" max="15" class="chaos-level-input" data-r="${n}" data-ing="${k}" data-field="maxLevel" value="${ing.maxLevel}"></td>
         <td><button type="button" class="link-button" data-action="del-ing" data-r="${n}" data-ing="${k}">✕</button></td>
       </tr>`).join('');
     const body = !open ? '' : `
@@ -192,7 +192,7 @@
   function render() {
     const options = state.items.map((i) => `<option value="${esc(`${i.section},${i.index} — ${i.name}`)}"></option>`).join('');
     root.innerHTML = `
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <datalist id="chaos-recipe-items">${options}</datalist>
       ${state.recipes.length ? state.recipes.map(recipeCard).join('') : `<p class="muted">${esc(T('Todavía no hay recetas agregadas.'))}</p>`}
       <div class="spawn-actions">
@@ -311,7 +311,7 @@
   });
 
   async function init() {
-    root.innerHTML = '<div class="editor-message alert hidden"></div>';
+    root.innerHTML = '<div class="editor-message alert hidden" role="alert"></div>';
     try {
       const res = await fetch('/admin/server-editor/api/chaos-recipes');
       const data = await res.json();

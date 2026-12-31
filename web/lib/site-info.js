@@ -64,9 +64,12 @@ async function readSiteInfo(pool) {
   return { title: clean(rows[0]?.title, LIMITS.title), items: parseStored(rows[0]?.items) };
 }
 
-function registerSiteInfo(app, { pool, requireAdmin, requirePassword, csrf }) {
+function registerSiteInfo(app, { pool, requireAdmin, requirePassword, csrf, validCsrf }) {
   app.post('/admin/settings/site', requireAdmin, requirePassword, async (req, res) => {
-    if (!req.session.settingsCsrf || req.body.csrf !== csrf(req)) return res.sendStatus(403);
+    const ok = typeof validCsrf === 'function'
+      ? validCsrf(req, req.body.csrf)
+      : Boolean(req.session.settingsCsrf && req.body.csrf === csrf(req));
+    if (!ok) return res.sendStatus(403);
     const title = clean(req.body.site_title, LIMITS.title);
     const items = parseItems(req.body);
     await pool.query('UPDATE web_site_info SET title = ?, items = ? WHERE id = 1', [title, JSON.stringify(items)]);

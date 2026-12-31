@@ -37,7 +37,7 @@
             <thead>
               <% if (type === 'guilds') { %>
                 <tr>
-                  <th style="width: 50px;" class="text-center">#</th>
+                  <th class="text-center rank-col-num">#</th>
                   <th><%= t("Guild") %></th>
                   <th><%= t("Master") %></th>
                   <th class="text-center"><%= t("Score") %></th>
@@ -45,11 +45,11 @@
                 </tr>
               <% } else { %>
                 <tr>
-                  <th style="width: 50px;" class="text-center">#</th>
+                  <th class="text-center rank-col-num">#</th>
                   <% if (geoEnabled) { %>
-                    <th style="width: 70px;" class="text-center"><%= t("Pais") %></th>
+                    <th class="text-center rank-col-country"><%= t("Pais") %></th>
                   <% } %>
-                  <th style="width: 85px;" class="text-center"><%= t("Estado") %></th>
+                  <th class="text-center rank-col-status"><%= t("Estado") %></th>
                   <th><%= t("Nombre") %></th>
                   <% if (type === 'duels') { %>
                     <th class="text-center"><%= t("Puntos") %></th>

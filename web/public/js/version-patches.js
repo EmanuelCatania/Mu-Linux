@@ -82,27 +82,32 @@
     const tag = launcherTag();
     const m = state.manifest;
     const checks = state.checks || [];
+    const manifestHtml = m
+      ? H`<p><strong>${m.version}</strong> · ${T('{n} archivos', { n: m.files })}</p>
+        <p class="muted">${m.requires && m.requires.base ? T('Armado con el cliente {v}', { v: m.requires.base }) : ''}</p>`
+      : H`<p class="muted">Todavía no se publicó ningún parche.</p>`;
+    const checksHtml = checks.map((c) => H`
+      <div class="alert${c.level === 'error' ? '' : ' warning'}">${c.key ? T(c.key, c.params) : T(c.text)}</div>
+    `).join('');
     return H`
       <div class="editor-grid">
         <div class="card-sub">
           <h3>Versión del cliente que instala el launcher</h3>
-          <p><strong>${esc(tag.tag || T('La que trae el launcher'))}</strong></p>
-          <p class="muted">${esc(tag.from || T('No hay ninguna elegida: el launcher usa la versión con la que se compiló.'))}</p>
+          <p><strong>${tag.tag || T('La que trae el launcher')}</strong></p>
+          <p class="muted">${tag.from || T('No hay ninguna elegida: el launcher usa la versión con la que se compiló.')}</p>
         </div>
         <div class="card-sub">
           <h3>Parche publicado</h3>
-          ${m ? H`<p><strong>${esc(m.version)}</strong> · ${esc(T('{n} archivos', { n: m.files }))}</p>
-            <p class="muted">${esc(m.requires && m.requires.base ? T('Armado con el cliente {v}', { v: m.requires.base }) : '')}</p>`
-            : H`<p class="muted">Todavía no se publicó ningún parche.</p>`}
-          <p class="muted">${esc(patchState())}</p>
+          ${window.MuText.raw(manifestHtml)}
+          <p class="muted">${patchState()}</p>
         </div>
         <div class="card-sub">
           <h3>Versión del cliente que exige el server</h3>
-          <p><strong>${esc(state.serverVersion || '?')}</strong></p>
+          <p><strong>${state.serverVersion || '?'}</strong></p>
           <p class="muted">Sale de GameServerInfo - StartUp.dat (ServerVersion). Si no coincide con la del cliente, los jugadores ven «La versión no coincide».</p>
         </div>
       </div>
-      ${checks.map((c) => `<div class="alert${c.level === 'error' ? '' : ' warning'}">${esc(c.key ? T(c.key, c.params) : T(c.text))}</div>`).join('')}
+      ${window.MuText.raw(checksHtml)}
     `;
   }
 
@@ -123,33 +128,33 @@
     const base = c.base || {};
     const pub = state.announce || {};
     const pubBase = pub.base || {};
-    const lines = (list) => esc((list || []).join('\n'));
+    const lines = (list) => (list || []).join('\n');
     return H`
       <div class="card-sub">
         <h3>Configuración del launcher</h3>
         <p class="muted">Lo que dejes vacío usa el valor configurado en el server (variables MU_LAUNCHER_*). Al guardar, el server lo firma y lo publica solo.</p>
         <form class="vp-config">
           <label for="vp-tag">Versión del cliente (base) que instala el launcher</label>
-          <select id="vp-tag" name="baseTag">${releaseOptions(base.tag || '')}</select>
+          <select id="vp-tag" name="baseTag">${window.MuText.raw(releaseOptions(base.tag || ''))}</select>
           <p class="muted">Tiene que ser la misma versión con la que armaste el parche (su main.exe). Al cambiarla, los jugadores bajan esa versión la próxima vez que abran el launcher.</p>
 
           <label for="vp-servers">ConnectServers (uno por línea, host:puerto)</label>
           <textarea id="vp-servers" name="connectServers" rows="2" placeholder="${lines(pub.connectServers) || 'mu.ejemplo.com:44405'}">${lines(c.connectServers)}</textarea>
 
           <label for="vp-news">Noticias del launcher</label>
-          <textarea id="vp-news" name="news" rows="3" placeholder="${esc(pub.news || '')}">${esc(c.news || '')}</textarea>
+          <textarea id="vp-news" name="news" rows="3" placeholder="${pub.news || ''}">${c.news || ''}</textarea>
 
           <label for="vp-web">Sitio web del server</label>
-          <input id="vp-web" name="web" type="text" value="${esc(c.web || '')}" placeholder="${esc(pub.web || 'https://mu.ejemplo.com')}" />
+          <input id="vp-web" name="web" type="text" value="${c.web || ''}" placeholder="${pub.web || 'https://mu.ejemplo.com'}" />
 
           <details>
             <summary>Opciones avanzadas</summary>
             <label for="vp-urls">Direcciones de los parches (una por línea)</label>
             <textarea id="vp-urls" name="patchUrls" rows="2" placeholder="${lines(pub.patches && pub.patches.urls)}">${lines(c.patchUrls)}</textarea>
             <label for="vp-source">Origen de la base (dueño/repo de GitHub o URL)</label>
-            <input id="vp-source" name="baseSource" type="text" value="${esc(base.source || '')}" placeholder="${esc(pubBase.source || 'EmanuelCatania/Mu-Linux')}" />
+            <input id="vp-source" name="baseSource" type="text" value="${base.source || ''}" placeholder="${pubBase.source || 'owner/repo'}" />
             <label for="vp-key">Clave pública de la base (64 hex)</label>
-            <input id="vp-key" name="baseKey" type="text" value="${esc(base.key || '')}" placeholder="${esc(pubBase.key || '')}" />
+            <input id="vp-key" name="baseKey" type="text" value="${base.key || ''}" placeholder="${pubBase.key || ''}" />
           </details>
 
           <div class="actions">
@@ -176,18 +181,22 @@
     const hasToml = folder.files.some(isToml);
     const files = folder.files.map((f) => H`
       <li>
-        <span><code>${esc(f.path)}</code>${isToml(f) ? H` <strong class="vp-toml">no va en el parche</strong>` : ''}</span>
-        <span class="meta">${esc(size(f.size))}</span>
-        <button type="button" class="link-button" data-delete-file="${esc(f.path)}" data-folder="${esc(folder.name)}">Quitar</button>
+        <span><code>${f.path}</code>${isToml(f) ? window.MuText.raw(H` <strong class="vp-toml">no va en el parche</strong>`) : ''}</span>
+        <span class="meta">${size(f.size)}</span>
+        <button type="button" class="link-button" data-delete-file="${f.path}" data-folder="${folder.name}">Quitar</button>
       </li>`).join('');
+    const hasTomlHtml = hasToml
+      ? H`<p class="alert warning">Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin "Content/", y quitalos de acá.</p>`
+      : '';
+    const filesHtml = files || H`<li><span class="muted">Carpeta vacía: subí archivos.</span></li>`;
     return H`
-      <div class="card-sub vp-folder" data-folder="${esc(folder.name)}">
+      <div class="card-sub vp-folder" data-folder="${folder.name}">
         <div class="row-between">
-          <h4>${esc(folder.name)} <span class="muted">· ${esc(!folder.files.length ? T('vacío') : pending ? T('pendiente de publicar') : T('publicado'))}</span></h4>
-          <button type="button" class="link-button" data-delete-folder="${esc(folder.name)}">Borrar parche</button>
+          <h4>${folder.name} <span class="muted">· ${!folder.files.length ? T('vacío') : pending ? T('pendiente de publicar') : T('publicado')}</span></h4>
+          <button type="button" class="link-button" data-delete-folder="${folder.name}">Borrar parche</button>
         </div>
-        ${hasToml ? H`<p class="alert warning">Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin "Content/", y quitalos de acá.</p>` : ''}
-        <ul class="list">${files || H`<li><span class="muted">Carpeta vacía: subí archivos.</span></li>`}</ul>
+        ${window.MuText.raw(hasTomlHtml)}
+        <ul class="list">${window.MuText.raw(filesHtml)}</ul>
         <div class="vp-drop">
           <p>Arrastrá acá archivos, carpetas o comprimidos (.zip, .rar, .7z, .tar.gz). Los comprimidos se descomprimen en el parche.</p>
           <div class="actions">
@@ -208,6 +217,12 @@
 
   function renderPatches() {
     const p = state.patches || { folders: [], ignored: [] };
+    const foldersHtml = p.folders.length
+      ? p.folders.slice().reverse().map(renderFolder).join('')
+      : H`<p class="muted">No hay parches.</p>`;
+    const ignoredHtml = p.ignored && p.ignored.length
+      ? H`<div class="alert warning">${T('Carpetas con nombre inválido (se ignoran): {list}', { list: p.ignored.join(', ') })}</div>`
+      : '';
     return H`
       <div class="card-sub">
         <div class="row-between">
@@ -215,8 +230,8 @@
           <button type="button" class="vp-new">Nuevo parche</button>
         </div>
         <p class="muted">Cada parche es una carpeta con los archivos que cambian, con la misma estructura que el cliente (main.exe en la raíz, Data/…). Podés subir comprimidos (zip, rar, 7z), carpetas o archivos sueltos, todo junto o de a partes. El primer parche tiene que traer el main.exe. Los .toml de Content/ no van en los parches. Cuando una carpeta deja de cambiar, el server la publica sola en menos de un minuto.</p>
-        ${p.folders.length ? p.folders.slice().reverse().map(renderFolder).join('') : H`<p class="muted">No hay parches.</p>`}
-        ${p.ignored && p.ignored.length ? `<div class="alert warning">${esc(T('Carpetas con nombre inválido (se ignoran): {list}', { list: p.ignored.join(', ') }))}</div>` : ''}
+        ${window.MuText.raw(foldersHtml)}
+        ${window.MuText.raw(ignoredHtml)}
       </div>`;
   }
 
@@ -226,7 +241,7 @@
   function part(name) {
     let el = root.querySelector(`.vp-part-${name}`);
     if (!el) {
-      root.innerHTML = '<div class="vp-message alert hidden"></div><div class="vp-part-status"></div>'
+      root.innerHTML = '<div class="vp-message alert hidden" role="alert"></div><div class="vp-part-status"></div>'
         + '<div class="vp-part-config"></div><div class="vp-part-patches"></div>';
       el = root.querySelector(`.vp-part-${name}`);
     }

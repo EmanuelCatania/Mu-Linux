@@ -11,82 +11,83 @@
         <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
       <% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (notice) { %>
-    <div class="alert success"><%= notice.text %></div>
+    <div class="alert success" role="alert"><%= notice.text %></div>
   <% } %>
   <% if (error) { %>
-    <div class="alert"><%= error.text %></div>
+    <div class="alert" role="alert"><%= error.text %></div>
   <% } %>
 
   <p class="muted"><%= t("Para editar, la cuenta debe estar desconectada.") %></p>
 
   <form method="post" action="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>">
-    <label><%= t("Cuenta") %></label>
-    <input type="text" value="<%= accountId %>" readonly />
+    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
+    <label for="character-account"><%= t("Cuenta") %></label>
+    <input id="character-account" type="text" value="<%= accountId %>" readonly />
 
-    <label><%= t("Personaje") %></label>
-    <input type="text" value="<%= character.Name %>" readonly />
+    <label for="character-name"><%= t("Personaje") %></label>
+    <input id="character-name" type="text" value="<%= character.Name %>" readonly />
 
-    <label><%= t("Nivel") %></label>
-    <input type="number" name="level" value="<%= character.cLevel %>" min="1" />
+    <label for="character-level"><%= t("Nivel") %></label>
+    <input id="character-level" type="number" name="level" value="<%= character.cLevel %>" min="1" />
 
-    <label>Resets</label>
-    <input type="number" name="reset" value="<%= character.ResetCount %>" min="0" />
+    <label for="character-reset">Resets</label>
+    <input id="character-reset" type="number" name="reset" value="<%= character.ResetCount %>" min="0" />
 
-    <label>Grand Resets</label>
-    <input type="number" name="grand_reset" value="<%= character.GrandResetCount %>" min="0" />
+    <label for="character-grand-reset">Grand Resets</label>
+    <input id="character-grand-reset" type="number" name="grand_reset" value="<%= character.GrandResetCount %>" min="0" />
 
-    <label><%= t("Clase") %></label>
-    <select name="class_id">
+    <label for="character-class"><%= t("Clase") %></label>
+    <select id="character-class" name="class_id">
       <% classOptions.forEach(opt => { %>
         <option value="<%= opt.value %>" <%= opt.value === character.Class ? 'selected' : '' %>><%= opt.label %></option>
       <% }) %>
     </select>
 
-    <label><%= t("Tipo") %></label>
-    <select name="ctl_code">
+    <label for="character-type"><%= t("Tipo") %></label>
+    <select id="character-type" name="ctl_code">
       <% typeOptions.forEach(opt => { %>
         <option value="<%= opt.value %>" <%= opt.value === character.CtlCode ? 'selected' : '' %>><%= opt.label %></option>
       <% }) %>
     </select>
 
-    <label><%= t("Puntos") %></label>
-    <input type="number" name="points" value="<%= character.LevelUpPoint %>" min="0" />
+    <label for="character-points"><%= t("Puntos") %></label>
+    <input id="character-points" type="number" name="points" value="<%= character.LevelUpPoint %>" min="0" />
 
-    <label><%= t("Fuerza") %></label>
-    <input type="number" name="strength" value="<%= character.Strength %>" min="0" />
+    <label for="character-strength"><%= t("Fuerza") %></label>
+    <input id="character-strength" type="number" name="strength" value="<%= character.Strength %>" min="0" />
 
-    <label><%= t("Agilidad") %></label>
-    <input type="number" name="dexterity" value="<%= character.Dexterity %>" min="0" />
+    <label for="character-dexterity"><%= t("Agilidad") %></label>
+    <input id="character-dexterity" type="number" name="dexterity" value="<%= character.Dexterity %>" min="0" />
 
-    <label><%= t("Vitalidad") %></label>
-    <input type="number" name="vitality" value="<%= character.Vitality %>" min="0" />
+    <label for="character-vitality"><%= t("Vitalidad") %></label>
+    <input id="character-vitality" type="number" name="vitality" value="<%= character.Vitality %>" min="0" />
 
-    <label><%= t("Energia") %></label>
-    <input type="number" name="energy" value="<%= character.Energy %>" min="0" />
+    <label for="character-energy"><%= t("Energia") %></label>
+    <input id="character-energy" type="number" name="energy" value="<%= character.Energy %>" min="0" />
 
-    <label>Zen</label>
-    <input type="number" name="money" value="<%= character.Money %>" min="0" />
+    <label for="character-money">Zen</label>
+    <input id="character-money" type="number" name="money" value="<%= character.Money %>" min="0" />
 
-    <label><%= t("Mapa") %></label>
-    <select name="map_number">
+    <label for="character-map"><%= t("Mapa") %></label>
+    <select id="character-map" name="map_number">
       <% mapOptions.forEach(opt => { %>
         <option value="<%= opt.value %>" <%= opt.value === character.MapNumber ? 'selected' : '' %>><%= opt.label %></option>
       <% }) %>
     </select>
 
-    <label><%= t("Posicion X") %></label>
-    <input type="number" name="pos_x" value="<%= character.MapPosX %>" min="0" max="255" />
+    <label for="character-pos-x"><%= t("Posicion X") %></label>
+    <input id="character-pos-x" type="number" name="pos_x" value="<%= character.MapPosX %>" min="0" max="255" />
 
-    <label><%= t("Posicion Y") %></label>
-    <input type="number" name="pos_y" value="<%= character.MapPosY %>" min="0" max="255" />
+    <label for="character-pos-y"><%= t("Posicion Y") %></label>
+    <input id="character-pos-y" type="number" name="pos_y" value="<%= character.MapPosY %>" min="0" max="255" />
 
-    <label><%= t("Direccion") %></label>
-    <input type="number" name="map_dir" value="<%= character.MapDir %>" min="0" max="255" />
+    <label for="character-dir"><%= t("Direccion") %></label>
+    <input id="character-dir" type="number" name="map_dir" value="<%= character.MapDir %>" min="0" max="255" />
 
     <div class="row-between">
       <button type="submit"><%= t("Guardar") %></button>

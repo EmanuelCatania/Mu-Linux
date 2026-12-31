@@ -1,6 +1,6 @@
-const crypto = require('crypto');
 const { translator, locales } = require('./i18n');
 const { MAX_ITEMS, EXAMPLES } = require('./site-info');
+const { csrf, valid: validCsrf } = require('./csrf');
 
 const languages = Object.freeze({ es: 'Español', en: 'English', pt: 'Português', uk: 'Українська' });
 const themes = Object.freeze({ classic: 'Clásico', 'daedalus-elf': 'Daedalus · Elf', 'daedalus-dk': 'Daedalus · Dark Knight', 'daedalus-dw': 'Daedalus · Dark Wizard' });
@@ -24,11 +24,6 @@ async function readSettings(pool) {
   const [rows] = await pool.query('SELECT language, theme, setup_complete FROM web_site_settings WHERE id = 1');
   if (!rows[0] || !validSettings(rows[0])) throw new Error('Invalid site settings');
   return rows[0];
-}
-
-function csrf(req) {
-  if (!req.session.settingsCsrf) req.session.settingsCsrf = crypto.randomBytes(32).toString('hex');
-  return req.session.settingsCsrf;
 }
 
 function registerSettings(app, { pool, requireAdmin, requirePassword, editorEnabled, editorRequest }) {
@@ -57,7 +52,7 @@ function registerSettings(app, { pool, requireAdmin, requirePassword, editorEnab
   };
   const save = async (req, res, next) => {
     try {
-      if (!req.session.settingsCsrf || req.body.csrf !== req.session.settingsCsrf) return res.sendStatus(403);
+      if (!validCsrf(req, req.body.csrf)) return res.sendStatus(403);
       const setup = req.route.path === '/admin/setup';
       if (!validSettings(req.body)) return res.status(400).render('admin_settings', { setup, languages, themes, editorStatus: await status(), csrf: csrf(req), error: 'Configuración inválida.', saved: false, siteInfoMax: MAX_ITEMS, siteInfoExamples: EXAMPLES });
       // Un segundo POST del asistente no puede modificar una instalación ya configurada.
@@ -74,4 +69,4 @@ function registerSettings(app, { pool, requireAdmin, requirePassword, editorEnab
     res.set('Cache-Control', 'no-store').json({ status: await status() });
   });
 }
-module.exports = { languages, themes, validSettings, ensureSettings, readSettings, registerSettings, csrf };
+module.exports = { languages, themes, validSettings, ensureSettings, readSettings, registerSettings, csrf, validCsrf };

@@ -166,7 +166,7 @@
 
   function buildLayout() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="spawn-format">
         <span id="spawn-format-label"></span>
         <button type="button" id="convert-spawns" class="hidden">Pasar a archivos por mapa</button>

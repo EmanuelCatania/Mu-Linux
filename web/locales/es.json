@@ -166,5 +166,10 @@
   "Ya tenes una cuenta?": "¿Ya tenés una cuenta?",
   "Si, ingresar": "Sí, ingresar",
   "No, crear cuenta": "No, crear cuenta",
-  "Entrar al juego sin iniciar sesion": "Entrar al juego sin iniciar sesión"
+  "Entrar al juego sin iniciar sesion": "Entrar al juego sin iniciar sesión",
+  "Mostrar": "Mostrar",
+  "Ocultar": "Ocultar",
+  "Mostrar contraseña": "Mostrar contraseña",
+  "Ocultar contraseña": "Ocultar contraseña",
+  "Minimo 10 caracteres y deben coincidir.": "Mínimo 10 caracteres y deben coincidir."
 }

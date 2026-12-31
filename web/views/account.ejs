@@ -113,7 +113,7 @@
           <h4 class="fw-bold mb-2 text-center"><%= t("Baúl") %></h4>
           <% if (warehouseLocked) { %>
             <p class="text-muted small text-center"><%= t("El baúl tiene una clave puesta dentro del juego. Si te la olvidaste, acá se quita. La cuenta tiene que estar desconectada.") %></p>
-            <form method="post" action="/account/warehouse/unlock" onsubmit="return confirm('<%= t("¿Quitar la clave del baúl?") %>');">
+            <form method="post" action="/account/warehouse/unlock" data-confirm="<%= t("¿Quitar la clave del baúl?") %>">
               <div class="row g-2">
                 <div class="col-12 <%= securityMode ? 'col-md-6' : '' %>">
                   <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
@@ -171,10 +171,10 @@
                           <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/move-home">
                             <button class="btn btn-sm btn-outline-primary" type="submit"><%= t("Mover a zona segura") %></button>
                           </form>
-                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/reset-stats" onsubmit="return confirm('<%= t("¿Redistribuir los puntos? Las estadísticas vuelven a la base de la clase y los puntos quedan libres para repartir.") %>');">
+                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/reset-stats" data-confirm="<%= t("¿Redistribuir los puntos? Las estadísticas vuelven a la base de la clase y los puntos quedan libres para repartir.") %>">
                             <button class="btn btn-sm btn-outline-primary" type="submit"><%= t("Redistribuir puntos") %></button>
                           </form>
-                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/clear-inventory" onsubmit="return confirm('Seguro que queres borrar el inventario de este personaje?');">
+                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/clear-inventory" data-confirm="Seguro que queres borrar el inventario de este personaje?">
                             <button class="btn btn-sm btn-outline-danger" type="submit"><%= t("Borrar inventario") %></button>
                           </form>
                         </div>
@@ -268,5 +268,6 @@
 <% if (turnstileSiteKey) { %>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <% } %>
+<script src="/js/confirm.js"></script>
 
 <%- include('partials/site_footer') %>

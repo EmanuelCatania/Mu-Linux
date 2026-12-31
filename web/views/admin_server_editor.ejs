@@ -7,17 +7,17 @@
       <a class="button-link" href="/admin/accounts"><%= t("Cuentas") %></a>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
       <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (!editorEnabled) { %>
-    <div class="alert">
+    <div class="alert" role="alert">
       <%= t("El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con") %>
       <code>EDITOR_ENABLED=1</code> <%= t("y el compose del editor.") %>
     </div>
   <% } else { %>
-    <div class="alert success">
+    <div class="alert success" role="alert">
       <%= t("Editor habilitado. API:") %> <code><%= editorApiUrl %></code>
     </div>
 
@@ -197,18 +197,18 @@
       </p>
 
       <div class="backup-actions">
-        <label><%= t("Nombre (opcional)") %></label>
+        <label for="backupLabel"><%= t("Nombre (opcional)") %></label>
         <input type="text" id="backupLabel" placeholder="ej: antes-de-spawns" maxlength="40" />
         <button type="button" id="createBackupBtn"><%= t("Crear backup") %></button>
       </div>
 
       <div class="backup-restore">
-        <label><%= t("Restaurar snapshot") %></label>
+        <label for="backupSelect"><%= t("Restaurar snapshot") %></label>
         <select id="backupSelect"></select>
         <button type="button" class="btn-danger" id="restoreBackupBtn"><%= t("Restaurar") %></button>
       </div>
 
-      <div id="backupMessage" class="muted"></div>
+      <div id="backupMessage" class="muted" role="status" aria-live="polite"></div>
 
       <ul>
         <li><%= t("Restaurar un snapshot sobrescribe") %> <code>Data</code> <%= t("y") %> <code>GameServer/Data</code> <%= t("dentro del contenedor.") %></li>
@@ -219,85 +219,7 @@
 </section>
 
 <% if (editorEnabled) { %>
-<script>
-  const messageEl = document.getElementById('backupMessage');
-  const selectEl = document.getElementById('backupSelect');
-  const labelEl = document.getElementById('backupLabel');
-  const createBtn = document.getElementById('createBackupBtn');
-  const restoreBtn = document.getElementById('restoreBackupBtn');
-
-  function setMessage(text, isError) {
-    messageEl.textContent = window.MuText.t(text || '');
-    messageEl.style.color = isError ? 'var(--danger)' : 'var(--muted)';
-  }
-
-  async function loadSnapshots() {
-    try {
-      const res = await fetch('/admin/server-editor/api/backups');
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo cargar');
-      const snapshots = data.snapshots || [];
-      selectEl.innerHTML = '';
-      if (snapshots.length === 0) {
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = window.MuText.t('No hay backups');
-        selectEl.appendChild(option);
-        restoreBtn.disabled = true;
-        return;
-      }
-      snapshots.forEach((snap) => {
-        const option = document.createElement('option');
-        option.value = snap.name;
-        const sizeKb = Math.round((snap.size || 0) / 1024);
-        option.textContent = `${snap.name} (${sizeKb} KB)`;
-        selectEl.appendChild(option);
-      });
-      restoreBtn.disabled = false;
-    } catch (err) {
-      setMessage(err.message, true);
-    }
-  }
-
-  createBtn?.addEventListener('click', async () => {
-    setMessage('Creando backup...', false);
-    try {
-      const res = await fetch('/admin/server-editor/api/backups/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: labelEl.value })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo crear');
-      setMessage('Backup creado correctamente.', false);
-      await loadSnapshots();
-    } catch (err) {
-      setMessage(err.message, true);
-    }
-  });
-
-  restoreBtn?.addEventListener('click', async () => {
-    const name = selectEl.value;
-    if (!name) return;
-    if (!confirm(window.MuText.t('Restaurar el snapshot {name}? Esto sobrescribira los datos actuales.', {name}))) return;
-    setMessage('Restaurando backup...', false);
-    try {
-      const res = await fetch('/admin/server-editor/api/backups/restore', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo restaurar');
-      setMessage('Backup restaurado. Reinicia el GameServer.', false);
-      await loadSnapshots();
-    } catch (err) {
-      setMessage(err.message, true);
-    }
-  });
-
-  loadSnapshots();
-</script>
+<script src="/js/admin-backups.js"></script>
 <% } %>
 
 <%- include('partials/footer') %>

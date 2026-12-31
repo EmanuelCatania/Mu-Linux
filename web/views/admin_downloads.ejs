@@ -9,21 +9,22 @@
       <% } %>
       <a class="button-link" href="/admin/accounts"><%= t("Cuentas") %></a>
       <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (notice) { %>
-    <div class="alert success"><%= notice.text %></div>
+    <div class="alert success" role="alert"><%= notice.text %></div>
   <% } %>
   <% if (error) { %>
-    <div class="alert"><%= error.text %></div>
+    <div class="alert" role="alert"><%= error.text %></div>
   <% } %>
 
   <div class="card-sub">
     <h3><%= t("Links publicos") %></h3>
     <p class="muted"><%= t("Usa URLs externas (MediaFire, Drive, R2) o rutas locales como") %> <code>/downloads/cliente.zip</code>.</p>
     <form method="post" action="/admin/downloads">
+      <input type="hidden" name="csrf" value="<%= csrfToken %>" />
       <label for="client_url"><%= t("Cliente completo (URL)") %></label>
       <input id="client_url" name="client_url" type="text" value="<%= config.clientUrl %>" placeholder="https://... o /downloads/cliente.zip" />
 

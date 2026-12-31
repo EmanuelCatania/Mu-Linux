@@ -74,13 +74,19 @@
     return `${entry.index} (${percentText})`;
   }
 
-  function buildPresetOptions(list) {
-    const options = [window.MuText.html`<option value="*">Sin Option</option>`];
-    if (!list || !list.length) return options.join('');
-    list.forEach((entry) => {
-      options.push(`<option value="${entry.index}">${presetLabel(entry)}</option>`);
+  function fillPresetSelect(select, list) {
+    if (!select) return;
+    select.textContent = '';
+    const empty = document.createElement('option');
+    empty.value = '*';
+    empty.textContent = window.MuText.t('Sin Option');
+    select.appendChild(empty);
+    (list || []).forEach((entry) => {
+      const option = document.createElement('option');
+      option.value = String(entry.index);
+      option.textContent = presetLabel(entry);
+      select.appendChild(option);
     });
-    return options.join('');
   }
 
   function ensurePresetValue(select, value) {
@@ -204,7 +210,7 @@
 
   function buildLayout() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="spawn-toolbar">
         <div class="spawn-toolbar-group">
           <label>Buscar</label>
@@ -585,11 +591,11 @@
     const luckSelect = root.querySelector('#drop-luck-rate');
     const optionSelect = root.querySelector('#drop-option-rate');
     const excSelect = root.querySelector('#drop-exc-rate');
-    if (levelSelect) levelSelect.innerHTML = buildPresetOptions(state.optionPresets.level);
-    if (skillSelect) skillSelect.innerHTML = buildPresetOptions(state.optionPresets.skill);
-    if (luckSelect) luckSelect.innerHTML = buildPresetOptions(state.optionPresets.luck);
-    if (optionSelect) optionSelect.innerHTML = buildPresetOptions(state.optionPresets.option);
-    if (excSelect) excSelect.innerHTML = buildPresetOptions(state.optionPresets.excellent);
+    fillPresetSelect(levelSelect, state.optionPresets.level);
+    fillPresetSelect(skillSelect, state.optionPresets.skill);
+    fillPresetSelect(luckSelect, state.optionPresets.luck);
+    fillPresetSelect(optionSelect, state.optionPresets.option);
+    fillPresetSelect(excSelect, state.optionPresets.excellent);
   }
 
   async function loadDrop() {

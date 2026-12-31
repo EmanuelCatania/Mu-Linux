@@ -80,7 +80,7 @@
 
   function renderShell() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="map-folder-editor">
         <div class="spawn-list">
           <h3>Mapas</h3>

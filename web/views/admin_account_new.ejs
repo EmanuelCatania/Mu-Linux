@@ -9,51 +9,58 @@
         <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
       <% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (error) { %>
-    <div class="alert"><%= t(error) %></div>
+    <div class="alert" role="alert"><%= t(error) %></div>
   <% } %>
 
   <form method="post" action="/admin/accounts/new">
-    <label><%= t("Usuario") %></label>
-    <input type="text" name="account" value="<%= form.account %>" required maxlength="10" />
+    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
+    <label for="new-account-user"><%= t("Usuario") %></label>
+    <input id="new-account-user" type="text" name="account" value="<%= form.account %>" required maxlength="10" autocomplete="off" autocapitalize="none" spellcheck="false" />
 
-    <label><%= t("Contraseña") %></label>
-    <input type="password" name="password" required maxlength="10" />
+    <label for="new-account-password"><%= t("Contraseña") %></label>
+    <div class="password-field">
+      <input id="new-account-password" type="password" name="password" autocomplete="new-password" required maxlength="10" />
+      <button type="button" class="password-toggle" data-password-toggle="new-account-password" data-show-label="<%= t('Mostrar') %>" data-hide-label="<%= t('Ocultar') %>" data-show-aria="<%= t('Mostrar contraseña') %>" data-hide-aria="<%= t('Ocultar contraseña') %>" aria-label="<%= t('Mostrar contraseña') %>" aria-pressed="false" hidden><%= t("Mostrar") %></button>
+    </div>
 
-    <label><%= t("Confirmar contraseña") %></label>
-    <input type="password" name="confirm" required maxlength="10" />
+    <label for="new-account-password-confirm"><%= t("Confirmar contraseña") %></label>
+    <div class="password-field">
+      <input id="new-account-password-confirm" type="password" name="confirm" autocomplete="new-password" required maxlength="10" />
+      <button type="button" class="password-toggle" data-password-toggle="new-account-password-confirm" data-show-label="<%= t('Mostrar') %>" data-hide-label="<%= t('Ocultar') %>" data-show-aria="<%= t('Mostrar contraseña') %>" data-hide-aria="<%= t('Ocultar contraseña') %>" aria-label="<%= t('Mostrar contraseña') %>" aria-pressed="false" hidden><%= t("Mostrar") %></button>
+    </div>
 
-    <label><%= t("Nombre") %></label>
-    <input type="text" name="name" value="<%= form.name %>" required maxlength="10" />
+    <label for="new-account-name"><%= t("Nombre") %></label>
+    <input id="new-account-name" type="text" name="name" value="<%= form.name %>" required maxlength="10" autocomplete="off" />
 
-    <label>Email</label>
-    <input type="email" name="email" value="<%= form.email %>" maxlength="50" />
+    <label for="new-account-email">Email</label>
+    <input id="new-account-email" type="email" name="email" value="<%= form.email %>" maxlength="50" autocomplete="off" />
 
-    <label><%= t("Codigo (18 numeros)") %></label>
-    <input type="text" name="code" value="<%= form.code %>" required maxlength="18" />
+    <label for="new-account-code"><%= t("Codigo (18 numeros)") %></label>
+    <input id="new-account-code" type="text" name="code" value="<%= form.code %>" required maxlength="18" inputmode="numeric" autocomplete="off" />
 
-    <label><%= t("Account Level") %></label>
-    <select name="account_level">
+    <label for="new-account-level"><%= t("Account Level") %></label>
+    <select id="new-account-level" name="account_level">
       <option value="0" <%= Number(form.accountLevel) === 0 ? 'selected' : '' %>><%= t("0 - Cuenta normal") %></option>
       <option value="1" <%= Number(form.accountLevel) === 1 ? 'selected' : '' %>>1 - VIP 1</option>
       <option value="2" <%= Number(form.accountLevel) === 2 ? 'selected' : '' %>>2 - VIP 2</option>
       <option value="3" <%= Number(form.accountLevel) === 3 ? 'selected' : '' %>>3 - VIP 3</option>
     </select>
 
-    <label><%= t("Expira") %></label>
-    <input type="datetime-local" name="account_expire" value="<%= form.accountExpire %>" />
+    <label for="new-account-expire"><%= t("Expira") %></label>
+    <input id="new-account-expire" type="datetime-local" name="account_expire" value="<%= form.accountExpire %>" autocomplete="off" />
 
-    <label class="checkbox">
-      <input type="checkbox" name="blocked" value="1" <%= form.blocked ? 'checked' : '' %> />
+    <label class="checkbox" for="new-account-blocked">
+      <input id="new-account-blocked" type="checkbox" name="blocked" value="1" <%= form.blocked ? 'checked' : '' %> />
       <%= t("Bloqueado") %>
     </label>
 
-    <label><%= t("Expira bloqueo") %></label>
-    <input type="datetime-local" name="block_expire" value="<%= form.blockExpire %>" />
+    <label for="new-account-block-expire"><%= t("Expira bloqueo") %></label>
+    <input id="new-account-block-expire" type="datetime-local" name="block_expire" value="<%= form.blockExpire %>" autocomplete="off" />
 
     <div class="row-between">
       <button type="submit"><%= t("Crear") %></button>

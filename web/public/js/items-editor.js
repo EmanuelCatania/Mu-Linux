@@ -91,7 +91,7 @@
 
   function buildLayout() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="spawn-toolbar">
         <div class="spawn-toolbar-group">
           <button type="button" class="tab-btn" data-tab="item">Item.txt</button>

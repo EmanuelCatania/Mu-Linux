@@ -594,13 +594,27 @@
     return `${entry.index} (${percentText})`;
   }
 
-  function buildPresetOptions(list) {
-    const options = [window.MuText.html`<option value="">Sin Option</option>`];
-    if (!list || !list.length) return options.join('');
-    list.forEach((entry) => {
-      options.push(`<option value="${entry.index}">${presetLabel(entry)}</option>`);
+  function fillPresetOptions(select, list) {
+    if (!select) return;
+    select.textContent = '';
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = window.MuText.t('Sin Option');
+    select.appendChild(empty);
+    (list || []).forEach((entry) => {
+      const option = document.createElement('option');
+      option.value = String(entry.index);
+      option.textContent = presetLabel(entry);
+      select.appendChild(option);
     });
-    return options.join('');
+  }
+
+  function fillAdvancedPresetOptions() {
+    fillPresetOptions(root.querySelector('#adv-item-level-rate'), state.optionPresets.level);
+    fillPresetOptions(root.querySelector('#adv-item-skill-rate'), state.optionPresets.skill);
+    fillPresetOptions(root.querySelector('#adv-item-luck-rate'), state.optionPresets.luck);
+    fillPresetOptions(root.querySelector('#adv-item-option-rate'), state.optionPresets.option);
+    fillPresetOptions(root.querySelector('#adv-item-exc-rate'), state.optionPresets.excellent);
   }
 
   function ensurePresetValue(select, value) {
@@ -622,7 +636,7 @@
 
   function buildLayout() {
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <div class="spawn-toolbar">
         <div class="spawn-toolbar-group">
           <label>Bag</label>
@@ -665,11 +679,6 @@
   function renderBagPanel() {
     const panel = root.querySelector('#bag-panel');
     if (!panel) return;
-    const levelOptions = buildPresetOptions(state.optionPresets.level);
-    const skillOptions = buildPresetOptions(state.optionPresets.skill);
-    const luckOptions = buildPresetOptions(state.optionPresets.luck);
-    const optionOptions = buildPresetOptions(state.optionPresets.option);
-    const excellentOptions = buildPresetOptions(state.optionPresets.excellent);
     if (state.mode === 'advanced') {
       panel.innerHTML = window.MuText.html`
         <div class="spawn-form">
@@ -745,11 +754,11 @@
               <div class="field"><label>ItemIndex</label><input id="adv-item-index" type="number"></div>
               <div class="field"><label>ItemLevel</label><input id="adv-item-level" type="number"></div>
               <div class="field"><label>ItemGrade</label><input id="adv-item-grade" type="number"></div>
-              <div class="field"><label>LevelRate (preset)</label><select id="adv-item-level-rate">${levelOptions}</select></div>
-              <div class="field"><label>SkillRate (preset)</label><select id="adv-item-skill-rate">${skillOptions}</select></div>
-              <div class="field"><label>LuckRate (preset)</label><select id="adv-item-luck-rate">${luckOptions}</select></div>
-              <div class="field"><label>OptionRate (preset)</label><select id="adv-item-option-rate">${optionOptions}</select></div>
-              <div class="field"><label>ExcellentRate (preset)</label><select id="adv-item-exc-rate">${excellentOptions}</select></div>
+              <div class="field"><label>LevelRate (preset)</label><select id="adv-item-level-rate"></select></div>
+              <div class="field"><label>SkillRate (preset)</label><select id="adv-item-skill-rate"></select></div>
+              <div class="field"><label>LuckRate (preset)</label><select id="adv-item-luck-rate"></select></div>
+              <div class="field"><label>OptionRate (preset)</label><select id="adv-item-option-rate"></select></div>
+              <div class="field"><label>ExcellentRate (preset)</label><select id="adv-item-exc-rate"></select></div>
               <div class="field"><label>Comentario</label><input id="adv-item-comment" type="text"></div>
             </div>
             <div class="item-picker">
@@ -764,6 +773,7 @@
           </div>
         </div>
       `;
+      fillAdvancedPresetOptions();
       bindHeaderInputs();
       bindAdvancedEvents();
       renderAdvancedLists();

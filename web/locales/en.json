@@ -1165,5 +1165,10 @@
   "Quitar fila": "Remove row",
   "Hasta": "Up to",
   "no va en el parche": "not part of the patch",
-  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "The marked .toml files are not published with the patch: copy them to Data/ClientContent on the server, with the same path without \"Content/\", and remove them from here."
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "The marked .toml files are not published with the patch: copy them to Data/ClientContent on the server, with the same path without \"Content/\", and remove them from here.",
+  "Mostrar": "Show",
+  "Ocultar": "Hide",
+  "Mostrar contraseña": "Show password",
+  "Ocultar contraseña": "Hide password",
+  "Minimo 10 caracteres y deben coincidir.": "At least 10 characters; passwords must match."
 }

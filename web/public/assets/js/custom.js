@@ -20,14 +20,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const formatLocalTime = date => `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 
   const updateTimes = () => {
-    if (!serverTimeEl || !userTimeEl) return;
     const now = new Date();
-    serverTimeEl.textContent = serverFormatter.format(now);
-    userTimeEl.textContent = formatLocalTime(now);
+    if (serverTimeEl) serverTimeEl.textContent = serverFormatter.format(now);
+    if (userTimeEl) userTimeEl.textContent = formatLocalTime(now);
   };
 
   updateTimes();
-  if (serverTimeEl && userTimeEl) {
+  if (serverTimeEl || userTimeEl) {
     setInterval(updateTimes, 1000);
   }
 

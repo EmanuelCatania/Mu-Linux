@@ -18,20 +18,5 @@
 
   <script src="/assets/js/bootstrap.bundle.min.js?v=<%= assetsVersion %>"></script>
   <script src="/assets/js/custom.js?v=<%= assetsVersion %>"></script>
-  <script>
-    (function () {
-      function pad(n) {
-        return n < 10 ? '0' + n : String(n);
-      }
-      function updateUserTime() {
-        var el = document.getElementById('user-time');
-        if (!el) return;
-        var now = new Date();
-        el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-      }
-      updateUserTime();
-      setInterval(updateUserTime, 1000);
-    })();
-  </script>
 </body>
 </html>

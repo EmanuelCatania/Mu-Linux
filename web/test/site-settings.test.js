@@ -20,6 +20,8 @@ test('traduce la plantilla del editor sin alterar valores interpolados', () => {
   const text = context.window.MuText;
   text.catalog = { Guardar: 'Save', Nombre: 'Name', y: 'and' };
   assert.equal(text.html(['<button>Guardar</button><span>', '</span>'], 'Nombre'), '<button>Save</button><span>Nombre</span>');
+  assert.equal(text.html(['<span>', '</span>'], '<img src=x onerror=alert(1)>'), '<span>&lt;img src=x onerror=alert(1)&gt;</span>');
+  assert.equal(text.html(['<span>', '</span>'], text.raw('<strong>ok</strong>')), '<span><strong>ok</strong></span>');
   assert.equal(text.html(['<input name="y" placeholder="Nombre">']), '<input name="y" placeholder="Name">');
   assert.equal(text.t('constructor'), 'constructor');
   assert.equal(translator('en')('constructor'), 'constructor');

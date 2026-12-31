@@ -5,10 +5,13 @@ const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const sanitizeHtml = require('sanitize-html');
 const fs = require('fs');
 const path = require('path');
-const { ensureSettings, readSettings, registerSettings, csrf: settingsCsrf } = require('./lib/site-settings');
+const { ensureSettings, readSettings, registerSettings } = require('./lib/site-settings');
+const { csrf: settingsCsrf, valid: validCsrf, newToken: newCsrfToken, middleware: adminCsrf } = require('./lib/csrf');
+const { createAdminLoginGuard } = require('./lib/admin-login-guard');
+const { createTurnstileVerifier } = require('./lib/turnstile');
+const { stripHtml, sanitizeNewsBody, newsBodyForDisplay } = require('./lib/news-content');
 const siteInfo = require('./lib/site-info');
 const { translator, locales, registerCatalogs, resolveLanguage } = require('./lib/i18n');
 const { getCountryInfo, isPrivateIp, displayGameIp, isGeoEnabled } = require('./lib/geo');
@@ -61,15 +64,16 @@ const app = guardAsync(express());
 const {
   DB_HOST = 'mysql',
   DB_PORT = '3306',
-  DB_USER = 'admin',
-  DB_PASS = 'asd123',
+  DB_USER = 'mu_admin',
+  DB_PASS = '',
   DB_NAME = 'MuOnline97',
   WEB_PORT = '8080',
-  SESSION_SECRET = 'change-me',
+  SESSION_SECRET = '',
   TURNSTILE_SITE_KEY = '',
   TURNSTILE_SECRET_KEY = '',
+  TURNSTILE_REQUIRED = '0',
   ADMIN_USER = 'admin',
-  ADMIN_PASS = '123456',
+  ADMIN_PASS = '',
   TRUST_PROXY = '0',
   TIMEZONE = '',
   ASSET_VERSION = '',
@@ -80,6 +84,16 @@ const {
   DOWNLOADS_CONFIG_PATH = ''
 } = process.env;
 
+// Secrets have no hard-coded fallback: they must be supplied by the environment.
+const missingSecrets = [];
+if (!DB_PASS) missingSecrets.push('DB_PASS');
+if (!SESSION_SECRET || SESSION_SECRET.trim().length < 32) missingSecrets.push('SESSION_SECRET (at least 32 characters)');
+if (missingSecrets.length) {
+  console.error(`mu-web: missing required environment variables: ${missingSecrets.join(', ')}`);
+  process.exit(1);
+}
+
+const SESSION_COOKIE_NAME = 'mu_web_session';
 const trustProxyEnabled = String(TRUST_PROXY).toLowerCase() === '1' || String(TRUST_PROXY).toLowerCase() === 'true';
 const resolvedTimeZone = TIMEZONE || process.env.TZ || '';
 if (resolvedTimeZone) {
@@ -93,6 +107,19 @@ const editorEnabled = String(EDITOR_ENABLED).toLowerCase() === '1' || String(EDI
 const geoEnabled = isGeoEnabled();
 const acquisitionEnabled = envOn(process.env.ACQUISITION_TRACKING);
 const rankingsResetsFirst = envOn(process.env.RANKINGS_RESETS_FIRST);
+const turnstileRequired = envOn(TURNSTILE_REQUIRED) || String(process.env.NODE_ENV || '').trim().toLowerCase() === 'production';
+if (Boolean(TURNSTILE_SITE_KEY) !== Boolean(TURNSTILE_SECRET_KEY)) {
+  console.warn('mu-web: TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be configured together');
+}
+if (turnstileRequired && !TURNSTILE_SECRET_KEY) {
+  console.warn('mu-web: Turnstile is required but TURNSTILE_SECRET_KEY is missing; login verification will fail closed');
+}
+const verifyTurnstile = createTurnstileVerifier({
+  secretKey: TURNSTILE_SECRET_KEY,
+  siteKey: TURNSTILE_SITE_KEY,
+  required: turnstileRequired
+});
+const adminLoginGuard = createAdminLoginGuard();
 const editorMaxBackups = Number.parseInt(EDITOR_MAX_BACKUPS, 10) || 5;
 const editorMaxSnapshots = Number.parseInt(EDITOR_MAX_SNAPSHOTS, 10) || 5;
 const downloadsConfigPath = DOWNLOADS_CONFIG_PATH
@@ -120,17 +147,20 @@ const sessionStore = new MySQLStore({}, pool);
 const playFiles = require('./lib/play-files').router(process.env.MU_WEB_CLIENT_DIR);
 if (playFiles) app.use('/jugar', playFiles);
 
-// CSP: los scripts inline y los onclick de las vistas obligan a 'unsafe-inline'.
+// CSP: los scripts y estilos son externos; script-src-attr y style-src-attr
+// bloquean handlers y atributos style inline. Las noticias HTML se normalizan a
+// clases en lib/news-content.js, así que no necesitan 'unsafe-inline'.
 // Las noticias pueden traer imágenes de cualquier origen y videos de YouTube/Vimeo
-// (los mismos hosts que permite sanitizeHtml), y el captcha es Turnstile. Sin
+// (los mismos hosts que permite sanitize-html), y el captcha es Turnstile. Sin
 // upgrade-insecure-requests: el panel también corre por HTTP (LAN, Pterodactyl).
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com'],
-      scriptSrcAttr: ["'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'", 'https:'],
+      scriptSrc: ["'self'", 'https://challenges.cloudflare.com'],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: ["'self'"],
+      styleSrcAttr: ["'none'"],
       imgSrc: ["'self'", 'data:', 'https:', 'http:'],
       fontSrc: ["'self'", 'data:', 'https:'],
       connectSrc: ["'self'", 'https://challenges.cloudflare.com'],
@@ -183,7 +213,7 @@ app.use((req, res, next) => {
 });
 
 app.use(session({
-  key: 'mu_web_session',
+  key: SESSION_COOKIE_NAME,
   secret: SESSION_SECRET,
   store: sessionStore,
   resave: false,
@@ -191,6 +221,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
+    path: '/',
     // 'auto': Secure cuando la petición llega por HTTPS (con TRUST_PROXY, también
     // detrás de un proxy); por HTTP plano la sesión sigue funcionando.
     secure: 'auto',
@@ -319,6 +350,25 @@ const authLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false
+});
+
+const ADMIN_LOGIN_RATE_LIMIT = Math.max(1, Number.parseInt(process.env.ADMIN_LOGIN_RATE_LIMIT || '10', 10) || 10);
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: ADMIN_LOGIN_RATE_LIMIT,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  handler: (req, res) => {
+    const message = res.locals.t
+      ? res.locals.t('Demasiados intentos. Probá de nuevo en unos minutos.')
+      : 'Demasiados intentos. Probá de nuevo en unos minutos.';
+    const resetSeconds = Number(res.getHeader('RateLimit-Reset'));
+    if (Number.isFinite(resetSeconds) && resetSeconds > 0) {
+      res.set('Retry-After', String(Math.max(1, Math.ceil(resetSeconds))));
+    }
+    return res.status(429).render('admin_login', { error: message });
+  }
 });
 
 function requireUser(req, res, next) {
@@ -576,63 +626,6 @@ function getNextEventTime(times, now) {
   }
 
   return next;
-}
-
-function stripHtml(input) {
-  return sanitizeHtml(input || '', { allowedTags: [], allowedAttributes: {} });
-}
-
-function sanitizeNewsBody(body, allowHtml) {
-  const raw = (body || '').trim();
-  if (!allowHtml) {
-    const escaped = sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} });
-    return escaped.replace(/\r?\n/g, '<br>');
-  }
-
-  return sanitizeHtml(raw, {
-    allowedTags: [
-      'p', 'br', 'strong', 'em', 'u', 's',
-      'ul', 'ol', 'li', 'blockquote', 'hr',
-      'a', 'img',
-      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-      'iframe'
-    ],
-    allowedAttributes: {
-      a: ['href', 'title', 'target', 'rel', 'class'],
-      p: ['class', 'style'],
-      div: ['class'],
-      img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'class', 'style'],
-      iframe: ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen', 'class']
-    },
-    allowedStyles: {
-      p: {
-        'text-align': [/^left$/, /^right$/, /^center$/, /^justify$/]
-      },
-      img: {
-        display: [/^block$/, /^inline-block$/],
-        margin: [/^0?\s*auto$/],
-        'max-width': [/^\d+(%|px)$/],
-        width: [/^\d+(%|px)$/],
-        height: [/^\d+(%|px)$|^auto$/]
-      }
-    },
-    allowedSchemes: ['http', 'https', 'mailto'],
-    allowedSchemesByTag: {
-      img: ['http', 'https'],
-      iframe: ['http', 'https']
-    },
-    allowedIframeHostnames: ['www.youtube.com', 'youtube.com', 'youtu.be', 'player.vimeo.com'],
-    transformTags: {
-      a: (tagName, attribs) => ({
-        tagName: 'a',
-        attribs: {
-          ...attribs,
-          rel: 'noopener noreferrer',
-          target: '_blank'
-        }
-      })
-    }
-  });
 }
 
 function validateAccountId(value) {
@@ -1039,6 +1032,9 @@ async function ensureSchema() {
 
     const [rows] = await conn.query('SELECT id FROM web_admin WHERE username = ? LIMIT 1', [ADMIN_USER]);
     if (rows.length === 0) {
+      if (ADMIN_PASS.trim().length < 10) {
+        throw new Error('ADMIN_PASS must be set to at least 10 characters to create the first administrator');
+      }
       const hash = await bcrypt.hash(ADMIN_PASS, 10);
       await conn.query(
         'INSERT INTO web_admin (username, password_hash, must_change_password) VALUES (?, ?, 1)',
@@ -1048,24 +1044,6 @@ async function ensureSchema() {
   } finally {
     conn.release();
   }
-}
-
-async function verifyTurnstile(token, remoteIp) {
-  if (!TURNSTILE_SECRET_KEY) return true;
-  if (!token) return false;
-
-  const formData = new URLSearchParams();
-  formData.append('secret', TURNSTILE_SECRET_KEY);
-  formData.append('response', token);
-  if (remoteIp) formData.append('remoteip', remoteIp);
-
-  const resp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: formData.toString()
-  });
-  const data = await resp.json();
-  return data.success === true;
 }
 
 app.use((req, res, next) => {
@@ -1104,8 +1082,9 @@ app.use(async (req, res, next) => {
   } catch (err) { next(err); }
 });
 registerCatalogs(app);
+app.use(adminCsrf());
 registerSettings(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, editorEnabled, editorRequest });
-siteInfo.registerSiteInfo(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, csrf: settingsCsrf });
+siteInfo.registerSiteInfo(app, { pool, requireAdmin, requirePassword: requireAdminPasswordChange, csrf: settingsCsrf, validCsrf });
 
 const STAFF_CACHE_MS = 15000;
 let staffCache = { at: 0, byName: new Map(), names: [] };
@@ -1202,7 +1181,7 @@ app.get('/', async (req, res) => {
   const news = newsRows.map((row) => ({
     ...row,
     excerpt: makeExcerpt(row.body),
-    featuredImage: row.body_is_html ? extractFirstImage(row.body) : ''
+    featuredImage: Number(row.body_is_html) === 1 ? extractFirstImage(newsBodyForDisplay(row)) : ''
   }));
   const [ranking] = await pool.query(
     `SELECT Name, cLevel, ResetCount, GrandResetCount, Class
@@ -2109,45 +2088,76 @@ app.get('/news', async (req, res) => {
 app.get('/news/:id', async (req, res) => {
   const [rows] = await pool.query('SELECT id, title, body, body_is_html, hide_title, created_at FROM web_news WHERE published = 1 AND id = ? LIMIT 1', [req.params.id]);
   if (rows.length === 0) return res.redirect('/news');
-  res.render('news_detail', { item: rows[0], page: 'news', pageTitle: `${res.locals.appName} - ${rows[0].title}` });
+  const item = { ...rows[0], body: newsBodyForDisplay(rows[0]) };
+  res.render('news_detail', { item, page: 'news', pageTitle: `${res.locals.appName} - ${rows[0].title}` });
 });
 
 app.get('/admin/login', (req, res) => {
   res.render('admin_login', { error: null });
 });
 
+function renderAdminLogin(res, status, error, retryAfterMs) {
+  if (retryAfterMs > 0) res.set('Retry-After', String(Math.max(1, Math.ceil(retryAfterMs / 1000))));
+  return res.status(status).render('admin_login', { error });
+}
+
 app.get('/admin', requireAdmin, requireAdminPasswordChange, (req, res) => {
   res.redirect('/admin/news');
 });
 
-app.post('/admin/login', authLimiter, async (req, res, next) => {
-  const { username, password } = req.body;
+app.post('/admin/login', adminLoginLimiter, async (req, res, next) => {
+  const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (!username || !password) {
+    return renderAdminLogin(res, 400, 'Completa todos los campos.');
+  }
+  const lockedMs = adminLoginGuard.isLocked(username);
+  if (lockedMs > 0) {
+    return renderAdminLogin(res, 429, 'Demasiados intentos. Probá de nuevo en unos minutos.', lockedMs);
+  }
   const turnstileToken = req.body['cf-turnstile-response'];
   const turnstileOk = await verifyTurnstile(turnstileToken, req.ip);
-  if (!turnstileOk) return res.render('admin_login', { error: 'Captcha invalido. Intenta nuevamente.' });
+  if (!turnstileOk) return renderAdminLogin(res, 401, 'Captcha invalido. Intenta nuevamente.');
 
   const [rows] = await pool.query('SELECT id, username, password_hash, must_change_password FROM web_admin WHERE username = ? LIMIT 1', [username]);
-  if (rows.length === 0) return res.render('admin_login', { error: 'Credenciales invalidas.' });
+  if (rows.length === 0) {
+    const failure = adminLoginGuard.recordFailure(username);
+    if (failure.locked) return renderAdminLogin(res, 429, 'Demasiados intentos. Probá de nuevo en unos minutos.', failure.retryAfterMs);
+    return renderAdminLogin(res, 401, 'Credenciales invalidas.');
+  }
 
-  const ok = await bcrypt.compare(password || '', rows[0].password_hash);
-  if (!ok) return res.render('admin_login', { error: 'Credenciales invalidas.' });
+  const ok = await bcrypt.compare(password, rows[0].password_hash);
+  if (!ok) {
+    const failure = adminLoginGuard.recordFailure(username);
+    if (failure.locked) return renderAdminLogin(res, 429, 'Demasiados intentos. Probá de nuevo en unos minutos.', failure.retryAfterMs);
+    return renderAdminLogin(res, 401, 'Credenciales invalidas.');
+  }
+  adminLoginGuard.reset(username);
 
-  req.session.admin = {
+  const admin = {
     id: rows[0].id,
     username: rows[0].username,
-    mustChange: rows[0].must_change_password === 1
+    mustChange: Number(rows[0].must_change_password) === 1
   };
 
-  // Persistir antes de redirigir: la siguiente petición debe ver el login en MySQL.
-  req.session.save((err) => {
-    if (err) return next(err);
-    res.redirect(req.session.admin.mustChange ? '/admin/password' : (res.locals.siteSettings.setup_complete ? '/admin/news' : '/admin/setup'));
+  // Rotate the session id before storing credentials, then persist before redirecting.
+  req.session.regenerate((regenerateErr) => {
+    if (regenerateErr) return next(regenerateErr);
+    req.session.admin = admin;
+    req.session.settingsCsrf = newCsrfToken();
+    req.session.save((saveErr) => {
+      if (saveErr) return next(saveErr);
+      res.redirect(admin.mustChange ? '/admin/password' : (res.locals.siteSettings.setup_complete ? '/admin/news' : '/admin/setup'));
+    });
   });
 });
 
-app.get('/admin/logout', (req, res) => {
-  req.session.admin = null;
-  res.redirect('/admin/login');
+app.post('/admin/logout', (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) return next(err);
+    res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+    res.redirect('/admin/login');
+  });
 });
 
 app.get('/admin/password', requireAdmin, (req, res) => {
@@ -2155,17 +2165,41 @@ app.get('/admin/password', requireAdmin, (req, res) => {
 });
 
 app.post('/admin/password', requireAdmin, async (req, res, next) => {
-  const { password, confirm } = req.body;
-  if (!password || password.length < 8 || password !== confirm) {
-    return res.render('admin_password', { error: 'Minimo 8 caracteres y deben coincidir.' });
+  const current = typeof req.body.current === 'string' ? req.body.current : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  const confirm = typeof req.body.confirm === 'string' ? req.body.confirm : '';
+  const fail = (message) => res.render('admin_password', { error: message });
+
+  if (!current || !password || !confirm) {
+    return fail('Completa todos los campos.');
+  }
+  if (password.length < 10 || password !== confirm) {
+    return res.render('admin_password', { error: 'Minimo 10 caracteres y deben coincidir.' });
+  }
+  if (password === current) {
+    return fail('La nueva contrasena debe ser distinta de la actual.');
+  }
+
+  const adminId = req.session.admin.id;
+  const [rows] = await pool.query('SELECT username, password_hash FROM web_admin WHERE id = ? LIMIT 1', [adminId]);
+  if (rows.length === 0) return fail('No se pudo cambiar la contrasena.');
+  if (!(await bcrypt.compare(current, rows[0].password_hash))) {
+    return fail('La contrasena actual es incorrecta.');
   }
 
   const hash = await bcrypt.hash(password, 10);
-  await pool.query('UPDATE web_admin SET password_hash = ?, must_change_password = 0 WHERE id = ?', [hash, req.session.admin.id]);
-  req.session.admin.mustChange = false;
-  req.session.save((err) => {
-    if (err) return next(err);
-    res.redirect(res.locals.siteSettings.setup_complete ? '/admin/news' : '/admin/setup');
+  const [result] = await pool.query('UPDATE web_admin SET password_hash = ?, must_change_password = 0 WHERE id = ?', [hash, adminId]);
+  if (!result || result.affectedRows !== 1) return fail('No se pudo cambiar la contrasena.');
+
+  const admin = { id: adminId, username: rows[0].username, mustChange: false };
+  req.session.regenerate((regenerateErr) => {
+    if (regenerateErr) return next(regenerateErr);
+    req.session.admin = admin;
+    req.session.settingsCsrf = newCsrfToken();
+    req.session.save((saveErr) => {
+      if (saveErr) return next(saveErr);
+      res.redirect(res.locals.siteSettings.setup_complete ? '/admin/news' : '/admin/setup');
+    });
   });
 });
 
@@ -2485,7 +2519,7 @@ app.post('/admin/server-editor/api/summons', requireAdmin, requireAdminPasswordC
 // launcher, launcher.json y las carpetas de Data/Patches.  Publicar lo hace
 // `mu-patch watch` en el server; acá sólo se arman los archivos.
 const UPDATES_ENABLED = process.env.MU_UPDATE_ENABLED === '1';
-const DEFAULT_RELEASE_SOURCE = process.env.MU_LAUNCHER_BASE_SOURCE || 'EmanuelCatania/Mu-Linux';
+const DEFAULT_RELEASE_SOURCE = process.env.MU_LAUNCHER_BASE_SOURCE || '';
 const releaseCache = new Map();
 
 async function readEditorFileOptional(rel) {

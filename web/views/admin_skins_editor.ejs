@@ -6,12 +6,12 @@
     <div class="admin-links">
       <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
       <a class="button-link" href="/admin/server-editor/version-patches"><%= t("Versión y parches") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (!editorEnabled) { %>
-    <div class="alert">
+    <div class="alert" role="alert">
       <%= t("El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con") %>
       <code>EDITOR_ENABLED=1</code> <%= t("y el compose del editor.") %>
     </div>

@@ -23,29 +23,47 @@
     return Math.min(value, Number(c.SummonMaxRate) || 0);
   }
 
-  function monsterOptions(selected) {
+  function appendMonsterOption(select, value, label, selected) {
+    const option = document.createElement('option');
+    option.value = String(value);
+    option.textContent = label;
+    option.selected = Boolean(selected);
+    select.appendChild(option);
+  }
+
+  function renderRows() {
+    const tbody = root.querySelector('#summon-rows');
+    if (!tbody) return;
+    tbody.textContent = '';
     const sorted = [...state.monsters].sort((a, b) => (a.level - b.level) || (a.id - b.id));
-    const none = `<option value="0"${selected === 0 ? ' selected' : ''}>${T('(sin invocación)')}</option>`;
-    return none + sorted.map((m) => {
-      const label = `${m.name} — ${T('nivel')} ${m.level} (#${m.id})`;
-      return `<option value="${m.id}"${m.id === selected ? ' selected' : ''}>${label.replace(/</g, '&lt;')}</option>`;
-    }).join('');
+    state.slots.forEach((selected, n) => {
+      const row = document.createElement('tr');
+      const orbCell = document.createElement('td');
+      orbCell.textContent = `${T('Orbe')} +${n}`;
+      const skillCell = document.createElement('td');
+      skillCell.textContent = String(30 + n);
+      const monsterCell = document.createElement('td');
+      const select = document.createElement('select');
+      select.dataset.slot = String(n);
+      appendMonsterOption(select, 0, T('(sin invocación)'), selected === 0);
+      sorted.forEach((m) => {
+        const label = `${m.name} — ${T('nivel')} ${m.level} (#${m.id})`;
+        appendMonsterOption(select, m.id, label, m.id === selected);
+      });
+      monsterCell.appendChild(select);
+      row.append(orbCell, skillCell, monsterCell);
+      tbody.appendChild(row);
+    });
   }
 
   function render() {
-    const rows = state.slots.map((id, n) => `
-      <tr>
-        <td>${T('Orbe')} +${n}</td>
-        <td>${30 + n}</td>
-        <td><select data-slot="${n}">${monsterOptions(id)}</select></td>
-      </tr>`).join('');
     const c = state.constants;
     root.innerHTML = window.MuText.html`
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <h3>Monstruos</h3>
       <table class="table">
         <thead><tr><th>Orbe</th><th>Skill</th><th>Monstruo</th></tr></thead>
-        <tbody>${rows}</tbody>
+        <tbody id="summon-rows"></tbody>
       </table>
       <h3>Escalado con la elfa</h3>
       <p class="muted">Porcentaje = A + Energía / B + Nivel / C + Resets × R, con tope. Sube vida, daño, defensas y tasas de ataque y defensa. 0 en B o C desactiva ese término.</p>
@@ -56,10 +74,11 @@
         <label class="field">R (% por reset) <input type="number" min="0" data-const="SummonResetRate" value="${c.SummonResetRate}"></label>
         <label class="field">Tope (%) <input type="number" min="0" data-const="SummonMaxRate" value="${c.SummonMaxRate}"></label>
       </div>
-      <p class="muted">Ejemplo: energía <input type="number" min="0" id="sample-energy" value="1000" style="width:6em"> nivel <input type="number" min="1" id="sample-level" value="200" style="width:5em"> resets <input type="number" min="0" id="sample-resets" value="0" style="width:5em"> → <strong id="sample-rate"></strong></p>
+      <p class="muted">Ejemplo: energía <input type="number" min="0" id="sample-energy" value="1000"> nivel <input type="number" min="1" id="sample-level" value="200"> resets <input type="number" min="0" id="sample-resets" value="0"> → <strong id="sample-rate"></strong></p>
       <div class="editor-actions">
         <button type="button" id="save-summons">Guardar</button>
       </div>`;
+    renderRows();
     updateSample();
   }
 
@@ -105,7 +124,7 @@
   });
 
   async function init() {
-    root.innerHTML = '<div class="editor-message alert hidden"></div>';
+    root.innerHTML = '<div class="editor-message alert hidden" role="alert"></div>';
     try {
       const res = await fetch('/admin/server-editor/api/summons');
       const data = await res.json();

@@ -10,34 +10,35 @@
       <% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
       <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
   <% if (error) { %>
-    <div class="alert"><%= t(error) %></div>
+    <div class="alert" role="alert"><%= t(error) %></div>
   <% } %>
   <form method="post" action="<%= item ? '/admin/news/' + item.id + '/edit' : '/admin/news/new' %>">
-    <label><%= t("Titulo") %></label>
-    <input type="text" name="title" value="<%= item ? item.title : '' %>" required maxlength="120" />
+    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
+    <label for="news-title"><%= t("Titulo") %></label>
+    <input id="news-title" type="text" name="title" value="<%= item ? item.title : '' %>" required maxlength="120" />
 
-    <label><%= t("Contenido") %></label>
-    <textarea name="body" rows="10" required><%= item ? item.body : '' %></textarea>
-    <p class="muted" style="margin-top:6px">
+    <label for="news-body"><%= t("Contenido") %></label>
+    <textarea id="news-body" name="body" rows="10" required><%= item ? item.body : '' %></textarea>
+    <p class="muted mt-xs">
       <%= t("Si activas HTML podes usar") %> <code>&lt;img&gt;</code> <%= t("y") %> <code>&lt;iframe&gt;</code> <%= t("(YouTube/Vimeo). Para centrar imagenes usa") %> <code>&lt;img class="img-center"&gt;</code> <%= t("o envuelve en") %> <code>&lt;p class="center"&gt;...&lt;/p&gt;</code>.
     </p>
 
-    <label class="checkbox">
-      <input type="checkbox" name="allow_html" value="1" <%= item ? (item.body_is_html ? 'checked' : '') : '' %> />
+    <label class="checkbox" for="news-allow-html">
+      <input id="news-allow-html" type="checkbox" name="allow_html" value="1" <%= item ? (item.body_is_html ? 'checked' : '') : '' %> />
       <%= t("Permitir HTML en el contenido") %>
     </label>
 
-    <label class="checkbox">
-      <input type="checkbox" name="hide_title" value="1" <%= item ? (item.hide_title ? 'checked' : '') : '' %> />
+    <label class="checkbox" for="news-hide-title">
+      <input id="news-hide-title" type="checkbox" name="hide_title" value="1" <%= item ? (item.hide_title ? 'checked' : '') : '' %> />
       <%= t("Ocultar titulo en la noticia") %>
     </label>
 
-    <label class="checkbox">
-      <input type="checkbox" name="published" value="1" <%= item ? (item.published ? 'checked' : '') : 'checked' %> />
+    <label class="checkbox" for="news-published">
+      <input id="news-published" type="checkbox" name="published" value="1" <%= item ? (item.published ? 'checked' : '') : 'checked' %> />
       <%= t("Publicar") %>
     </label>
 

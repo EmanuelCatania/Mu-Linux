@@ -10,19 +10,19 @@
         <a class="button-link" href="/admin/server-editor"><%= t("Editor servidor") %></a>
       <% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (notice) { %>
-    <div class="alert success"><%= notice.text %></div>
+    <div class="alert success" role="alert"><%= notice.text %></div>
   <% } %>
   <% if (error) { %>
-    <div class="alert"><%= error.text %></div>
+    <div class="alert" role="alert"><%= error.text %></div>
   <% } %>
 
   <% if (!offline) { %>
-    <div class="alert"><%= t("La cuenta esta en linea. Desconectala para guardar cambios.") %></div>
+    <div class="alert" role="alert"><%= t("La cuenta esta en linea. Desconectala para guardar cambios.") %></div>
   <% } %>
 
   <div id="inventory-editor"
@@ -32,6 +32,7 @@
   </div>
 
   <form method="post" action="/admin/accounts/<%= accountId %>/warehouse/editor">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
     <input type="hidden" name="items_hex" id="inventory-hex" value="<%= itemsHex %>" />
     <div class="row-between">
       <button type="submit"><%= t("Guardar baul") %></button>

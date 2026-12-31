@@ -6,9 +6,11 @@ The stack uses MySQL 8.4 LTS. When upgrading an existing installation from MySQL
 
 With the existing stack still running, create a backup that contains all application tables. The new container creates the schema and stored procedures from the repository before the import.
 
+Inside the container the `mysql`/`mysqldump` clients default to the Unix socket and authenticate as `user@localhost`, while the Compose MySQL image creates `$MYSQL_USER@%`. Use `-h 127.0.0.1` so the client connects over TCP, the same way `mu-web` does.
+
 ```bash
 mkdir -p backups
-docker compose exec -T mysql sh -c 'mysqldump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction --no-tablespaces --skip-routines --skip-triggers "$MYSQL_DATABASE"' > backups/muonline97-before-mysql84.sql
+docker compose exec -T mysql sh -c 'mysqldump -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction --no-tablespaces --skip-routines --skip-triggers "$MYSQL_DATABASE"' > backups/muonline97-before-mysql84.sql
 test -s backups/muonline97-before-mysql84.sql
 ```
 
@@ -28,7 +30,7 @@ docker volume rm EXACT_PROJECT_mu_mysql
 
 ```bash
 docker compose up -d --build mysql
-docker compose exec -T mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < backups/muonline97-before-mysql84.sql
+docker compose exec -T mysql sh -c 'mysql -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < backups/muonline97-before-mysql84.sql
 docker compose up -d --build
 ```
 

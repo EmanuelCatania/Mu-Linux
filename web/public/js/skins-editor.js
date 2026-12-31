@@ -48,7 +48,7 @@
 
   function render() {
     root.innerHTML = `
-      <div class="editor-message alert hidden"></div>
+      <div class="editor-message alert hidden" role="alert"></div>
       <h3>${esc(T('Skins'))}</h3>
       <p class="muted">${esc(T('La clave es el nombre de la carpeta en Content/skin/ del cliente (1 a 15 letras: a-z, 0-9, _ y -). Los archivos de la skin se reparten con el menú de parches.'))}</p>
       <table class="table">
@@ -142,7 +142,7 @@
   });
 
   async function init() {
-    root.innerHTML = '<div class="editor-message alert hidden"></div>';
+    root.innerHTML = '<div class="editor-message alert hidden" role="alert"></div>';
     try {
       const res = await fetch('/admin/server-editor/api/skins');
       const data = await res.json();

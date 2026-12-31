@@ -10,23 +10,23 @@
       <% } %>
       <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
       <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
-      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+      <form class="logout-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= csrfToken %>" /><button type="submit" class="button-link"><%= t("Salir") %></button></form>
     </div>
   </div>
 
   <% if (notice) { %>
-    <div class="alert success"><%= t(notice.text) %></div>
+    <div class="alert success" role="alert"><%= t(notice.text) %></div>
   <% } %>
   <% if (error) { %>
-    <div class="alert"><%= t(error.text) %></div>
+    <div class="alert" role="alert"><%= t(error.text) %></div>
   <% } %>
 
   <% if (missing) { %>
     <p class="muted"><%= t("Todavía no hay avisos: las tablas las crea mu-guard cuando arranca con la base configurada.") %></p>
   <% } else { %>
     <form method="get" action="/admin/mu-guard">
-      <label><%= t("Buscar (cuenta, personaje, máquina o IP)") %></label>
-      <input type="text" name="q" value="<%= q %>" maxlength="64" />
+      <label for="mu-guard-q"><%= t("Buscar (cuenta, personaje, máquina o IP)") %></label>
+      <input id="mu-guard-q" type="text" name="q" value="<%= q %>" maxlength="64" />
       <button type="submit"><%= t("Buscar") %></button>
     </form>
 
@@ -64,7 +64,8 @@
               <td><%= ban.status === 'active' ? t("Vigente") : (ban.status === 'expired' ? t("Vencido") : t("Levantado")) %></td>
               <td>
                 <% if (ban.status === 'active') { %>
-                  <form method="post" action="/admin/mu-guard/bans/<%= ban.id %>/lift" onsubmit="return confirm('<%= t("¿Levantar este ban?") %>')">
+                  <form method="post" action="/admin/mu-guard/bans/<%= ban.id %>/lift" data-confirm="<%= t("¿Levantar este ban?") %>">
+                    <input type="hidden" name="csrf" value="<%= csrfToken %>" />
                     <input type="hidden" name="q" value="<%= q %>" />
                     <button type="submit"><%= t("Levantar") %></button>
                   </form>
@@ -112,6 +113,7 @@
               <td><%= w.detail %></td>
               <td>
                 <form method="post" action="/admin/mu-guard/warnings/<%= w.id %>/void">
+                  <input type="hidden" name="csrf" value="<%= csrfToken %>" />
                   <input type="hidden" name="q" value="<%= q %>" />
                   <input type="hidden" name="voided" value="<%= Number(w.voided) ? '0' : '1' %>" />
                   <button type="submit"><%= Number(w.voided) ? t("Restaurar") : t("Anular") %></button>
@@ -124,5 +126,7 @@
     <% } %>
   <% } %>
 </section>
+
+<script src="/js/confirm.js"></script>
 
 <%- include('partials/footer') %>

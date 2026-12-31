@@ -15,6 +15,19 @@
   display: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", Tahoma, sans-serif;
@@ -91,6 +104,45 @@ body {
   margin: 0 auto 20px;
 }
 
+.card.narrow form input:not([type="hidden"]),
+.card.narrow form select,
+.card.narrow form button[type="submit"] {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.password-field {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.password-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.password-toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid #2a313b;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.password-toggle:hover {
+  border-color: #3b444f;
+}
+
+button.is-submitting {
+  opacity: 0.7;
+  cursor: progress;
+  pointer-events: none;
+}
+
 .alert {
   background: rgba(248, 113, 113, 0.1);
   border: 1px solid var(--danger);
@@ -111,6 +163,26 @@ body {
 
 .muted {
   color: var(--muted);
+}
+
+.mt-xs {
+  margin-top: 6px;
+}
+
+.mt-sm {
+  margin-top: 12px;
+}
+
+.mt-md {
+  margin-top: 18px;
+}
+
+.mb-sm {
+  margin-bottom: 12px;
+}
+
+.backup-error {
+  color: var(--danger);
 }
 
 form {
@@ -207,6 +279,11 @@ body.admin-page:has(.accounts-page) .container {
   max-width: none;
 }
 
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .accounts-page form {
   flex-direction: row;
   flex-wrap: wrap;
@@ -219,6 +296,15 @@ body.admin-page:has(.accounts-page) .container {
   flex: 0 1 240px;
 }
 
+.accounts-page .table {
+  font-size: 14px;
+}
+
+.accounts-page .table th,
+.accounts-page .table td {
+  padding: 6px;
+}
+
 .account-characters {
   color: var(--muted);
   font-size: 13px;
@@ -226,7 +312,7 @@ body.admin-page:has(.accounts-page) .container {
 
 .account-character {
   display: inline-block;
-  margin: 0 16px 4px 0;
+  margin: 0 10px 4px 0;
   white-space: nowrap;
 }
 
@@ -279,6 +365,7 @@ body.admin-page:has(.accounts-page) .container {
 
 .row-between {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -286,16 +373,40 @@ body.admin-page:has(.accounts-page) .container {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
 
-.admin-links a {
+.admin-links a,
+.admin-links .logout-form button {
   display: inline-flex;
   align-items: center;
 }
 
-.admin-links a + a::before {
+.admin-links .logout-form {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 0;
+  margin: 0;
+}
+
+.admin-links .logout-form button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-links .logout-form button:hover {
+  text-decoration: underline;
+}
+
+.admin-links a + a::before,
+.admin-links a + .logout-form::before {
   content: "|";
   color: var(--muted);
   margin: 0 10px 0 8px;
@@ -1326,3 +1437,159 @@ textarea.invalid {
 .site-info-table td:last-child { width: 1%; }
 .site-info-remove { padding: 4px 10px; min-width: 0; line-height: 1; }
 .site-info-add { width: auto; }
+
+/* Logs del server */
+.logs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.logs-bar label {
+  margin: 0;
+}
+
+.logs-text {
+  background: #0b0d12;
+  color: #d6dae3;
+  border: 1px solid var(--border, #3a3f4b);
+  border-radius: 6px;
+  padding: 8px 10px;
+  height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.logs-small {
+  height: auto;
+  max-height: 160px;
+}
+
+.logs-text mark {
+  background: #6b5a00;
+  color: inherit;
+}
+
+/* Versión y parches */
+.vp-toml {
+  color: #facc15;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.vp-drop {
+  border: 2px dashed var(--border, #3a3f4b);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 8px;
+}
+
+.vp-drop.vp-over {
+  border-color: var(--accent, #6cc4ff);
+  background: rgba(108, 196, 255, 0.06);
+}
+
+.vp-drop label {
+  display: block;
+  margin-top: 8px;
+}
+
+.vp-drop .vp-pick {
+  display: inline-block;
+  margin: 0 8px 0 0;
+  background: var(--accent);
+  color: #0b0f17;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Anchos compactos de inputs en editores */
+.chaos-item-input {
+  min-width: 16em;
+}
+
+.chaos-count-input {
+  width: 5em;
+}
+
+.chaos-level-input {
+  width: 4em;
+}
+
+#sample-energy {
+  width: 6em;
+}
+
+#sample-level,
+#sample-resets {
+  width: 5em;
+}
+
+/* Mobile admin: objetivos táctiles de 44px, inputs de 16px (sin zoom iOS) y tablas desplazables. */
+@media (max-width: 640px) {
+  .admin-page input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  .admin-page select,
+  .admin-page textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-page button,
+  .admin-page a.button-link,
+  .admin-page .password-toggle {
+    min-height: 44px;
+  }
+
+  .admin-page .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .admin-page .row-between {
+    align-items: flex-start;
+  }
+
+  .admin-page label.checkbox,
+  .admin-page .picker .checkbox,
+  .admin-page .list li,
+  .admin-page #spawn-list li,
+  .admin-page #move-list li,
+  .admin-page .simple-list li,
+  .admin-page .cfg-sidebar button {
+    min-height: 44px;
+  }
+
+  .admin-page label.checkbox,
+  .admin-page .picker .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .admin-page .picker .checkbox,
+  .admin-page .shop-file label,
+  .admin-page .shop-io label,
+  .admin-page .spawn-toolbar label,
+  .admin-page #spawn-list li,
+  .admin-page #move-list li,
+  .admin-page .simple-list li {
+    font-size: 14px;
+  }
+
+  .admin-page .table,
+  .admin-page .cfg-table,
+  .admin-page .texts-table,
+  .admin-page .site-info-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
