@@ -1,5 +1,6 @@
 // Sin PCH: las funciones modernas se resuelven con glad, no GL/gl.h.
 #include "platform/GL/glad.h"
+#include "rhi/GL/WebGL2.h"
 #include "rhi/GL/ProfileUploads.h"
 #undef glBufferData
 #define glBufferData(...) ::ProfileUploadGL::BufferData(glad_glBufferData,__VA_ARGS__)
@@ -33,6 +34,9 @@ constexpr std::size_t RingBytes=4u<<20;
 std::size_t ringCapacity=0,ringUsed=0;
 // Devuelve el primer vértice escrito, o -1 si el mapeo falló.
 GLint RingWrite(const Vertex* data,std::size_t count) {
+#ifdef __EMSCRIPTEN__
+    return -1;   // WebGL 2 no mapea buffers: siempre el respaldo de Submit
+#endif
     const std::size_t bytes=count*sizeof(Vertex);
     if(bytes>ringCapacity || ringUsed+bytes>ringCapacity) {
         ringCapacity=std::max(bytes,RingBytes);ringUsed=0;
@@ -122,7 +126,11 @@ void Submit(unsigned mode,const Vertex* vertices,std::size_t count) {
         const std::size_t quads=count/4;
         RenderProfile::Draw(quads*6);
         EnsureQuadIndices(quads);
+#ifdef __EMSCRIPTEN__
+        glDrawElements(GL_TRIANGLES,static_cast<GLsizei>(quads*6),GL_UNSIGNED_INT,nullptr);   // first es siempre 0
+#else
         glDrawElementsBaseVertex(GL_TRIANGLES,static_cast<GLsizei>(quads*6),GL_UNSIGNED_INT,nullptr,first);
+#endif
     } else {
         RenderProfile::Draw(count);
         glDrawArrays(mode,first,(GLsizei)count);

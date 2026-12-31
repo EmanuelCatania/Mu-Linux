@@ -14,6 +14,18 @@ const char* GL33Error() { return error; }
 bool LoadGL33(GLResolver resolver) {
     ResetGL33();
     error="No se pudo cargar OpenGL 3.3";
+#ifdef __EMSCRIPTEN__
+    // WebGL 2 es OpenGL ES 3.0 y glad carga hasta ahí; samplers y otras funciones
+    // que sí tiene llegaron al escritorio recién con 3.1 a 3.3.
+    if (!resolver || !gladLoadGL(resolver) || !GLAD_GL_VERSION_3_0) return false;
+    GLAD_GL_VERSION_3_1 = GLAD_GL_VERSION_3_2 = GLAD_GL_VERSION_3_3 = 1;
+    glad_gl_load_GL_VERSION_3_1(glad_gl_get_proc_from_userptr, GLAD_GNUC_EXTENSION (void*) resolver);
+    glad_gl_load_GL_VERSION_3_2(glad_gl_get_proc_from_userptr, GLAD_GNUC_EXTENSION (void*) resolver);
+    glad_gl_load_GL_VERSION_3_3(glad_gl_get_proc_from_userptr, GLAD_GNUC_EXTENSION (void*) resolver);
+    ready = glBindSampler && glBindBufferBase && glBlitFramebuffer;
+    if (ready) error="";
+    return ready;
+#endif
     if (!resolver || !gladLoadGL(resolver) || !GLAD_GL_VERSION_3_3 || !glGetIntegerv) return false;
     GLint profile=0,flags=0;
     glGetIntegerv(GL_CONTEXT_PROFILE_MASK,&profile);

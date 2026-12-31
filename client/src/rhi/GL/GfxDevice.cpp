@@ -1,11 +1,13 @@
 // Backend GL de GfxDevice: lleva al dispositivo el estado de Gfx que existe en
 // OpenGL 3.3 core (el resto vive en RenderState y lo aplican los shaders).
 #include "platform/GL/glad.h"
+#include "rhi/GL/WebGL2.h"
 #include "rhi/GL/ProfileUploads.h"
 #include "rhi/GfxDevice.h"
 #include "render/RenderState.h"
 #include <algorithm>
 #include <cstring>
+#include <vector>
 
 namespace GfxDevice::GL {
 using namespace Gfx;
@@ -80,8 +82,10 @@ GLenum DeviceCap(Cap cap) {
     case Cap::ScissorTest: return GL_SCISSOR_TEST;
     case Cap::StencilTest: return GL_STENCIL_TEST;
     case Cap::Dither: return GL_DITHER;
+#ifndef __EMSCRIPTEN__   // no existen en WebGL 2
     case Cap::PolygonSmooth: return GL_POLYGON_SMOOTH;
     case Cap::ColorLogicOp: return GL_COLOR_LOGIC_OP;
+#endif
     default: return 0;
     }
 }
@@ -260,6 +264,13 @@ void PostProcess(bool antialias, float sharpen) {
     if (scissor) glEnable(GL_SCISSOR_TEST);
 }
 void ReadPixelsRGB(int x, int y, int width, int height, void* out) {
+#ifdef __EMSCRIPTEN__
+    // WebGL 2 sólo garantiza la lectura en RGBA.
+    std::vector<unsigned char> rgba(std::size_t(width) * height * 4);
+    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    for (std::size_t i = 0; i < rgba.size() / 4; ++i) std::memcpy(static_cast<unsigned char*>(out) + i * 3, &rgba[i * 4], 3);
+    return;
+#endif
     // Filas sin relleno: el buffer es de width * height * 3 bytes.
     GLint alignment = 0; glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -295,7 +306,11 @@ void TexParameter(TexParam parameter, TexValue value) {
     }
     glTexParameteri(GL_TEXTURE_2D, ToGL(parameter), ToGL(value));
 }
+#ifdef __EMSCRIPTEN__
+void TexBorderColor(const float*) {}   // WebGL 2 no tiene borde, y Clamp ya es ClampToEdge
+#else
 void TexBorderColor(const float rgba[4]) { glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, rgba); }
+#endif
 void SetUnpackAlignment(int alignment) { glPixelStorei(GL_UNPACK_ALIGNMENT, alignment); }
 int UnpackAlignment() { GLint value = 0; glGetIntegerv(GL_UNPACK_ALIGNMENT, &value); return value; }
 }

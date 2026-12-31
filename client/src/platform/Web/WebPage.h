@@ -20,6 +20,13 @@ bool DetectedTouch();
 // Interfaz táctil activa: la opción de controles (ControlMode) en táctil, o en
 // automático con pantalla táctil detectada.
 bool IsTouch();
+// La página eligió WebGL 2 (argumento --webgl2): el navegador no tiene WebGPU, o
+// la dirección lleva ?render=webgl2.
+bool UseWebGL2();
+// Vuelve a cargar la página para dibujar con WebGL 2 sólo esa vez.
+void RestartWithWebGL2();
+// Aviso fijo de la página: WebGL 2 no arrancó.
+void ShowWebGL2Failed();
 // Pantalla completa de la página.  Pedirla necesita un click reciente del
 // jugador: se llama desde el click en Opciones, que lo es.
 bool IsFullscreen();

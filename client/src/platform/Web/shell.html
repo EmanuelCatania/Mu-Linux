@@ -335,7 +335,7 @@ const GATEWAY = (LOCAL_PAGE && new URLSearchParams(location.search).get('gw'))
 // en User/ (IndexedDB) y vale la próxima vez.  En el navegador la resolución es
 // la de dibujo: el alto elegido con la proporción de la página
 // (WebPage::Size); "Automática" usa la de la página (índice 8 = 1440, más alto
-// que cualquier página común).
+// que cualquier página común).  webgpu: con WebGL 2 no se dibuja y no se ofrece.
 const OPTIONS = [
   { title: 'Pantalla' },
   { label: 'Resolución', section: 'Window', key: 'Resolution', def: 8, touchLow: 1, choices: [
@@ -352,14 +352,14 @@ const OPTIONS = [
     [0, 'No'], [1, 'FXAA'], [2, 'MSAA 4x'], [3, 'MSAA 4x + FXAA']] },
   { label: 'Sombras', section: 'Window', key: 'Shadows', def: 0, choices: [
     [0, 'No'], [1, '1'], [2, '2']] },
-  { label: 'Luces dinámicas', section: 'Window', key: 'DynamicLights', def: 1, touchLow: 0, choices: [
+  { label: 'Luces dinámicas', section: 'Window', key: 'DynamicLights', webgpu: true, def: 1, touchLow: 0, choices: [
     [0, 'No'], [1, 'Normales'], [2, 'Altas']] },
-  { label: 'Brillo (bloom)', section: 'Window', key: 'Bloom', def: 1, touch: 0, choices: [
+  { label: 'Brillo (bloom)', section: 'Window', key: 'Bloom', webgpu: true, def: 1, touch: 0, choices: [
     [0, 'No'], [1, 'Normal'], [2, 'Alto']] },
   { label: 'Distancia de dibujado', section: 'Window', key: 'DrawDistance', def: 0, choices: [
     [0, 'Normal'], [1, 'x1.5'], [2, 'x2'], [3, 'x3']] },
-  { label: 'Agua mejorada', section: 'Window', key: 'WorldWater', def: 1, touchLow: 0, check: true },
-  { label: 'Efecto bajo el agua (Atlans)', section: 'Window', key: 'Underwater', def: 2, touch: 1, touchLow: 0, choices: [
+  { label: 'Agua mejorada', section: 'Window', key: 'WorldWater', webgpu: true, def: 1, touchLow: 0, check: true },
+  { label: 'Efecto bajo el agua (Atlans)', section: 'Window', key: 'Underwater', webgpu: true, def: 2, touch: 1, touchLow: 0, choices: [
     [0, 'No'], [1, 'Sin ondulación'], [2, 'Completo']] },
   { label: 'Niebla de profundidad', section: 'Window', key: 'DepthFog', def: 0, check: true },
   { title: 'Controles' },
@@ -454,6 +454,19 @@ function buildMenu(configText) {
     option.input = input;
     row.appendChild(input);
     box.appendChild(row);
+  }
+}
+
+function hideWebGPUOptions() {
+  for (const { webgpu, key, input } of OPTIONS) {
+    if (webgpu) input.parentElement.style.display = 'none';
+    if (key !== 'Antialiasing') continue;
+    // El MSAA guardado sigue en el valor de la opción que queda elegida, así
+    // Config.ini no lo pierde para la próxima vez con WebGPU.
+    const saved = input.value;
+    for (const choice of [...input.options]) if (choice.value > 1) choice.remove();
+    input.options[saved & 1].value = saved;
+    input.value = saved;
   }
 }
 
@@ -708,16 +721,33 @@ var Module = {
   }],
   onRuntimeInitialized() {
     const play = document.getElementById('play');
-    // Sin WebGPU o sin aislamiento de origen (hilos) el juego no arranca.
-    const noGpu = 'Este navegador o dispositivo no tiene WebGPU, que el juego necesita para dibujar. '
-                + 'Hace falta Chrome o Edge actualizados; en celular, Android 12 o más nuevo.';
-    if (!navigator.gpu) { setNote(blockedNote = noGpu); return; }
+    // Sin WebGPU ni WebGL 2, o sin aislamiento de origen (hilos), el juego no arranca.
+    const noGpu = 'Este navegador o dispositivo no tiene WebGPU ni WebGL 2, y el juego necesita uno de los dos para dibujar. '
+                + 'Actualizá el navegador o activá la aceleración por hardware.';
     if (!crossOriginIsolated) { setNote('La página no quedó aislada (faltan cabeceras del sitio): el juego no puede arrancar.'); return; }
     // El navegador puede tener WebGPU y no darle placa a este dispositivo
-    // (GPU vieja o bloqueada): sin esto el juego arrancaba y fallaba con un
-    // cartel de OpenGL que no tenía nada que ver.
-    navigator.gpu.requestAdapter().catch(() => null).then((adapter) => {
-      if (!adapter) { setNote(blockedNote = noGpu); return; }
+    // (GPU vieja o bloqueada).  En los dos casos, o con ?render=webgl2, se
+    // dibuja con WebGL 2.
+    const url = new URL(location.href), render = url.searchParams.get('render');
+    const forced = render === 'webgl2', restarted = render === 'webgl2-auto';
+    if (restarted) {
+      // Lo puso WebPage::RestartWithWebGL2: vale para esta carga y no queda en la dirección.
+      url.searchParams.delete('render');
+      history.replaceState(null, '', url);
+    }
+    const request = forced || restarted || !navigator.gpu ? Promise.resolve(null) : navigator.gpu.requestAdapter().catch(() => null);
+    request.then((adapter) => {
+      if (!adapter) {
+        if (!document.createElement('canvas').getContext('webgl2')) {
+          setNote(blockedNote = forced ? 'Este navegador o dispositivo no tiene WebGL 2. Sacá render=webgl2 de la dirección para usar WebGPU.' : noGpu);
+          return;
+        }
+        Module.arguments.push('--webgl2');
+        hideWebGPUOptions();
+        // La placa se reinició o el equipo volvió de suspensión: WebGPU no usa este evento.
+        Module.canvas.addEventListener('webglcontextlost', () =>
+          showFatal('El navegador perdió la conexión con la placa de video. Recargá la página para volver a entrar.'));
+      }
       play.disabled = false;
       if (bootDone < bootTotal) setNote('Bajando datos de fondo; ya podés jugar');
       else setNote(isLowEndTouch() ? 'Listo (gráficos al mínimo para este teléfono; se cambian arriba)' : 'Listo');

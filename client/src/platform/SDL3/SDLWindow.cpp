@@ -170,6 +170,14 @@ public:
         return true;
     }
     static bool SetGLAttributes(int samples) {
+#ifdef __EMSCRIPTEN__
+        // Navegador: WebGL 2.  La profundidad está en el framebuffer de WebGL2.h.
+        (void)samples;
+        return SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES) &&
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) && SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0) &&
+            SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 0) && SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0) &&
+            SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0);
+#endif
         // DESVIACION: OpenGL 3.3 core; el pipeline fijo del 0.97k se emula en
         // RenderState y en los shaders del backend. macOS no tiene 3.3: el
         // contexto Metal-backed es 4.1 core, compatible con los shaders 3.3.

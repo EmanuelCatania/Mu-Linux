@@ -1,5 +1,6 @@
 // Sin PCH: GL moderno por glad.
 #include "platform/GL/glad.h"
+#include "rhi/GL/WebGL2.h"
 #include "platform/GLFunctions.h"
 #include "rhi/GL/ShadowMap.h"
 #include "rhi/GfxDevice.h"
@@ -145,6 +146,13 @@ GLuint Link(const char* vertex, const char* fragment) {
     if (f) glDeleteShader(f);
     return name;
 }
+GLuint WindowFramebuffer() {
+#ifdef __EMSCRIPTEN__
+    return WebGL2::Framebuffer();
+#else
+    return 0;
+#endif
+}
 bool Ensure() {
     if (programs.caster) return true;
     if (failed || !Platform::GL33Ready()) return false;
@@ -188,13 +196,16 @@ bool Ensure() {
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowTexture, 0);
     glDrawBuffer(GL_NONE); glReadBuffer(GL_NONE);
     const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, WindowFramebuffer());
     if (!complete) { failed = true; DbgLogPublic("Sombras (OpenGL): mapa de sombras incompleto"); return false; }
     return true;
 }
 // Textura de profundidad con el formato del framebuffer de la ventana (el
 // blit de profundidad exige el mismo formato).
 bool EnsureDepth(int width, int height) {
+#ifdef __EMSCRIPTEN__
+    depthFormat = WebGL2::DepthFormat;
+#endif
     if (!depthFormat) {
         GLint depthBits = 0, stencilBits = 0;
         glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
@@ -216,7 +227,7 @@ bool EnsureDepth(int width, int height) {
     glFramebufferTexture2D(GL_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthTexture, 0);
     glDrawBuffer(GL_NONE); glReadBuffer(GL_NONE);
     const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, WindowFramebuffer());
     if (!complete) { failed = true; DbgLogPublic("Sombras (OpenGL): copia de profundidad incompleta"); return false; }
     depthWidth = width; depthHeight = height;
     return true;
