@@ -416,6 +416,16 @@ void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int
 			break;
 		}
 
+		case 0x66:
+		{
+			if (size >= (int)sizeof(PMSG_VIEWPORT_GUILD_INFO_RECV))
+			{
+				gViewport.CGViewportGuildInfoRecv((PMSG_VIEWPORT_GUILD_INFO_RECV*)lpMsg, aIndex);
+			}
+
+			break;
+		}
+
 		case 0x81:
 		{
 			gWarehouse.CGWarehouseMoneyRecv((PMSG_WAREHOUSE_MONEY_RECV*)lpMsg, aIndex);

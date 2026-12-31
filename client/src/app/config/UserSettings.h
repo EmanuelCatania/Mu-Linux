@@ -97,7 +97,7 @@ struct UserFontSettings {
 
 // Backend de render pedido en [Window] RenderBackend. Se aplica al arrancar;
 // si el ejecutable no trae WebGPU, o el dispositivo no se crea, queda OpenGL.
-enum class RenderBackendPreference { OpenGL, Auto, D3D12, D3D11, Vulkan, Count };
+enum class RenderBackendPreference { OpenGL, Auto, D3D12, D3D11, Vulkan, Metal, Count };
 
 class CUserSettings {
 public:

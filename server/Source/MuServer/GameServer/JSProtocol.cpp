@@ -95,6 +95,10 @@ void GJConnectAccountSend(int aIndex, char* account, char* password, char* IpAdd
 
 	memcpy(pMsg.IpAddress, IpAddress, sizeof(pMsg.IpAddress));
 
+	memset(pMsg.HardwareId, 0, sizeof(pMsg.HardwareId));
+
+	strncpy(pMsg.HardwareId, gObj[aIndex].HardwareID, sizeof(pMsg.HardwareId) - 1);
+
 	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
 }
 

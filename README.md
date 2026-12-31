@@ -41,6 +41,8 @@ Release los archivos de Pterodactyl y actualiza el overview de cada imagen desde
 `.github/dockerhub/`. Se puede repetir para un tag desde *Actions >
 Release > Run workflow*.
 
+Cada versión del juego tiene sus propias imágenes (`mu-linux-97k`, y desde la 0.98 `mu-linux-98`, `mu-linux-99`...), así `latest` nunca pasa a otra versión. Cómo se publican: [docs/releases.md](docs/releases.md).
+
 ## Estado del cliente
 
 El cliente basado en inyección de DLL está completamente deprecado y fue retirado de este repositorio junto con sus fuentes y el Encoder ejecutable. Usá el [cliente basado en sources](client/), que está en este repositorio. Los archivos antiguos siguen disponibles en la historia de Git. Las tablas de `server/MuServer/Data/Custom/Encoder/` se conservan porque las consume el catálogo del servidor.

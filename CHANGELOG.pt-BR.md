@@ -64,6 +64,40 @@ zero com volumes novos. Para atualizar:
    O `GameServerInfo - StartUp.dat` é corrigido ao iniciar (0.98.00) e o
    `DataServer.ini` funciona sem a seção `[Friend]` (30 dias).
 5. **Cliente:** distribua o cliente 0.98 pelo launcher ou manualmente.
+
+## Novidades da 0.97.59
+
+- **HWID por conta:** o servidor guarda de quais máquinas cada conta entra. O painel de administração mostra a última em *Contas*, avisa quantas outras contas a usam e permite buscar por HWID. É só informação: não limita o uso de várias contas.
+- **Movimento:**
+  - os cliques no chão não se perdem mais quando o personagem está parado;
+  - com a câmera 3D afastada, um clique distante faz o personagem caminhar até lá em vez de ser ignorado.
+- **OpenGL:**
+  - as sombras e o brilho dos itens usam muito menos processador;
+  - os riachos não aparecem mais secos.
+- **WebGPU:**
+  - se o único Vulkan disponível desenha com o processador, o cliente o descarta e continua com OpenGL (ou com Direct3D no Windows);
+  - corrigidos vazamentos de memória de vídeo ao mudar as opções gráficas, e menos trabalho da placa por quadro.
+- **Guilds:**
+  - a relação com as outras guilds é atualizada quando chega a informação da própria;
+  - o cliente pede a marca de uma guild que não conhece, e o servidor responde.
+- **Cajados:** o cliente mostrava a metade do dano. Agora a dica do item, a ajuda F1 e o painel do personagem mostram o dano completo e o poder mágico que o servidor usa. O dano real não muda.
+- **macOS (Apple Silicon e Intel), experimental:** o cliente pode ser compilado com WebGPU sobre Metal, com OpenGL como alternativa. Ainda não é publicado um executável.
+
+A correção do dano dos cajados é uma contribuição de [wrodrix](https://github.com/wrodrix). As correções de cliques, as melhorias de WebGPU e o suporte a Metal são contribuições de [sneycampos](https://github.com/sneycampos). A correção dos riachos, a do Vulkan por software, o pedido de marcas de guild e o relato de desempenho do OpenGL são de [sonic182](https://github.com/sonic182).
+
+**Compatibilidade:** o protocolo não muda (versão 19). Um cliente 0.97.58 entra em um servidor 0.97.59 e vice-versa.
+
+### Como atualizar a partir da 0.97.58
+
+1. **Imagens:** `pull`, ou as imagens com tag `0.97.59`, e `docker compose up -d`. Servidor e site vão juntos.
+2. **Banco de dados:** nada a fazer manualmente. O JoinServer cria a tabela `AccountMachine` ao iniciar.
+3. **Volumes:** esta versão não traz arquivos novos de `Data/`. Não há nada para copiar.
+4. **Cliente:** distribua o cliente 0.97.59 pelo launcher ou manualmente. Com MU-Guard, registre antes o executável novo e refaça `Data/Guard/Files.txt`.
+
+**Pterodactyl:** selecione `0.97.59` em `MU_RELEASE_TAG` e reinstale.
+
+Se você vem de uma versão anterior, siga também os passos da 0.97.58.
+
 ## Novidades da 0.97.58
 
 - **Monstros adicionados sem o limite de 255:** a classe de um monstro agora viaja em 16 bits de ponta a ponta, então um servidor pode adicionar monstros com classe acima de 255. Muda o protocolo (ver *Compatibilidade*).

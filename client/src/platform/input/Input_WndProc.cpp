@@ -69,6 +69,20 @@ static bool Chat_TryAssignMacro(const char* text)
 }
 
 static bool Input_AppendCharacter(DWORD slot, uint32_t c);
+static bool s_leftPushPendingRelease = false;
+static bool s_rightPushPendingRelease = false;
+
+void Input_EndSimStep()
+{
+    if (s_leftPushPendingRelease) {
+        s_leftPushPendingRelease = false;
+        if (MouseLButton == 0) MouseLButtonPush = 0;
+    }
+    if (s_rightPushPendingRelease) {
+        s_rightPushPendingRelease = false;
+        if (MouseRButton == 0) MouseRButtonPush = 0;
+    }
+}
 
 void Input_OnEvent(const Platform::InputEvent& event)
 {
@@ -88,6 +102,7 @@ void Input_OnEvent(const Platform::InputEvent& event)
         break;
 
     case Platform::InputEventType::LeftDown:   // 0x201
+        s_leftPushPendingRelease = false;
         MouseLButtonPop = 0;                    // cancelar "dialog close" anterior
         if (MouseLButton == 0) {
             MouseLButtonPush = 1;                // g_ClickFlag = 1
@@ -98,7 +113,11 @@ void Input_OnEvent(const Platform::InputEvent& event)
         break;
 
     case Platform::InputEventType::LeftUp:     // 0x202
-        MouseLButtonPush = 0;                    // g_ClickFlag = 0
+        // Con RenderDecoupled=1 (60/120 FPS vs SIM 25 Hz), un click rápido (<40 ms)
+        // no debe borrar MouseLButtonPush antes del próximo paso SIM: lo limpia
+        // Input_EndSimStep() tras procesarse el cuadro con paso de simulación.
+        if (MouseLButtonPush != 0) s_leftPushPendingRelease = true;
+        else MouseLButtonPush = 0;
         // Si no hubo drag desde el down, marcar "dialog close / click confirmado"
         if (DAT_055ca03c == MouseX && DAT_055ca040 == MouseY) {
             MouseLButtonPop = 1;
@@ -118,6 +137,7 @@ void Input_OnEvent(const Platform::InputEvent& event)
         // 004149D0 WndProc: MouseRButtonPop = 0; if (!MouseRButton)
         // MouseRButtonPush = 1; MouseRButton = 1.  Attack (0049CBF0)
     // consume esos dos flags para arrancar y sostener el casteo de un skill.
+        s_rightPushPendingRelease = false;
         if (MouseRButton == 0) {
             MouseRButtonPush = 1;                // MouseRButtonPush
         }
@@ -125,9 +145,8 @@ void Input_OnEvent(const Platform::InputEvent& event)
         break;
 
     case Platform::InputEventType::RightUp:     // 0x205
-        // El original limpia Push y suelta MouseRButton (también setea el flag
-        // Pop aparte, que hoy ningún camino de gameplay compilado lee).
-        MouseRButtonPush = 0;
+        if (MouseRButtonPush != 0) s_rightPushPendingRelease = true;
+        else MouseRButtonPush = 0;
         MouseRButton = 0;
         break;
 

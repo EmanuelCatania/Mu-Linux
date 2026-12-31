@@ -230,7 +230,8 @@ int waterShipCount = 0;
 }
 void ToggleWater() { water = !water; }
 void SetWater(bool enabled) { water = enabled; }
-bool WaterEnabled() { return water && GfxDevice::SupportsShadowMaps(); }
+// Sólo WebGPU dibuja esta agua: con OpenGL, bajar el lecho dejaría secos los arroyos.
+bool WaterEnabled() { return water && RenderBackend::IsWebGPU() && GfxDevice::SupportsShadowMaps(); }
 void WaterLight(const float position[3], const float color[3], bool compact) {
     if (waterLightCount >= MaxWaterLights) return;
     // Los efectos pueden pasar dos veces por cuadro (tick y dibujo).

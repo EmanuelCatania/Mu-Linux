@@ -23,6 +23,9 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#if defined(__ARM_NEON) || defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 
 extern "C" void DbgLogPublic(const char*);
 
@@ -82,8 +85,9 @@ fn worldOf(position: vec4f) -> vec3f {
     out.position = clip;
     out.color = clamp(color, vec4f(0.0), vec4f(1.0));
     out.uv = u.textureMatrix * uv;
-    out.fogDistance = abs((u.modelView * position).z);
-    out.world = worldOf(position);
+    let viewPos = u.modelView * position;
+    out.fogDistance = abs(viewPos.z);
+    out.world = (shadow.inverseView * viewPos).xyz;
     out.normal = vec3f(0.0);
     return out;
 }
@@ -128,20 +132,21 @@ fn skinPosition(p0: vec3f, b: i32) -> vec3f {
     var clip = u.mvp * position;
     clip.z = (clip.z + clip.w) * 0.5;
     out.position = clip;
+    let rn = rotateBone(normal.xyz, i32(normal.w));
     var color = skin.color;
     if ((skin.flags & 1u) != 0u) {
-        let n = rotateBone(normal.xyz, i32(normal.w));
-        let light = max((skin.direction.y * n.y + skin.direction.x * n.x + skin.direction.z * n.z) * skin.coefficients.x + skin.coefficients.y, skin.coefficients.z);
+        let light = max((skin.direction.y * rn.y + skin.direction.x * rn.x + skin.direction.z * rn.z) * skin.coefficients.x + skin.coefficients.y, skin.coefficients.z);
         color = vec4f(light * skin.bodyLight.xyz, color.a);
     }
     var uv = skin.uv;
     if ((skin.flags & 4u) != 0u) { uv = vec4f(uv2, 0.0, 1.0); }
-    if ((skin.flags & 8u) != 0u) { uv = chromeUV(normal); }
+    if ((skin.flags & 8u) != 0u) { uv = vec4f(dot(skin.chromeU.xyz, rn) + skin.chromeU.w, dot(skin.chromeV.xyz, rn) + skin.chromeV.w, 0.0, 1.0); }
     out.color = clamp(color, vec4f(0.0), vec4f(1.0));
     out.uv = u.textureMatrix * (uv + vec4f(skin.uvOffset.xy, 0.0, 0.0));
-    out.fogDistance = abs((u.modelView * position).z);
-    out.world = worldOf(position);
-    out.normal = (shadow.inverseView * (u.modelView * vec4f(rotateBone(normal.xyz, i32(normal.w)), 0.0))).xyz;
+    let viewPos = u.modelView * position;
+    out.fogDistance = abs(viewPos.z);
+    out.world = (shadow.inverseView * viewPos).xyz;
+    out.normal = (shadow.inverseView * (u.modelView * vec4f(rn, 0.0))).xyz;
     return out;
 }
 // Pase de sombras: los mismos dibujos vistos desde la luz, sólo profundidad.
@@ -252,10 +257,10 @@ fn sceneLight(c: vec3f, albedo: vec3f, world: vec3f, normal: vec3f) -> vec3f {
     for (var i = 0; i < count; i++) {
         let l = shadow.lights[i * 2];
         let d = l.xyz - world;
-        let r = l.w;
+        let r2 = l.w * l.w;
         let dist2 = dot(d, d);
-        if (dist2 >= r * r) { continue; }
-        let x = dist2 / (r * r);
+        if (dist2 >= r2) { continue; }
+        let x = dist2 / r2;
         let falloff = (1.0 - x) * (1.0 - x);
         // Luz envolvente: los lados que no miran a la luz no quedan negros.
         let facing = dot(n, d * inverseSqrt(max(dist2, 1.0))) * 0.6 + 0.4;
@@ -273,41 +278,16 @@ fn sceneLight(c: vec3f, albedo: vec3f, world: vec3f, normal: vec3f) -> vec3f {
     }
     return result;
 }
-@fragment fn fs(in: VertexOut) -> @location(0) vec4f {
-    u = uniformTable[in.slot];
-    // Normal de la superficie desde las derivadas (control uniforme: va antes de todo).
-    let faceNormal = cross(dpdx(in.world), dpdy(in.world));
-    // textureProj: divide por q. Se muestrea siempre (control uniforme).
-    let uv = in.uv.xy / in.uv.w;
-    var t = textureSample(tex, smp, uv);
-    // DESVIACION: bicúbico (opción de calidad), sólo al ampliar la textura.
-    let size = vec2f(textureDimensions(tex, 0));
-    // Texels por píxel en el eje mayor (como el LOD del hardware, no fwidth).
-    let st = uv * size;
-    let footprint = max(length(dpdx(st)), length(dpdy(st)));
-    if (u.extra.x != 0 && footprint < 1.0) { t = catmullRom(uv, size); }
-    var c = in.color;
-    if (u.flags.x != 0) {
-        let env = u.flags.y;
-        if (env == 1) { c = t; }
-        else if (env == 2) { c = vec4f(mix(in.color.rgb, t.rgb, t.a), in.color.a); }
-        else if (env == 4) { c = vec4f(in.color.rgb + t.rgb, in.color.a * t.a); }
-        else { c = t * in.color; }
-    }
-    let f = u.flags.z;
-    if (f != 0) {
-        let a = c.a;
-        let r = u.params.x;
-        var passed = true;
-        if (f == 1) { passed = false; }
-        else if (f == 2) { passed = a < r; }
-        else if (f == 3) { passed = a == r; }
-        else if (f == 4) { passed = a <= r; }
-        else if (f == 5) { passed = a > r; }
-        else if (f == 6) { passed = a != r; }
-        else if (f == 7) { passed = a >= r; }
-        if (!passed) { discard; }
-    }
+fn fsBase(in: VertexOut, t: vec4f) -> vec4f {
+    if (u.flags.x == 0) { return in.color; }
+    let env = u.flags.y;
+    if (env == 1) { return t; }
+    if (env == 2) { return vec4f(mix(in.color.rgb, t.rgb, t.a), in.color.a); }
+    if (env == 4) { return vec4f(in.color.rgb + t.rgb, in.color.a * t.a); }
+    return t * in.color;
+}
+fn fsFinish(in: VertexOut, cIn: vec4f, t: vec4f, faceNormal: vec3f) -> vec4f {
+    var c = cIn;
     // DESVIACION: sombras proyectadas (opción), antes de la niebla.
     if (u.extra.y != 0 && shadow.params.x > 0.5) {
         c = vec4f(c.rgb * shadowFactor(in.world), c.a);
@@ -333,6 +313,48 @@ fn sceneLight(c: vec3f, albedo: vec3f, world: vec3f, normal: vec3f) -> vec3f {
         c = vec4f(mix(u.fogColor.rgb, c.rgb, clamp(k, 0.0, 1.0)), c.a);
     }
     return c;
+}
+// Sin discard: en Apple Silicon (TBDR) habilita HSR y Early-Z por hardware.
+@fragment fn fs_opaque(in: VertexOut) -> @location(0) vec4f {
+    u = uniformTable[in.slot];
+    let faceNormal = cross(dpdx(in.world), dpdy(in.world));
+    let uv = in.uv.xy / in.uv.w;
+    var t = textureSample(tex, smp, uv);
+    let size = vec2f(textureDimensions(tex, 0));
+    let st = uv * size;
+    let dx = dpdx(st); let dy = dpdy(st);
+    if (u.extra.x != 0 && max(dot(dx, dx), dot(dy, dy)) < 1.0) { t = catmullRom(uv, size); }
+    return fsFinish(in, fsBase(in, t), t, faceNormal);
+}
+@fragment fn fs(in: VertexOut) -> @location(0) vec4f {
+    u = uniformTable[in.slot];
+    // Normal de la superficie desde las derivadas (control uniforme: va antes de todo).
+    let faceNormal = cross(dpdx(in.world), dpdy(in.world));
+    // textureProj: divide por q. Se muestrea siempre (control uniforme).
+    let uv = in.uv.xy / in.uv.w;
+    var t = textureSample(tex, smp, uv);
+    // DESVIACION: bicúbico (opción de calidad), sólo al ampliar la textura.
+    let size = vec2f(textureDimensions(tex, 0));
+    // Texels por píxel al cuadrado en el eje mayor (evita dos sqrt por píxel).
+    let st = uv * size;
+    let dx = dpdx(st); let dy = dpdy(st);
+    if (u.extra.x != 0 && max(dot(dx, dx), dot(dy, dy)) < 1.0) { t = catmullRom(uv, size); }
+    let c = fsBase(in, t);
+    let f = u.flags.z;
+    if (f != 0) {
+        let a = c.a;
+        let r = u.params.x;
+        var passed = true;
+        if (f == 1) { passed = false; }
+        else if (f == 2) { passed = a < r; }
+        else if (f == 3) { passed = a == r; }
+        else if (f == 4) { passed = a <= r; }
+        else if (f == 5) { passed = a > r; }
+        else if (f == 6) { passed = a != r; }
+        else if (f == 7) { passed = a >= r; }
+        if (!passed) { discard; }
+    }
+    return fsFinish(in, c, t, faceNormal);
 }
 )WGSL";
 
@@ -440,6 +462,7 @@ struct Pass {
     bool Post() const { return antialias || sharpen > 0.0f || Underwater() || Bloom(); }
     bool atmosphere = false;   // niebla por profundidad antes de los dibujos de la pasada
     bool water = false;        // mar (prueba) antes de los dibujos de la pasada
+    bool usesDepth = false;    // algún dibujo de la pasada lee o escribe profundidad
     float color[4]{};
     std::vector<Draw> draws;
 };
@@ -474,6 +497,8 @@ struct State {
     std::vector<Vertex> vertices;
     std::vector<uint8_t> uniforms;
     std::vector<Pass> passes;
+    size_t passCount = 0;
+    std::vector<uint8_t> rgbaScratch, mipScratch[2];
     std::vector<uint8_t> skins;
     std::vector<float> palette;
     uint64_t paletteRevision = ~0ull;
@@ -515,6 +540,7 @@ struct State {
     WGPUBindGroup postGroup = nullptr;
     unsigned postWidth = 0, postHeight = 0;
     WGPUTextureFormat postFormat = WGPUTextureFormat_Undefined;
+    uint32_t postSamples = 0;
     unsigned errors = 0;
     // Sombras proyectadas: escena en grabación y recursos.
     bool shadowScene = false, shadowFrame = false, shadowCasting = true;
@@ -547,6 +573,7 @@ struct State {
     WGPUPipelineLayout atmospherePipelineLayout = nullptr;
     WGPURenderPipeline atmosphereMultiply = nullptr, atmosphereAdd = nullptr, atmosphereSky = nullptr;
     WGPUBuffer atmosphereBuffer = nullptr;
+    WGPUBindGroup atmosphereGroup = nullptr;
     WGPUTextureFormat atmosphereFormat = WGPUTextureFormat_Undefined;
     uint32_t atmosphereSamples = 0;
     // Mar (prueba): plano con olas reconstruido por píxel desde la profundidad.
@@ -576,6 +603,7 @@ struct State {
     WGPUPipelineLayout simPipelineLayout = nullptr;
     WGPUComputePipeline simPipeline = nullptr;
     WGPUBuffer simBuffer[4] = {};
+    WGPUBindGroup simGroup[2][4] = {};
     float simOrigin[2] = {1.0e9f, 1.0e9f};
     float simTime = -1.0f;
     float simFocus[2] = {};
@@ -592,6 +620,7 @@ struct State {
     WGPUPipelineLayout waterPipelineLayout = nullptr;
     WGPURenderPipeline waterPipeline = nullptr;
     WGPUBuffer waterBuffer = nullptr;
+    WGPUBindGroup waterGroup[2] = {};
     // Copia del cuadro antes del agua: de ahí salen los reflejos.
     WGPUTexture waterScene = nullptr;
     WGPUTextureView waterSceneView = nullptr;
@@ -714,23 +743,50 @@ WGPUTexture NewTexture(int width, int height) {
 }
 
 // Píxeles del cliente (RGB o RGBA, filas alineadas como pide el unpack) a RGBA.
-std::vector<uint8_t> ToRGBA(int width, int height, Gfx::Format format, const void* pixels) {
-    std::vector<uint8_t> out(size_t(width) * height * 4, 255);
-    if (!pixels) return out;
+// Devuelve puntero directo a `pixels` si ya es RGBA compacto (cero copia/alloc).
+const uint8_t* PrepareRGBA(int width, int height, Gfx::Format format, const void* pixels, std::vector<uint8_t>& scratch) {
+    const size_t total = size_t(width) * size_t(height) * 4;
+    if (!pixels) {
+        scratch.assign(total, 255);
+        return scratch.data();
+    }
     const int channels = format == Gfx::Format::RGB ? 3 : 4;
     const size_t align = size_t(std::max(1, g.unpackAlignment));
     const size_t stride = (size_t(width) * channels + align - 1) / align * align;
+    if (channels == 4 && stride == size_t(width) * 4) return static_cast<const uint8_t*>(pixels);
+    scratch.resize(total);
     const auto* src = static_cast<const uint8_t*>(pixels);
     for (int y = 0; y < height; ++y) {
-        const uint8_t* row = src + y * stride;
-        uint8_t* dst = &out[size_t(y) * width * 4];
-        if (channels == 4) std::memcpy(dst, row, size_t(width) * 4);
-        else for (int x = 0; x < width; ++x) { dst[x * 4] = row[x * 3]; dst[x * 4 + 1] = row[x * 3 + 1]; dst[x * 4 + 2] = row[x * 3 + 2]; }
+        const uint8_t* row = src + size_t(y) * stride;
+        uint8_t* dst = scratch.data() + size_t(y) * size_t(width) * 4;
+        if (channels == 4) {
+            std::memcpy(dst, row, size_t(width) * 4);
+        } else {
+            int x = 0;
+#if defined(__ARM_NEON) || defined(__aarch64__)
+            const uint8x16_t alpha = vdupq_n_u8(255);
+            for (; x + 16 <= width; x += 16) {
+                const uint8x16x3_t rgb = vld3q_u8(row + x * 3);
+                uint8x16x4_t rgba;
+                rgba.val[0] = rgb.val[0];
+                rgba.val[1] = rgb.val[1];
+                rgba.val[2] = rgb.val[2];
+                rgba.val[3] = alpha;
+                vst4q_u8(dst + x * 4, rgba);
+            }
+#endif
+            for (; x < width; ++x) {
+                dst[x * 4 + 0] = row[x * 3 + 0];
+                dst[x * 4 + 1] = row[x * 3 + 1];
+                dst[x * 4 + 2] = row[x * 3 + 2];
+                dst[x * 4 + 3] = 255;
+            }
+        }
     }
-    return out;
+    return scratch.data();
 }
 
-void Write(WGPUTexture texture, int x, int y, int width, int height, const std::vector<uint8_t>& rgba, uint32_t level = 0) {
+void Write(WGPUTexture texture, int x, int y, int width, int height, const void* rgba, size_t bytes, uint32_t level = 0) {
     WGPUTexelCopyTextureInfo dst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     dst.texture = texture;
     dst.mipLevel = level;
@@ -739,27 +795,65 @@ void Write(WGPUTexture texture, int x, int y, int width, int height, const std::
     layout.bytesPerRow = uint32_t(width) * 4;
     layout.rowsPerImage = uint32_t(height);
     const WGPUExtent3D size{uint32_t(width), uint32_t(height), 1};
-    wgpuQueueWriteTexture(GetQueue(), &dst, rgba.data(), rgba.size(), &layout, &size);
+    wgpuQueueWriteTexture(GetQueue(), &dst, rgba, bytes, &layout, &size);
+}
+void Write(WGPUTexture texture, int x, int y, int width, int height, const std::vector<uint8_t>& rgba, uint32_t level = 0) {
+    Write(texture, x, y, width, height, rgba.data(), rgba.size(), level);
 }
 
-// Niveles de mipmap de una imagen RGBA completa (promedio de 2x2), como
-// glGenerateMipmap. WebGPU no los genera solo.
-void WriteMipmaps(WGPUTexture texture, int width, int height, std::vector<uint8_t> rgba) {
+// Niveles de mipmap de una imagen RGBA completa (promedio exacto 2x2 con
+// redondeo (sum+2)/4), acelerado con NEON en ARM64 y reusando buffers scratch.
+void WriteMipmaps(WGPUTexture texture, int width, int height, const uint8_t* src) {
     const uint32_t levels = MipLevels(width, height);
+    if (levels <= 1) return;
+    int bufIdx = 0;
     for (uint32_t level = 1; level < levels; ++level) {
         const int w = std::max(1, width / 2), h = std::max(1, height / 2);
-        std::vector<uint8_t> next(size_t(w) * h * 4);
-        for (int y = 0; y < h; ++y)
-            for (int x = 0; x < w; ++x)
-                for (int c = 0; c < 4; ++c) {
-                    const int x0 = std::min(x * 2, width - 1), x1 = std::min(x * 2 + 1, width - 1);
-                    const int y0 = std::min(y * 2, height - 1), y1 = std::min(y * 2 + 1, height - 1);
-                    const int sum = rgba[(size_t(y0) * width + x0) * 4 + c] + rgba[(size_t(y0) * width + x1) * 4 + c] +
-                                    rgba[(size_t(y1) * width + x0) * 4 + c] + rgba[(size_t(y1) * width + x1) * 4 + c];
-                    next[(size_t(y) * w + x) * 4 + c] = uint8_t((sum + 2) / 4);
+        auto& next = g.mipScratch[bufIdx];
+        next.resize(size_t(w) * size_t(h) * 4);
+        const size_t srcRowBytes = size_t(width) * 4;
+        const size_t dstRowBytes = size_t(w) * 4;
+        const bool fast2x2 = (width >= 2 && height >= 2);
+        for (int y = 0; y < h; ++y) {
+            const int y0 = y * 2;
+            const int y1 = (y0 + 1 < height) ? (y0 + 1) : (height - 1);
+            const uint8_t* r0 = src + size_t(y0) * srcRowBytes;
+            const uint8_t* r1 = src + size_t(y1) * srcRowBytes;
+            uint8_t* dst = next.data() + size_t(y) * dstRowBytes;
+            int x = 0;
+#if defined(__ARM_NEON) || defined(__aarch64__)
+            if (fast2x2) {
+                for (; x + 4 <= w; x += 4) {
+                    const uint32x4x2_t p0 = vld2q_u32(reinterpret_cast<const uint32_t*>(r0 + size_t(x) * 8));
+                    const uint32x4x2_t p1 = vld2q_u32(reinterpret_cast<const uint32_t*>(r1 + size_t(x) * 8));
+                    const uint8x16_t a0 = vreinterpretq_u8_u32(p0.val[0]);
+                    const uint8x16_t b0 = vreinterpretq_u8_u32(p0.val[1]);
+                    const uint8x16_t a1 = vreinterpretq_u8_u32(p1.val[0]);
+                    const uint8x16_t b1 = vreinterpretq_u8_u32(p1.val[1]);
+                    const uint16x8_t lo = vaddq_u16(vaddl_u8(vget_low_u8(a0), vget_low_u8(b0)),
+                                                    vaddl_u8(vget_low_u8(a1), vget_low_u8(b1)));
+                    const uint16x8_t hi = vaddq_u16(vaddl_u8(vget_high_u8(a0), vget_high_u8(b0)),
+                                                    vaddl_u8(vget_high_u8(a1), vget_high_u8(b1)));
+                    vst1q_u8(dst + size_t(x) * 4, vcombine_u8(vrshrn_n_u16(lo, 2), vrshrn_n_u16(hi, 2)));
                 }
+            }
+#endif
+            (void)fast2x2;
+            for (; x < w; ++x) {
+                const int x0 = x * 2;
+                const int x1 = (x0 + 1 < width) ? (x0 + 1) : (width - 1);
+                const uint8_t* p00 = r0 + size_t(x0) * 4;
+                const uint8_t* p01 = r0 + size_t(x1) * 4;
+                const uint8_t* p10 = r1 + size_t(x0) * 4;
+                const uint8_t* p11 = r1 + size_t(x1) * 4;
+                for (int c = 0; c < 4; ++c)
+                    dst[size_t(x) * 4 + c] = uint8_t((p00[c] + p01[c] + p10[c] + p11[c] + 2) >> 2);
+            }
+        }
         Write(texture, 0, 0, w, h, next, level);
-        rgba.swap(next); width = w; height = h;
+        src = next.data();
+        bufIdx ^= 1;
+        width = w; height = h;
     }
 }
 
@@ -839,9 +933,10 @@ WGPURenderPipeline Pipeline(const PipelineKey& key) {
     target.format = SurfaceFormat();
     target.blend = key.blend ? &blend : nullptr;
     target.writeMask = WGPUColorWriteMask_All;
+    const bool alphaTest = (key.cull & 2) != 0;
     WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
     fragment.module = g.module;
-    fragment.entryPoint = View("fs");
+    fragment.entryPoint = View(alphaTest ? "fs" : "fs_opaque");
     fragment.targetCount = 1;
     fragment.targets = &target;
 
@@ -860,7 +955,7 @@ WGPURenderPipeline Pipeline(const PipelineKey& key) {
     d.vertex.buffers = &buffer;
     d.primitive.topology = WGPUPrimitiveTopology(key.topology & 0xF);
     d.primitive.frontFace = WGPUFrontFace_CCW;
-    d.primitive.cullMode = key.cull ? WGPUCullMode_Back : WGPUCullMode_None;
+    d.primitive.cullMode = (key.cull & 1) ? WGPUCullMode_Back : WGPUCullMode_None;
     d.depthStencil = &depth;
     d.fragment = &fragment;
     WGPURenderPipeline pipeline = wgpuDeviceCreateRenderPipeline(GetDevice(), &d);
@@ -961,7 +1056,8 @@ PipelineKey StateKey(uint8_t topology) {
     key.depthTest = s.caps[RenderState::CapIndex(Cap::DepthTest)];
     key.depthFunc = uint8_t(s.depthFunction);
     key.depthWrite = s.depthWrite;
-    key.cull = s.caps[RenderState::CapIndex(Cap::CullFace)];
+    const bool alphaTest = s.caps[RenderState::CapIndex(Cap::AlphaTest)] && s.alphaFunction != Gfx::Compare::Always;
+    key.cull = uint8_t((s.caps[RenderState::CapIndex(Cap::CullFace)] ? 1 : 0) | (alphaTest ? 2 : 0));
     return key;
 }
 // Proyecta sombra: dentro de la escena, opaco o con alpha test (escribe
@@ -1010,13 +1106,28 @@ void ColorTarget(WGPURenderPassColorAttachment& color) {
     else color.view = FrameView();
 }
 
+Pass& PushPass() {
+    if (g.passCount == g.passes.size()) g.passes.emplace_back();
+    Pass& pass = g.passes[g.passCount++];
+    pass.clearColor = false; pass.clearDepth = false;
+    pass.antialias = false; pass.sharpen = 0.0f;
+    std::memset(pass.fx, 0, sizeof(pass.fx));
+    std::memset(pass.postViewport, 0, sizeof(pass.postViewport));
+    pass.atmosphere = false; pass.water = false; pass.usesDepth = false;
+    std::memset(pass.color, 0, sizeof(pass.color));
+    pass.draws.clear();
+    return pass;
+}
+
 Pass& CurrentPass() {
-    if (g.passes.empty()) g.passes.emplace_back();
-    return g.passes.back();
+    if (!g.passCount) return PushPass();
+    return g.passes[g.passCount - 1];
 }
 
 void EnsureDepth(unsigned width, unsigned height) {
     if (g.depth && g.depthWidth == width && g.depthHeight == height) return;
+    if (g.atmosphereGroup) { g.retiredGroups.push_back(g.atmosphereGroup); g.atmosphereGroup = nullptr; }
+    for (WGPUBindGroup& bg : g.waterGroup) if (bg) { g.retiredGroups.push_back(bg); bg = nullptr; }
     if (g.depthView) wgpuTextureViewRelease(g.depthView);
     if (g.depth) wgpuTextureRelease(g.depth);
     WGPUTextureDescriptor d = WGPU_TEXTURE_DESCRIPTOR_INIT;
@@ -1064,7 +1175,7 @@ void ReleaseRetired() {
 }
 
 void ResetFrame() {
-    g.vertices.clear(); g.uniforms.clear(); g.passes.clear();
+    g.vertices.clear(); g.uniforms.clear(); g.passCount = 0;
     g.skins.clear(); g.palette.clear(); g.paletteRevision = ~0ull;
     g.matrixRevision = g.materialRevision = ~0ull;
     g.shadowFrame = false;
@@ -1181,11 +1292,13 @@ void ReleaseObjects() {
     if (g.atmosphereMultiply) wgpuRenderPipelineRelease(g.atmosphereMultiply);
     if (g.atmosphereAdd) wgpuRenderPipelineRelease(g.atmosphereAdd);
     if (g.atmosphereSky) wgpuRenderPipelineRelease(g.atmosphereSky);
+    if (g.atmosphereGroup) wgpuBindGroupRelease(g.atmosphereGroup);
     if (g.atmospherePipelineLayout) wgpuPipelineLayoutRelease(g.atmospherePipelineLayout);
     if (g.atmosphereLayout) wgpuBindGroupLayoutRelease(g.atmosphereLayout);
     if (g.atmosphereModule) wgpuShaderModuleRelease(g.atmosphereModule);
     if (g.atmosphereBuffer) wgpuBufferRelease(g.atmosphereBuffer);
     if (g.waterPipeline) wgpuRenderPipelineRelease(g.waterPipeline);
+    for (WGPUBindGroup& bg : g.waterGroup) if (bg) wgpuBindGroupRelease(bg);
     if (g.waterPipelineLayout) wgpuPipelineLayoutRelease(g.waterPipelineLayout);
     if (g.waterLayout) wgpuBindGroupLayoutRelease(g.waterLayout);
     if (g.waterModule) wgpuShaderModuleRelease(g.waterModule);
@@ -1196,6 +1309,7 @@ void ReleaseObjects() {
     if (g.waterMaskView) wgpuTextureViewRelease(g.waterMaskView);
     if (g.waterMask) wgpuTextureRelease(g.waterMask);
     for (int i = 0; i < 2; ++i) {
+        for (int k = 0; k < 4; ++k) if (g.simGroup[i][k]) wgpuBindGroupRelease(g.simGroup[i][k]);
         if (g.simView[i]) wgpuTextureViewRelease(g.simView[i]);
         if (g.simTexture[i]) wgpuTextureRelease(g.simTexture[i]);
     }
@@ -1242,6 +1356,19 @@ void ReleaseObjects() {
     if (g.postUniform) wgpuBufferRelease(g.postUniform);
     if (g.postPipeline) wgpuRenderPipelineRelease(g.postPipeline);
     if (g.fxaaPipeline) wgpuRenderPipelineRelease(g.fxaaPipeline);
+    if (g.underwaterPipeline) wgpuRenderPipelineRelease(g.underwaterPipeline);
+    for (int i = 0; i < 3; ++i) if (g.bloomGroup[i]) wgpuBindGroupRelease(g.bloomGroup[i]);
+    for (int i = 0; i < 2; ++i) {
+        if (g.bloomView[i]) wgpuTextureViewRelease(g.bloomView[i]);
+        if (g.bloomTexture[i]) wgpuTextureRelease(g.bloomTexture[i]);
+    }
+    if (g.bloomExtract) wgpuRenderPipelineRelease(g.bloomExtract);
+    if (g.bloomBlurH) wgpuRenderPipelineRelease(g.bloomBlurH);
+    if (g.bloomBlurV) wgpuRenderPipelineRelease(g.bloomBlurV);
+    if (g.bloomComposite) wgpuRenderPipelineRelease(g.bloomComposite);
+    if (g.bloomUniform) wgpuBufferRelease(g.bloomUniform);
+    if (g.bloomPipelineLayout) wgpuPipelineLayoutRelease(g.bloomPipelineLayout);
+    if (g.bloomModule) wgpuShaderModuleRelease(g.bloomModule);
     if (g.postSampler) wgpuSamplerRelease(g.postSampler);
     if (g.postPipelineLayout) wgpuPipelineLayoutRelease(g.postPipelineLayout);
     if (g.postLayout) wgpuBindGroupLayoutRelease(g.postLayout);
@@ -1328,7 +1455,9 @@ bool DrawResidentMesh(const void* key, MeshTopology::Mesh& topology, const Skinn
     draw.vertexBuffer = mesh.vertices;
     draw.indexBuffer = mesh.indices;
     draw.indexCount = uint32_t(d.indices);
-    CurrentPass().draws.push_back(draw);
+    auto& pass = CurrentPass();
+    if (residentKey.depthTest || residentKey.depthWrite) pass.usesDepth = true;
+    pass.draws.push_back(draw);
     return true;
 }
 
@@ -1466,14 +1595,15 @@ bool EnsurePost(unsigned width, unsigned height) {
         g.postSampler = wgpuDeviceCreateSampler(GetDevice(), &sd);
     }
     if (!g.postModule || !g.postLayout || !g.postPipelineLayout || !g.postUniform || !g.postSampler) return false;
-    if (!g.postPipeline || g.postFormat != format) {
+    const uint32_t samples = Samples();
+    if (!g.postPipeline || g.postFormat != format || g.postSamples != samples) {
         if (g.postPipeline) wgpuRenderPipelineRelease(g.postPipeline);
         if (g.fxaaPipeline) wgpuRenderPipelineRelease(g.fxaaPipeline);
         if (g.underwaterPipeline) wgpuRenderPipelineRelease(g.underwaterPipeline);
         g.postPipeline = PostPipeline("fs_post", format);
         g.fxaaPipeline = PostPipeline("fs_fxaa", format);
         g.underwaterPipeline = PostPipeline("fs_underwater", format);
-        g.postFormat = format;
+        g.postFormat = format; g.postSamples = samples;
         if (g.postGroup) { wgpuBindGroupRelease(g.postGroup); g.postGroup = nullptr; }
         if (g.postView) { wgpuTextureViewRelease(g.postView); g.postView = nullptr; }
         if (g.postTexture) { wgpuTextureRelease(g.postTexture); g.postTexture = nullptr; }
@@ -1619,7 +1749,7 @@ bool EnsureBloom(unsigned width, unsigned height) {
 }
 
 // Copia el cuadro y lo redibuja con el filtro dentro del viewport de la pasada.
-void EncodePost(WGPUCommandEncoder encoder, const Pass& pass, unsigned width, unsigned height) {
+void EncodePost(WGPUCommandEncoder encoder, const Pass& pass, unsigned width, unsigned height, bool discardMsaaAfter) {
     const int* v = pass.postViewport;
     const float x = float(std::max(0, v[0]));
     const float w = std::min(float(v[2]), float(width) - x);
@@ -1627,6 +1757,7 @@ void EncodePost(WGPUCommandEncoder encoder, const Pass& pass, unsigned width, un
     const float y = std::max(0.0f, top);
     const float h = std::min(float(v[3]) - (y - top), float(height) - y);
     if (w <= 0 || h <= 0 || !EnsurePost(width, height)) return;
+    const bool fullViewport = (x == 0.0f && y == 0.0f && w >= float(width) && h >= float(height));
     const float* fx = pass.fx;
     const float uniform[PostUniformSize / 4] = {
         pass.sharpen, 0, 0, 0,
@@ -1642,13 +1773,24 @@ void EncodePost(WGPUCommandEncoder encoder, const Pass& pass, unsigned width, un
         const WGPUExtent3D size{width, height, 1};
         wgpuCommandEncoderCopyTextureToTexture(encoder, &from, &to, &size);
     };
+    const bool doUnderwater = pass.Underwater();
+    const bool doBloom = pass.Bloom() && EnsureBloom(width, height);
+    const bool doFxaa = pass.antialias;
+    const bool doSharpen = pass.sharpen > 0.0f;
     // Una pasada de pantalla completa sobre target (nullptr = el cuadro).
     auto fullscreen = [&](WGPURenderPipeline pipeline, WGPUBindGroup group, WGPUTextureView target,
-                          float vx, float vy, float vw, float vh) {
+                          float vx, float vy, float vw, float vh, bool opaqueOverwrite, bool isLastStep) {
         WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-        if (target) { color.view = target; color.loadOp = WGPULoadOp_Clear; }
-        else { ColorTarget(color); color.loadOp = WGPULoadOp_Load; }
-        color.storeOp = WGPUStoreOp_Store;
+        if (target) {
+            color.view = target;
+            color.loadOp = WGPULoadOp_Clear;
+            color.storeOp = WGPUStoreOp_Store;
+        } else {
+            ColorTarget(color);
+            // Si cubre todo el cuadro y sobreescribe cada píxel, evitar Load de MSAA desde DRAM.
+            color.loadOp = (opaqueOverwrite && fullViewport) ? WGPULoadOp_Clear : WGPULoadOp_Load;
+            color.storeOp = (g.msaaView && isLastStep && discardMsaaAfter) ? WGPUStoreOp_Discard : WGPUStoreOp_Store;
+        }
         WGPURenderPassDescriptor rp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
         rp.colorAttachmentCount = 1;
         rp.colorAttachments = &color;
@@ -1660,36 +1802,28 @@ void EncodePost(WGPUCommandEncoder encoder, const Pass& pass, unsigned width, un
         wgpuRenderPassEncoderEnd(p);
         wgpuRenderPassEncoderRelease(p);
     };
-    if (pass.Underwater()) { copyFrame(); fullscreen(g.underwaterPipeline, g.postGroup, nullptr, x, y, w, h); }
-    if (pass.Bloom() && EnsureBloom(width, height)) {
+    if (doUnderwater) {
+        copyFrame();
+        fullscreen(g.underwaterPipeline, g.postGroup, nullptr, x, y, w, h, true, !doBloom && !doFxaa && !doSharpen);
+    }
+    if (doBloom) {
         copyFrame();
         const float bloom[8] = {fx[10], fx[9], 0, 0, float(g.bloomWidth), float(g.bloomHeight), float(width), float(height)};
         wgpuQueueWriteBuffer(GetQueue(), g.bloomUniform, 0, bloom, sizeof(bloom));
         const float qw = float(g.bloomWidth), qh = float(g.bloomHeight);
-        fullscreen(g.bloomExtract, g.bloomGroup[2], g.bloomView[0], 0, 0, qw, qh);
-        fullscreen(g.bloomBlurH, g.bloomGroup[0], g.bloomView[1], 0, 0, qw, qh);
-        fullscreen(g.bloomBlurV, g.bloomGroup[1], g.bloomView[0], 0, 0, qw, qh);
-        fullscreen(g.bloomComposite, g.bloomGroup[0], nullptr, x, y, w, h);
+        fullscreen(g.bloomExtract, g.bloomGroup[2], g.bloomView[0], 0, 0, qw, qh, true, false);
+        fullscreen(g.bloomBlurH, g.bloomGroup[0], g.bloomView[1], 0, 0, qw, qh, true, false);
+        fullscreen(g.bloomBlurV, g.bloomGroup[1], g.bloomView[0], 0, 0, qw, qh, true, false);
+        fullscreen(g.bloomComposite, g.bloomGroup[0], nullptr, x, y, w, h, false, !doFxaa && !doSharpen);
     }
-    auto run = [&](WGPURenderPipeline pipeline) {
+    if (doFxaa) {
         copyFrame();
-        WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-        ColorTarget(color);
-        color.loadOp = WGPULoadOp_Load;
-        color.storeOp = WGPUStoreOp_Store;
-        WGPURenderPassDescriptor rp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-        rp.colorAttachmentCount = 1;
-        rp.colorAttachments = &color;
-        WGPURenderPassEncoder p = wgpuCommandEncoderBeginRenderPass(encoder, &rp);
-        wgpuRenderPassEncoderSetViewport(p, x, y, w, h, 0, 1);
-        wgpuRenderPassEncoderSetPipeline(p, pipeline);
-        wgpuRenderPassEncoderSetBindGroup(p, 0, g.postGroup, 0, nullptr);
-        wgpuRenderPassEncoderDraw(p, 3, 1, 0, 0);
-        wgpuRenderPassEncoderEnd(p);
-        wgpuRenderPassEncoderRelease(p);
-    };
-    if (pass.antialias) run(g.fxaaPipeline);
-    if (pass.sharpen > 0.0f) run(g.postPipeline);
+        fullscreen(g.fxaaPipeline, g.postGroup, nullptr, x, y, w, h, true, !doSharpen);
+    }
+    if (doSharpen) {
+        copyFrame();
+        fullscreen(g.postPipeline, g.postGroup, nullptr, x, y, w, h, true, true);
+    }
 }
 
 // ── Niebla por profundidad ──────────────────────────────────────────────────
@@ -1783,6 +1917,7 @@ bool EnsureAtmosphere() {
     if (g.atmosphereMultiply) wgpuRenderPipelineRelease(g.atmosphereMultiply);
     if (g.atmosphereAdd) wgpuRenderPipelineRelease(g.atmosphereAdd);
     if (g.atmosphereSky) wgpuRenderPipelineRelease(g.atmosphereSky);
+    if (g.atmosphereGroup) { wgpuBindGroupRelease(g.atmosphereGroup); g.atmosphereGroup = nullptr; }
     if (g.atmospherePipelineLayout) wgpuPipelineLayoutRelease(g.atmospherePipelineLayout);
     if (g.atmosphereLayout) wgpuBindGroupLayoutRelease(g.atmosphereLayout);
     if (g.atmosphereModule) wgpuShaderModuleRelease(g.atmosphereModule);
@@ -1840,7 +1975,7 @@ bool EnsureAtmosphere() {
     g.atmosphereFormat = format; g.atmosphereSamples = samples;
     return g.atmosphereMultiply && g.atmosphereAdd && g.atmosphereSky && g.atmosphereBuffer;
 }
-void EncodeAtmosphere(WGPUCommandEncoder encoder, unsigned width, unsigned height) {
+void EncodeAtmosphere(WGPUCommandEncoder encoder, unsigned width, unsigned height, bool discardMsaaAfter) {
     if (!g.depthView || !EnsureAtmosphere()) return;
     // Viewport de OpenGL (origen abajo) a píxeles desde arriba, dentro del cuadro.
     const int* v = g.atmosphereViewport;
@@ -1853,22 +1988,24 @@ void EncodeAtmosphere(WGPUCommandEncoder encoder, unsigned width, unsigned heigh
     g.atmosphere.viewport[0] = float(v[0]); g.atmosphere.viewport[1] = top;
     g.atmosphere.viewport[2] = float(v[2]); g.atmosphere.viewport[3] = float(v[3]);
     wgpuQueueWriteBuffer(GetQueue(), g.atmosphereBuffer, 0, &g.atmosphere, sizeof(g.atmosphere));
-    WGPUBindGroupEntry entries[2] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
-    entries[0].binding = 0; entries[0].textureView = g.depthView;
-    entries[1].binding = 1; entries[1].buffer = g.atmosphereBuffer; entries[1].size = sizeof(State::Atmosphere);
-    WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bd.layout = g.atmosphereLayout; bd.entryCount = 2; bd.entries = entries;
-    WGPUBindGroup group = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
+    if (!g.atmosphereGroup) {
+        WGPUBindGroupEntry entries[2] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
+        entries[0].binding = 0; entries[0].textureView = g.depthView;
+        entries[1].binding = 1; entries[1].buffer = g.atmosphereBuffer; entries[1].size = sizeof(State::Atmosphere);
+        WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+        bd.layout = g.atmosphereLayout; bd.entryCount = 2; bd.entries = entries;
+        g.atmosphereGroup = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
+    }
     WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
     ColorTarget(color);
     color.loadOp = WGPULoadOp_Load;
-    color.storeOp = WGPUStoreOp_Store;
+    color.storeOp = (g.msaaView && discardMsaaAfter) ? WGPUStoreOp_Discard : WGPUStoreOp_Store;
     WGPURenderPassDescriptor rp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
     rp.colorAttachmentCount = 1;
     rp.colorAttachments = &color;
     WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(encoder, &rp);
     wgpuRenderPassEncoderSetViewport(pass, x, y, w, h, 0, 1);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, nullptr);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, g.atmosphereGroup, 0, nullptr);
     if (g.atmosphere.sky0[3] > 0.5f) {
         wgpuRenderPassEncoderSetPipeline(pass, g.atmosphereSky);
         wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
@@ -1881,7 +2018,6 @@ void EncodeAtmosphere(WGPUCommandEncoder encoder, unsigned width, unsigned heigh
     }
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
-    g.retiredGroups.push_back(group);
 }
 
 // ── Mar (prueba) ────────────────────────────────────────────────────────────
@@ -2712,27 +2848,31 @@ void EncodeWaves(WGPUCommandEncoder encoder, float time) {
         std::memcpy(g.simApplied, g.simSources, sizeof(g.simApplied));
         g.simAppliedCount = g.simSourceCount;
     }
+    if (steps > 0 && !g.simGroup[0][0]) {
+        for (int i = 0; i < 2; ++i)
+            for (int k = 0; k < 4; ++k) {
+                WGPUBindGroupEntry be[4] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                            WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
+                be[0].binding = 0; be[0].textureView = g.simView[i];
+                be[1].binding = 1; be[1].textureView = g.simView[1 - i];
+                be[2].binding = 2; be[2].buffer = g.simBuffer[k]; be[2].size = 288;
+                be[3].binding = 3; be[3].textureView = g.waterMaskView;
+                WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+                bd.layout = g.simLayout; bd.entryCount = 4; bd.entries = be;
+                g.simGroup[i][k] = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
+            }
+    }
     for (int k = 0; k < steps; ++k) {
         float u[72] = {ox, oy, SimTexel, (clear && k == 0) ? 1.0f : 0.0f, k == 0 ? float(pairs) : 0.0f};
         std::memcpy(u + 8, olds, sizeof(olds));
         std::memcpy(u + 40, news, sizeof(news));
         wgpuQueueWriteBuffer(GetQueue(), g.simBuffer[k], 0, u, sizeof(u));
-        WGPUBindGroupEntry be[4] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                    WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
-        be[0].binding = 0; be[0].textureView = g.simView[g.simCurrent];
-        be[1].binding = 1; be[1].textureView = g.simView[1 - g.simCurrent];
-        be[2].binding = 2; be[2].buffer = g.simBuffer[k]; be[2].size = 288;
-        be[3].binding = 3; be[3].textureView = g.waterMaskView;
-        WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bd.layout = g.simLayout; bd.entryCount = 4; bd.entries = be;
-        WGPUBindGroup group = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
         WGPUComputePassEncoder pass = wgpuCommandEncoderBeginComputePass(encoder, nullptr);
         wgpuComputePassEncoderSetPipeline(pass, g.simPipeline);
-        wgpuComputePassEncoderSetBindGroup(pass, 0, group, 0, nullptr);
+        wgpuComputePassEncoderSetBindGroup(pass, 0, g.simGroup[g.simCurrent][k], 0, nullptr);
         wgpuComputePassEncoderDispatchWorkgroups(pass, SimSize / 8, SimSize / 8, 1);
         wgpuComputePassEncoderEnd(pass);
         wgpuComputePassEncoderRelease(pass);
-        g.retiredGroups.push_back(group);
         g.simCurrent = 1 - g.simCurrent;
     }
     g.water.sim[0] = ox; g.water.sim[1] = oy; g.water.sim[2] = SimTexel; g.water.sim[3] = 1.0f;
@@ -2742,6 +2882,7 @@ bool EnsureWater() {
     const WGPUTextureFormat format = SurfaceFormat();
     const uint32_t samples = Samples();
     if (g.waterPipeline && g.waterFormat == format && g.waterSamples == samples) return true;
+    for (WGPUBindGroup& bg : g.waterGroup) if (bg) { wgpuBindGroupRelease(bg); bg = nullptr; }
     if (g.waterPipeline) wgpuRenderPipelineRelease(g.waterPipeline);
     if (g.waterPipelineLayout) wgpuPipelineLayoutRelease(g.waterPipelineLayout);
     if (g.waterLayout) wgpuBindGroupLayoutRelease(g.waterLayout);
@@ -2818,14 +2959,10 @@ bool EnsureWater() {
     g.waterFormat = format; g.waterSamples = samples;
     return g.waterPipeline && g.waterBuffer;
 }
-// Máscara de agua del mapa (256x256 RGBA; ver WaterProfiles). nullptr deja
-// una de 1x1 vacía, para el login y antes de cargar un mapa.
+// Máscara de agua del mapa (siempre 256x256 RGBA: garantiza accesos en rango
+// y evita recrear textura y bind groups al cargar un mapa).
 void UploadWaterMask(const unsigned char* mask) {
-    const int side = mask ? 256 : 1;
-    if (g.waterMask && int(wgpuTextureGetWidth(g.waterMask)) != side) {
-        wgpuTextureViewRelease(g.waterMaskView); wgpuTextureRelease(g.waterMask);
-        g.waterMaskView = nullptr; g.waterMask = nullptr;
-    }
+    constexpr int side = 256;
     if (!g.waterMask) {
         WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
         td.size = {uint32_t(side), uint32_t(side), 1};
@@ -2835,11 +2972,14 @@ void UploadWaterMask(const unsigned char* mask) {
         if (!g.waterMask) return;
         g.waterMaskView = wgpuTextureCreateView(g.waterMask, nullptr);
     }
-    std::vector<uint8_t> rgba(size_t(side) * side * 4, 0);
-    if (mask) std::memcpy(rgba.data(), mask, rgba.size());
-    Write(g.waterMask, 0, 0, side, side, rgba);
+    if (mask) {
+        Write(g.waterMask, 0, 0, side, side, mask, size_t(side) * side * 4);
+    } else {
+        g.rgbaScratch.assign(size_t(side) * side * 4, 0);
+        Write(g.waterMask, 0, 0, side, side, g.rgbaScratch);
+    }
 }
-void EncodeWater(WGPUCommandEncoder encoder, unsigned width, unsigned height) {
+void EncodeWater(WGPUCommandEncoder encoder, unsigned width, unsigned height, bool discardMsaaAfter) {
     if (!g.depthView || !EnsureWater()) return;
     const int* v = g.waterViewport;
     const float x = float(std::max(0, v[0]));
@@ -2860,6 +3000,7 @@ void EncodeWater(WGPUCommandEncoder encoder, unsigned width, unsigned height) {
     // reflejo la leen, y el agua se dibuja encima del original.
     const WGPUTextureFormat format = SurfaceFormat();
     if (!g.waterScene || g.waterSceneWidth != width || g.waterSceneHeight != height || g.waterSceneFormat != format) {
+        for (WGPUBindGroup& bg : g.waterGroup) if (bg) { g.retiredGroups.push_back(bg); bg = nullptr; }
         if (g.waterSceneView) wgpuTextureViewRelease(g.waterSceneView);
         if (g.waterScene) wgpuTextureRelease(g.waterScene);
         WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
@@ -2870,42 +3011,42 @@ void EncodeWater(WGPUCommandEncoder encoder, unsigned width, unsigned height) {
         g.waterSceneView = wgpuTextureCreateView(g.waterScene, nullptr);
         g.waterSceneWidth = width; g.waterSceneHeight = height; g.waterSceneFormat = format;
     }
-    if (!g.waterSceneView) return;
-    // Sin máscara (el login, o antes de cargar un mapa) va una de 1x1 vacía.
-    if (!g.waterMaskView) UploadWaterMask(nullptr);
-    if (!g.waterMaskView) return;
+    if (!g.waterSceneView || !g.waterMaskView) return;
     {
         WGPUTexelCopyTextureInfo from = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT, to = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
         from.texture = FrameTexture(); to.texture = g.waterScene;
         const WGPUExtent3D size{width, height, 1};
         wgpuCommandEncoderCopyTextureToTexture(encoder, &from, &to, &size);
     }
-    WGPUBindGroupEntry entries[6] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                     WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
-    entries[0].binding = 0; entries[0].textureView = g.depthView;
-    entries[1].binding = 1; entries[1].buffer = g.waterBuffer; entries[1].size = sizeof(State::Water);
-    entries[2].binding = 2; entries[2].textureView = g.waterSceneView;
-    entries[3].binding = 3; entries[3].sampler = g.waterSampler;
-    entries[4].binding = 4; entries[4].textureView = g.waterMaskView;
-    entries[5].binding = 5; entries[5].textureView = g.simView[g.simCurrent];
-    WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bd.layout = g.waterLayout; bd.entryCount = 6; bd.entries = entries;
-    WGPUBindGroup group = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
+    if (!g.waterGroup[0]) {
+        for (int i = 0; i < 2; ++i) {
+            WGPUBindGroupEntry entries[6] = {WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                             WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT};
+            entries[0].binding = 0; entries[0].textureView = g.depthView;
+            entries[1].binding = 1; entries[1].buffer = g.waterBuffer; entries[1].size = sizeof(State::Water);
+            entries[2].binding = 2; entries[2].textureView = g.waterSceneView;
+            entries[3].binding = 3; entries[3].sampler = g.waterSampler;
+            entries[4].binding = 4; entries[4].textureView = g.waterMaskView;
+            entries[5].binding = 5; entries[5].textureView = g.simView[i];
+            WGPUBindGroupDescriptor bd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+            bd.layout = g.waterLayout; bd.entryCount = 6; bd.entries = entries;
+            g.waterGroup[i] = wgpuDeviceCreateBindGroup(GetDevice(), &bd);
+        }
+    }
     WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
     ColorTarget(color);
     color.loadOp = WGPULoadOp_Load;
-    color.storeOp = WGPUStoreOp_Store;
+    color.storeOp = (g.msaaView && discardMsaaAfter) ? WGPUStoreOp_Discard : WGPUStoreOp_Store;
     WGPURenderPassDescriptor rp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
     rp.colorAttachmentCount = 1;
     rp.colorAttachments = &color;
     WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(encoder, &rp);
     wgpuRenderPassEncoderSetViewport(pass, x, y, w, h, 0, 1);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, nullptr);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, g.waterGroup[g.simCurrent], 0, nullptr);
     wgpuRenderPassEncoderSetPipeline(pass, g.waterPipeline);
     wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
-    g.retiredGroups.push_back(group);
 }
 
 // Pase de sombras: los dibujos marcados como proyectores, vistos desde la luz.
@@ -2924,7 +3065,8 @@ void EncodeShadows(WGPUCommandEncoder encoder) {
     WGPURenderPipeline lastPipeline = nullptr;
     WGPUBindGroup lastTexture = nullptr;
     WGPUBuffer lastVertices = nullptr, lastIndices = nullptr;
-    for (const auto& recorded : g.passes) {
+    for (size_t pi = 0; pi < g.passCount; ++pi) {
+        const auto& recorded = g.passes[pi];
         for (const auto& draw : recorded.draws) {
             if (!draw.caster) continue;
             const uint8_t topology = draw.vertexBuffer ? uint8_t(WGPUPrimitiveTopology_TriangleList | (Resident << 4))
@@ -2998,10 +3140,11 @@ void RemapStaging(Staging& staging) {
     wgpuBufferMapAsync(staging.buffer, WGPUMapMode_Write, 0, size_t(staging.size), callback);
 }
 
-// Codifica y envía lo grabado hasta ahora sobre la textura del cuadro. La
-// grabación sigue después sobre la misma textura (lo usa la captura).
-void EncodePasses() {
-    if (g.passes.empty() || !BeginFrame()) { ResetFrame(); ReleaseRetired(); return; }
+// Codifica y envía lo grabado hasta ahora sobre la textura del cuadro.
+// finalSubmit=true indica el envío final (SubmitFrame): habilita StoreOp_Discard
+// en MSAA y profundidad en Apple Silicon TBDR cuando ninguna pasada posterior los lee.
+void EncodePasses(bool finalSubmit) {
+    if (!g.passCount || !BeginFrame()) { ResetFrame(); ReleaseRetired(); return; }
     const unsigned width = Width(), height = Height();
     EnsureDepth(width, height);
     EnsureMsaa(width, height);
@@ -3020,8 +3163,8 @@ void EncodePasses() {
         Reserve(g.skinBuffer, g.skinCapacity, g.skins.size(), WGPUBufferUsage_Storage);
         // Tabla de dibujos: el índice de cada dibujo va en firstInstance.
         g.drawTable.clear();
-        for (auto& pass : g.passes)
-            for (auto& draw : pass.draws) {
+        for (size_t pi = 0; pi < g.passCount; ++pi)
+            for (auto& draw : g.passes[pi].draws) {
                 draw.id = uint32_t(g.drawTable.size() / 2);
                 g.drawTable.push_back(draw.uniformOffset / uint32_t(UniformStride));
                 g.drawTable.push_back(draw.skinOffset / uint32_t(UniformStride));
@@ -3046,8 +3189,8 @@ void EncodePasses() {
         }
     }
     uint64_t quads = 0;
-    for (const auto& pass : g.passes)
-        for (const auto& draw : pass.draws) if (draw.quads) quads = std::max<uint64_t>(quads, draw.vertexCount / 4);
+    for (size_t pi = 0; pi < g.passCount; ++pi)
+        for (const auto& draw : g.passes[pi].draws) if (draw.quads) quads = std::max<uint64_t>(quads, draw.vertexCount / 4);
     if (quads) ReserveQuadIndices(quads);
 
     // Sombras: el uniform va siempre (el grupo 2 está en todos los pipelines);
@@ -3069,19 +3212,54 @@ void EncodePasses() {
     }
     if (staging) { staging->mapped = nullptr; wgpuBufferUnmap(staging->buffer); }
     if (g.shadowFrame && g.uniformGroup) EncodeShadows(encoder);
-    for (const auto& pass : g.passes) {
-        if (pass.atmosphere) EncodeAtmosphere(encoder, width, height);
-        if (pass.water) EncodeWater(encoder, width, height);
-        if (pass.Post()) EncodePost(encoder, pass, width, height);
+
+    // Análisis hacia atrás de vida de MSAA y profundidad (TBDR): evita volcar
+    // buffers 4x MSAA / Depth a DRAM cuando ninguna pasada posterior los lee.
+    struct Liveness { bool colorAfterMain, depthAfterMain, colorAfterPost, colorAfterWater, colorAfterAtm; };
+    Liveness stackLive[16];
+    std::vector<Liveness> heapLive;
+    Liveness* live = g.passCount <= 16 ? stackLive : (heapLive.resize(g.passCount), heapLive.data());
+    bool needColor = !finalSubmit;
+    bool needDepth = !finalSubmit;
+    for (size_t i = g.passCount; i-- > 0;) {
+        const auto& pass = g.passes[i];
+        const bool hasMain = !pass.draws.empty() || pass.clearColor || pass.clearDepth;
+        live[i].colorAfterMain = needColor;
+        live[i].depthAfterMain = needDepth;
+        if (hasMain) {
+            if (pass.clearColor) needColor = false;
+            else if (!pass.draws.empty()) needColor = true;
+            if (pass.clearDepth) needDepth = false;
+            else if (pass.usesDepth) needDepth = true;
+        }
+        live[i].colorAfterPost = needColor;
+        if (pass.Post()) needColor = true;
+        live[i].colorAfterWater = needColor;
+        if (pass.water) { needColor = true; needDepth = true; }
+        live[i].colorAfterAtm = needColor;
+        if (pass.atmosphere) { needColor = true; needDepth = true; }
+    }
+
+    for (size_t pi = 0; pi < g.passCount; ++pi) {
+        const auto& pass = g.passes[pi];
+        const auto& lv = live[pi];
+        if (pass.atmosphere) EncodeAtmosphere(encoder, width, height, !lv.colorAfterAtm);
+        if (pass.water) EncodeWater(encoder, width, height, !lv.colorAfterWater);
+        if (pass.Post()) EncodePost(encoder, pass, width, height, !lv.colorAfterPost);
+        // Saltar pasadas vacías (p.ej. atmósfera seguida directo por agua o posproceso).
+        if (pass.draws.empty() && !pass.clearColor && !pass.clearDepth) continue;
         WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
         ColorTarget(color);
         color.loadOp = pass.clearColor ? WGPULoadOp_Clear : WGPULoadOp_Load;
-        color.storeOp = WGPUStoreOp_Store;
+        color.storeOp = (g.msaaView && !lv.colorAfterMain) ? WGPUStoreOp_Discard : WGPUStoreOp_Store;
         color.clearValue = {pass.color[0], pass.color[1], pass.color[2], pass.color[3]};
         WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
         depth.view = g.depthView;
-        depth.depthLoadOp = pass.clearDepth ? WGPULoadOp_Clear : WGPULoadOp_Load;
-        depth.depthStoreOp = WGPUStoreOp_Store;
+        // Si ningún dibujo de la pasada usa profundidad ni la leerá una pasada
+        // posterior (p.ej. HUD 2D final), Clear+Discard mantiene Depth en tile SRAM.
+        const bool skipDepthLoad = !pass.clearDepth && !pass.usesDepth && !lv.depthAfterMain;
+        depth.depthLoadOp = (pass.clearDepth || skipDepthLoad) ? WGPULoadOp_Clear : WGPULoadOp_Load;
+        depth.depthStoreOp = lv.depthAfterMain ? WGPUStoreOp_Store : WGPUStoreOp_Discard;
         depth.depthClearValue = 1.0f;
         WGPURenderPassDescriptor rp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
         rp.colorAttachmentCount = 1;
@@ -3155,7 +3333,7 @@ void EncodePasses() {
 // Envía el cuadro grabado y presenta. Lo llama CWindow::Present.
 void SubmitFrame() {
     if (!g.ready) return;
-    EncodePasses();
+    EncodePasses(true);
     if (FrameView()) Present();
 }
 
@@ -3165,7 +3343,7 @@ void ReadPixels(int x, int y, int width, int height, void* out) {
     auto* dst = static_cast<uint8_t*>(out);
     std::memset(dst, 0, size_t(width) * size_t(height) * 3);
     if (!g.ready) return;
-    EncodePasses();
+    EncodePasses(false);
     if (!BeginFrame()) return;
     const int surfaceW = int(Width()), surfaceH = int(Height());
     const int x0 = std::max(0, x), x1 = std::min(surfaceW, x + width);
@@ -3247,8 +3425,9 @@ void ClearColor(float r, float g_, float b, float a) {
 void Clear(unsigned clearMask) {
     if (!g.ready) return;
     // Un Clear antes de dibujar se suma a la pasada; si no, abre otra.
-    if (g.passes.empty() || !g.passes.back().draws.empty() || g.passes.back().Post()) g.passes.emplace_back();
-    auto& pass = g.passes.back();
+    if (!g.passCount || !g.passes[g.passCount - 1].draws.empty() || g.passes[g.passCount - 1].Post())
+        ::WebGPU::PushPass();
+    auto& pass = g.passes[g.passCount - 1];
     if (clearMask & ClearColorBuffer) {
         pass.clearColor = true;
         std::memcpy(pass.color, g.clearColor, sizeof(pass.color));
@@ -3267,8 +3446,7 @@ void ShadowScene(bool begin, const float* focus, float strength) {
     if (!begin) {
         // Niebla y cielo: una pasada nueva que se aplica antes de lo que siga.
         if (g.shadowScene && (g.atmosphere.params[0] > 0.5f || g.atmosphere.sky0[3] > 0.5f)) {
-            g.passes.emplace_back();
-            g.passes.back().atmosphere = true;
+            ::WebGPU::PushPass().atmosphere = true;
         }
         g.shadowScene = false;
         return;
@@ -3333,17 +3511,17 @@ void Water(const float* params) {
         src[0] = l[0]; src[1] = l[1]; src[2] = l[4]; src[3] = l[5];
     }
     std::memcpy(g.waterViewport, RenderState::Get().viewport, sizeof(g.waterViewport));
-    g.passes.emplace_back();
-    g.passes.back().water = true;
+    ::WebGPU::PushPass().water = true;
     // Agua redibujada (entera o por zonas): lo aditivo de los objetos del mapa,
     // como los arcos de Noria o los cristales de Devias, va después del agua.
     // No escribe profundidad y el agua lo pisaba como si fuera el suelo de atrás.
-    if (g.water.tint[3] <= 0.0f || g.passes.size() < 2) return;
-    auto& before = g.passes[g.passes.size() - 2].draws;
-    auto& after = g.passes.back().draws;
+    if (g.water.tint[3] <= 0.0f || g.passCount < 2) return;
+    auto& before = g.passes[g.passCount - 2].draws;
+    auto& afterPass = g.passes[g.passCount - 1];
+    auto& after = afterPass.draws;
     size_t kept = 0;
     for (const auto& draw : before) {
-        if (draw.overWater) after.push_back(draw);
+        if (draw.overWater) { after.push_back(draw); afterPass.usesDepth = true; }
         else before[kept++] = draw;
     }
     before.resize(kept);
@@ -3381,8 +3559,7 @@ void MapObjects(bool active) { g.mapObjects = active; }
 // El posproceso abre una pasada: al codificarla se aplica antes de sus dibujos.
 void PostProcess(bool antialias, float sharpen) {
     if (!g.ready) return;
-    g.passes.emplace_back();
-    auto& pass = g.passes.back();
+    auto& pass = ::WebGPU::PushPass();
     pass.antialias = antialias;
     pass.sharpen = sharpen;
     std::memcpy(pass.fx, g.postFx, sizeof(pass.fx));
@@ -3423,9 +3600,9 @@ void TexImage2D(int, int width, int height, Format format, const void* pixels) {
         slot->view = wgpuTextureCreateView(slot->texture, nullptr);
         slot->width = width; slot->height = height;
     }
-    auto rgba = ::WebGPU::ToRGBA(width, height, format, pixels);
-    ::WebGPU::Write(slot->texture, 0, 0, width, height, rgba);
-    if (Gfx::TextureMipmaps()) ::WebGPU::WriteMipmaps(slot->texture, width, height, std::move(rgba));
+    const uint8_t* rgba = ::WebGPU::PrepareRGBA(width, height, format, pixels, g.rgbaScratch);
+    ::WebGPU::Write(slot->texture, 0, 0, width, height, rgba, size_t(width) * size_t(height) * 4);
+    if (Gfx::TextureMipmaps()) ::WebGPU::WriteMipmaps(slot->texture, width, height, rgba);
 }
 void TexSubImage2D(int x, int y, int width, int height, Format format, const void* pixels) {
     if (!g.ready || width <= 0 || height <= 0) return;
@@ -3433,7 +3610,8 @@ void TexSubImage2D(int x, int y, int width, int height, Format format, const voi
     if (!slot || !slot->texture || x < 0 || y < 0 || x + width > slot->width || y + height > slot->height) return;
     // Sólo el nivel 0: las texturas que se actualizan por partes (texto,
     // marcas) usan filtro nítido, que no muestrea los mipmaps.
-    ::WebGPU::Write(slot->texture, x, y, width, height, ::WebGPU::ToRGBA(width, height, format, pixels));
+    const uint8_t* rgba = ::WebGPU::PrepareRGBA(width, height, format, pixels, g.rgbaScratch);
+    ::WebGPU::Write(slot->texture, x, y, width, height, rgba, size_t(width) * size_t(height) * 4);
 }
 void TexParameter(TexParam parameter, TexValue value) {
     auto it = g.textures.find(RenderState::Get().texture);
@@ -3494,7 +3672,9 @@ void Submit(unsigned mode, const Vertex* vertices, std::size_t count) {
     draw.vertexCount = uint32_t(g.vertices.size()) - draw.firstVertex;
     // Un lote igual al anterior y pegado a él se suma a ese dibujo (no en
     // strips: unirlos conectaría primitivas que no lo están).
-    auto& draws = ::WebGPU::CurrentPass().draws;
+    auto& pass = ::WebGPU::CurrentPass();
+    if (key.depthTest || key.depthWrite) pass.usesDepth = true;
+    auto& draws = pass.draws;
     const bool list = key.topology != WGPUPrimitiveTopology_LineStrip && key.topology != WGPUPrimitiveTopology_TriangleStrip;
     if (list && !draws.empty()) {
         auto& last = draws.back();

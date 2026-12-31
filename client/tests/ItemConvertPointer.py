@@ -74,7 +74,7 @@ std::uint64_t RunConvert(BYTE* memory,BYTE* tableMemory,BYTE* attributeMemory) {
         if(type>=0) {
             ITEM_ATTRIBUTE& row=table[type]; std::memset(&row,0,sizeof(row));
             row.TwoHand=(trial&1)!=0; row.Level=static_cast<BYTE>(next()); row.AttackSpeed=static_cast<BYTE>(next());
-            row.DamageMin=static_cast<BYTE>(next()); row.DamageMax=static_cast<BYTE>(next()); row.DefenseRate=static_cast<BYTE>(next());
+            row.DamageMin=static_cast<BYTE>(next()); row.DamageMax=static_cast<BYTE>(next()); row.MagicPower=static_cast<BYTE>(next()); row.DefenseRate=static_cast<BYTE>(next());
             row.Defense=static_cast<BYTE>(next()); row.MagicDefense=static_cast<BYTE>(next()); row.WalkSpeed=static_cast<BYTE>(next());
             row.RequireStrength=requirements[next()%5]; row.RequireAgility=requirements[next()%5]; row.RequireEnergy=requirements[next()%5]; row.RequireLevel=static_cast<BYTE>(next());
             for(int klass=0;klass<4;++klass) row.RequireClass[klass]=static_cast<BYTE>(next()%3);
@@ -101,6 +101,15 @@ std::uint64_t RunConvert(BYTE* memory,BYTE* tableMemory,BYTE* attributeMemory) {
             const int excelBonus=excellent && beforeRow.Level?add:0;
             Require(item->DamageMin==(beforeRow.DamageMin?beforeRow.DamageMin+excelBonus+bonus:0));
             Require(item->DamageMax==(beforeRow.DamageMax?beforeRow.DamageMax+excelBonus+bonus:0));
+            int expectedMagic=0;
+            if(beforeRow.MagicPower>0) {
+                const int magicAdd=behavior==70?15:behavior==134?30:behavior==167?25:0;
+                const int magicExcel=excellent && beforeRow.Level?(magicAdd?magicAdd:25*beforeRow.MagicPower/beforeRow.Level+5):0;
+                expectedMagic=beforeRow.MagicPower+magicExcel+bonus;
+                expectedMagic/=2;
+                if(!Item_IsCepterItem(behavior)) expectedMagic+=itemLevel*2;
+            }
+            Require(item->MagicPower==static_cast<BYTE>(expectedMagic));
             Require(item->MagicDefense==(beforeRow.MagicDefense?beforeRow.MagicDefense+bonus:0));
             Require(!catalogEvents.empty() && catalogEvents[0]==1);
         }
@@ -111,6 +120,60 @@ std::uint64_t RunConvert(BYTE* memory,BYTE* tableMemory,BYTE* attributeMemory) {
     }
     Require(std::memcmp(table,expectedTable.data(),tableBytes)==0);
     for(int i=0;i<64;++i) Require(tableMemory[i]==0xa5); for(int i=0;i<16;++i) Require(tableMemory[64+tableBytes+i]==0xa5);
+    {
+        // Staff of Kundun (5,11 = 171) da linha real do Item.txt: o tooltip
+        // deve mostrar o dano cheio e o MagicPower escalado do Main 5.2.
+        DAT_07d78068=reinterpret_cast<std::uintptr_t>(table); CharacterAttribute=nullptr;
+        activeType=171; catalogMode=0; optionTableMode=0;
+        auto check=[&](int type,int attr1,int attr2,int min,int max,int magic) {
+            activeType=type;
+            std::memset(memory,0x5a,100);
+            ITEM* item=reinterpret_cast<ITEM*>(memory+16); item->Type=static_cast<short>(type); item->Durability=255;
+            catalogEvents.clear(); Convert(item,attr1,attr2);
+            Require(item->Type==type && item->DamageMin==min && item->DamageMax==max && item->MagicPower==magic);
+        };
+        // Todos os cajados 5,0..5,11 com os valores reais do Item.txt.
+        const struct { int type, level, dmgMin, dmgMax, magic, excMin, excMax, excMagic; } staffs[] = {
+            {160,6,3,4,6, 56,57,58}, {161,18,10,12,20, 64,66,66},
+            {162,30,17,18,34, 72,73,73}, {163,42,23,25,46, 77,79,79},
+            {164,52,29,32,58, 83,86,85}, {165,59,29,31,59, 82,84,84},
+            {166,70,35,39,70, 88,92,90}, {167,75,47,48,94, 108,109,99},
+            {168,90,50,54,101, 104,108,107}, {169,100,46,48,92, 98,100,100},
+            // 5,10 (tipo 170) não aceita excellent: o ItemConvert zera a máscara.
+            {170,104,53,55,106, 89,91,93}, {171,140,55,61,110, 105,111,107},
+        };
+        for(const auto& s : staffs) {
+            std::memset(&table[s.type],0,sizeof(ITEM_ATTRIBUTE));
+            table[s.type].Level=static_cast<BYTE>(s.level);
+            table[s.type].DamageMin=static_cast<BYTE>(s.dmgMin);
+            table[s.type].DamageMax=static_cast<BYTE>(s.dmgMax);
+            table[s.type].MagicPower=static_cast<BYTE>(s.magic);
+            table[s.type].Durability=95; table[s.type].MagicDurability=110;
+            table[s.type].Width=1; table[s.type].Height=4; table[s.type].TwoHand=1;
+            Require(Item_IsMagicWeapon(s.type));
+            check(s.type,0,0,s.dmgMin,s.dmgMax,s.magic/2);
+            check(s.type,11<<3,1,s.excMin,s.excMax,s.excMagic);
+        }
+        // Staff of Kundun: +0, +11 sem excellent e +11 excellent.
+        table[171].Level=140; table[171].DamageMin=55; table[171].DamageMax=61;
+        table[171].MagicPower=110; table[171].Durability=95; table[171].MagicDurability=110;
+        table[171].Width=1; table[171].Height=4; table[171].TwoHand=1;
+        check(171,0,0,55,61,55);
+        check(171,11<<3,0,91,97,95);
+        check(171,11<<3,1,105,111,107);
+        // Arma não-staff não muda: espada 0,0 com +11 excellent.
+        std::memset(&table[0],0,sizeof(ITEM_ATTRIBUTE));
+        table[0].Level=6; table[0].DamageMin=6; table[0].DamageMax=11;
+        table[0].MagicPower=0; table[0].Durability=20; table[0].Width=1; table[0].Height=2;
+        Require(!Item_IsMagicWeapon(0));
+        check(0,11<<3,1,72,77,0);
+        // Preview F1 (sem excellent) usa a mesma formula.
+        Require(Item_CalcMagicPower(110,140,171,0,0)==55);
+        Require(Item_CalcMagicPower(110,140,171,11,0)==95);
+        Require(Item_CalcMagicPower(110,140,171,11,1)==107);
+        Require(Item_IsMagicWeapon(31) && Item_IsMagicWeapon(160) && Item_IsMagicWeapon(191));
+        Require(!Item_IsMagicWeapon(192) && !Item_IsMagicWeapon(159));
+    }
     return digest;
 }
 int main() {

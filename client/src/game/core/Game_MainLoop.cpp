@@ -133,8 +133,8 @@ void __cdecl Game_MainLoop(HDC param_1)
     // Runs once per accumulated 40ms budget. Processes game logic each tick.
     // DESVIACION: hasta cinco pasos por draw sin descartar deuda lógica;
     // incluso bajo recuperación se dibuja y se vuelve al despacho de eventos.
-    { RenderProfile::Scope measured(RenderProfile::Pass::Simulation);
     int simulationSteps=0;
+    { RenderProfile::Scope measured(RenderProfile::Pass::Simulation);
     while (TimeRemain > 0x27 && simulationSteps<5) {
         ++simulationSteps;
         // DESVIACION: capturas externas por paso, también al recuperar demoras.
@@ -399,6 +399,7 @@ void __cdecl Game_MainLoop(HDC param_1)
 
     CPhysicsManager_Render(g_PhysicsManager);   // IDA 0x5269C3: CPhysicsManager::Render
     }
+    if (simulationSteps > 0) Input_EndSimStep();
     { RenderProfile::Scope measured(RenderProfile::Pass::Restore);Simulation_EndRender(); }
 
     if (GrabEnable != '\0') {

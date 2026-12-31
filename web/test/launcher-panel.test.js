@@ -93,4 +93,7 @@ test('resume las releases y descarta borradores', () => {
   ]);
   assert.deepEqual(list, [{ tag: '0.97.50', name: '0.97.50 (pre-release)', prerelease: true, published: '' }]);
   assert.deepEqual(panel.summarizeReleases(null), []);
+  // Por fecha vendrían intercaladas; se ordenan por versión.
+  const mixed = ['0.97.60', '0.98.01', '0.97.100', '0.98.00', '0.97.59'].map((tag) => ({ tag_name: tag }));
+  assert.deepEqual(panel.summarizeReleases(mixed).map((r) => r.tag), ['0.98.01', '0.98.00', '0.97.100', '0.97.60', '0.97.59']);
 });

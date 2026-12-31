@@ -48,6 +48,9 @@
 #include "app/debug/MiniDump.h"
 #else
 #include "platform/SDL3/SDLPlatform.h"
+#ifdef __APPLE__
+#include "platform/SDL3/MacPerf.h"
+#endif
 #include "net/Ping.h"
 #ifdef __EMSCRIPTEN__
 #include "platform/Web/WebPage.h"
@@ -517,14 +520,21 @@ void Client_ClosePortable() {
 int main(int, [[maybe_unused]] char** argv)
 #endif
 {
+#ifdef __APPLE__
+    Platform::TuneMacProcess();
+#endif
+    bool skipExeCwd = false;
 #ifndef _WIN32
     HINSTANCE hInst = nullptr;
     char commandLine[] = "";
     char* lpCmdLine = commandLine;
     const char* clientRoot = std::getenv("MU_CLIENT_ROOT");
-    if (clientRoot && *clientRoot && !Platform::GetFileSystem().SetWorkingDirectory(clientRoot)) {
-        std::fprintf(stderr, "No se pudo abrir MU_CLIENT_ROOT: %s\n", clientRoot);
-        return 1;
+    if (clientRoot && *clientRoot) {
+        if (!Platform::GetFileSystem().SetWorkingDirectory(clientRoot)) {
+            std::fprintf(stderr, "No se pudo abrir MU_CLIENT_ROOT: %s\n", clientRoot);
+            return 1;
+        }
+        skipExeCwd = true;
     }
 #endif
     // CSQuest: en el binario el objeto lo construye `unknown_libname_1`
@@ -538,19 +548,45 @@ int main(int, [[maybe_unused]] char** argv)
     // El binario reconstruido lo puede lanzar un debugger o una app con el
     // workspace como directorio actual, a diferencia del launcher retail. Anclamos
     // el proceso al directorio de main.exe antes de que corra cualquier loader de recursos.
-    {
-        char exePath[MAX_PATH] = {};
-        if (Platform::GetFileSystem().ExecutablePath(exePath, MAX_PATH)) {
+    if (!skipExeCwd) {
+#ifdef __APPLE__
+        constexpr size_t kExeBufSize = 1024;
+#else
+        constexpr size_t kExeBufSize = MAX_PATH;
+#endif
+        char exePath[kExeBufSize] = {};
+        if (Platform::GetFileSystem().ExecutablePath(exePath, static_cast<uint32_t>(kExeBufSize))) {
             char* slash = strrchr(exePath, '\\');
+            if (!slash) slash = strrchr(exePath, '/');
             if (slash) {
                 *slash = '\0';
-                Platform::GetFileSystem().SetWorkingDirectory(exePath);
+                bool set = false;
+#ifdef __APPLE__
+                // Mu97k.app/Contents/MacOS/<bin> -> Content/ vive en ../Resources.
+                // exePath ya es .../Contents/MacOS (nombre del binario recortado).
+                {
+                    const char kMacOS[] = "/Contents/MacOS";
+                    const size_t kLen = sizeof(kMacOS) - 1;
+                    const size_t n = strlen(exePath);
+                    if (n >= kLen && strcmp(exePath + n - kLen, kMacOS) == 0
+                        && n - 5 + sizeof("Resources") <= kExeBufSize) {
+                        char resources[kExeBufSize];
+                        memcpy(resources, exePath, n - 5);
+                        memcpy(resources + (n - 5), "Resources", sizeof("Resources"));
+                        set = Platform::GetFileSystem().SetWorkingDirectory(resources);
+                    }
+                }
+#endif
+                if (!set)
+                    Platform::GetFileSystem().SetWorkingDirectory(exePath);
             }
         }
     }
 #ifdef _WIN32
     _set_invalid_parameter_handler(SilentInvalidParameterHandler);
 #endif
+    // User/ tiene que existir antes de abrir debug.log (Install y DbgLog).
+    Platform::PrepareUserDir();
     if (!Platform::GetDiagnostics().Install(DbgLogPublic)) {
         Platform::GetWindow().ShowError("No se pudo inicializar el diagnóstico de crashes", "Mu Online", false, true);
         return 1;

@@ -148,28 +148,35 @@ bool Draw(const Input& input) {
     // DESVIACION: sombras proyectadas (opción). La malla con sus posiciones
     // del mundo ya calculadas en CPU; lo semitransparente no proyecta.
     if(!chrome && color[3]>=0.99f && ShadowMapGL::Capturing()) {
-        static std::vector<ShadowMapGL::CasterVertex> triangles;
-        triangles.resize(mesh.indices.size());
+        const std::size_t corners=mesh.corners.size(),indices=mesh.indices.size();
+        const auto caster=ShadowMapGL::Reserve(corners,indices);
         const bool offset=texture && input.offset;
-        for(std::size_t i=0;i<mesh.indices.size();++i) {
-            const auto& c=mesh.corners[mesh.indices[i]];auto& t=triangles[i];
-            std::memcpy(t.position,input.positions+c.position*3,sizeof(t.position));
-            t.uv[0]=texture?input.uv[c.uv*2]+(offset?input.u:0.f):0.f;
-            t.uv[1]=texture?input.uv[c.uv*2+1]+(offset?input.v:0.f):0.f;
+        for(std::size_t i=0;i<corners;++i) {
+            const auto& c=mesh.corners[i];
+            ShadowMapGL::Place(caster.vertices[i],caster.toWorld,input.positions+c.position*3,
+                texture?input.uv[c.uv*2]+(offset?input.u:0.f):0.f,texture?input.uv[c.uv*2+1]+(offset?input.v:0.f):0.f);
         }
-        ShadowMapGL::Capture(triangles.data(),triangles.size());
+        for(std::size_t i=0;i<indices;++i) caster.indices[i]=caster.base+mesh.indices[i];
+        ShadowMapGL::Commit(corners,indices);
     }
-    if(residentEnabled && !chrome && Resident(gl,*found,input)) {
+    // Chrome entra con las filas de su UV (chromeMap): la calcula el shader con
+    // la normal de la pose, sin rearmar los vértices.
+    if(residentEnabled && (!chrome || input.chromeMap) && Resident(gl,*found,input)) {
         const bool offset=texture && input.offset;
-        const Skinning::ResidentDraw draw{input.model,input.key,gl.residentArray,mesh.indices.size(),mesh.maxBone,
+        Skinning::ResidentDraw draw{input.model,input.key,gl.residentArray,mesh.indices.size(),mesh.maxBone,
             input.positions,input.positionCount,input.colors,input.normalCount,lit,texture,input.bodyLight,color,uv,
             offset?input.u:0.f,offset?input.v:0.f};
+        if(chrome) draw.chromeMap=input.chromeMap;
         if(Skinning::DrawResident(draw)) {
             // Mismo contrato que la ruta CPU: el color y la UV actuales quedan
             // en los de la última esquina emitida.
             const auto& c=mesh.corners[mesh.indices.back()];
             float lastColor[4],lastUV[4];std::copy(color,color+4,lastColor);std::copy(uv,uv+4,lastUV);
             if(lit) std::memcpy(lastColor,input.colors+c.normal*3,sizeof(float)*3);
+            if(chrome) {
+                lastUV[0]=input.chromeUV[c.normal*2];lastUV[1]=input.chromeUV[c.normal*2+1];
+                lastUV[2]=0;lastUV[3]=1;
+            }
             if(texture) {
                 lastUV[0]=input.uv[c.uv*2]+(offset?input.u:0.f);lastUV[1]=input.uv[c.uv*2+1]+(offset?input.v:0.f);
                 lastUV[2]=0;lastUV[3]=1;

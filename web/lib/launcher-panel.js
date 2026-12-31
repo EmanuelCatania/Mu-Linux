@@ -169,7 +169,9 @@ function summarizeReleases(list) {
   if (!Array.isArray(list)) return [];
   return list
     .filter((r) => r && typeof r.tag_name === 'string' && !r.draft)
-    .map((r) => ({ tag: r.tag_name, name: r.name || r.tag_name, prerelease: !!r.prerelease, published: r.published_at || '' }));
+    .map((r) => ({ tag: r.tag_name, name: r.name || r.tag_name, prerelease: !!r.prerelease, published: r.published_at || '' }))
+    // Por versión y no por fecha: hay varias líneas (0.97, 0.98...) publicadas a la vez.
+    .sort((a, b) => b.tag.localeCompare(a.tag, 'en', { numeric: true }));
 }
 
 module.exports = {

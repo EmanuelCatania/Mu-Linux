@@ -1,4 +1,7 @@
 #include "platform/SDL3/SDLPlatform.h"
+#ifdef __APPLE__
+#include "platform/SDL3/MacPerf.h"
+#endif
 #include "platform/IWindow.h"
 #include "platform/SDL3/DisplayModes.h"
 #include "platform/ISocket.h"
@@ -110,6 +113,11 @@ public:
         if (SDL_getenv("WAYLAND_DISPLAY") || (session && SDL_strcmp(session, "wayland") == 0))
             SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "wayland,x11", SDL_HINT_DEFAULT);
 #endif
+#ifdef __APPLE__
+        // TuneMacProcess ya fija QOS_CLASS_USER_INTERACTIVE para P-cores; no usar
+        // SDL_SetCurrentThreadPriority(HIGH) porque en macOS intenta SCHED_RR y choca con QoS.
+        TuneMacProcess();
+#endif
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) return false;
         if (settings.openGL && !SetGLAttributes(settings.samples)) { SDL_QuitSubSystem(SDL_INIT_VIDEO); return false; }
 #ifndef _WIN32
@@ -125,6 +133,11 @@ public:
             }
             if (!SetGLAttributes(settings.samples)) { SDL_QuitSubSystem(SDL_INIT_VIDEO); return false; }
         }
+#endif
+#ifndef __EMSCRIPTEN__
+        // SDL3 usa 32 px por defecto (pensado para touch), lo que convierte dos
+        // clicks rápidos en puntos cercanos del suelo en doble click. 4 px iguala Win32.
+        SDL_SetHintWithPriority(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4", SDL_HINT_DEFAULT);
 #endif
         SDL_Log("Backend de video: %s", SDL_GetCurrentVideoDriver());
         window = SDL_CreateWindow("Mu Online", settings.width, settings.height,
@@ -158,9 +171,15 @@ public:
     }
     static bool SetGLAttributes(int samples) {
         // DESVIACION: OpenGL 3.3 core; el pipeline fijo del 0.97k se emula en
-        // RenderState y en los shaders del backend.
+        // RenderState y en los shaders del backend. macOS no tiene 3.3: el
+        // contexto Metal-backed es 4.1 core, compatible con los shaders 3.3.
+#ifdef __APPLE__
+        const bool context=SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,4) &&
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,1) &&
+#else
         const bool context=SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,3) &&
             SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,3) &&
+#endif
             SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_CORE) &&
             SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS,0);
         // IDA: OpenGL_Init (0x0041DE30), mínimos de color/profundidad de 16 bits.
@@ -221,6 +240,25 @@ public:
         return true;
 #else
         if (!window) return true;
+#ifdef __APPLE__
+        // Ventana: cabe en el área útil (menú + dock), no hace falta un modo
+        // exclusivo 1280x1024. Pantalla completa: sí, un modo del monitor.
+        // Sólo macOS: en Windows y Linux la lista sigue saliendo de los modos
+        // del monitor (con este filtro un 3440x1440 en ventana quedaba afuera).
+        if ((SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) == 0) {
+            SDL_Rect bounds{};
+            if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(window), &bounds))
+                return true;
+            int top = 0, left = 0, bottom = 0, right = 0;
+            if (!SDL_GetWindowBordersSize(window, &top, &left, &bottom, &right)) {
+                top = 28;
+                left = right = 0;
+                bottom = 0;
+            }
+            return int(width) + left + right <= bounds.w
+                && int(height) + top + bottom <= bounds.h;
+        }
+#endif
         return DisplayModes::HasMode(SDL_GetDisplayForWindow(window), width, height);
 #endif
     }

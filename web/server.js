@@ -2248,8 +2248,29 @@ function accountOrderSql(sort, dir) {
   return `${nullsLast}${column} ${direction}, I.memb___id ASC`;
 }
 
+// AccountMachine la crea el JoinServer (0.97.59) al arrancar: con un server
+// anterior, o antes de su primer arranque, la tabla no está y la lista de
+// cuentas sale sin máquinas.  El "no está" se vuelve a consultar cada minuto.
+let accountMachineState = { ready: false, checked: 0 };
+async function accountMachineReady() {
+  if (accountMachineState.ready) return true;
+  const now = Date.now();
+  if (now - accountMachineState.checked < 60000) return false;
+  accountMachineState.checked = now;
+  try {
+    const [rows] = await pool.query(
+      "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'AccountMachine'"
+    );
+    accountMachineState.ready = rows.length > 0;
+  } catch {
+    accountMachineState.ready = false;
+  }
+  return accountMachineState.ready;
+}
+
 app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req, res) => {
   const q = String(req.query.q || '').trim();
+  const machinesReady = await accountMachineReady();
   const src = acquisitionEnabled && SOURCE_CHANNELS.includes(req.query.src) ? req.query.src : '';
   const sort = Object.hasOwn(ACCOUNT_SORTS, req.query.sort) ? req.query.sort : 'user';
   const dir = String(req.query.dir || '').toLowerCase() === 'desc' ? 'desc' : 'asc';
@@ -2259,8 +2280,14 @@ app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req,
   const clauses = [];
   if (q) {
     const like = `%${q}%`;
-    clauses.push('(I.memb___id LIKE ? OR I.memb_name LIKE ? OR I.mail_addr LIKE ? OR S.IP LIKE ? OR wp.ip LIKE ?)');
+    // Con la tabla de máquinas también se busca por HWID: trae todas las
+    // cuentas que alguna vez entraron desde ese equipo.
+    const byMachine = machinesReady
+      ? ' OR I.memb___id IN (SELECT memb___id FROM AccountMachine WHERE HardwareID LIKE ?)'
+      : '';
+    clauses.push(`(I.memb___id LIKE ? OR I.memb_name LIKE ? OR I.mail_addr LIKE ? OR S.IP LIKE ? OR wp.ip LIKE ?${byMachine})`);
     params.push(like, like, like, like, like);
+    if (machinesReady) params.push(like);
   }
   if (src) {
     clauses.push('src.channel = ?');
@@ -2286,6 +2313,7 @@ app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req,
     return {
       ...row,
       characters: [],
+      machines: [],
       displayIp: visibleGameIp(row.IP, row.SiteIP),
       countryName: country ? country.countryName : '',
       countryFlag: country ? country.flagUrl : '',
@@ -2308,6 +2336,33 @@ app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req,
     }
     for (const account of accounts) {
       account.characters = byAccount.get(account.memb___id) || [];
+    }
+    if (machinesReady) {
+      // Máquinas de cada cuenta, la más reciente primero, con cuántas otras
+      // cuentas entraron desde la misma.
+      const [machines] = await pool.query(
+        `SELECT M.memb___id, M.HardwareID, M.LastSeen, M.Logins,
+                (SELECT COUNT(*) FROM AccountMachine O WHERE O.HardwareID = M.HardwareID) - 1 AS shared
+         FROM AccountMachine M
+         WHERE M.memb___id IN (?)
+         ORDER BY M.LastSeen DESC`,
+        [accounts.map((account) => account.memb___id)]
+      );
+      const machinesByAccount = new Map();
+      for (const machine of machines) {
+        const list = machinesByAccount.get(machine.memb___id) || [];
+        list.push({
+          id: machine.HardwareID,
+          short: String(machine.HardwareID).slice(0, 8),
+          shared: Number(machine.shared) || 0,
+          logins: Number(machine.Logins) || 0,
+          lastLabel: formatSourceWhen(machine.LastSeen, res.locals.locale)
+        });
+        machinesByAccount.set(machine.memb___id, list);
+      }
+      for (const account of accounts) {
+        account.machines = machinesByAccount.get(account.memb___id) || [];
+      }
     }
   }
   res.render('admin_accounts', {
@@ -2610,7 +2665,7 @@ app.get('/admin/server-editor/api/version-patches/releases', requireAdmin, requi
     return res.json({ source, releases: cached.releases });
   }
   try {
-    const response = await fetch(`https://api.github.com/repos/${source}/releases?per_page=30`, {
+    const response = await fetch(`https://api.github.com/repos/${source}/releases?per_page=100`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'mu-linux-panel' },
       signal: AbortSignal.timeout(8000)
     });

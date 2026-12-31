@@ -67,6 +67,36 @@
       }
     },
     {
+      "name": "macos-release",
+      "description": "Cliente nativo macOS (arm64 o Intel) con SDL3 y OpenGL. Sin vcpkg.",
+      "binaryDir": "${sourceDir}/build/macos-release",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MU_PLATFORM_BACKEND": "SDL3",
+        "MU_PLATFORM_ONLY": "OFF",
+        "MU_RENDER_WEBGPU": "OFF",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0"
+      }
+    },
+    {
+      "name": "macos-webgpu-release",
+      "description": "Cliente nativo macOS con SDL3 y WebGPU/Dawn sobre Metal (OpenGL de respaldo). Requiere VCPKG_ROOT.",
+      "binaryDir": "${sourceDir}/build/macos-webgpu-release",
+      "generator": "Ninja",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MU_PLATFORM_BACKEND": "SDL3",
+        "MU_PLATFORM_ONLY": "OFF",
+        "MU_RENDER_WEBGPU": "ON",
+        "VCPKG_MANIFEST_FEATURES": "webgpu",
+        "VCPKG_TARGET_TRIPLET": "arm64-osx-mu",
+        "VCPKG_APPLOCAL_DEPS": "OFF",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0"
+      }
+    },
+    {
       "name": "web-release",
       "description": "Cliente para el navegador con JSPI (Chrome, Edge): Emscripten (wasm32), SDL3 y WebGPU (emdawnwebgpu). Requiere la variable de entorno EMSDK (emsdk activado). Sale a bin/Web.",
       "binaryDir": "${sourceDir}/build/web-release",
@@ -117,6 +147,16 @@
     {
       "name": "mingw-x64-webgpu-release",
       "configurePreset": "mingw-x64-webgpu-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-release",
+      "configurePreset": "macos-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-webgpu-release",
+      "configurePreset": "macos-webgpu-release",
       "configuration": "Release"
     },
     {

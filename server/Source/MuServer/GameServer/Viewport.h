@@ -129,6 +129,17 @@ struct PMSG_VIEWPORT_GUILD_INFO
 	BYTE Mark[32];
 };
 
+// C1:66 del protocolo original: el cliente pide el nombre y la marca de un
+// gremio del que recibió la asociación (0x5B) sin tener su fila (0x5A).
+struct PMSG_VIEWPORT_GUILD_INFO_RECV
+{
+	PBMSG_HEAD header; // C1:66
+	BYTE unk;
+	DWORD GuildNumber;
+};
+
+static_assert(sizeof(PMSG_VIEWPORT_GUILD_INFO_RECV) == 8, "PMSG_VIEWPORT_GUILD_INFO_RECV");
+
 struct PMSG_VIEWPORT_GUILD_MEMBER
 {
 	BYTE userIndex[2];
@@ -192,6 +203,8 @@ public:
 	void GCViewportChangeSend(int aIndex);
 
 	void GCViewportGuildInfoSend(int aIndex);
+
+	void CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex); // From Client 0x66 | To Client 0x5A
 
 	void GCViewportGuildMemberSend(int aIndex);
 

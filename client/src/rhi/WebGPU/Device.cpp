@@ -6,6 +6,10 @@
 #include <string>
 #ifndef _WIN32
 #include <SDL3/SDL.h>
+#ifdef __APPLE__
+#include <SDL3/SDL_metal.h>
+#include "rhi/WebGPU/MetalLayer.h"
+#endif
 #endif
 
 extern "C" void DbgLogPublic(const char*);
@@ -27,6 +31,10 @@ struct State {
     WGPUTexture frameTexture = nullptr;
     WGPUTextureView frameView = nullptr;
     std::string description;
+#ifdef __APPLE__
+    SDL_MetalView metalView = nullptr;
+    void* metalLayer = nullptr;
+#endif
 } g;
 
 std::string Text(WGPUStringView view) {
@@ -56,6 +64,7 @@ WGPUBackendType BackendType(Api api) {
     case Api::D3D12: return WGPUBackendType_D3D12;
     case Api::D3D11: return WGPUBackendType_D3D11;
     case Api::Vulkan: return WGPUBackendType_Vulkan;
+    case Api::Metal: return WGPUBackendType_Metal;
     default: return WGPUBackendType_Undefined;
     }
 }
@@ -124,6 +133,23 @@ bool CreateSurface(const Surface& source) {
     WGPUSurfaceDescriptor descriptor = WGPU_SURFACE_DESCRIPTOR_INIT;
     descriptor.nextInChain = &hwnd.chain;
     g.surface = wgpuInstanceCreateSurface(g.instance, &descriptor);
+#elif defined(__APPLE__)
+    // macOS: CAMetalLayer de SDL sobre la ventana Cocoa (sin contexto OpenGL).
+    SDL_Window* window = static_cast<SDL_Window*>(source.window);
+    if (!window) return false;
+    if (!g.metalView) g.metalView = SDL_Metal_CreateView(window);
+    g.metalLayer = g.metalView ? SDL_Metal_GetLayer(g.metalView) : nullptr;
+    if (!g.metalLayer) {
+        Log("WebGPU: sin capa Metal", "");
+        return false;
+    }
+    WebGPU_TuneMetalLayer(g.metalLayer, 1);
+    WGPUSurfaceSourceMetalLayer metal = WGPU_SURFACE_SOURCE_METAL_LAYER_INIT;
+    metal.layer = g.metalLayer;
+    WGPUSurfaceDescriptor descriptor = WGPU_SURFACE_DESCRIPTOR_INIT;
+    descriptor.nextInChain = &metal.chain;
+    Log("WebGPU: superficie metal", "");
+    g.surface = wgpuInstanceCreateSurface(g.instance, &descriptor);
 #elif defined(__EMSCRIPTEN__)
     // Navegador: la superficie es el <canvas id="canvas"> de la página, el
     // mismo que usa SDL3.
@@ -178,9 +204,19 @@ bool RequestAdapter(Api api) {
     WGPUAdapterInfo info = WGPU_ADAPTER_INFO_INIT;
     if (wgpuAdapterGetInfo(g.adapter, &info) == WGPUStatus_Success) {
         g.description = std::string(ApiName(info.backendType)) + " | " + Text(info.device);
+#ifndef __EMSCRIPTEN__
+        // lavapipe y SwiftShader dibujan con el procesador, mucho más lento que la placa con OpenGL.
+        // WARP (Direct3D) se acepta: sólo queda cuando Windows no tiene driver de video, y ahí
+        // tampoco hay OpenGL 3.3, así que descartarlo dejaría al cliente sin poder abrir.
+        if (info.adapterType == WGPUAdapterType_CPU && info.backendType == WGPUBackendType_Vulkan) {
+            Log("WebGPU: descartado, es un driver por software: %s", g.description);
+            wgpuAdapterRelease(g.adapter);
+            g.adapter = nullptr;
+        }
+#endif
         wgpuAdapterInfoFreeMembers(info);
     }
-    return true;
+    return g.adapter != nullptr;
 }
 
 bool RequestDevice(bool validation) {
@@ -230,8 +266,16 @@ void ReadCapabilities() {
     }
     if (g.format == WGPUTextureFormat_Undefined && caps.formatCount) g.format = caps.formats[0];
     for (size_t i = 0; i < caps.presentModeCount; ++i) {
+#ifdef __APPLE__
+        // En Metal Dawn trata Mailbox igual que Fifo (displaySyncEnabled=YES):
+        // Immediate es el único modo que desactiva displaySyncEnabled con VSync=0,
+        // y WindowServer de macOS ya compone sin tearing en modo ventana.
         if (caps.presentModes[i] == WGPUPresentMode_Immediate) { g.immediateMode = WGPUPresentMode_Immediate; break; }
         if (caps.presentModes[i] == WGPUPresentMode_Mailbox) g.immediateMode = WGPUPresentMode_Mailbox;
+#else
+        if (caps.presentModes[i] == WGPUPresentMode_Mailbox) { g.immediateMode = WGPUPresentMode_Mailbox; break; }
+        if (caps.presentModes[i] == WGPUPresentMode_Immediate) g.immediateMode = WGPUPresentMode_Immediate;
+#endif
     }
     wgpuSurfaceCapabilitiesFreeMembers(caps);
 }
@@ -256,6 +300,8 @@ bool Initialize(Api api, const Surface& surface, unsigned width, unsigned height
     bool ok = g.instance && CreateSurface(surface);
 #ifdef _WIN32
     ok = ok && (api == Api::Auto ? RequestAdapter(Api::Vulkan) || RequestAdapter(Api::Auto) : RequestAdapter(api));
+#elif defined(__APPLE__)
+    ok = ok && (api == Api::Auto ? RequestAdapter(Api::Metal) || RequestAdapter(Api::Auto) : RequestAdapter(api));
 #else
     ok = ok && RequestAdapter(api);
 #endif
@@ -279,6 +325,11 @@ bool Configure(unsigned width, unsigned height, bool vsync) {
     config.alphaMode = WGPUCompositeAlphaMode_Opaque;
     config.presentMode = vsync ? WGPUPresentMode_Fifo : g.immediateMode;
     wgpuSurfaceConfigure(g.surface, &config);
+#ifdef __APPLE__
+    // Después de wgpuSurfaceConfigure: SwapChainMTL::Initialize reescribe
+    // propiedades del CAMetalLayer (displaySyncEnabled, drawableSize, framebufferOnly).
+    WebGPU_TuneMetalLayer(g.metalLayer, vsync ? 1 : 0);
+#endif
     g.width = width; g.height = height; g.vsync = vsync; g.configured = true;
     const char* mode = config.presentMode == WGPUPresentMode_Fifo ? "Fifo (vsync)"
         : config.presentMode == WGPUPresentMode_Immediate ? "Immediate" : "Mailbox";
@@ -296,6 +347,9 @@ void Release() {
     if (g.queue) wgpuQueueRelease(g.queue);
     if (g.device) { wgpuDeviceDestroy(g.device); wgpuDeviceRelease(g.device); }
     if (g.adapter) wgpuAdapterRelease(g.adapter);
+#ifdef __APPLE__
+    if (g.metalView) { SDL_Metal_DestroyView(g.metalView); g.metalView = nullptr; }
+#endif
     if (g.instance) wgpuInstanceRelease(g.instance);
     g = State{};
 }

@@ -40,6 +40,7 @@ struct SDHP_CONNECT_ACCOUNT_RECV
 	char account[11];
 	char password[11];
 	char IpAddress[16];
+	char HardwareId[36]; // sólo si el GameServer es 0.97.59 o posterior (ver el tamaño)
 };
 
 struct SDHP_DISCONNECT_ACCOUNT_RECV
@@ -138,7 +139,8 @@ void JoinServerLiveProc();
 
 void GJServerInfoRecv(SDHP_SERVER_INFO_RECV* lpMsg, int index);
 
-void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index);
+void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index, int size);
+void AccountMachineSetup();
 
 void GJDisconnectAccountRecv(SDHP_DISCONNECT_ACCOUNT_RECV* lpMsg, int index);
 

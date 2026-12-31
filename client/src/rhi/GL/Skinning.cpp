@@ -21,6 +21,7 @@
 #include "rhi/GL/ProfileQueries.h"
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <map>
 #include <cstring>
 
@@ -47,8 +48,8 @@ void SetVector(GLint location,const float* value,float* previous) {
         glUniform3fv(location,1,value);std::copy(value,value+3,previous);
     }
 }
-GLint paletteLocation,scalesLocation,originLocation,directionLocation,coefficientsLocation,bodyLightLocation,lightLocation,offsetLocation,shadowLocation,shadowOriginLocation;
-int lastShadow=-1;float lastShadowOrigin[3]{};
+GLint paletteLocation,scalesLocation,originLocation,directionLocation,coefficientsLocation,bodyLightLocation,lightLocation,offsetLocation,shadowLocation,shadowOriginLocation,chromeLocation,chromeULocation,chromeVLocation;
+int lastShadow=-1,lastChrome=-1;float lastShadowOrigin[3]{},lastChromeMap[8]{};
 struct Vertex { BufferedDraw::Vertex attributes;float normal[4];float bone; };
 std::vector<Vertex> vertices;
 // DESVIACION: uvOffset suma el desplazamiento de textura de la malla en el
@@ -69,6 +70,9 @@ uniform bool useLight;
 uniform vec2 uvOffset;
 uniform bool shadowMode;
 uniform vec3 shadowOrigin;
+uniform bool chromeMode;
+uniform vec4 chromeU;
+uniform vec4 chromeV;
 vec3 rotateBone(vec3 p,int b) {
     int r=paletteBase+b*3;
     return vec3(dot(texelFetch(palette,r).xyz,p),dot(texelFetch(palette,r+1).xyz,p),dot(texelFetch(palette,r+2).xyz,p));
@@ -91,22 +95,30 @@ void main() {
         color.rgb=light*bodyLight;
     }
     vColor=clamp(color,0.0,1.0);
-    vUV=uTextureMatrix*(aUV+vec4(uvOffset,0,0));
+    vec4 uv=aUV;
+    if(chromeMode) {
+        // La UV de las pasadas chrome es lineal en la normal rotada.
+        vec3 normal=rotateBone(rawNormal.xyz,int(rawNormal.w));
+        uv=vec4(dot(chromeU.xyz,normal)+chromeU.w,dot(chromeV.xyz,normal)+chromeV.w,0.0,1.0);
+    }
+    vUV=uTextureMatrix*(uv+vec4(uvOffset,0,0));
     // El cliente no activa planos de recorte de usuario (issue #240).
     vFogDistance=abs((uModelView*position).z);
 }
 )GLSL";
 GLuint uniformProgram=0;
-std::map<GLuint,std::array<GLint,11>> uniformLocations;
+constexpr int UniformCount=14;
+std::map<GLuint,std::array<GLint,UniformCount>> uniformLocations;
 void SelectUniforms(GLuint next){
-    if(uniformProgram==next)return;uniformProgram=next;uniformsReady=false;lastLight=-1;lastShadow=-1;
+    if(uniformProgram==next)return;uniformProgram=next;uniformsReady=false;lastLight=-1;lastShadow=-1;lastChrome=-1;
+    std::fill(lastChromeMap,lastChromeMap+8,std::numeric_limits<float>::quiet_NaN());   // programa nuevo: se sube otra vez
     auto found=uniformLocations.find(next);
     if(found==uniformLocations.end()){
-        const char* names[]{"paletteBase","palette","scales","origin","direction","coefficients","bodyLight","useLight","uvOffset","shadowMode","shadowOrigin"};
-        std::array<GLint,11> locations{};for(int i=0;i<11;++i)locations[i]=glGetUniformLocation(next,names[i]);
+        const char* names[]{"paletteBase","palette","scales","origin","direction","coefficients","bodyLight","useLight","uvOffset","shadowMode","shadowOrigin","chromeMode","chromeU","chromeV"};
+        std::array<GLint,UniformCount> locations{};for(int i=0;i<UniformCount;++i)locations[i]=glGetUniformLocation(next,names[i]);
         found=uniformLocations.emplace(next,locations).first;
     }
-    const auto& p=found->second;paletteBaseLocation=p[0];paletteLocation=p[1];scalesLocation=p[2];originLocation=p[3];directionLocation=p[4];coefficientsLocation=p[5];bodyLightLocation=p[6];lightLocation=p[7];offsetLocation=p[8];shadowLocation=p[9];shadowOriginLocation=p[10];
+    const auto& p=found->second;paletteBaseLocation=p[0];paletteLocation=p[1];scalesLocation=p[2];originLocation=p[3];directionLocation=p[4];coefficientsLocation=p[5];bodyLightLocation=p[6];lightLocation=p[7];offsetLocation=p[8];shadowLocation=p[9];shadowOriginLocation=p[10];chromeLocation=p[11];chromeULocation=p[12];chromeVLocation=p[13];
 }
 bool Initialize() {
     if(program) return true;
@@ -147,7 +159,13 @@ bool UploadPalette() {
     }
     return true;
 }
-void SetUniforms(bool gpuLight,const float* bodyLight,const float* offset,const float* shadowOrigin=nullptr) {
+void SetUniforms(bool gpuLight,const float* bodyLight,const float* offset,const float* shadowOrigin=nullptr,const float* chromeMap=nullptr) {
+    const bool chrome=chromeMap!=nullptr;
+    if(chrome && std::memcmp(lastChromeMap,chromeMap,sizeof(lastChromeMap))) {
+        glUniform4fv(chromeULocation,1,chromeMap);glUniform4fv(chromeVLocation,1,chromeMap+4);
+        std::copy(chromeMap,chromeMap+8,lastChromeMap);
+    }
+    if(lastChrome!=int(chrome)) { glUniform1i(chromeLocation,chrome?1:0);lastChrome=int(chrome); }
     const bool shadow=shadowOrigin!=nullptr;
     if(lastShadow!=int(shadow)) { glUniform1i(shadowLocation,shadow?1:0);lastShadow=int(shadow); }
     if(shadow && (!uniformsReady || std::memcmp(lastShadowOrigin,shadowOrigin,sizeof(lastShadowOrigin)))) {
@@ -235,7 +253,7 @@ bool DrawResident(const ResidentDraw& d) {
     BufferedDraw::Activate(program,d.array,0);FragmentPipelineGL::Apply(program);
     SelectUniforms(program);
     const float offset[2]{d.uOffset,d.vOffset};
-    SetUniforms(d.lit,d.bodyLight,offset,d.shadow?d.shadowOrigin:nullptr);
+    SetUniforms(d.lit,d.bodyLight,offset,d.shadow?d.shadowOrigin:nullptr,d.chromeMap);
     // UV por vértice sólo si la malla se texturiza; si no, el valor actual
     // capturado, como la ruta CPU. El estado de los arrays queda en el VAO.
     if(d.textured) glEnableVertexAttribArray(2);
@@ -250,7 +268,7 @@ void Release() {
     if(array) glDeleteVertexArrays(1,&array);if(buffer) glDeleteBuffers(1,&buffer);
     if(boneBuffer) glDeleteBuffers(1,&boneBuffer);if(boneTexture) glDeleteTextures(1,&boneTexture);
     if(program) FragmentPipelineGL::Release(program);
-    uniformLocations.clear();uniformProgram=0;lastShadow=-1;program=array=buffer=boneBuffer=boneTexture=0;failed=false;layoutReady=false;uniformsReady=false;lastLight=-1;uploaded=0;paletteCapacity=paletteUsed=0;
+    uniformLocations.clear();uniformProgram=0;lastShadow=-1;lastChrome=-1;program=array=buffer=boneBuffer=boneTexture=0;failed=false;layoutReady=false;uniformsReady=false;lastLight=-1;uploaded=0;paletteCapacity=paletteUsed=0;
     vertices.clear();
 }
 }

@@ -35,6 +35,8 @@ They are published automatically when a GitHub Release is published
 image's overview from `.github/dockerhub/`. It can
 be re-run for a tag from *Actions > Release > Run workflow*.
 
+Each game version has its own images (`mu-linux-97k`, and from 0.98 on `mu-linux-98`, `mu-linux-99`...), so `latest` never moves to another version. How they are published (in Spanish): [docs/releases.md](docs/releases.md).
+
 ## Client status
 
 The DLL injection-based client is fully deprecated and has been removed from this repository along with its sources and Encoder executable. Use the [source-based client](client/), which lives in this repository. Old files remain available in Git history. The tables in `server/MuServer/Data/Custom/Encoder/` are retained because the server catalog uses them.

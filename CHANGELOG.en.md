@@ -64,6 +64,40 @@ start from scratch with new volumes. To upgrade:
    `GameServerInfo - StartUp.dat` is fixed on startup (0.98.00) and
    `DataServer.ini` works without the `[Friend]` section (30 days).
 5. **Client:** distribute the 0.98 client through the launcher or by hand.
+
+## What's new in 0.97.59
+
+- **HWID per account:** the server records which machines each account logs in from. The admin panel shows the latest one under *Accounts*, tells how many other accounts use it, and lets you search by HWID. It is information only: it does not limit multiple accounts.
+- **Movement:**
+  - ground clicks are no longer lost while the character is standing still;
+  - with the 3D camera zoomed out, a far click makes the character walk there instead of being ignored.
+- **OpenGL:**
+  - shadows and item glow use much less CPU;
+  - streams no longer look dry.
+- **WebGPU:**
+  - if the only Vulkan available draws with the CPU, the client discards it and goes on with OpenGL (or Direct3D on Windows);
+  - fixed video memory leaks when changing graphics options, and less GPU work per frame.
+- **Guilds:**
+  - the relation with other guilds is updated once your own guild's information arrives;
+  - the client asks for the mark of a guild it does not know, and the server answers.
+- **Staffs:** the client showed half of their damage. The tooltip, the F1 help and the character panel now show the full damage and the magic power the server uses. The actual damage does not change.
+- **macOS (Apple Silicon and Intel), experimental:** the client can be built with WebGPU on Metal, with OpenGL as a fallback. No executable is published yet.
+
+The staff damage fix was contributed by [wrodrix](https://github.com/wrodrix). The click fixes, the WebGPU improvements and the Metal support were contributed by [sneycampos](https://github.com/sneycampos). The stream fix, the software Vulkan fix, the guild mark request and the OpenGL performance report came from [sonic182](https://github.com/sonic182).
+
+**Compatibility:** the protocol does not change (version 19). A 0.97.58 client can enter a 0.97.59 server and vice versa.
+
+### How to upgrade from 0.97.58
+
+1. **Images:** `pull`, or the images tagged `0.97.59`, and `docker compose up -d`. Server and website go together.
+2. **Database:** nothing to do by hand. The JoinServer creates the `AccountMachine` table on startup.
+3. **Volumes:** this version brings no new `Data/` files. There is nothing to copy.
+4. **Client:** hand out the 0.97.59 client through the launcher or by hand. With MU-Guard, register the new executable first and rebuild `Data/Guard/Files.txt`.
+
+**Pterodactyl:** select `0.97.59` in `MU_RELEASE_TAG` and reinstall.
+
+If you are coming from an older version, follow the 0.97.58 steps too.
+
 ## What's new in 0.97.58
 
 - **Added monsters past the 255 cap:** a monster's class now travels in 16 bits end to end, so a server can add monsters with a class above 255. This changes the protocol (see *Compatibility*).

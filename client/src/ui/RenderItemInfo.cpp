@@ -518,9 +518,8 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
             // El original no escribe linea: recolorea la ANTERIOR (v113 = v69 - 1).
             RII_Style(TextNum - 1, exc, 0);
         } else {
-            int dmin = ip->DamageMin, dmax = ip->DamageMax;
-            if (type >= 160 && type <= 192) { dmin /= 2; dmax /= 2; }
-            RII_ADD(exc, 0, "%s: %d ~ %d", GlobalText[p->TwoHand + 40], dmin, dmax);
+            RII_ADD(exc, 0, "%s: %d ~ %d", GlobalText[p->TwoHand + 40],
+                    ip->DamageMin, ip->DamageMax);
         }
     }
     if (ip->Defense)
@@ -725,9 +724,9 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
         RII_GAP();
         RII_TXT(1, 1, 93);
     }
-    if ((type >= 160 && type < 192) || type == 31) {
+    if (Item_IsMagicWeapon(type)) {
         RII_GAP();
-        RII_ADD(1, 1, GlobalText[79], (ip->DamageMin >> 1) + 2 * Level);
+        RII_ADD(1, 1, GlobalText[79], ip->MagicPower);
     }
 
     // ── Opciones especiales (L2045-2200) ────────────────────────────────────

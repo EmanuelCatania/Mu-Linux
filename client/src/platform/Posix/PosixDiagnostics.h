@@ -7,8 +7,10 @@
 #include <execinfo.h>
 #include <chrono>
 #include <thread>
+#if defined(__x86_64__) || defined(__i386__)
 #include <cpuid.h>
 #include <x86intrin.h>
+#endif
 namespace Platform {
 class PosixDiagnostics final : public IDiagnostics {
     inline static int descriptor = -1;
@@ -27,6 +29,7 @@ class PosixDiagnostics final : public IDiagnostics {
     }
 public:
     std::int64_t MeasureClockRate(std::uint32_t milliseconds) override {
+#if defined(__x86_64__) || defined(__i386__)
         // El port Linux no modifica prioridad ni afinidad. Esto mide TSC,
         // no la frecuencia dinamica del nucleo en CPUs con TSC invariante.
         unsigned int a, b, c, d;
@@ -39,6 +42,10 @@ public:
         const auto elapsedTicks = __rdtsc() - ticks;
         const double seconds = std::chrono::duration<double>(end - start).count();
         return seconds > 0 ? static_cast<std::int64_t>(elapsedTicks / seconds) : 0;
+#else
+        (void)milliseconds;
+        return 0;
+#endif
     }
     bool Install(DiagnosticLog log) override {
         if (descriptor >= 0) return true;
