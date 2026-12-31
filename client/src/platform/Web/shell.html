@@ -461,9 +461,12 @@ function hideWebGPUOptions() {
   for (const { webgpu, key, input } of OPTIONS) {
     if (webgpu) input.parentElement.style.display = 'none';
     if (key !== 'Antialiasing') continue;
-    const fxaa = input.value & 1;
-    for (const choice of [...input.options]) if (choice.value > 1) choice.remove();   // MSAA
-    input.value = fxaa;
+    // El MSAA guardado sigue en el valor de la opción que queda elegida, así
+    // Config.ini no lo pierde para la próxima vez con WebGPU.
+    const saved = input.value;
+    for (const choice of [...input.options]) if (choice.value > 1) choice.remove();
+    input.options[saved & 1].value = saved;
+    input.value = saved;
   }
 }
 
@@ -725,11 +728,20 @@ var Module = {
     // El navegador puede tener WebGPU y no darle placa a este dispositivo
     // (GPU vieja o bloqueada).  En los dos casos, o con ?render=webgl2, se
     // dibuja con WebGL 2.
-    const forced = new URLSearchParams(location.search).get('render') === 'webgl2';
-    const request = forced || !navigator.gpu ? Promise.resolve(null) : navigator.gpu.requestAdapter().catch(() => null);
+    const url = new URL(location.href), render = url.searchParams.get('render');
+    const forced = render === 'webgl2', restarted = render === 'webgl2-auto';
+    if (restarted) {
+      // Lo puso WebPage::RestartWithWebGL2: vale para esta carga y no queda en la dirección.
+      url.searchParams.delete('render');
+      history.replaceState(null, '', url);
+    }
+    const request = forced || restarted || !navigator.gpu ? Promise.resolve(null) : navigator.gpu.requestAdapter().catch(() => null);
     request.then((adapter) => {
       if (!adapter) {
-        if (!document.createElement('canvas').getContext('webgl2')) { setNote(blockedNote = noGpu); return; }
+        if (!document.createElement('canvas').getContext('webgl2')) {
+          setNote(blockedNote = forced ? 'Este navegador o dispositivo no tiene WebGL 2. Sacá render=webgl2 de la dirección para usar WebGPU.' : noGpu);
+          return;
+        }
         Module.arguments.push('--webgl2');
         hideWebGPUOptions();
         // La placa se reinició o el equipo volvió de suspensión: WebGPU no usa este evento.

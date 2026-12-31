@@ -236,7 +236,11 @@ bool CWindow::InitOpenGL()
         BufferedDraw::Release();
         Platform::GetGLContext().Release();
         RestoreDisplay();
+#ifdef __EMSCRIPTEN__
+        WebPage::ShowWebGL2Failed();
+#else
         Platform::GetWindow().ShowError(gClientText.Get(ClientTextId::RenderGLUnavailable),"Mu Online",false,true);
+#endif
         return false;
     }
     // DESVIACION: preferencias de presentación por la interfaz de plataforma.
