@@ -1,5 +1,6 @@
 // Sin PCH: resolver GL moderno mediante glad.
 #include "platform/GL/glad.h"
+#include "rhi/GL/WebGL2.h"
 #include "rhi/GL/ProfileUploads.h"
 #undef glTexImage2D
 #define glTexImage2D(...) ::ProfileUploadGL::Image2D(glad_glTexImage2D,__VA_ARGS__)
@@ -52,14 +53,21 @@ GLint paletteLocation,scalesLocation,originLocation,directionLocation,coefficien
 int lastShadow=-1,lastChrome=-1;float lastShadowOrigin[3]{},lastChromeMap[8]{};
 struct Vertex { BufferedDraw::Vertex attributes;float normal[4];float bone; };
 std::vector<Vertex> vertices;
+#ifdef __EMSCRIPTEN__
+// WebGL 2 no tiene texturas de buffer: la paleta va en un bloque de uniforms.
+// 200 huesos (MAX_BONES) de 3 filas son 9600 bytes, y todo WebGL 2 admite 16384.
+constexpr std::size_t BlockFloats=200*12;
+#define MU_BONE_ROWS "layout(std140) uniform Palette { vec4 palette[600]; };\nvec4 boneRow(int i) { return palette[i]; }\n"
+#else
+#define MU_BONE_ROWS "uniform samplerBuffer palette;\nvec4 boneRow(int i) { return texelFetch(palette,i); }\n"
+#endif
 // DESVIACION: uvOffset suma el desplazamiento de textura de la malla en el
 // shader; la ruta que arma los vértices en CPU ya lo trae aplicado y envía 0.
-const char* shaderSource=R"GLSL(layout(location=0) in vec3 aPosition;
+const char* shaderSource=MU_BONE_ROWS R"GLSL(layout(location=0) in vec3 aPosition;
 layout(location=1) in vec4 aColor;
 layout(location=2) in vec4 aUV;
 layout(location=6) in vec4 rawNormal;
 layout(location=7) in float vertexBone;
-uniform samplerBuffer palette;
 uniform int paletteBase;
 uniform vec2 scales;
 uniform vec3 origin;
@@ -75,12 +83,12 @@ uniform vec4 chromeU;
 uniform vec4 chromeV;
 vec3 rotateBone(vec3 p,int b) {
     int r=paletteBase+b*3;
-    return vec3(dot(texelFetch(palette,r).xyz,p),dot(texelFetch(palette,r+1).xyz,p),dot(texelFetch(palette,r+2).xyz,p));
+    return vec3(dot(boneRow(r).xyz,p),dot(boneRow(r+1).xyz,p),dot(boneRow(r+2).xyz,p));
 }
 void main() {
     int b=paletteBase+int(vertexBone)*3;
     vec3 p=rotateBone(aPosition,int(vertexBone))*scales.x;
-    p+=vec3(texelFetch(palette,b).w,texelFetch(palette,b+1).w,texelFetch(palette,b+2).w);
+    p+=vec3(boneRow(b).w,boneRow(b+1).w,boneRow(b+2).w);
     p=p*scales.y+origin;
     if(shadowMode) {
         vec3 l=p-shadowOrigin;
@@ -131,6 +139,17 @@ bool Initialize() {
 }
 // Enlaza la paleta y sube la pose actual si todavía no está en la GPU.
 bool UploadPalette() {
+#ifdef __EMSCRIPTEN__
+    if(uploaded==Pose::Revision()) return true;
+    const auto& bones=Pose::Palette();
+    if(bones.size()>BlockFloats) return false;   // más huesos: lo dibuja la ruta de CPU
+    static float block[BlockFloats];
+    std::copy(bones.begin(),bones.end(),block);
+    glBindBufferBase(GL_UNIFORM_BUFFER,0,boneBuffer);
+    glBufferData(GL_UNIFORM_BUFFER,sizeof(block),block,GL_STREAM_DRAW);
+    uploaded=Pose::Revision();
+    return true;
+#endif
     if(!paletteBound) {
         GLint active;glGetIntegerv(GL_ACTIVE_TEXTURE,&active);
         glGetIntegerv(GL_TEXTURE_BUFFER,&savedTextureBuffer);

@@ -874,7 +874,8 @@ target_link_options(mu97k PRIVATE
 endif()
 
 elseif(EMSCRIPTEN)
-    target_sources(mu97k PRIVATE src/platform/Web/WebPage.cpp src/platform/Web/WebPage.h)
+    target_sources(mu97k PRIVATE src/platform/Web/WebPage.cpp src/platform/Web/WebPage.h
+        src/rhi/GL/WebGL2.cpp src/rhi/GL/WebGL2.h)
     # Navegador.  El bucle del juego y las cargas bloquean: el cliente cede el
     # control al navegador una vez por cuadro (WebPage::WaitFrame) y espera las
     # descargas (WebFiles).  Para eso hay dos mecanismos:

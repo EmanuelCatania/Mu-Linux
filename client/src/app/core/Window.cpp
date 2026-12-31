@@ -25,6 +25,7 @@
 #ifdef MU_RENDER_WEBGPU
 #include "rhi/WebGPU/Device.h"
 #include "rhi/WebGPU/Renderer.h"
+#include "platform/Web/WebPage.h"
 #endif
 
 CWindow gWindow;
@@ -148,8 +149,8 @@ bool CWindow::Create(HINSTANCE hInst, WNDPROC wndProc)
     RenderBackend::active = gUserSettings.GetRenderBackend() == RenderBackendPreference::OpenGL
         ? RenderBackend::Kind::OpenGL : RenderBackend::Kind::WebGPU;
 #ifdef __EMSCRIPTEN__
-    // Navegador: el backend GL es OpenGL 3.3 de escritorio, que WebGL2 no tiene.
-    RenderBackend::active = RenderBackend::Kind::WebGPU;
+    // Navegador: lo elige la página (WebGL 2 si no hay WebGPU).
+    RenderBackend::active = WebPage::UseWebGL2() ? RenderBackend::Kind::OpenGL : RenderBackend::Kind::WebGPU;
 #endif
 #endif
     if (!Platform::GetWindow().Create({m_Width, m_Height, m_WindowMode, m_Borderless, !RenderBackend::IsWebGPU(), Gfx::Multisample()}))
@@ -204,6 +205,11 @@ bool InitWebGPU(DWORD width, DWORD height, bool windowMode, bool borderless)
                            gUserSettings.GetGraphicsValidation()))
         return true;
     CErrorReport_Write(&DAT_055c9bf0, "> WebGPU no disponible: se usa OpenGL");
+#ifdef __EMSCRIPTEN__
+    // El canvas ya quedó tomado por WebGPU: hace falta una página nueva.
+    WebPage::RestartWithWebGL2();
+    return false;
+#endif
     RenderBackend::active = RenderBackend::Kind::OpenGL;
     Platform::GetWindow().Shutdown();
     return Platform::GetWindow().Create({width, height, windowMode, borderless, true, Gfx::Multisample()});

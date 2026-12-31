@@ -34,7 +34,7 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 |---|---|---|
 | Windows x64 | OpenGL 3.3 e WebGPU (DirectX 12, DirectX 11, Vulkan) | Completo; é o build publicado |
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
-| Navegador | WebGPU | Em beta (`/jugar` do site) |
+| Navegador | WebGPU, ou WebGL 2 se o navegador não tiver | Em beta (`/jugar` do site) |
 
 ### Novidades da 0.97.54
 

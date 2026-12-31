@@ -65,6 +65,15 @@ EM_ASYNC_JS(void, mu_wait_frame, (double minMs), {
 EM_JS(int, mu_page_touch, (), {
     return (Module.arguments || []).indexOf('--mobile') >= 0 ? 1 : 0;
 });
+EM_JS(int, mu_page_webgl2, (), {
+    return (Module.arguments || []).indexOf('--webgl2') >= 0 ? 1 : 0;
+});
+EM_JS(void, mu_page_restart_webgl2, (), {
+    Module.muLeaving = true;
+    const url = new URL(location.href);
+    url.searchParams.set('render', 'webgl2');
+    location.replace(url);
+});
 EM_JS(int, mu_page_fullscreen, (), { return document.fullscreenElement ? 1 : 0; });
 // Estado del héroe para la interfaz táctil de la página (#hud): la página lo
 // lee de Module.muHud y se entera por muHudChanged.
@@ -228,6 +237,10 @@ void WaitFrame() {
 }
 
 bool DetectedTouch() { static const bool touch = mu_page_touch() != 0; return touch; }
+
+bool UseWebGL2() { static const bool webgl2 = mu_page_webgl2() != 0; return webgl2; }
+
+void RestartWithWebGL2() { mu_page_restart_webgl2(); }
 
 bool IsTouch() { return gUserSettings.GetEffectiveControlMode() == CONTROL_TOUCH; }
 

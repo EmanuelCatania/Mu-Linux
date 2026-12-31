@@ -708,16 +708,20 @@ var Module = {
   }],
   onRuntimeInitialized() {
     const play = document.getElementById('play');
-    // Sin WebGPU o sin aislamiento de origen (hilos) el juego no arranca.
-    const noGpu = 'Este navegador o dispositivo no tiene WebGPU, que el juego necesita para dibujar. '
-                + 'Hace falta Chrome o Edge actualizados; en celular, Android 12 o más nuevo.';
-    if (!navigator.gpu) { setNote(blockedNote = noGpu); return; }
+    // Sin WebGPU ni WebGL 2, o sin aislamiento de origen (hilos), el juego no arranca.
+    const noGpu = 'Este navegador o dispositivo no tiene WebGPU ni WebGL 2, y el juego necesita uno de los dos para dibujar. '
+                + 'Actualizá el navegador o activá la aceleración por hardware.';
     if (!crossOriginIsolated) { setNote('La página no quedó aislada (faltan cabeceras del sitio): el juego no puede arrancar.'); return; }
     // El navegador puede tener WebGPU y no darle placa a este dispositivo
-    // (GPU vieja o bloqueada): sin esto el juego arrancaba y fallaba con un
-    // cartel de OpenGL que no tenía nada que ver.
-    navigator.gpu.requestAdapter().catch(() => null).then((adapter) => {
-      if (!adapter) { setNote(blockedNote = noGpu); return; }
+    // (GPU vieja o bloqueada).  En los dos casos, o con ?render=webgl2, se
+    // dibuja con WebGL 2.
+    const forced = new URLSearchParams(location.search).get('render') === 'webgl2';
+    const request = forced || !navigator.gpu ? Promise.resolve(null) : navigator.gpu.requestAdapter().catch(() => null);
+    request.then((adapter) => {
+      if (!adapter) {
+        if (!document.createElement('canvas').getContext('webgl2')) { setNote(blockedNote = noGpu); return; }
+        Module.arguments.push('--webgl2');
+      }
       play.disabled = false;
       if (bootDone < bootTotal) setNote('Bajando datos de fondo; ya podés jugar');
       else setNote(isLowEndTouch() ? 'Listo (gráficos al mínimo para este teléfono; se cambian arriba)' : 'Listo');

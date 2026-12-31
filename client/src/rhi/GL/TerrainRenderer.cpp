@@ -327,6 +327,10 @@ int Pipeline(int mode) { return mode>=3?3:mode; }
 }
 TerrainDraw::Result Draw(const TerrainDraw::FrameData& f,const std::vector<TerrainDraw::Tile>& tiles) {
     if(RenderBackend::IsWebGPU()){TerrainDraw::Result r;r.reason="WebGPU";return r;}
+#ifdef __EMSCRIPTEN__
+    // Este pase lee texturas de la placa (glGetTexImage), que WebGL 2 no permite.
+    {TerrainDraw::Result r;r.reason="WebGL 2";return r;}
+#endif
     TerrainDraw::Result result;result.reason="Terreno: referencia (estado no admitido)";
     if(!Platform::GL33Ready()||!f.heights||!f.light||!f.alpha)return result;
     if(tiles.empty()){result.drawn=true;return result;}

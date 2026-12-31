@@ -35,7 +35,7 @@ music.
 |---|---|---|
 | Windows x64 | OpenGL 3.3 and WebGPU (DirectX 12, DirectX 11, Vulkan) | Complete; this is the published build |
 | Linux x64 | OpenGL 3.3 and WebGPU (Vulkan) | Complete; this is the published build |
-| Browser | WebGPU | Beta (the site's `/jugar`) |
+| Browser | WebGPU, or WebGL 2 if the browser lacks it | Beta (the site's `/jugar`) |
 
 ### What's new in 0.97.54
 
