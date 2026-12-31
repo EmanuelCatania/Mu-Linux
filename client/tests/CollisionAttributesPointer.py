@@ -5,6 +5,7 @@ RNG, paquetes, audio y emisiones controlados. No valida owners/layouts
 nativos, red real ni ejecución completa de efectos/joints.
 """
 import argparse
+import re
 import os
 from pathlib import Path
 import tempfile
@@ -28,7 +29,7 @@ void Joint_Create(int type,float* a,float* b,float* angle,int kind,int owner,flo
  Require(type==1249 && reinterpret_cast<BYTE*>(a)==target+16 && a==b && reinterpret_cast<BYTE*>(angle)==target+28 && kind==6 && owner==int(reinterpret_cast<uintptr_t>(target)) && scale==30.0f && key==-1 && flags==0);Final();events.push_back(3);
 }
 void Effect_SpawnSmokeBurst(float* p,char flag){Require(reinterpret_cast<BYTE*>(p)==target+16 && flag==1);Final();events.push_back(4);}
-void PlayBuffer(int sound,void* object,int mode){Require(sound==soundRand%7+50 && object==target && mode==0);Final();events.push_back(100+sound);}
+void PlayBuffer(int sound,void* object,int mode){Require(sound==SOUND098_MISSILE_HIT+soundRand%4 && object==target && mode==0);Final();events.push_back(100+sound);}
 '''
 MAIN=r'''
 template<class T>void Put(BYTE* base,unsigned offset,T value){std::memcpy(base+offset,&value,sizeof(value));}
@@ -84,7 +85,7 @@ std::uint64_t Run(BYTE* allocation,BYTE* attributes,BYTE* poolStorage){
   if(action==1||action==2)Put(expected+16,244,nextCooldown);
   if(action>=3)expected[16]=0;
   if(action==2)expectedEvents.push_back(3);
-  if(action==5||action==6)expectedEvents.push_back(100+soundRand%7+50);
+  if(action==5||action==6)expectedEvents.push_back(100+SOUND098_MISSILE_HIT+soundRand%4);
   if(action==4||action==6)expectedEvents.push_back(4);
   events.clear();rngCalls=0;Effect_CollisionCheck(scenario==0?0:static_cast<int>(reinterpret_cast<uintptr_t>(target)));
   Final();Require(events==expectedEvents && rngCalls==expectedRng && std::memcmp(attributes,tableBefore,512)==0 && std::memcmp(poolStorage,poolBefore.data(),poolBytes)==0);
@@ -106,7 +107,9 @@ int main(){
 def harness(revision=None):
     source=read_source('src/render/SMD_Parser.cpp',revision)
     preamble=PREAMBLE.split('char DAT_00559bb4',1)[0].replace('0x10000','0x80000')
-    return preamble+SERVICES+'\n#define rand ControlledRand\n'+lower_names(function(source,'Effect_CollisionCheck'))+'\n#undef rand\n'+MAIN
+    # 0.98: el impacto de la flecha usa los cuatro eMissileHit.
+    missile=re.search(r'constexpr int SOUND098_MISSILE_HIT[^;]+;',read_source('src/game/combat/Skills098.h',revision)).group()
+    return preamble+missile+'\n'+SERVICES+'\n#define rand ControlledRand\n'+lower_names(function(source,'Effect_CollisionCheck'))+'\n#undef rand\n'+MAIN
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

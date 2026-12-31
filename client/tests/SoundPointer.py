@@ -77,7 +77,7 @@ MAIN = r'''
 HRESULT CallPlay(int slot, const OBJECT* owner, BOOL loop) { return CALL_PLAY; }
 std::uint64_t Playback(OBJECT* owner) {
     digest = 14695981039346656037ull;
-    for(int slot : {-1, 0, 1, 419, 420})
+    for(int slot : {-1, 0, 1, SOUND_SLOT_COUNT - 1, SOUND_SLOT_COUNT})
     for(BOOL enabled : {FALSE, TRUE})
     for(bool spatial : {false, true})
     for(int channel : {-1, 0, 1, 3, 4})
@@ -90,9 +90,9 @@ std::uint64_t Playback(OBJECT* owner) {
         std::memset(BufferChannel, 0, sizeof(BufferChannel));
         std::memset(MaxBufferChannel, 0, sizeof(MaxBufferChannel));
         std::memset(Enable3DSound, 0, sizeof(Enable3DSound));
-        const bool valid = enabled && slot >= 0 && slot < 420;
+        const bool valid = enabled && slot >= 0 && slot < SOUND_SLOT_COUNT;
         const int normalized = channel < 0 || channel >= 4 ? 0 : channel;
-        if(slot >= 0 && slot < 420) {
+        if(slot >= 0 && slot < SOUND_SLOT_COUNT) {
             BufferChannel[slot] = channel; MaxBufferChannel[slot] = maximum; Enable3DSound[slot] = spatial;
         }
         audio.calls = 0; audio.result = result;
@@ -102,7 +102,7 @@ std::uint64_t Playback(OBJECT* owner) {
         Require(audio.calls == int(valid));
         if(valid) Require(audio.slot == slot && audio.channel == normalized && audio.loop == (loop != 0));
         const bool success = valid && result >= 0;
-        for(int s = 0; s < 420; ++s) {
+        for(int s = 0; s < SOUND_SLOT_COUNT; ++s) {
             int expected = s == slot ? channel : 0;
             if(valid && s == slot) expected = success && normalized >= maximum ? 0 : normalized;
             Require(BufferChannel[s] == expected);
@@ -124,7 +124,7 @@ std::uint64_t Positions(OBJECT* owners, OBJECT* listener) {
         owners[i].Position[2] = -75.0f + i;
     }
     listener->Position[0] = 710.0f; listener->Position[1] = -120.0f; listener->Position[2] = 345.0f;
-    for(int slot = 0; slot < 420; ++slot) {
+    for(int slot = 0; slot < SOUND_SLOT_COUNT; ++slot) {
         Enable3DSound[slot] = slot % 3 != 0; MaxBufferChannel[slot] = slot % 5;
         for(int ch = 0; ch < 4; ++ch) Bind(slot, ch, (slot + ch) % 5 ? &owners[(slot + ch) % 4] : nullptr);
     }
@@ -136,7 +136,7 @@ std::uint64_t Positions(OBJECT* owners, OBJECT* listener) {
         std::memcpy(&DAT_083a42c0, &yaw, 4);
         audio.positions.clear(); Sound_Update3DPositions();
         std::size_t next = 0;
-        for(int slot = 0; slot < 420; ++slot) for(int ch = 0; ch < slot % 5; ++ch) {
+        for(int slot = 0; slot < SOUND_SLOT_COUNT; ++slot) for(int ch = 0; ch < slot % 5; ++ch) {
             if(!enabled || !spatial || slot % 3 == 0 || (slot + ch) % 5 == 0) continue;
             Require(next < audio.positions.size());
             const auto& event = audio.positions[next++];
