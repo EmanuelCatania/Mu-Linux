@@ -335,7 +335,7 @@ const GATEWAY = (LOCAL_PAGE && new URLSearchParams(location.search).get('gw'))
 // en User/ (IndexedDB) y vale la próxima vez.  En el navegador la resolución es
 // la de dibujo: el alto elegido con la proporción de la página
 // (WebPage::Size); "Automática" usa la de la página (índice 8 = 1440, más alto
-// que cualquier página común).
+// que cualquier página común).  webgpu: con WebGL 2 no se dibuja y no se ofrece.
 const OPTIONS = [
   { title: 'Pantalla' },
   { label: 'Resolución', section: 'Window', key: 'Resolution', def: 8, touchLow: 1, choices: [
@@ -352,14 +352,14 @@ const OPTIONS = [
     [0, 'No'], [1, 'FXAA'], [2, 'MSAA 4x'], [3, 'MSAA 4x + FXAA']] },
   { label: 'Sombras', section: 'Window', key: 'Shadows', def: 0, choices: [
     [0, 'No'], [1, '1'], [2, '2']] },
-  { label: 'Luces dinámicas', section: 'Window', key: 'DynamicLights', def: 1, touchLow: 0, choices: [
+  { label: 'Luces dinámicas', section: 'Window', key: 'DynamicLights', webgpu: true, def: 1, touchLow: 0, choices: [
     [0, 'No'], [1, 'Normales'], [2, 'Altas']] },
-  { label: 'Brillo (bloom)', section: 'Window', key: 'Bloom', def: 1, touch: 0, choices: [
+  { label: 'Brillo (bloom)', section: 'Window', key: 'Bloom', webgpu: true, def: 1, touch: 0, choices: [
     [0, 'No'], [1, 'Normal'], [2, 'Alto']] },
   { label: 'Distancia de dibujado', section: 'Window', key: 'DrawDistance', def: 0, choices: [
     [0, 'Normal'], [1, 'x1.5'], [2, 'x2'], [3, 'x3']] },
-  { label: 'Agua mejorada', section: 'Window', key: 'WorldWater', def: 1, touchLow: 0, check: true },
-  { label: 'Efecto bajo el agua (Atlans)', section: 'Window', key: 'Underwater', def: 2, touch: 1, touchLow: 0, choices: [
+  { label: 'Agua mejorada', section: 'Window', key: 'WorldWater', webgpu: true, def: 1, touchLow: 0, check: true },
+  { label: 'Efecto bajo el agua (Atlans)', section: 'Window', key: 'Underwater', webgpu: true, def: 2, touch: 1, touchLow: 0, choices: [
     [0, 'No'], [1, 'Sin ondulación'], [2, 'Completo']] },
   { label: 'Niebla de profundidad', section: 'Window', key: 'DepthFog', def: 0, check: true },
   { title: 'Controles' },
@@ -454,6 +454,16 @@ function buildMenu(configText) {
     option.input = input;
     row.appendChild(input);
     box.appendChild(row);
+  }
+}
+
+function hideWebGPUOptions() {
+  for (const { webgpu, key, input } of OPTIONS) {
+    if (webgpu) input.parentElement.style.display = 'none';
+    if (key !== 'Antialiasing') continue;
+    const fxaa = input.value & 1;
+    for (const choice of [...input.options]) if (choice.value > 1) choice.remove();   // MSAA
+    input.value = fxaa;
   }
 }
 
@@ -721,6 +731,10 @@ var Module = {
       if (!adapter) {
         if (!document.createElement('canvas').getContext('webgl2')) { setNote(blockedNote = noGpu); return; }
         Module.arguments.push('--webgl2');
+        hideWebGPUOptions();
+        // La placa se reinició o el equipo volvió de suspensión: WebGPU no usa este evento.
+        Module.canvas.addEventListener('webglcontextlost', () =>
+          showFatal('El navegador perdió la conexión con la placa de video. Recargá la página para volver a entrar.'));
       }
       play.disabled = false;
       if (bootDone < bootTotal) setNote('Bajando datos de fondo; ya podés jugar');

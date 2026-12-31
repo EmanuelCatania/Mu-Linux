@@ -10,6 +10,7 @@
 #include "net/HWID.h"
 #include "audio/SoundManager.h"
 #include "platform/Web/WebPage.h"
+#include "render/RenderBackend.h"
 #include "platform/IWindow.h"
 #include "assets/data/ContentCatalog.h"
 
@@ -633,6 +634,14 @@ void COptionsMenu::RenderScreen()
     RenderButton((float)RowY(row), GlobalText[925]);
 }
 
+namespace {
+// Con WebGL 2 en el navegador no hay WebGPU al que pasar: lo que sólo dibuja ese
+// backend (la página Iluminación entera y el MSAA) no se ofrece.
+bool ShowWebGPUOptions() { return !WebPage::IsWeb() || RenderBackend::IsWebGPU(); }
+int MaxAntialiasing() { return ShowWebGPUOptions() ? 3 : 1; }
+int ShownAntialiasing() { return gUserSettings.GetAntialiasingLevel() & MaxAntialiasing(); }
+}
+
 // ── Avanzado ────────────────────────────────────────────────────────────────
 // DESVIACION: agrupa las opciones gráficas y el Antilag, que van de la mano.
 void COptionsMenu::RenderAdvanced()
@@ -642,8 +651,10 @@ void COptionsMenu::RenderAdvanced()
     char text[96];
     Platform::TextFormatSecure(text, "%s >", gClientText.Get(ClientTextId::OptionsGraphics));
     RenderButton((float)RowY(row++), text);
-    Platform::TextFormatSecure(text, "%s >", gClientText.Get(ClientTextId::OptionsLighting));
-    RenderButton((float)RowY(row++), text);
+    if (ShowWebGPUOptions()) {
+        Platform::TextFormatSecure(text, "%s >", gClientText.Get(ClientTextId::OptionsLighting));
+        RenderButton((float)RowY(row++), text);
+    }
     Platform::TextFormatSecure(text, "%s >", GlobalText[926]);
     RenderButton((float)RowY(row++), text);
     RenderButton((float)RowY(row), GlobalText[925]);
@@ -654,15 +665,14 @@ bool COptionsMenu::UpdateAdvanced()
     int row = 1;
     bool clicked;
     if (UpdateToggle(RowY(row++), clicked)) { if (clicked) m_Page = PAGE_GRAPHICS; return true; }
-    if (UpdateToggle(RowY(row++), clicked)) { if (clicked) m_Page = PAGE_LIGHTING; return true; }
+    if (ShowWebGPUOptions() && UpdateToggle(RowY(row++), clicked)) { if (clicked) m_Page = PAGE_LIGHTING; return true; }
     if (UpdateToggle(RowY(row++), clicked)) { if (clicked) m_Page = PAGE_ANTILAG; return true; }
     if (!UpdateToggle(RowY(row), clicked)) return false;
     if (clicked) m_Page = PAGE_SCREEN;
     return true;
 }
 
-// En el navegador el render es siempre WebGPU (el navegador elige Vulkan,
-// D3D o Metal por debajo): no hay backend que elegir.
+// En el navegador el backend lo elige la página (WebGPU, o WebGL 2 si no hay).
 #if defined(MU_RENDER_WEBGPU) && !defined(__EMSCRIPTEN__)
 #define MU_BACKEND_SELECTOR 1
 #endif
@@ -707,9 +717,9 @@ void COptionsMenu::RenderGraphics()
     RenderSelector((float)RowY(row++), text, sharpness > 0, sharpness < 3);
     // DESVIACION: antialiasing FXAA de la imagen 3D.
     static const char* const antialiasingNames[4] = { "Off", "FXAA", "MSAA 4x", "MSAA 4x + FXAA" };
-    const int antialiasing = gUserSettings.GetAntialiasingLevel();
+    const int antialiasing = ShownAntialiasing();
     Platform::TextFormatSecure(text, gClientText.Get(ClientTextId::Antialiasing), antialiasingNames[antialiasing]);
-    RenderSelector((float)RowY(row++), text, antialiasing > 0, antialiasing < 3);
+    RenderSelector((float)RowY(row++), text, antialiasing > 0, antialiasing < MaxAntialiasing());
     // DESVIACION: sombras proyectadas (sólo WebGPU por ahora).
     static const char* const shadowNames[3] = { "Off", "1", "2" };
     const int shadows = gUserSettings.GetShadows();
@@ -797,8 +807,8 @@ bool COptionsMenu::UpdateGraphics()
         if (sharpnessStep) gUserSettings.SetSharpness(sharpness + (sharpnessStep > 0 ? 1 : -1));
         return true;
     }
-    const int antialiasing = gUserSettings.GetAntialiasingLevel();
-    const int antialiasingStep = UpdateSelector(RowY(row++), antialiasing > 0, antialiasing < 3);
+    const int antialiasing = ShownAntialiasing();
+    const int antialiasingStep = UpdateSelector(RowY(row++), antialiasing > 0, antialiasing < MaxAntialiasing());
     if (antialiasingStep != INT_MIN) {
         if (antialiasingStep) gUserSettings.SetAntialiasingLevel(antialiasing + (antialiasingStep > 0 ? 1 : -1));
         return true;
