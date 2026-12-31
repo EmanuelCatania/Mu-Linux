@@ -23,6 +23,7 @@
 #include "functions.h"
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,7 @@ constexpr int kGuildName = (int)NetText::GuildNameSize;
 
 // ── Datos del viewport ──────────────────────────────────────────────────────
 char s_UnionName[kGuildMarkRecordCount][NetText::GuildNameSize + 1] = {};
+std::map<std::string, std::vector<std::string>> s_UnionGuilds;   // por el nombre de la alianza
 BYTE s_EntityStatus[kEntities] = {};
 BYTE s_EntityRelation[kEntities] = {};
 
@@ -479,6 +481,19 @@ const char* UnionName(int markRow)
     return (markRow >= 0 && markRow < kGuildMarkRecordCount) ? s_UnionName[markRow] : "";
 }
 
+void SetUnionGuilds(const unsigned char* unionName, const unsigned char* names, int count)
+{
+    char text[NetText::GuildNameSize + 1];
+    NetText::FromServer(text, sizeof(text), unionName, NetText::GuildNameSize);
+    if (!text[0]) return;
+    std::vector<std::string>& guilds = s_UnionGuilds[text];
+    guilds.clear();
+    for (int i = 0; i < count; ++i) {
+        NetText::FromServer(text, sizeof(text), names + i * NetText::GuildNameSize, NetText::GuildNameSize);
+        if (text[0]) guilds.push_back(text);
+    }
+}
+
 void SetEntity(int slot, unsigned char status, unsigned char relation)
 {
     if (slot < 0 || slot >= kEntities) return;
@@ -517,29 +532,58 @@ static const char* RankLabel(const CHARACTER* c)
     }
 }
 
-static const char* AllianceLine(const CHARACTER* c, char* out, int capacity)
+static int TextWidth(const std::string& text)
 {
-    out[0] = 0;
-    if (!c || c->GuildMarkIndex < 0) return out;
+    SIZE size = {0, 0};
+    gFont.MeasureText32(gFont.GetTextDC(), text.c_str(), (int)text.size(), &size);
+    return size.cx;
+}
+
+// DESVIACION: la 5.2 pone "<cabeza> Alianza"; acá van todos los gremios.
+static int AllianceLines(const CHARACTER* c, char (&out)[kLabelLines][kLabelLine])
+{
     const char* unionName = UnionName(c->GuildMarkIndex);
-    if (!unionName[0]) return out;
-    const int relation = EntityRelation(c);
-    const bool master = EntityStatus(c) == StatusMaster;
-    const char* suffix = "";
-    if ((relation & 3) == RelationRival)
-        suffix = T(master ? ClientTextId::GwTagHostileMaster : ClientTextId::GwTagHostile);
-    else if ((relation & 3) == RelationUnion)
-        suffix = T((master && (relation & RelationUnionHead)) ? ClientTextId::GwTagAllianceMaster : ClientTextId::GwTagAlliance);
-    if (suffix[0]) snprintf(out, capacity, "<%s> %s", unionName, suffix);
-    else snprintf(out, capacity, "<%s>", unionName);
-    return out;
+    if (!unionName[0]) return 0;
+    const auto found = s_UnionGuilds.find(unionName);
+    std::vector<std::string> names;
+    if (found != s_UnionGuilds.end()) names = found->second;
+    if (names.empty()) names.push_back(unionName);
+
+    // El hostil lo sigue diciendo: el aliado se reconoce por el color.
+    std::string suffix;
+    if ((EntityRelation(c) & 3) == RelationRival)
+        suffix = std::string(" ") + T(EntityStatus(c) == StatusMaster ? ClientTextId::GwTagHostileMaster : ClientTextId::GwTagHostile);
+
+    // Ancho útil del bitmap de texto de las burbujas (256 px).
+    constexpr int kMaxWidth = 245;
+    std::string lines[kUnionLines];
+    int line = 0;
+    for (size_t i = 0; i < names.size(); ++i) {
+        const std::string name = "<" + names[i] + ">";
+        // Lo que tiene que entrar detrás: el sufijo, o el "+N" si no hay más renglones.
+        const bool last = i + 1 == names.size();
+        std::string tail = last ? suffix : "";
+        if (!last && line == kUnionLines - 1) tail = "+" + std::to_string(names.size() - i - 1) + suffix;
+        const std::string whole = lines[line] + name;
+        const bool fits = (int)(whole + tail).size() < kLabelLine && TextWidth(whole + tail) <= kMaxWidth;
+        if (fits || lines[line].empty()) {
+            lines[line] = whole;
+        } else if (line < kUnionLines - 1) {
+            lines[++line] = name;
+        } else {
+            lines[line] += "+" + std::to_string(names.size() - i);
+            break;
+        }
+    }
+    lines[line] += suffix;
+    for (int i = 0; i <= line; ++i) TextEngine::CopyTruncated(out[i], kLabelLine, lines[i]);
+    return line + 1;
 }
 
 int LabelLines(const CHARACTER* c, char (&out)[kLabelLines][kLabelLine])
 {
     if (!c || c->Object.Kind != 1 || c->GuildMarkIndex < 0) return 0;
-    int count = 0;
-    if (AllianceLine(c, out[count], kLabelLine)[0]) ++count;
+    const int count = AllianceLines(c, out);
     const char* rank = RankLabel(c);
     snprintf(out[count], kLabelLine, rank[0] ? "[%s] %s" : "[%s]", Guild_GetMarkName(c->GuildMarkIndex), rank);
     return count + 1;
@@ -856,6 +900,7 @@ void UpdateModal()
 void Reset()
 {
     memset(s_UnionName, 0, sizeof(s_UnionName));
+    s_UnionGuilds.clear();
     memset(s_EntityStatus, 0, sizeof(s_EntityStatus));
     memset(s_EntityRelation, 0, sizeof(s_EntityRelation));
     s_Members.clear();

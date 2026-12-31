@@ -273,6 +273,7 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_66(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_67(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
+void NetRecv_68(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 // Recv_Chat.cpp
 void NetRecv_01(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);
 void NetRecv_02(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted);

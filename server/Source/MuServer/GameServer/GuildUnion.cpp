@@ -138,6 +138,22 @@ bool CGuildUnion::ApplyInfo(GUILD_INFO* lpGuild, SDHP_GUILD_INFO_RECV* lpMsg)
 
 	strcpy_s(lpGuild->RivalName, RivalName);
 
+	std::vector<std::string> UnionGuilds;
+
+	const char* lpName = (const char*)lpMsg + sizeof(SDHP_GUILD_INFO_RECV) + (sizeof(SDHP_GUILD_MEMBER_INFO) * lpMsg->count);
+
+	for (int n = 0; n < lpMsg->unionCount; n++, lpName += GUILD_NAME_BUFFER)
+	{
+		UnionGuilds.push_back(std::string(lpName, strnlen(lpName, GUILD_NAME_BUFFER)));
+	}
+
+	if (lpGuild->UnionGuilds != UnionGuilds)
+	{
+		lpGuild->UnionGuilds.swap(UnionGuilds);
+
+		changed = true;
+	}
+
 	// Cargos de los miembros que ya estaban en la lista.
 	for (int n = 0; n < lpMsg->count; n++)
 	{

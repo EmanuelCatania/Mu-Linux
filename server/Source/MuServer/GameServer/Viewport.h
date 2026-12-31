@@ -159,6 +159,15 @@ struct PMSG_VIEWPORT_UNION // C2:67, por cada jugador cuyo gremio está en una a
 	char UnionName[GUILD_NAME_SIZE]; // el nombre del gremio cabeza
 };
 
+// DESVIACION: la etiqueta muestra los nombres de todos los gremios de la
+// alianza.  Va detrás del C2:67, uno por alianza a la vista.
+struct PMSG_VIEWPORT_UNION_GUILDS // C2:68
+{
+	PWMSG_HEAD header;
+	char UnionName[GUILD_NAME_SIZE]; // el nombre del gremio cabeza
+	BYTE count; // detrás, los nombres (GUILD_NAME_SIZE cada uno), la cabeza primera
+};
+
 struct PMSG_GUILD_VIEWPORT_SEND // C1:66, respuesta al pedido
 {
 	PBMSG_HEAD header;
@@ -173,6 +182,7 @@ struct PMSG_GUILD_VIEWPORT_SEND // C1:66, respuesta al pedido
 
 static_assert(sizeof(PMSG_VIEWPORT_GUILD) == 9, "PMSG_VIEWPORT_GUILD");
 static_assert(sizeof(PMSG_VIEWPORT_UNION) == 7 + GUILD_NAME_SIZE, "PMSG_VIEWPORT_UNION");
+static_assert(sizeof(PMSG_VIEWPORT_UNION_GUILDS) == 5 + GUILD_NAME_SIZE, "PMSG_VIEWPORT_UNION_GUILDS");
 static_assert(sizeof(PMSG_GUILD_VIEWPORT_SEND) == 41 + (GUILD_NAME_SIZE * 2), "PMSG_GUILD_VIEWPORT_SEND");
 
 #else

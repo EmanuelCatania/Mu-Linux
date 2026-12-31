@@ -691,7 +691,7 @@ constexpr NetRecvEntry kNetRecvEntries[] = {
     {0x52, NetRecv_52}, {0x53, NetRecv_53}, {0x54, NetRecv_54}, {0x55, NetRecv_55},
     {0x56, NetRecv_56},
 #if MU_VERSION >= MU_VERSION_099
-    {0x66, NetRecv_66}, {0x67, NetRecv_67},   // gremios a la vista, con el 0x65
+    {0x66, NetRecv_66}, {0x67, NetRecv_67}, {0x68, NetRecv_68},   // gremios a la vista, con el 0x65
 #else
     {0x5A, NetRecv_5A}, {0x5B, NetRecv_5B},
 #endif

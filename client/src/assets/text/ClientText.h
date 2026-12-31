@@ -468,8 +468,6 @@ enum class ClientTextId {
     GwRankNoSlot,
     GwRankWrong,
     GwGuildExpelled,
-    GwTagAlliance,
-    GwTagAllianceMaster,
     GwTagHostile,
     GwTagHostileMaster,
     GwTargetNotMaster,

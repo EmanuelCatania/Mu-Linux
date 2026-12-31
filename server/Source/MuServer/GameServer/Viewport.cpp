@@ -1121,6 +1121,7 @@ struct GuildViewportWriter
 	BYTE alliance[sizeof(PMSG_VIEWPORT_SEND) + (MAX_VIEWPORT * sizeof(PMSG_VIEWPORT_UNION))];
 	int guildCount;
 	int allianceCount;
+	std::vector<GUILD_INFO*> unions; // un gremio por cada alianza distinta
 
 	explicit GuildViewportWriter(LPOBJ lpObj) : lpViewer(lpObj), guildCount(0), allianceCount(0)
 	{
@@ -1173,6 +1174,16 @@ struct GuildViewportWriter
 		memcpy(&this->alliance[sizeof(PMSG_VIEWPORT_SEND) + (this->allianceCount * sizeof(alliance))], &alliance, sizeof(alliance));
 
 		this->allianceCount++;
+
+		for (size_t n = 0; n < this->unions.size(); n++)
+		{
+			if (this->unions[n]->Union == lpGuild->Union)
+			{
+				return;
+			}
+		}
+
+		this->unions.push_back(lpGuild);
 	}
 
 	void Send()
@@ -1180,6 +1191,43 @@ struct GuildViewportWriter
 		this->SendList(this->guild, 0x65, this->guildCount, sizeof(PMSG_VIEWPORT_GUILD));
 
 		this->SendList(this->alliance, 0x67, this->allianceCount, sizeof(PMSG_VIEWPORT_UNION));
+
+		for (size_t n = 0; n < this->unions.size(); n++)
+		{
+			this->SendUnionGuilds(this->unions[n]);
+		}
+	}
+
+	void SendUnionGuilds(GUILD_INFO* lpGuild)
+	{
+		BYTE send[sizeof(PMSG_VIEWPORT_UNION_GUILDS) + (255 * GUILD_NAME_SIZE)];
+
+		PMSG_VIEWPORT_UNION_GUILDS pMsg;
+
+		int size = sizeof(pMsg);
+
+		pMsg.count = 0;
+
+		TextField::Copy(pMsg.UnionName, lpGuild->UnionName);
+
+		for (size_t n = 0; n < lpGuild->UnionGuilds.size() && pMsg.count < 255; n++)
+		{
+			char name[GUILD_NAME_SIZE];
+
+			TextField::CopyString(name, lpGuild->UnionGuilds[n].c_str());
+
+			memcpy(&send[size], name, sizeof(name));
+
+			size += sizeof(name);
+
+			pMsg.count++;
+		}
+
+		pMsg.header.set(0x68, size);
+
+		memcpy(send, &pMsg, sizeof(pMsg));
+
+		DataSend(this->lpViewer->Index, send, size);
 	}
 
 	void SendList(BYTE* send, BYTE head, int count, int entry)

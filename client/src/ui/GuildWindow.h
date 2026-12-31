@@ -23,6 +23,7 @@ enum Relation { RelationNone = 0, RelationUnion = 1, RelationRival = 2, Relation
 // Datos del viewport de guild (C2:5A y C2:5B).
 void SetUnionName(int markRow, const unsigned char* serverName);
 const char* UnionName(int markRow);
+void SetUnionGuilds(const unsigned char* unionName, const unsigned char* names, int count);   // C2:68
 void SetEntity(int slot, unsigned char status, unsigned char relation);
 void ClearEntity(int slot);
 int EntityStatus(const CHARACTER* c);
@@ -30,10 +31,11 @@ int EntityRelation(const CHARACTER* c);
 bool IsRival(const CHARACTER* c);
 
 // Líneas de la etiqueta que van arriba del nombre, como en la 5.2:
-//   <alianza> Alianza      (si el guild está en una)
+//   <guild><guild>...      (los de su alianza, la cabeza primera)
 //   [guild] Sub-maestro    (el cargo, si tiene)
+// La alianza ocupa hasta tres renglones; si no entran todos, termina en "+N".
 // Devuelve cuántas hay; 0 si no es un jugador con guild.
-constexpr int kLabelLines = 2, kLabelLine = 112;
+constexpr int kUnionLines = 3, kLabelLines = kUnionLines + 1, kLabelLine = 112;
 int LabelLines(const CHARACTER* c, char (&out)[kLabelLines][kLabelLine]);
 
 // Paquetes.

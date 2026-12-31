@@ -69,6 +69,8 @@ struct GUILD_INFO
 
 		memset(this->RivalName, 0, sizeof(this->RivalName));
 
+		this->UnionGuilds.clear();
+
 		memset(this->Name, 0, sizeof(this->Name));
 
 		memset(this->Mark, 0, sizeof(this->Mark));
@@ -101,6 +103,7 @@ struct GUILD_INFO
 	int Rival; // 0.99: número del guild hostil de la alianza (0 = ninguno)
 	char UnionName[GUILD_NAME_BUFFER];
 	char RivalName[GUILD_NAME_BUFFER];
+	std::vector<std::string> UnionGuilds; // 0.99: los guilds de la alianza, la cabeza primera
 	char Name[GUILD_NAME_BUFFER];
 	BYTE Mark[32];
 	int GuildScore;

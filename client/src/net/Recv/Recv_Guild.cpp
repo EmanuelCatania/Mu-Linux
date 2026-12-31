@@ -745,6 +745,17 @@ void NetRecv_67(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     }
     NetLog("NET: Guild viewport alianzas count=%d", count);
 }
+
+// 0x68: los gremios de una alianza, la cabeza primera.
+//   [C2][size:2][68][alianza:32][count][nombre:32 x count]
+void NetRecv_68(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+{
+    constexpr int kHeader = 5 + NetText::GuildNameSize;
+    if (Size < kHeader) return;
+    const int count = Msg[kHeader - 1];
+    if (Size < kHeader + count * (int)NetText::GuildNameSize) return;
+    GuildWindow::SetUnionGuilds(Msg + 4, Msg + kHeader, count);
+}
 #else
 // 0x65
 void NetRecv_65(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)

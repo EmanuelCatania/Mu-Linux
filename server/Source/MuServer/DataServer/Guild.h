@@ -173,6 +173,7 @@ struct SDHP_GUILD_INFO_SEND
 	DWORD Rival; // número del guild hostil de la alianza (el de la cabeza)
 	char UnionName[GUILD_NAME_BUFFER];
 	char RivalName[GUILD_NAME_BUFFER];
+	BYTE unionCount; // nombres de los guilds de la alianza (GUILD_NAME_BUFFER cada uno), detrás de los miembros
 #endif
 	BYTE count;
 };

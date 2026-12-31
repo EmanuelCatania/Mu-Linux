@@ -102,8 +102,9 @@ void CGuild::DGGuildInfoSend(DWORD GuildNumber)
 		return;
 	}
 
-	// 40 miembros de 44 bytes más la cabecera pasan de 2048.
-	BYTE send[4096];
+	// 40 miembros de 44 bytes más la cabecera pasan de 2048; detrás van los
+	// nombres de la alianza (0.99).
+	BYTE send[8192];
 
 	SDHP_GUILD_INFO_SEND pMsg;
 
@@ -172,6 +173,41 @@ void CGuild::DGGuildInfoSend(DWORD GuildNumber)
 			pMsg.count++;
 		}
 	}
+
+#if MU_VERSION >= MU_VERSION_099
+
+	pMsg.unionCount = 0;
+
+	// La cabeza va primera.
+	for (int pass = 0; pass < 2 && pMsg.Union != 0; pass++)
+	{
+		std::vector<GUILD_INFO*>& list = gGuildManager.GetList();
+
+		for (std::vector<GUILD_INFO*>::iterator it = list.begin(); it != list.end(); it++)
+		{
+			if ((*it)->dwNumber == 0 || (*it)->dwUnion != pMsg.Union || ((*it)->dwNumber == pMsg.Union) != (pass == 0))
+			{
+				continue;
+			}
+
+			char name[GUILD_NAME_BUFFER];
+
+			if (size + sizeof(name) > sizeof(send) || pMsg.unionCount == 255)
+			{
+				break;
+			}
+
+			TextField::Copy(name, (*it)->szName);
+
+			memcpy(&send[size], name, sizeof(name));
+
+			size += sizeof(name);
+
+			pMsg.unionCount++;
+		}
+	}
+
+#endif
 
 	pMsg.header.size[0] = SET_NUMBERHB(size);
 
