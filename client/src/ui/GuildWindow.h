@@ -29,9 +29,12 @@ int EntityStatus(const CHARACTER* c);
 int EntityRelation(const CHARACTER* c);
 bool IsRival(const CHARACTER* c);
 
-// Textos de la etiqueta sobre el personaje ("" si no corresponde).
-const char* RankLabel(const CHARACTER* c);
-const char* AllianceLine(const CHARACTER* c, char* out, int capacity);
+// Líneas de la etiqueta que van arriba del nombre, como en la 5.2:
+//   <alianza> Alianza      (si el guild está en una)
+//   [guild] Sub-maestro    (el cargo, si tiene)
+// Devuelve cuántas hay; 0 si no es un jugador con guild.
+constexpr int kLabelLines = 2, kLabelLine = 112;
+int LabelLines(const CHARACTER* c, char (&out)[kLabelLines][kLabelLine]);
 
 // Paquetes.
 void OnGuildList(const unsigned char* Msg, int Size);       // C2:52

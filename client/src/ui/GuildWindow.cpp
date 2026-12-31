@@ -109,6 +109,14 @@ void Centered(int x, int y, int width, const char* text, DWORD color)
     RenderText(x, y, const_cast<char*>(text), width * (int)gWindow.GetWidth() / 640, 1, nullptr);
 }
 
+// Texto centrado en alto dentro de una fila: a más resolución la letra ocupa
+// menos de la fila de 640x480 y pegada arriba quedaba corrida del fondo.
+int RowText(int y, int h)
+{
+    const int font = gFont.GetHeight() * 480 / (int)gWindow.GetHeight();
+    return y + (h > font ? (h - font + 1) / 2 : 0);
+}
+
 bool Button(int x, int y, int w, int h, const char* text, bool enabled = true)
 {
     Ui::Skin::Button(Ui::Rect{x, y, w, h}, text, false);
@@ -230,8 +238,7 @@ const char* ResultText(int relation, int request, int result)
     case 0x1A: return T(ClientTextId::GwResNoRival);
     case 0x1B: return T(ClientTextId::GwResNotUnionMaster);
     case 0x1C: return T(ClientTextId::GwResNotRival);
-    case 0x1D: return T(ClientTextId::GwResMinMembers);
-    case 0x1E: return T(ClientTextId::GwResUnionFull);
+        case 0x1E: return T(ClientTextId::GwResUnionFull);
     case 0x20: return T(ClientTextId::GwResRefused);
     case 0x21: return T(ClientTextId::GwResBusy);
     default: return T(ClientTextId::GwResFail);
@@ -307,13 +314,13 @@ void RenderTabMembers(int x, int y)
         const Member& member = s_Members[index];
         const int ry = y + ListTop + row * RowH;
         // Fondo por cargo (5.2): maestro, sub-maestro, maestro de batalla.
-        if (member.status == StatusMaster) Fill(x + 10, ry, 160, RowH, 0x7F3264FFu);
-        else if (member.status == StatusSubMaster) Fill(x + 10, ry, 160, RowH, 0x7F5096FFu);
-        else if (member.status == StatusBattleMaster) Fill(x + 10, ry, 160, RowH, 0x7F64C8FFu);
-        if (index == s_Selected) Fill(x + 10, ry, 160, RowH, 0x60FFFFFFu);
+        if (member.status == StatusMaster) Fill(x + 12, ry, 158, RowH, 0x7F3264FFu);
+        else if (member.status == StatusSubMaster) Fill(x + 12, ry, 158, RowH, 0x7F5096FFu);
+        else if (member.status == StatusBattleMaster) Fill(x + 12, ry, 158, RowH, 0x7F64C8FFu);
+        if (index == s_Selected) Fill(x + 12, ry, 158, RowH, 0x60FFFFFFu);
         const DWORD color = member.online ? 0xFFFFFFFFu : 0xFF909090u;
-        Label(x + 13, ry + 1, member.name, color);
-        if (member.status != StatusMember) Label(x + 108, ry + 1, RankName(member.status), color);
+        Label(x + 15, RowText(ry, RowH), member.name, color);
+        if (member.status != StatusMember) Label(x + 108, RowText(ry, RowH), RankName(member.status), color);
     }
 
     // Barra: dos flechas y el recorrido.
@@ -410,10 +417,10 @@ void RenderTabAlliance(int x, int y)
 
     for (size_t i = 0; i < s_Allies.size() && i < 14; ++i) {
         const int ry = y + 100 + (int)i * 16;
-        if ((int)i == s_SelectedAlly) Fill(x + 10, ry, 170, 15, 0x60FFFFFFu);
-        Label(x + 14, ry + 2, s_Allies[i].name, strcmp(s_Allies[i].name, unionName) == 0 ? 0xFF64FFFFu : 0xFFFFFFFFu);
+        if ((int)i == s_SelectedAlly) Fill(x + 12, ry, 166, 15, 0x60FFFFFFu);
+        Label(x + 15, RowText(ry, 15), s_Allies[i].name, strcmp(s_Allies[i].name, unionName) == 0 ? 0xFF64FFFFu : 0xFFFFFFFFu);
         snprintf(line, sizeof(line), "%d", s_Allies[i].members);
-        Label(x + 158, ry + 2, line, 0xFFC8C8C8u);
+        Label(x + 158, RowText(ry, 15), line, 0xFFC8C8C8u);
     }
 
     if (!HeroIsMaster()) return;
@@ -500,7 +507,7 @@ bool IsRival(const CHARACTER* c)
     return (EntityRelation(c) & 3) == RelationRival;
 }
 
-const char* RankLabel(const CHARACTER* c)
+static const char* RankLabel(const CHARACTER* c)
 {
     switch (EntityStatus(c)) {
     case StatusMaster: return T(ClientTextId::GwRankMaster);
@@ -510,7 +517,7 @@ const char* RankLabel(const CHARACTER* c)
     }
 }
 
-const char* AllianceLine(const CHARACTER* c, char* out, int capacity)
+static const char* AllianceLine(const CHARACTER* c, char* out, int capacity)
 {
     out[0] = 0;
     if (!c || c->GuildMarkIndex < 0) return out;
@@ -526,6 +533,16 @@ const char* AllianceLine(const CHARACTER* c, char* out, int capacity)
     if (suffix[0]) snprintf(out, capacity, "<%s> %s", unionName, suffix);
     else snprintf(out, capacity, "<%s>", unionName);
     return out;
+}
+
+int LabelLines(const CHARACTER* c, char (&out)[kLabelLines][kLabelLine])
+{
+    if (!c || c->Object.Kind != 1 || c->GuildMarkIndex < 0) return 0;
+    int count = 0;
+    if (AllianceLine(c, out[count], kLabelLine)[0]) ++count;
+    const char* rank = RankLabel(c);
+    snprintf(out[count], kLabelLine, rank[0] ? "[%s] %s" : "[%s]", Guild_GetMarkName(c->GuildMarkIndex), rank);
+    return count + 1;
 }
 
 // ── Paquetes ────────────────────────────────────────────────────────────────
@@ -614,7 +631,11 @@ void OnRelationResult(const unsigned char* Msg, int Size)
 {
     if (Size < 6) return;
     const int relation = Msg[3], request = Msg[4], result = Msg[5];
-    Notice(ResultText(relation, request, result));
+    if (result == 0x1D && s_AllianceMin > 0) {
+        char line[160];
+        snprintf(line, sizeof(line), T(ClientTextId::GwResMinMembers), s_AllianceMin);
+        Notice(line);
+    } else Notice(ResultText(relation, request, result));
     if (result == 0x01) {
         s_Allies.clear();
         s_SelectedAlly = -1;
@@ -673,6 +694,8 @@ void RequestRelation(int relation, int request, const CHARACTER* target)
         Notice(T(ClientTextId::GwTargetNotMaster));
         return;
     }
+    // El mínimo de miembros, para poder decirlo si el pedido se rechaza por eso.
+    if (relation == RelationUnion && s_AllianceMin == 0) SendUnionListRequest();
     SendRelation(relation, request, target->Key);
     Notice(Format(ClientTextId::GwResSent, EntityName::Get(target)).c_str());
 }

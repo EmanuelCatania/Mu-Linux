@@ -25,6 +25,7 @@
 #include "ui/ChaosGuide.h"
 #include "game/entity/EntityName.h"
 #include "ui/ChatTypes.h"
+#include "ui/GuildWindow.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
 #include "ui/MiniMap.h"
@@ -259,8 +260,21 @@ void RenderBooleans_(void)
                 Projection(c->Position, &sx, &sy);
             }
             FloatingLabel_MeasureText(c, 0, 0);
-            c->x = sx - 640 * c->Width / (int)gWindow.GetWidth() / 2;
             c->y = sy - 36;
+#if MU_VERSION >= MU_VERSION_099
+            // 0.99: la alianza y el guild suman renglones hacia arriba; el
+            // nombre queda en el lugar de siempre.
+            char lines[GuildWindow::kLabelLines][GuildWindow::kLabelLine];
+            const int titles = GuildWindow::LabelLines(c->Owner, lines);
+            for (int line = 0; line < titles; ++line) {
+                SIZE size = {0, 0};
+                gFont.MeasureText32(gFont.GetTextDC(), lines[line], Platform::TextLength(lines[line]), &size);
+                if (c->Width < size.cx + 3) c->Width = size.cx + 3;
+            }
+            c->Height += titles * gFont.GetHeight();
+            c->y -= 480 * titles * gFont.GetHeight() / (int)gWindow.GetHeight();
+#endif
+            c->x = sx - 640 * c->Width / (int)gWindow.GetWidth() / 2;
         }
     }
 

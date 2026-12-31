@@ -651,19 +651,31 @@ void __cdecl RenderBoolean(int x, int y, intptr_t c)
     }
 #if MU_VERSION >= MU_VERSION_099
     // 0.99: el guild aliado va en verde y el hostil en rojo sobre negro
-    // (colores de la 5.2), y arriba de la etiqueta va la línea de la alianza.
-    char allianceLine[96] = {};
-    {
-        const CHARACTER* labelOwner = AsChat(c)->Owner;
-        if (labelOwner && labelOwner->Object.Kind == 1 && labelOwner->GuildMarkIndex >= 0) {
-            const int relation = GuildWindow::EntityRelation(labelOwner) & 3;
-            if (relation == GuildWindow::RelationRival) { bg = 0x96000000u; SetTextColor_0 = 0xFF001EFFu; }
-            else if (relation == GuildWindow::RelationUnion) { bg = 0x96503214u; SetTextColor_0 = 0xFF00FFC8u; }
-            GuildWindow::AllianceLine(labelOwner, allianceLine, sizeof(allianceLine));
-        }
+    // (colores de la 5.2).
+    char titles[GuildWindow::kLabelLines][GuildWindow::kLabelLine];
+    const int titleCount = GuildWindow::LabelLines(AsChat(c)->Owner, titles);
+    if (titleCount > 0) {
+        const int relation = GuildWindow::EntityRelation(AsChat(c)->Owner) & 3;
+        if (relation == GuildWindow::RelationRival) { bg = 0x96000000u; SetTextColor_0 = 0xFF001EFFu; }
+        else if (relation == GuildWindow::RelationUnion) { bg = 0x96503214u; SetTextColor_0 = 0xFF00FFC8u; }
     }
 #endif
     m_dwBackColor = bg;
+
+#if MU_VERSION >= MU_VERSION_099
+    // La alianza y el guild, cada uno en su renglón arriba del nombre.
+    if (titleCount > 0) {
+        const DWORD nameColor = m_dwTextColor;
+        m_dwTextColor = SetTextColor_0;
+        for (int line = 0; line < titleCount; ++line) {
+            Font_RenderTextToBitmap(TextSize.cx, fontHeight, titles[line], texW, 0, 0, 0, 0, 0);
+            Font_RenderBitmapText(drawX, drawY, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
+            ClearFontRows(fontHeight);
+            drawY += fontHeight;
+        }
+        m_dwTextColor = nameColor;
+    }
+#endif
 
     int rectX = AsChat(c)->x;
     int rectY = AsChat(c)->y;
@@ -679,26 +691,6 @@ void __cdecl RenderBoolean(int x, int y, intptr_t c)
         m_dwTextColor = bg;
     }
 
-#if MU_VERSION >= MU_VERSION_099
-    if (allianceLine[0]) {
-        // Línea propia, centrada sobre la etiqueta y con su ancho.
-        SIZE lineSize = {0, 0};
-        gFont.MeasureText32(gFont.GetTextDC(), allianceLine, Platform::TextLength(allianceLine), &lineSize);
-        const LONG labelCx = TextSize.cx;
-        const DWORD labelColor = m_dwTextColor;
-        int lineTexW = 1;
-        TextSize.cx = lineSize.cx + 3;
-        while (lineTexW < TextSize.cx && lineTexW < 256) lineTexW *= 2;
-        m_dwTextColor = SetTextColor_0;
-        ClearFontRows(fontHeight);
-        Font_RenderTextToBitmap(TextSize.cx, fontHeight, allianceLine, lineTexW, 0, 0, 0, 0, 0);
-        Font_RenderBitmapText(drawX + ((int)labelCx - (int)TextSize.cx) / 2, drawY - fontHeight,
-                              *(float*)&TextSize.cx, *(float*)&fontHeight, lineTexW, texH, 0.0f, 640);
-        TextSize.cx = labelCx;
-        m_dwTextColor = labelColor;
-        ClearFontRows(fontHeight);
-    }
-#endif
     Font_RenderTextToBitmap(TextSize.cx, fontHeight, (char*)ChatDisplayName(AsChat(c)), texW, 0, 0, 0, 0, (char*)ChatDisplayGuild(AsChat(c)));
     Font_RenderBitmapText(drawX, drawY, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
 

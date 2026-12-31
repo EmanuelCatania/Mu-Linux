@@ -116,6 +116,13 @@ int main(){
     Place(30,500,&C,0);gViewport.GCViewportGuildSend(100,&gObj[500]);Deliver();Require(asked.empty());check(30,"Gama","",C,0,2,0);
     // El 0x5C no trae el número: la fila lo conserva.
     BYTE name[32]="Alfa";const int rowA=characters[0].GuildMarkIndex;Require(GuildMark_UpsertRecord(-1,name,A.Mark)==rowA&&s_GuildRecordKey[rowA]==70001);
+    // Cambia un cargo y una relación con todos ya a la vista: el refresco los manda, y no a los que recién entran.
+    for(int i=0;i<slot-1;++i)viewer->VpPlayer[i].state=VIEWPORT_WAIT;
+    viewer->VpPlayer[1].state=VIEWPORT_SEND;gObj[302].GuildStatus=64;gObj[301].GuildStatus=32;
+    gViewport.GCViewportGuildSend(100);Require(sent.size()==2&&sent[0].size()==5+9);sent.clear();
+    gViewport.GCViewportGuildRefresh(100);Require(sent.size()==2&&sent[0].size()==5+23*9);Deliver();Require(asked.empty());
+    check(3,"Beta","Beta",B,64,1|4,0);check(2,"Beta","Beta",B,0,1|4,0);
+    gObj[302].GuildStatus=gObj[301].GuildStatus=0;viewer->VpPlayer[1].state=VIEWPORT_WAIT;gViewport.GCViewportGuildRefresh(100);Deliver();
     // Se disuelve la alianza mientras Beta no está a la vista: el 0x65 siguiente la quita.
     A.Union=B.Union=0;A.UnionName[0]=B.UnionName[0]=0;
     gViewport.GCViewportGuildSend(100,&gObj[301]);Require(sent.size()==1);Deliver();check(2,"Beta","",B,0,0,0);
@@ -172,10 +179,10 @@ def harness():
     out += block(union_h, "enum eGuildRelation\n") + ";\n"
     out += "struct CGuildUnion{int Relation(GUILD_INFO*,GUILD_INFO*);}gGuildUnion;\n"
     out += block(union, re.search(r"[^\n]*\bUnionKey\([^\n]*\)\n", union).group()) + "\n" + block(union, "int CGuildUnion::Relation(")
-    out += "\nstruct CViewport{void CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV*,int);void GCViewportGuildSend(int);void GCViewportGuildSend(int,LPOBJ);}gViewport;\n"
+    out += "\nstruct CViewport{void CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV*,int);void GCViewportGuildSend(int);void GCViewportGuildSend(int,LPOBJ);void GCViewportGuildRefresh(int);}gViewport;\n"
     out += block(viewport, "struct GuildViewportWriter") + ";\n"
     for start in ("void CViewport::GCViewportGuildSend(int aIndex)\n", "void CViewport::GCViewportGuildSend(int aIndex, LPOBJ",
-                  "void CViewport::CGViewportGuildInfoRecv("):
+                  "void CViewport::GCViewportGuildRefresh(", "void CViewport::CGViewportGuildInfoRecv("):
         out += block(viewport, start) + "\n"
     return out + MAIN
 

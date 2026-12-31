@@ -256,6 +256,8 @@ public:
 
 	void GCViewportGuildSend(int aIndex, LPOBJ lpTarget); // lo mismo, un solo jugador
 
+	void GCViewportGuildRefresh(int aIndex); // lo mismo, todos los que ya tiene a la vista
+
 #else
 
 	void GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild);

@@ -1231,6 +1231,27 @@ void CViewport::GCViewportGuildSend(int aIndex, LPOBJ lpTarget)
 	writer.Send();
 }
 
+void CViewport::GCViewportGuildRefresh(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	GuildViewportWriter writer(lpObj);
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		// El que recién entra (VIEWPORT_SEND) lo manda el viewport, detrás del
+		// paquete que crea al personaje.
+		if (lpObj->VpPlayer[n].state != VIEWPORT_WAIT || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == false)
+		{
+			continue;
+		}
+
+		writer.Add(&gObj[lpObj->VpPlayer[n].index]);
+	}
+
+	writer.Send();
+}
+
 #else
 
 void CViewport::GuildInfoFill(PMSG_VIEWPORT_GUILD_INFO* lpInfo, GUILD_INFO* lpGuild)

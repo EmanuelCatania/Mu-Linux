@@ -217,7 +217,7 @@ void CGuildUnion::RefreshUser(int aIndex)
 
 	this->SendMember(aIndex, &gObj[aIndex]);
 
-	gViewport.GCViewportGuildSend(aIndex);
+	gViewport.GCViewportGuildRefresh(aIndex);
 }
 
 void CGuildUnion::RefreshGuild(GUILD_INFO* lpGuild)
@@ -237,7 +237,7 @@ void CGuildUnion::RefreshGuild(GUILD_INFO* lpGuild)
 
 		for (int n = 0; n < MAX_VIEWPORT && refresh == false; n++)
 		{
-			if (lpObj->VpPlayer[n].state == VIEWPORT_SEND && lpObj->VpPlayer[n].type == OBJECT_USER && OBJECT_RANGE(lpObj->VpPlayer[n].index) != false)
+			if (lpObj->VpPlayer[n].state == VIEWPORT_WAIT && lpObj->VpPlayer[n].type == OBJECT_USER && OBJECT_RANGE(lpObj->VpPlayer[n].index) != false)
 			{
 				refresh = (gObj[lpObj->VpPlayer[n].index].Guild == lpGuild);
 			}
