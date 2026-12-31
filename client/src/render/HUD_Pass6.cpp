@@ -1183,14 +1183,12 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
         int piMin = 0, piMax = 0;
         BYTE skillType = *(BYTE*)((char*)CA + 87 + AsCharacter((char*)Hero)->CurrentSkill);
         GetMagicSkillDamage(static_cast<const BYTE*>(CharacterMachine), skillType, &piMin, &piMax);
-        int staffMul = (pWeaponLeft->Level >> 3) & 0xF;
-
         // PVP +10 bonus
         if ((CA[40] & 2) != 0) { piMin += 10; piMax += 10; }
 
         WORD wType = pWeaponLeft->Type;
-        if ((wType >= 160 && wType < 192) || wType == 31) {
-            staffMul = (pWeaponLeft->DamageMin >> 1) + 2 * staffMul;
+        if (Item_IsMagicWeapon(ItemBehaviorType(wType))) {
+            int staffMul = pWeaponLeft->MagicPower;
             BYTE magicDur = ((ITEM_ATTRIBUTE*)(uintptr_t)ItemAttribute_Base())[wType].MagicDurability;
             double mult = (double)staffMul * 0.0099999998;
             double pct  = CalcDurabilityPercent(pWeaponLeft->Durability, magicDur,

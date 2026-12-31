@@ -1,9 +1,10 @@
 # Backend de render WebGPU (Fase 4): Dawn enlazado estático, sin DLL propias.
 #
 # Dawn llega por vcpkg (vcpkg.json, feature "webgpu"); los presets de Windows
-# x64 configuran el toolchain, el triplet (cmake/triplets/x64-windows-mu) y la
-# feature. Sólo 64 bits: el build de 32 bits de Dawn falla dentro de Dawn
-# (D3D12 en cada cuadro, D3D11 al cerrar) y no se mantiene.
+# x64, Linux y macOS (macos-webgpu-release, Metal) configuran el toolchain, el
+# triplet (cmake/triplets/*-mu) y la feature. Sólo 64 bits: el build de 32 bits
+# de Dawn falla dentro de Dawn (D3D12 en cada cuadro, D3D11 al cerrar) y no se
+# mantiene.
 option(MU_RENDER_WEBGPU "Compilar el backend de render WebGPU (Dawn vía vcpkg)" OFF)
 if(NOT MU_RENDER_WEBGPU)
     return()

@@ -12,7 +12,29 @@ if(EMSCRIPTEN)
     return()
 endif()
 if(NOT MSVC)
-    set(MU_COMMON_COMPILE_OPTIONS -fsigned-char -mfpmath=sse -msse2)
+    # -msse2 sólo existe en x86. En ARM (Apple Silicon, linux-arm64) clang
+    # rechaza el flag; stb_image cae en la ruta escalar sin STBI_SSE2.
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|i.86|x86")
+        set(MU_COMMON_COMPILE_OPTIONS -fsigned-char -mfpmath=sse -msse2)
+    else()
+        set(MU_COMMON_COMPILE_OPTIONS -fsigned-char)
+        if(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+            # apple-m1 cubre toda la familia M1–M4 con NEON/FP completos y
+            # conserva portabilidad en binarios distribuidos. Con
+            # -DMU_MACOS_NATIVE_CPU=ON se compila para el CPU local (-mcpu=native).
+            option(MU_MACOS_NATIVE_CPU "Optimizar para el CPU Apple Silicon local (-mcpu=native)" OFF)
+            if(MU_MACOS_NATIVE_CPU)
+                set(_mu_apple_cpu -mcpu=native)
+            else()
+                set(_mu_apple_cpu -mcpu=apple-m1)
+            endif()
+            list(APPEND MU_COMMON_COMPILE_OPTIONS
+                ${_mu_apple_cpu}
+                -fomit-frame-pointer
+                -fno-math-errno
+                -fno-trapping-math)
+        endif()
+    endif()
     return()
 endif()
 

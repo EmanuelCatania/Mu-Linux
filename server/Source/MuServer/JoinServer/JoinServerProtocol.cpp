@@ -188,7 +188,7 @@ void JoinServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 
 		case 0x01:
 		{
-			GJConnectAccountRecv((SDHP_CONNECT_ACCOUNT_RECV*)lpMsg, index);
+			GJConnectAccountRecv((SDHP_CONNECT_ACCOUNT_RECV*)lpMsg, index, size);
 
 			break;
 		}
@@ -256,7 +256,83 @@ void GJServerInfoRecv(SDHP_SERVER_INFO_RECV* lpMsg, int index)
 	gServerManager[index].SetServerInfo(lpMsg->ServerName, lpMsg->ServerPort, lpMsg->ServerCode);
 }
 
-void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
+// Máquinas desde las que entró cada cuenta.  El HWID lo manda el cliente
+// (F1:05) y hasta acá sólo vivía en la memoria del GameServer y en su log;
+// guardado sirve para ver qué cuentas comparten equipo aunque cambien de IP.
+//   AccountMachine        una fila por (cuenta, máquina): primer y último
+//                         ingreso, última IP y cantidad de ingresos
+//   MEMB_STAT.HardwareID  la máquina del último ingreso
+void AccountMachineSetup()
+{
+#ifdef MYSQL
+	gQueryManager.ExecUpdateQuery("CREATE TABLE IF NOT EXISTS AccountMachine ("
+	                              "memb___id VARCHAR(10) NOT NULL,"
+	                              "HardwareID VARCHAR(35) NOT NULL,"
+	                              "FirstSeen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+	                              "LastSeen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+	                              "LastIP VARCHAR(15) NOT NULL DEFAULT '',"
+	                              "Logins INT UNSIGNED NOT NULL DEFAULT 0,"
+	                              "PRIMARY KEY (memb___id, HardwareID),"
+	                              "KEY IX_AccountMachine_hwid (HardwareID))");
+
+	gQueryManager.Close();
+
+	bool column = false;
+
+	if (gQueryManager.ExecResultQuery("SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'MEMB_STAT' AND COLUMN_NAME = 'HardwareID'") != false && gQueryManager.Fetch() != false)
+	{
+		column = true;
+	}
+
+	gQueryManager.Close();
+
+	if (column == false)
+	{
+		gQueryManager.ExecUpdateQuery("ALTER TABLE MEMB_STAT ADD COLUMN HardwareID VARCHAR(35) NULL");
+
+		gQueryManager.Close();
+	}
+#endif
+}
+
+// El HWID viene del cliente y va a una consulta: sólo hexadecimales y guiones
+// ("XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX").  Cualquier otra cosa no se guarda.
+static bool HardwareIdCopy(const SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int size, char* out, size_t capacity)
+{
+	out[0] = 0;
+
+	if (size < (int)sizeof(SDHP_CONNECT_ACCOUNT_RECV))
+	{
+		return false;
+	}
+
+	size_t length = 0;
+
+	while (length < sizeof(lpMsg->HardwareId) && lpMsg->HardwareId[length] != 0)
+	{
+		const char c = lpMsg->HardwareId[length];
+
+		if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f') || c == '-'))
+		{
+			return false;
+		}
+
+		length++;
+	}
+
+	if (length == 0 || length >= sizeof(lpMsg->HardwareId) || length >= capacity)
+	{
+		return false;
+	}
+
+	memcpy(out, lpMsg->HardwareId, length);
+
+	out[length] = 0;
+
+	return true;
+}
+
+void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index, int size)
 {
 	SDHP_CONNECT_ACCOUNT_SEND pMsg;
 
@@ -512,6 +588,23 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index)
 #endif
 
 	gQueryManager.Close();
+
+#ifdef MYSQL
+	char hardwareId[36];
+
+	if (HardwareIdCopy(lpMsg, size, hardwareId, sizeof(hardwareId)) != false)
+	{
+		gQueryManager.ExecUpdateQuery("INSERT INTO AccountMachine (memb___id, HardwareID, LastIP, Logins) VALUES ('%s', '%s', '%s', 1) "
+		                              "ON DUPLICATE KEY UPDATE LastSeen = NOW(), LastIP = VALUES(LastIP), Logins = Logins + 1",
+		                              lpMsg->account, hardwareId, lpMsg->IpAddress);
+
+		gQueryManager.Close();
+
+		gQueryManager.ExecUpdateQuery("UPDATE MEMB_STAT SET HardwareID = '%s' WHERE memb___id = '%s'", hardwareId, lpMsg->account);
+
+		gQueryManager.Close();
+	}
+#endif
 
 	gSocketManager.DataSend(index, (BYTE*)&pMsg, pMsg.header.size);
 

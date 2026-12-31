@@ -1316,6 +1316,71 @@ void CViewport::GCViewportGuildInfoSend(int aIndex)
 	}
 }
 
+// El 0x5A de cada gremio sale con el viewport (GCViewportGuildInfoSend), así
+// que este pedido sólo llega de un cliente que lo perdió.  Se contesta sólo por
+// un gremio que el jugador tiene a la vista: no sirve para recorrer la lista
+// de gremios del server.
+void CViewport::CGViewportGuildInfoRecv(PMSG_VIEWPORT_GUILD_INFO_RECV* lpMsg, int aIndex)
+{
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	GUILD_INFO* lpGuild = 0;
+
+	if (lpObj->Guild != 0 && (DWORD)lpObj->Guild->Number == lpMsg->GuildNumber)
+	{
+		lpGuild = lpObj->Guild;
+	}
+
+	for (int n = 0; n < MAX_VIEWPORT && lpGuild == 0; n++)
+	{
+		if (lpObj->VpPlayer[n].state == VIEWPORT_NONE || lpObj->VpPlayer[n].type != OBJECT_USER || OBJECT_RANGE(lpObj->VpPlayer[n].index) == false)
+		{
+			continue;
+		}
+
+		LPOBJ lpTarget = &gObj[lpObj->VpPlayer[n].index];
+
+		if (lpTarget->Guild != 0 && (DWORD)lpTarget->Guild->Number == lpMsg->GuildNumber)
+		{
+			lpGuild = lpTarget->Guild;
+		}
+	}
+
+	if (lpGuild == 0)
+	{
+		return;
+	}
+
+	BYTE send[sizeof(PMSG_VIEWPORT_SEND) + sizeof(PMSG_VIEWPORT_GUILD_INFO)];
+
+	PMSG_VIEWPORT_SEND pMsg;
+
+	pMsg.header.set(0x5A, sizeof(send));
+
+	pMsg.count = 1;
+
+	PMSG_VIEWPORT_GUILD_INFO info;
+
+	info.index[0] = SET_NUMBERHB(lpGuild->Number);
+
+	info.index[1] = SET_NUMBERLB(lpGuild->Number);
+
+	TextField::Copy(info.GuildName, lpGuild->Name);
+
+	memcpy(info.Mark, lpGuild->Mark, sizeof(info.Mark));
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	memcpy(&send[sizeof(pMsg)], &info, sizeof(info));
+
+	DataSend(aIndex, send, sizeof(send));
+}
+
 void CViewport::GCViewportGuildMemberSend(int aIndex)
 {
 	LPOBJ lpObj = &gObj[aIndex];

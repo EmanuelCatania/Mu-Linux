@@ -260,6 +260,21 @@ body.admin-page:has(.accounts-page) .container {
   font-variant-numeric: tabular-nums;
 }
 
+.account-machine {
+  display: block;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
+.account-machine-shared {
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #b45309;
+  color: #fff;
+  font-family: inherit;
+}
+
 .account-source {
   max-width: 180px;
   overflow: hidden;

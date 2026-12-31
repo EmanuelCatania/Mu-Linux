@@ -190,6 +190,7 @@ WebGPU::Api WebGPUApi(RenderBackendPreference preference)
     case RenderBackendPreference::D3D12: return WebGPU::Api::D3D12;
     case RenderBackendPreference::D3D11: return WebGPU::Api::D3D11;
     case RenderBackendPreference::Vulkan: return WebGPU::Api::Vulkan;
+    case RenderBackendPreference::Metal: return WebGPU::Api::Metal;
     default: return WebGPU::Api::Auto;
     }
 }

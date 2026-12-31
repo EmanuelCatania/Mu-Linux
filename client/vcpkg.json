@@ -16,7 +16,8 @@
             { "name": "d3d12", "platform": "windows & !mingw" },
             { "name": "vulkan", "platform": "windows | (linux & x64)" },
             { "name": "wayland", "platform": "linux & x64" },
-            { "name": "x11", "platform": "linux & x64" }
+            { "name": "x11", "platform": "linux & x64" },
+            { "name": "metal", "platform": "osx" }
           ]
         }
       ]

@@ -630,7 +630,7 @@ void __cdecl CharMenu_BuildStatRequirements(int param_1)
     // dword_7E11D24: 12 filas (+0..+11) x 10 columnas.  Fórmulas tomadas del
     // desensamblado (el decompile mezcla las variables del chequeo de stats).
     //   [0] nivel   [1] cumple Fue/Agi/Ene   [2] dano min   [3] dano max
-    //   [4] (tipos 160..191) dano min/2 + 2*nivel          [5] defensa
+    //   [4] (cajados 160..191) MagicPower escalado por nivel [5] defensa
     //   [6] tasa de defensa   [7] Fue req   [8] Agi req   [9] Ene req
     if (DAT_00559fe0 == param_1) return;
     DAT_00559fe0 = param_1;
@@ -656,11 +656,9 @@ void __cdecl CharMenu_BuildStatRequirements(int param_1)
 
         if (damageMin > 0) {
             damageMin = grow(damageMin, i);
-            if (type >= 160 && type <= 192) damageMin /= 2;
         }
         if (damageMax > 0) {
             damageMax = grow(damageMax, i);
-            if (type >= 160 && type <= 192) damageMax /= 2;
         }
         if (defense > 0) {
             if (type >= 192 && type < 224) defense += i;
@@ -675,7 +673,8 @@ void __cdecl CharMenu_BuildStatRequirements(int param_1)
         const int reqDex = rd ? 3 * rd * (level + 3 * i) / 100 + 20 : 0;
         const int reqEne = re ? 4 * re * (level + 3 * i) / 100 + 20 : 0;
 
-        if (type >= 160 && type < 192) col4 = damageMin / 2 + 2 * i;
+        if (type >= 160 && type < 192)
+            col4 = Item_CalcMagicPower(attr[0x2B], level, type, i, 0);
 
         int* row = &DAT_07e91528[10 * i];
         row[0] = i;

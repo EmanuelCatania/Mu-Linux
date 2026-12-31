@@ -247,6 +247,7 @@ static void ItemConvert_Local(ITEM* ip, int Attribute1, int Attribute2) {
     ip->SuccessfulBlocking = p->DefenseRate;
     ip->Defense = p->Defense;
     ip->MagicDefense = p->MagicDefense;
+    ip->MagicPower = (BYTE)Item_CalcMagicPower(p->MagicPower, p->Level, wType, itemLevel, itemExcel);
     ip->WalkSpeed = p->WalkSpeed;
 
     switch (wType) {

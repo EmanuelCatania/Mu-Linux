@@ -40,6 +40,7 @@
     <button type="submit"><%= t("Buscar") %></button>
   </form>
   <p class="muted"><%= t("Sin IP: la cuenta nunca entro al juego.") %></p>
+  <p class="muted"><%= t("Debajo de la IP va cada equipo (HWID) desde el que entro la cuenta; +N son las otras cuentas que entraron desde ese equipo. Al tocarlo se listan todas.") %></p>
 
   <% if (accounts.length === 0) { %>
     <p class="muted"><%= t("No hay cuentas para mostrar.") %></p>
@@ -83,6 +84,12 @@
                 <img src="<%= item.countryFlag %>" alt="<%= t(item.countryName) %>" title="<%= t(item.countryName) %>" class="account-flag" width="22" height="16" loading="lazy">
               <% } %>
               <%= item.displayIp || '-' %>
+              <% item.machines.forEach((machine) => { %>
+                <a class="account-machine" href="/admin/accounts?<%= new URLSearchParams({ q: machine.id }) %>"
+                   title="<%= machine.id %> · <%= t('Ultimo ingreso') %>: <%= machine.lastLabel || '—' %> · <%= t('Ingresos') %>: <%= machine.logins %>">
+                  <%= machine.short %>…<% if (machine.shared > 0) { %> <span class="account-machine-shared">+<%= machine.shared %></span><% } %>
+                </a>
+              <% }) %>
             </td>
             <% if (acquisitionEnabled) { %>
               <td class="account-source" title="<%= item.sourceTitle %>"><%= item.sourceLabel || '—' %></td>

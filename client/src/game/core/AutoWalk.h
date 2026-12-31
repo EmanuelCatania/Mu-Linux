@@ -13,7 +13,13 @@ public:
     // Calcula la ruta hasta (x, y) desde la casilla del héroe y arranca.
     // Devuelve false si el destino no es caminable o no hay camino.
     bool Start(int x, int y);
-    void Cancel() { m_Active = false; }
+    // Lo mismo desde un click al piso que Path_FindRoute no alcanza (cámara
+    // alejada: más de 15 casillas).  Con el botón mantenido se llama en cada
+    // paso: si ya va hacia esa casilla (o una vecina) no recalcula.
+    bool StartFromClick(int x, int y);
+    // Arrancada por un click al piso: ese mismo click no la cancela.
+    bool FromClick() const { return m_Active && m_FromClick; }
+    void Cancel() { m_Active = false; m_FromClick = false; }
     bool IsActive() const { return m_Active; }
     int TargetX() const { return m_TargetX; }
     int TargetY() const { return m_TargetY; }
@@ -24,6 +30,7 @@ private:
     bool BuildPath(int sx, int sy);
 
     bool m_Active = false;
+    bool m_FromClick = false;
     int  m_World = -1;
     int  m_TargetX = 0, m_TargetY = 0;
     int  m_Index = 0;          // casilla de la ruta más cercana al héroe

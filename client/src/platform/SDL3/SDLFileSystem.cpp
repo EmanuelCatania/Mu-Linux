@@ -13,6 +13,10 @@
 #include "platform/StdFile.h"
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#include <climits>
+#include <cstdlib>
 #endif
 namespace Platform {
 namespace {
@@ -181,6 +185,13 @@ public:
     uint32_t ExecutablePath(char* output, uint32_t capacity) override {
 #ifdef _WIN32
         return GetModuleFileNameA(nullptr, output, capacity);
+#elif defined(__APPLE__)
+        if (!output || capacity == 0) return 0;
+        uint32_t size = capacity;
+        if (_NSGetExecutablePath(output, &size) != 0) return 0;
+        char resolved[PATH_MAX];
+        if (realpath(output, resolved)) return Copy(resolved, output, capacity);
+        return static_cast<uint32_t>(std::strlen(output) + 1);
 #else
         std::error_code error;
         auto path = fs::read_symlink("/proc/self/exe", error).string();

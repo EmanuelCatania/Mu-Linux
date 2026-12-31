@@ -1256,5 +1256,8 @@
   "Este pack no tiene ítems.": "У цьому наборі немає предметів.",
   "Ninguna clase marcada: no lo recibe nadie.": "Жоден клас не вибрано: ніхто його не отримає.",
   "no va en el parche": "не входить до патча",
-  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Позначені .toml не публікуються з патчем: скопіюйте їх до Data/ClientContent на сервері за тим самим шляхом без \"Content/\" і приберіть звідси."
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Позначені .toml не публікуються з патчем: скопіюйте їх до Data/ClientContent на сервері за тим самим шляхом без \"Content/\" і приберіть звідси.",
+  "Ultimo ingreso": "Останній вхід",
+  "Ingresos": "Входи",
+  "Debajo de la IP va cada equipo (HWID) desde el que entro la cuenta; +N son las otras cuentas que entraron desde ese equipo. Al tocarlo se listan todas.": "Під IP показано кожен пристрій (HWID), з якого входив обліковий запис; +N — скільки інших облікових записів входило з цього пристрою. Натисніть, щоб побачити всі."
 }

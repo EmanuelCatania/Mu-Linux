@@ -85,9 +85,9 @@ constexpr int kResolutionCount = static_cast<int>(sizeof(kResolutions) / sizeof(
 constexpr IntOption kResolution{ "Window", "Resolution", 0, kResolutionCount - 1, 3 };
 
 // [Window] RenderBackend: nombre guardado, en el orden de RenderBackendPreference.
-constexpr const char* kRenderBackendKeys[] = { "opengl", "auto", "d3d12", "d3d11", "vulkan" };
-constexpr const char* kRenderBackendNames[] = { "OpenGL", "WebGPU", "DirectX 12", "DirectX 11", "Vulkan" };
-constexpr int kRenderBackendCount = 5;
+constexpr const char* kRenderBackendKeys[] = { "opengl", "auto", "d3d12", "d3d11", "vulkan", "metal" };
+constexpr const char* kRenderBackendNames[] = { "OpenGL", "WebGPU", "DirectX 12", "DirectX 11", "Vulkan", "Metal" };
+constexpr int kRenderBackendCount = 6;
 
 // [Language] LangSelection, en el orden de eUserLanguage.
 constexpr const char* kLanguageSuffixes[] = { "Eng", "Spn", "Por" };

@@ -30,18 +30,18 @@ Las novedades de cada versión y los pasos para actualizar desde la anterior est
 
 ## Imágenes oficiales
 
-- `emapupi/mu-linux-server` (server), `emapupi/mu-linux-web` (web).
-- `emapupi/mu-linux-editor` (editor API), `emapupi/mu-linux-db` (MySQL e init),
-  `emapupi/mu-linux-pterodactyl` (runtime del egg).
-- Desde la 0.98 las imágenes se llaman así; las `mu-linux-97k*` quedan con la
-  línea 0.97 y sus tags 0.97 también están copiados en las nuevas. Usá el tag de
-  la línea (`0.97` o `0.98`) en vez de `latest`.
+- `emapupi/mu-linux-99` (server), `emapupi/mu-linux-99-web` (web).
+- `emapupi/mu-linux-99-mu-editor` (editor API), `emapupi/mu-linux-99-mysql` (MySQL e init),
+  `emapupi/mu-linux-99-pterodactyl` (runtime del egg).
+- Cada versión del juego tiene las suyas: las de la 0.97 son `mu-linux-97k*`. `latest` nunca pasa a otra versión. Cómo se publican: [docs/releases.md](docs/releases.md).
 
 Se publican solas al publicar una Release en GitHub (`.github/workflows/release.yml`):
 amd64 y arm64, con el tag de la Release y `latest`. El mismo workflow adjunta a la
 Release los archivos de Pterodactyl y actualiza el overview de cada imagen desde
 `.github/dockerhub/`. Se puede repetir para un tag desde *Actions >
 Release > Run workflow*.
+
+Cada versión del juego tiene sus propias imágenes (`mu-linux-97k`, y desde la 0.98 `mu-linux-98`, `mu-linux-99`...), así `latest` nunca pasa a otra versión. Cómo se publican: [docs/releases.md](docs/releases.md).
 
 ## Estado del cliente
 

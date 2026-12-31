@@ -84,6 +84,9 @@
 #include <condition_variable>
 #include <chrono>
 #include <climits>
+#ifdef __APPLE__
+#include <pthread.h>
+#endif
 #include "render/Gfx.h"
 #include "render/ResourceTables.h"
 #include "render/BufferedDraw.h"
@@ -644,6 +647,11 @@ public:
 private:
     void Work()
     {
+#ifdef __APPLE__
+        // E-cores para decodificar texturas HD sin perturbar los P-cores del juego.
+        pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0);
+        pthread_setname_np("mu97k-hdtex");
+#endif
         for (;;) {
             HDJob job;
             {

@@ -1,21 +1,19 @@
 name: Release
 # Al publicar una Release de GitHub: construye las imágenes de Docker Hub para
 # amd64 y arm64 (cada arquitectura en su runner nativo, sin emulación), las
-# publica con el tag de la Release, el de la línea (0.98 para 0.98.xx) y
-# `latest`, y adjunta a la Release los
+# publica con el tag de la Release y `latest`, y adjunta a la Release los
 # archivos de Pterodactyl (servers por arquitectura, web, eggs y SHA256SUMS).
 # Despues actualiza el overview de cada imagen en Docker Hub desde
-# .github/dockerhub/<imagen>.md ({{VERSION}} se reemplaza por el tag).
+# .github/dockerhub/<imagen>.md (los {{...}} se reemplazan por los del tag).
+#
+# Cada línea tiene sus repos: 0.97.xx publica en mu-linux-97k*, 0.98.xx en
+# mu-linux-98*, y así. El nombre y si se mueve `latest` salen del tag
+# (.github/scripts/release_line.py). Ver docs/releases.md.
 #
 # Secrets: DOCKERHUB_USERNAME y DOCKERHUB_TOKEN. Para las imagenes alcanza un
 # token Read & Write; para los overview hace falta Read, Write, Delete (si no lo
 # tiene, ese paso falla sin afectar el resto).
 # A mano (Actions > Release > Run workflow) se puede repetir un tag ya publicado.
-#
-# Imágenes (desde la 0.98): mu-linux-server, mu-linux-db, mu-linux-web,
-# mu-linux-editor y mu-linux-pterodactyl.  Los repos viejos mu-linux-97k* quedan
-# con la línea 0.97 (la publica la rama line/0.97); el workflow Docker Hub:
-# migración copia sus tags a los nuevos.
 on:
   release:
     types: [ published ]
@@ -25,7 +23,7 @@ on:
         description: "Tag de la Release (por ejemplo 0.97.45)"
         required: true
       latest:
-        description: "Mover también los tags de la línea (0.98) y latest"
+        description: "Mover también latest (sólo si el tag es el más nuevo de su línea)"
         type: boolean
         default: true
       assets:
@@ -45,20 +43,39 @@ env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
   NAMESPACE: emapupi
 jobs:
+  line:
+    name: Línea del tag
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.line.outputs.base }}
+      name: ${{ steps.line.outputs.name }}
+      line: ${{ steps.line.outputs.line }}
+      latest: ${{ steps.line.outputs.latest }}
+    steps:
+      # Sin ref: a mano se puede publicar un tag anterior a este script.
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest discover -s .github/scripts
+      - id: line
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LATEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || github.event_name == 'workflow_dispatch' && inputs.latest }}
+        run: python3 .github/scripts/release_line.py --tag "$TAG" --latest "$LATEST"
+
   build:
-    name: ${{ matrix.image.name }} (${{ matrix.platform.arch }})
+    name: ${{ needs.line.outputs.base }}${{ matrix.image.suffix }} (${{ matrix.platform.arch }})
+    needs: line
     if: github.event_name == 'release' || inputs.images
     strategy:
       fail-fast: true
       matrix:
         image:
           # mu-patch se compila desde el cliente: contexto con nombre "client".
-          - { name: mu-linux-server, context: server, file: server/Dockerfile, contexts: "client=client" }
-          - { name: mu-linux-db, context: server, file: server/docker/mysql/Dockerfile }
-          - { name: mu-linux-web, context: web, file: web/Dockerfile }
-          - { name: mu-linux-editor, context: editor, file: editor/Dockerfile }
+          - { suffix: "", context: server, file: server/Dockerfile, contexts: "client=client" }
+          - { suffix: -mysql, context: server, file: server/docker/mysql/Dockerfile }
+          - { suffix: -web, context: web, file: web/Dockerfile }
+          - { suffix: -mu-editor, context: editor, file: editor/Dockerfile }
           # Sólo dependencias del SO + el entrypoint de Pterodactyl.
-          - { name: mu-linux-pterodactyl, context: ".", file: pterodactyl/server/Dockerfile }
+          - { suffix: -pterodactyl, context: ".", file: pterodactyl/server/Dockerfile }
         platform:
           - { arch: amd64, runner: ubuntu-24.04 }
           - { arch: arm64, runner: ubuntu-24.04-arm }
@@ -81,7 +98,7 @@ jobs:
           build-contexts: ${{ matrix.image.contexts }}
           platforms: linux/${{ matrix.platform.arch }}
           provenance: false
-          outputs: type=image,name=docker.io/${{ env.NAMESPACE }}/${{ matrix.image.name }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=docker.io/${{ env.NAMESPACE }}/${{ needs.line.outputs.base }}${{ matrix.image.suffix }},push-by-digest=true,name-canonical=true,push=true
       - name: Guardar el digest
         run: |
           mkdir -p digests
@@ -89,48 +106,46 @@ jobs:
           touch "digests/${digest#sha256:}"
       - uses: actions/upload-artifact@v6
         with:
-          # Doble guion: con uno solo, el patron de un nombre agarraría también
-          # los digests de otro que lo tenga de prefijo.
-          name: digests--${{ matrix.image.name }}--${{ matrix.platform.arch }}
+          # Doble guion: con uno solo, el patron del server agarraba tambien
+          # los digests de -mysql, -web, -mu-editor y -pterodactyl.
+          name: digests--${{ needs.line.outputs.base }}${{ matrix.image.suffix }}--${{ matrix.platform.arch }}
           path: digests/*
           if-no-files-found: error
           retention-days: 1
 
   merge:
-    name: ${{ matrix.name }} (manifiesto)
-    needs: build
+    name: ${{ needs.line.outputs.base }}${{ matrix.suffix }} (manifiesto)
+    needs: [ line, build ]
     strategy:
       fail-fast: false
       matrix:
-        name: [ mu-linux-server, mu-linux-db, mu-linux-web, mu-linux-editor, mu-linux-pterodactyl ]
+        suffix: [ "", -mysql, -web, -mu-editor, -pterodactyl ]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v7
         with:
           path: digests
-          pattern: digests--${{ matrix.name }}--*
+          pattern: digests--${{ needs.line.outputs.base }}${{ matrix.suffix }}--*
           merge-multiple: true
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Publicar ${{ env.TAG }}, la línea y latest
+      - name: Publicar ${{ env.TAG }} y latest
         env:
-          LATEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || github.event_name == 'workflow_dispatch' && inputs.latest }}
+          LATEST: ${{ needs.line.outputs.latest }}
         working-directory: digests
         run: |
-          image="docker.io/$NAMESPACE/${{ matrix.name }}"
+          image="docker.io/$NAMESPACE/${{ needs.line.outputs.base }}${{ matrix.suffix }}"
           tags=(-t "$image:$TAG")
-          # 0.98.07 -> 0.98: el tag de la línea, para no saltar de línea con un pull.
-          line="${TAG%.*}"
-          if [ "$LATEST" = "true" ]; then tags+=(-t "$image:$line" -t "$image:latest"); fi
+          if [ "$LATEST" = "true" ]; then tags+=(-t "$image:latest"); fi
           docker buildx imagetools create "${tags[@]}" $(printf "$image@sha256:%s " *)
           docker buildx imagetools inspect "$image:$TAG"
 
   assets:
     name: Archivos de Pterodactyl
-    needs: merge
+    needs: [ line, merge ]
     if: github.event_name == 'release' || (inputs.images && inputs.assets)
     runs-on: ubuntu-24.04
     permissions:
@@ -144,7 +159,7 @@ jobs:
       - name: Empaquetar
         env:
           VERSION: ${{ env.TAG }}
-          SERVER_IMAGE: ${{ env.NAMESPACE }}/mu-linux-server:${{ env.TAG }}
+          SERVER_IMAGE: ${{ env.NAMESPACE }}/${{ needs.line.outputs.base }}:${{ env.TAG }}
         run: bash pterodactyl/package-release-assets.sh
       - name: Adjuntar a la Release
         env:
@@ -152,10 +167,10 @@ jobs:
         run: gh release upload "$TAG" dist/pterodactyl-release/* --clobber --repo "$GITHUB_REPOSITORY"
 
   overview:
-    name: Overview de ${{ matrix.image.name }}
-    needs: merge
+    name: Overview de ${{ needs.line.outputs.base }}${{ matrix.image.suffix }}
+    needs: [ line, merge ]
     # Corre aunque las imagenes no se hayan construido (images apagado).
-    if: always() && (needs.merge.result == 'success' || needs.merge.result == 'skipped')
+    if: always() && needs.line.result == 'success' && (needs.merge.result == 'success' || needs.merge.result == 'skipped')
     # Un token sin permiso de borrado no puede editar la descripcion: avisa y
     # sigue, la Release ya quedo publicada.
     continue-on-error: true
@@ -163,11 +178,11 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - { name: mu-linux-server, short: "MU Online server for Linux (0.97k and 0.97+99): Connect, Join, Data and GameServer. amd64, arm64." }
-          - { name: mu-linux-db, short: "MySQL 8.4 LTS with the MU Linux schema and init scripts. amd64 and arm64." }
-          - { name: mu-linux-web, short: "MU Linux web panel: registration, rankings, news and admin editors." }
-          - { name: mu-linux-editor, short: "Internal editor API for the MU Linux web panel, with backups and snapshots." }
-          - { name: mu-linux-pterodactyl, short: "Minimal Pterodactyl runtime for the MU Linux egg. amd64 and arm64." }
+          - { suffix: "", doc: server, short: "MU Online ${{ needs.line.outputs.name }} server for Linux: Connect, Join, Data and GameServer. amd64 and arm64." }
+          - { suffix: -mysql, doc: mysql, short: "MySQL 8.4 LTS with the MU Linux ${{ needs.line.outputs.name }} schema and init scripts. amd64 and arm64." }
+          - { suffix: -web, doc: web, short: "MU Linux ${{ needs.line.outputs.name }} web panel: registration, rankings, news and admin editors." }
+          - { suffix: -mu-editor, doc: mu-editor, short: "Internal editor API for the MU Linux ${{ needs.line.outputs.name }} web panel, with backups and snapshots." }
+          - { suffix: -pterodactyl, doc: pterodactyl, short: "Minimal Pterodactyl runtime for the MU Linux ${{ needs.line.outputs.name }} egg. amd64 and arm64." }
     runs-on: ubuntu-24.04
     steps:
       # Sin ref: en una Release es el tag; a mano, la rama del workflow (los
@@ -176,11 +191,15 @@ jobs:
       - name: Poner la version
         run: |
           mkdir -p overview
-          sed -e "s/{{VERSION}}/$TAG/g" -e "s/{{LINE}}/${TAG%.*}/g" ".github/dockerhub/${{ matrix.image.name }}.md" > overview/README.md
+          sed -e "s/{{VERSION}}/$TAG/g" -e "s/{{IMAGE}}/$IMAGE/g" -e "s/{{NAME}}/$NAME/g" -e "s/{{LINE}}/$LINE/g" ".github/dockerhub/${{ matrix.image.doc }}.md" > overview/README.md
+        env:
+          IMAGE: ${{ needs.line.outputs.base }}
+          NAME: ${{ needs.line.outputs.name }}
+          LINE: ${{ needs.line.outputs.line }}
       - uses: peter-evans/dockerhub-description@v5
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.NAMESPACE }}/${{ matrix.image.name }}
+          repository: ${{ env.NAMESPACE }}/${{ needs.line.outputs.base }}${{ matrix.image.suffix }}
           short-description: ${{ matrix.image.short }}
           readme-filepath: overview/README.md

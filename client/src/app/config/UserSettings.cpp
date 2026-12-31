@@ -238,12 +238,18 @@ bool CUserSettings::IsRenderBackendAvailable(RenderBackendPreference preference)
 {
     // Con MinGW, Dawn se compila sólo con Vulkan (cmake/triplets/x64-mingw-mu):
     // igual que en Linux, D3D12/D3D11 no se ofrecen y un valor guardado cae en
-    // Auto, que elige Vulkan.
-#if defined(_WIN32) && !defined(__MINGW32__)
-    return preference < RenderBackendPreference::Count;
+    // Auto, que elige Vulkan. En macOS Dawn va sobre Metal.
+#if defined(__APPLE__)
+    return preference == RenderBackendPreference::OpenGL
+        || preference == RenderBackendPreference::Auto
+        || preference == RenderBackendPreference::Metal;
+#elif defined(_WIN32) && !defined(__MINGW32__)
+    return preference < RenderBackendPreference::Count
+        && preference != RenderBackendPreference::Metal;
 #else
-    return preference < RenderBackendPreference::Count &&
-           preference != RenderBackendPreference::D3D12 && preference != RenderBackendPreference::D3D11;
+    return preference == RenderBackendPreference::OpenGL
+        || preference == RenderBackendPreference::Auto
+        || preference == RenderBackendPreference::Vulkan;
 #endif
 }
 

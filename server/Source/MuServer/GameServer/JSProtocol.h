@@ -64,6 +64,7 @@ struct SDHP_CONNECT_ACCOUNT_SEND
 	char account[11];
 	char password[11];
 	char IpAddress[16];
+	char HardwareId[36]; // el del F1:05; vacío si el cliente no lo mandó
 };
 
 struct SDHP_DISCONNECT_ACCOUNT_SEND

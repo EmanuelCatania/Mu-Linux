@@ -119,12 +119,8 @@ void __cdecl RenderTerrainFrustrum(bool EditFlag) {
                 float blockX = (float)xi;
                 do {
                     unsigned short visible = TestFrustrum2D(blockX + 2.0f, centerY, -40.0f);
-                    // DESVIACION: distancia de dibujado; el picking del mouse
-                    // (EditFlag) no prueba los bloques fuera del radio de detalle,
-                    // que con el alcance ampliado multiplicaban su costo.
-                    if (visible && EditFlag &&
-                        !DrawDistance::Detailed((blockX + 2.0f) * 100.0f, centerY * 100.0f))
-                        visible = 0;
+                    // Todo el terreno visible en el frustum debe ser clickeable
+                    // también con DrawDistance ampliado (el picking sólo corre al hacer click).
                     if (visible || CameraTopViewEnabled != 0) {
                         RenderTerrainBlock(blockX, blockY, xi, yi, EditFlag);
                     }

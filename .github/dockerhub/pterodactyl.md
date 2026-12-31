@@ -1,6 +1,6 @@
-# MU Linux — Pterodactyl runtime
+# MU Linux {{NAME}} — Pterodactyl runtime
 
-Minimal runtime image for the MU Linux Pterodactyl egg: only the operating
+Minimal runtime image for the MU Linux {{NAME}} Pterodactyl egg: only the operating
 system dependencies (`libmysqlclient21`) and a Pterodactyl-compatible
 entrypoint. `amd64` and `arm64`.
 
@@ -11,11 +11,11 @@ the chosen release (`MU_RELEASE_TAG`) into `/home/container`.
 
 | Tag | What it is |
 |---|---|
-| `0.97.40` | Current runtime; used by the eggs from 0.97.40 on |
-| `latest` | The latest runtime |
+| `{{VERSION}}` | Runtime built with the {{VERSION}} release |
+| `latest` | The latest {{LINE}} runtime |
 
-The runtime only changes when the server's system dependencies change, so its
-tag can be older than the server release.
+The runtime only changes when the server's system dependencies change, so the
+eggs may use a tag older than the server release.
 
 ## Use
 

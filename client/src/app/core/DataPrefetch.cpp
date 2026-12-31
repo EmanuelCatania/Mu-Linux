@@ -7,6 +7,9 @@
 #include <thread>
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <pthread.h>
+#include <sys/resource.h>
 #elif defined(__linux__)
 #include <sys/resource.h>
 #include <sys/syscall.h>
@@ -40,6 +43,11 @@ private:
         // Modo de fondo: baja también la prioridad de E/S, así no le compite
         // al juego por el disco.
         SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+#elif defined(__APPLE__)
+        // E-cores + disco throttled: no compite con el juego ni con Metal.
+        pthread_set_qos_class_self_np(QOS_CLASS_BACKGROUND, 0);
+        pthread_setname_np("mu97k-prefetch");
+        setiopolicy_np(IOPOL_TYPE_DISK, IOPOL_SCOPE_THREAD, IOPOL_THROTTLE);
 #elif defined(__linux__)
         // Equivalente en Linux: clase de E/S idle (el disco sólo atiende este
         // hilo cuando nadie más pide) y nice 19. Las dos se aplican por hilo.

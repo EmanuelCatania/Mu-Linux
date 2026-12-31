@@ -168,9 +168,14 @@ std::vector<OptionTab> BuildOptionTabs()
 		r.numeric = false;
 		for (int i = 0; i < Opt::kRenderBackendCount; ++i)
 		{
-#if !defined(_WIN32) || defined(__MINGW32__)
+#if defined(__APPLE__)
+			if (i == 2 || i == 3 || i == 4) continue; // D3D12, D3D11, Vulkan
+#elif !defined(_WIN32) || defined(__MINGW32__)
 			// DirectX sólo existe en Windows con MSVC (ver CUserSettings::IsRenderBackendAvailable).
 			if (i == 2 || i == 3) continue;
+			if (i == 5) continue; // Metal
+#else
+			if (i == 5) continue; // Metal
 #endif
 			r.choices.push_back({ Opt::kRenderBackendNames[i], Opt::kRenderBackendKeys[i] });
 		}

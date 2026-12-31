@@ -89,12 +89,19 @@ int main(int argc, char** argv) {
     }
     TransformMath::Batch batch{meshes.data(),meshes.size(),bones.data(),1.2f,0.7f,
         {19,-21,33},{0.3f,-1.5f,2},{0.8f,0.4f,0.2f},false,true,true};
-    const unsigned savedMxcsr=_mm_getcsr();const int savedRound=std::fegetround();
+#if MU_HAS_MXCSR
+    const unsigned savedMxcsr=_mm_getcsr();
+#endif
+    const int savedRound=std::fegetround();
     unsigned cases=0;
     for(int rounding : {FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
         CHECK(std::fesetround(rounding)==0);
         for(bool denormals : {false,true}) {
+#if MU_HAS_MXCSR
             _mm_setcsr((_mm_getcsr()&~0x8040u)|(denormals?0x8040u:0u));
+#else
+            if(denormals) continue;
+#endif
             for(int flags=0;flags<8;++flags) {
                 batch.directTransform=(flags&1)!=0;batch.translate=(flags&2)!=0;batch.lighting=(flags&4)!=0;
                 for(auto& s:storage)std::fill(s.output.begin(),s.output.end(),12345.f);
@@ -106,7 +113,10 @@ int main(int argc, char** argv) {
             }
         }
     }
-    std::fesetround(savedRound);_mm_setcsr(savedMxcsr);
+    std::fesetround(savedRound);
+#if MU_HAS_MXCSR
+    _mm_setcsr(savedMxcsr);
+#endif
     // Miles de barreras, incluido tamaÃ±o cero e intervalos no divisibles.
     std::vector<std::atomic<unsigned>> visits(257);
     struct Coverage {std::atomic<unsigned>* values;}; Coverage coverage{visits.data()};

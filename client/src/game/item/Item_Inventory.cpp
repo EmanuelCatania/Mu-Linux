@@ -133,6 +133,7 @@ static void ItemData_FillStats(ITEM* slot, int level)
     if (a) {
         slot->Defense       = a->Defense;
         slot->MagicDefense  = a->MagicDefense;
+        slot->MagicPower    = a->MagicPower;   // fallback; ItemConvert aplica nivel/excellent
         slot->DamageMin     = a->DamageMin;
         slot->DamageMax     = a->DamageMax;
         slot->SuccessfulBlocking = a->DefenseRate;

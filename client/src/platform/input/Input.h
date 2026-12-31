@@ -8,6 +8,7 @@ int  NumPad_HitTest(void);
 
 #include "platform/IInput.h"
 void Input_OnEvent(const Platform::InputEvent& event);
+void Input_EndSimStep();
 
 // DESVIACION: contador visual opcional; F12 se procesa una vez por paso SIM.
 void ToggleFpsCounter();

@@ -8,11 +8,11 @@
 namespace WebGPU {
 
 // API nativa que Dawn usa por debajo. Auto deja elegir a Dawn.
-enum class Api { Auto, D3D12, D3D11, Vulkan };
+enum class Api { Auto, D3D12, D3D11, Vulkan, Metal };
 
 struct Surface {
-    void* window = nullptr;    // HWND en Windows; SDL_Window* en Linux
-    void* instance = nullptr;  // HINSTANCE en Windows; sin uso en Linux
+    void* window = nullptr;    // HWND en Windows; SDL_Window* en Linux/macOS
+    void* instance = nullptr;  // HINSTANCE en Windows; sin uso en POSIX
 };
 
 // validation: en Release Dawn no valida los comandos salvo que se pida (en

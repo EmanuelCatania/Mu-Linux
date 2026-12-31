@@ -1250,5 +1250,8 @@
   "Este pack no tiene ítems.": "Este pacote não tem itens.",
   "Ninguna clase marcada: no lo recibe nadie.": "Nenhuma classe marcada: ninguém recebe.",
   "no va en el parche": "não vai no patch",
-  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Os .toml marcados não são publicados com o patch: copie-os para Data/ClientContent do servidor, com o mesmo caminho sem \"Content/\", e remova-os daqui."
+  "Los .toml marcados no se publican con el parche: copialos a Data/ClientContent del server, con la misma ruta sin \"Content/\", y quitalos de acá.": "Os .toml marcados não são publicados com o patch: copie-os para Data/ClientContent do servidor, com o mesmo caminho sem \"Content/\", e remova-os daqui.",
+  "Ultimo ingreso": "Último acesso",
+  "Ingresos": "Acessos",
+  "Debajo de la IP va cada equipo (HWID) desde el que entro la cuenta; +N son las otras cuentas que entraron desde ese equipo. Al tocarlo se listan todas.": "Abaixo do IP fica cada máquina (HWID) de onde a conta entrou; +N são as outras contas que entraram dessa máquina. Clique para listar todas."
 }

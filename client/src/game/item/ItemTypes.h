@@ -37,6 +37,7 @@ struct ITEM  // size = 68
     /*+63*/ std::uint8_t   y;
     /*+64*/ std::uint8_t   Color;
     /*+65*/ std::uint8_t   Glow;        // color del Glow Crystal (ItemGlow.h), 0 = el del item; antes relleno
+    /*+66*/ std::uint8_t   MagicPower;  // MagicPower escalado (Main 5.2/servidor), antes relleno
 };
 static_assert(sizeof(ITEM) == 68, "ITEM");
 static_assert(offsetof(ITEM, Type) == 0, "ITEM::Type");
@@ -67,6 +68,43 @@ static_assert(offsetof(ITEM, x) == 62, "ITEM::x");
 static_assert(offsetof(ITEM, y) == 63, "ITEM::y");
 static_assert(offsetof(ITEM, Color) == 64, "ITEM::Color");
 static_assert(offsetof(ITEM, Glow) == 65, "ITEM::Glow");
+static_assert(offsetof(ITEM, MagicPower) == 66, "ITEM::MagicPower");
 static_assert(alignof(ITEM) == 4, "Alineacion de ITEM");
 static_assert(std::is_standard_layout<ITEM>::value, "Layout estandar de ITEM");
 static_assert(std::is_trivially_copyable<ITEM>::value, "ITEM copiable por bytes");
+
+// Cajados (e as armas de dano magico que o Main 5.2 lista no tooltip/HUD).
+inline bool Item_IsMagicWeapon(int type)
+{
+    return (type >= 160 && type < 192) || type == 21 || type == 23 ||
+           type == 25 || type == 28 || type == 31;
+}
+
+// IsCepterItem do Main 5.2: cetros nao recebem o +Level*2 do MagicPower.
+inline bool Item_IsCepterItem(int type)
+{
+    return (type >= 72 && type <= 79) || type == 81 || type == 82;
+}
+
+// MagicPower como o Main 5.2 guarda em ITEM::MagicPower e o servidor usa em
+// CAttack::GetAttackDamageWizard/GetPreviewMagicDamage:
+//   (base + excellent + bonus de nivel) / 2 + nivel * 2 (exceto cetros).
+// `behavior` e ItemBehaviorType (para 160..191 = cajado); `attrLevel` e o Level
+// da linha do Item.txt e `excel` e a mascara de excellent (0 = preview F1).
+inline int Item_CalcMagicPower(int baseMagicPower, int attrLevel, int behavior,
+                               int itemLevel, int excel)
+{
+    if (baseMagicPower <= 0) return 0;
+    int value = baseMagicPower;
+    const int excelAdd = behavior == 70 ? 15 : behavior == 134 ? 30 : behavior == 167 ? 25 : 0;
+    if (excel > 0 && attrLevel > 0)
+        value += excelAdd ? excelAdd : (25 * baseMagicPower / attrLevel + 5);
+    const int min9 = itemLevel <= 9 ? itemLevel : 9;
+    value += 3 * min9;
+    // +4, +5, +6, +7 (10 a 13), como el 5.2 y CItem::Convert del server.
+    for (int i = 0; i < itemLevel - 9; ++i) value += 4 + i;
+    value /= 2;
+    if (!Item_IsCepterItem(behavior))
+        value += itemLevel * 2;
+    return value;
+}

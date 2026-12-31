@@ -2,7 +2,9 @@
 #include "platform/LocalTime.h"
 #include <SDL3/SDL.h>
 #include <cmath>
-#ifndef _WIN32
+#ifdef __APPLE__
+#include <mach/mach_time.h>
+#elif !defined(_WIN32)
 #include <time.h>
 #include <errno.h>
 #endif
@@ -39,6 +41,20 @@ public:
     TimerStart Start() override { return {static_cast<int64_t>(SDL_GetPerformanceCounter()), Ticks()}; }
     double Wait(const TimerStart& start, double minimumMilliseconds) override {
         const auto frequency = SDL_GetPerformanceFrequency();
+        const double initial = (SDL_GetPerformanceCounter() - static_cast<uint64_t>(start.counter)) * 1000.0 / frequency;
+        if (minimumMilliseconds <= 0.0 || initial >= minimumMilliseconds) return initial;
+#ifdef __APPLE__
+        static mach_timebase_info_data_t tb = [] {
+            mach_timebase_info_data_t info{1, 1};
+            mach_timebase_info(&info);
+            return info;
+        }();
+        const uint64_t nowMach = mach_absolute_time();
+        const uint64_t remainingNs = static_cast<uint64_t>(std::ceil((minimumMilliseconds - initial) * 1000000.0));
+        const uint64_t deltaTicks = static_cast<uint64_t>((static_cast<unsigned __int128>(remainingNs) * tb.denom) / tb.numer);
+        mach_wait_until(nowMach + deltaTicks);
+        return (SDL_GetPerformanceCounter() - static_cast<uint64_t>(start.counter)) * 1000.0 / frequency;
+#else
         for (;;) {
             const double elapsed = (SDL_GetPerformanceCounter() - static_cast<uint64_t>(start.counter)) * 1000.0 / frequency;
             if (elapsed >= minimumMilliseconds) return elapsed;
@@ -51,13 +67,10 @@ public:
 #else
             timespec remaining{static_cast<time_t>(nanoseconds / 1000000000),
                                static_cast<long>(nanoseconds % 1000000000)};
-#ifdef __APPLE__
-            while (nanosleep(&remaining, &remaining) == -1 && errno == EINTR) {}
-#else
             while (clock_nanosleep(CLOCK_MONOTONIC, 0, &remaining, &remaining) == EINTR) {}
 #endif
-#endif
         }
+#endif
     }
     void Shutdown() override {}
 };

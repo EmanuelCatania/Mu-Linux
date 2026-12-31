@@ -107,9 +107,20 @@ bool CAutoWalk::BuildPath(int sx, int sy)
     return count > 0;
 }
 
+bool CAutoWalk::StartFromClick(int x, int y)
+{
+    if (FromClick() && abs(x - m_TargetX) <= 1 && abs(y - m_TargetY) <= 1) return true;
+    if (!Start(x, y)) return false;
+    m_FromClick = true;
+    // Acá ningún 0x10 salió todavía: el primer tramo se pide en el próximo paso.
+    m_LastSend = Platform::GetTimer().Ticks() - MinSendInterval;
+    return true;
+}
+
 bool CAutoWalk::Start(int x, int y)
 {
     m_Active = false;
+    m_FromClick = false;
     if (!Hero || SceneFlag != 5 || !Walkable(x, y)) return false;
     const CHARACTER* hero = AsCharacter(Hero);
     const int sx = TileOf(hero->Object.Position[0]), sy = TileOf(hero->Object.Position[1]);

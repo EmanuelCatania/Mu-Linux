@@ -6,6 +6,7 @@
 #include "render/BufferedDraw.h"
 #include "render/RenderState.h"
 #include "render/ShadowLight.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -14,7 +15,7 @@ extern "C" void DbgLogPublic(const char*);
 
 namespace ShadowMapGL {
 namespace {
-struct Batch { GLuint texture; bool textured; std::size_t first, count; };
+struct Batch { GLuint texture; bool textured; std::size_t first, count; };   // tramo de índices
 bool scene = false, casting = true, failed = false;
 float strength = 0.5f;
 // Niebla por profundidad: modo (0 nada, 1 bruma, 2 agua), color, densidad, inicio.
@@ -22,8 +23,14 @@ int fogMode = 0;
 float fogColor[3]{}, fogDensity = 0.0f, fogStart = 0.0f;
 float inverseView[16], inverseViewProj[16], light[16];
 int viewport[4];
+// Geometría del cuadro.  Los vectores sólo crecen y se llenan hasta *Used, para
+// no inicializar en cada malla lo que se va a escribir igual.
 std::vector<CasterVertex> casters;
+std::vector<unsigned> casterIndices;
+std::size_t castersUsed = 0, indicesUsed = 0;
 std::vector<Batch> batches;
+std::vector<GLsizei> drawCounts;
+std::vector<const void*> drawOffsets;
 // Matriz al mundo del modelView actual (se rehace sólo si cambió).
 unsigned long long matrixRevision = ~0ull;
 float toWorld[16];
@@ -110,7 +117,7 @@ struct Programs {
     GLint depth = -1, shadow = -1, inverseViewProj = -1, light = -1, viewport = -1, params = -1;
     GLint fogDepth = -1, fogInverseViewProj = -1, fogViewport = -1, fogCamera = -1, fogColor = -1, fogParams = -1, fogPass = -1;
 } programs;
-GLuint casterArray = 0, casterBuffer = 0, applyArray = 0;
+GLuint casterArray = 0, casterBuffer = 0, casterElements = 0, applyArray = 0;
 GLuint shadowTexture = 0, shadowFramebuffer = 0;
 GLuint depthTexture = 0, depthFramebuffer = 0;
 int depthWidth = 0, depthHeight = 0;
@@ -162,10 +169,11 @@ bool Ensure() {
     programs.fogParams = glGetUniformLocation(programs.fog, "uParams");
     programs.fogPass = glGetUniformLocation(programs.fog, "uPass");
 
-    glGenVertexArrays(1, &casterArray); glGenBuffers(1, &casterBuffer); glGenVertexArrays(1, &applyArray);
+    glGenVertexArrays(1, &casterArray); glGenBuffers(1, &casterBuffer); glGenBuffers(1, &casterElements); glGenVertexArrays(1, &applyArray);
     glBindVertexArray(casterArray); glBindBuffer(GL_ARRAY_BUFFER, casterBuffer);
     glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(CasterVertex), (void*)offsetof(CasterVertex, position));
     glEnableVertexAttribArray(1); glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(CasterVertex), (void*)offsetof(CasterVertex, uv));
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, casterElements);
     glBindVertexArray(0);
 
     glGenTextures(1, &shadowTexture); glBindTexture(GL_TEXTURE_2D, shadowTexture);
@@ -215,7 +223,7 @@ bool EnsureDepth(int width, int height) {
 }
 
 void Render() {
-    const bool shadows = strength > 0.0f && !casters.empty();
+    const bool shadows = strength > 0.0f && indicesUsed > 0;
     if ((!shadows && !fogMode) || !Ensure()) return;
     const int vx = viewport[0], vy = viewport[1], vw = viewport[2], vh = viewport[3];
     if (vw <= 0 || vh <= 0) return;
@@ -254,12 +262,24 @@ void Render() {
     glUniform1i(programs.casterTexture, 0);
     glActiveTexture(GL_TEXTURE0); glBindSampler(0, 0);
     glBindVertexArray(casterArray); glBindBuffer(GL_ARRAY_BUFFER, casterBuffer);
-    glBufferData(GL_ARRAY_BUFFER, casters.size() * sizeof(CasterVertex), casters.data(), GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, castersUsed * sizeof(CasterVertex), casters.data(), GL_STREAM_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesUsed * sizeof(unsigned), casterIndices.data(), GL_STREAM_DRAW);
+    // Sólo se escribe profundidad: el orden no cambia el resultado, así que los
+    // tramos se juntan por textura y cada una sale en un solo envío.
+    std::sort(batches.begin(), batches.end(), [](const Batch& a, const Batch& b) {
+        return a.textured != b.textured ? a.textured < b.textured : a.texture != b.texture ? a.texture < b.texture : a.first < b.first;
+    });
     int textured = -1;
-    for (const Batch& b : batches) {
+    for (std::size_t i = 0; i < batches.size();) {
+        const Batch& b = batches[i];
+        drawCounts.clear(); drawOffsets.clear();
+        for (; i < batches.size() && batches[i].textured == b.textured && batches[i].texture == b.texture; ++i) {
+            drawCounts.push_back(GLsizei(batches[i].count));
+            drawOffsets.push_back(reinterpret_cast<const void*>(batches[i].first * sizeof(unsigned)));
+        }
         if (int(b.textured) != textured) { glUniform1i(programs.casterTextured, b.textured ? 1 : 0); textured = b.textured; }
         if (b.textured) glBindTexture(GL_TEXTURE_2D, b.texture);
-        glDrawArrays(GL_TRIANGLES, GLint(b.first), GLsizei(b.count));
+        glMultiDrawElements(GL_TRIANGLES, drawCounts.data(), GL_UNSIGNED_INT, drawOffsets.data(), GLsizei(drawCounts.size()));
     }
     glDisable(GL_POLYGON_OFFSET_FILL);
     glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
@@ -340,48 +360,50 @@ bool Capturing() {
     const bool additive = s.caps[RenderState::CapIndex(Gfx::Cap::Blend)] && s.blendDestination == Gfx::Factor::One;
     return s.caps[RenderState::CapIndex(Gfx::Cap::DepthTest)] && s.depthWrite && !additive;
 }
-void Capture(const CasterVertex* triangles, std::size_t count) {
-    if (!count) return;
+Reservation Reserve(std::size_t vertexCount, std::size_t indexCount) {
     if (matrixRevision != RenderState::MatrixRevision()) {
         ShadowLight::Multiply(inverseView, RenderState::Top(Gfx::Matrix::ModelView), toWorld);
         matrixRevision = RenderState::MatrixRevision();
     }
+    if (castersUsed + vertexCount > casters.size()) casters.resize(std::max(castersUsed + vertexCount, casters.size() * 2));
+    if (indicesUsed + indexCount > casterIndices.size()) casterIndices.resize(std::max(indicesUsed + indexCount, casterIndices.size() * 2));
+    return {casters.data() + castersUsed, casterIndices.data() + indicesUsed, unsigned(castersUsed), toWorld};
+}
+void Commit(std::size_t vertexCount, std::size_t indexCount) {
+    if (!indexCount) return;
     const auto& s = RenderState::Get();
     const bool textured = s.caps[RenderState::CapIndex(Gfx::Cap::Texture2D)];
     const GLuint texture = textured ? GLuint(s.texture) : 0u;
-    const std::size_t first = casters.size();
-    casters.resize(first + count);
-    const float* m = toWorld;
-    for (std::size_t i = 0; i < count; ++i) {
-        const float* p = triangles[i].position;
-        CasterVertex& v = casters[first + i];
-        v.position[0] = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
-        v.position[1] = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
-        v.position[2] = m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14];
-        v.uv[0] = triangles[i].uv[0]; v.uv[1] = triangles[i].uv[1];
-    }
-    if (!batches.empty() && batches.back().texture == texture && batches.back().textured == textured &&
-        batches.back().first + batches.back().count == first) batches.back().count += count;
-    else batches.push_back({texture, textured, first, count});
+    const std::size_t first = indicesUsed;
+    castersUsed += vertexCount; indicesUsed += indexCount;
+    // Los índices de tramos seguidos son contiguos.
+    if (!batches.empty() && batches.back().texture == texture && batches.back().textured == textured) batches.back().count += indexCount;
+    else batches.push_back({texture, textured, first, indexCount});
 }
 void CaptureImmediate(unsigned mode, const BufferedDraw::Vertex* vertices, std::size_t count) {
     // Triángulos, strips, abanicos y quads (numeración de OpenGL 1.1).
-    static std::vector<CasterVertex> triangles;
-    triangles.clear();
-    auto corner = [&](std::size_t i) {
-        const auto& v = vertices[i];
-        triangles.push_back({{v.position[0], v.position[1], v.position[2]}, {v.uv[0] / (v.uv[3] ? v.uv[3] : 1.0f), v.uv[1] / (v.uv[3] ? v.uv[3] : 1.0f)}});
-    };
+    if (mode < 4 || mode > 7 || count < 3) return;
     // Lo que se dibuja semitransparente por su color no proyecta.
     for (std::size_t i = 0; i < count; ++i) if (vertices[i].color[3] < 0.99f) return;
-    switch (mode) {
-    case 4: for (std::size_t i = 0; i + 2 < count; i += 3) { corner(i); corner(i + 1); corner(i + 2); } break;
-    case 5: for (std::size_t i = 0; i + 2 < count; ++i) { corner(i); corner(i + 1); corner(i + 2); } break;
-    case 6: for (std::size_t i = 1; i + 1 < count; ++i) { corner(0); corner(i); corner(i + 1); } break;
-    case 7: for (std::size_t i = 0; i + 3 < count; i += 4) { corner(i); corner(i + 1); corner(i + 2); corner(i); corner(i + 2); corner(i + 3); } break;
-    default: return;
+    const std::size_t indexCount = mode == 4 ? count / 3 * 3 : mode == 7 ? count / 4 * 6 : (count - 2) * 3;
+    if (!indexCount) return;
+    const Reservation r = Reserve(count, indexCount);
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& v = vertices[i];
+        const float w = v.uv[3] ? v.uv[3] : 1.0f;
+        Place(r.vertices[i], r.toWorld, v.position, v.uv[0] / w, v.uv[1] / w);
     }
-    Capture(triangles.data(), triangles.size());
+    unsigned* out = r.indices;
+    auto triangle = [&](std::size_t a, std::size_t b, std::size_t c) {
+        *out++ = r.base + unsigned(a); *out++ = r.base + unsigned(b); *out++ = r.base + unsigned(c);
+    };
+    switch (mode) {
+    case 4: for (std::size_t i = 0; i + 2 < count; i += 3) triangle(i, i + 1, i + 2); break;
+    case 5: for (std::size_t i = 0; i + 2 < count; ++i) triangle(i, i + 1, i + 2); break;
+    case 6: for (std::size_t i = 1; i + 1 < count; ++i) triangle(0, i, i + 1); break;
+    default: for (std::size_t i = 0; i + 3 < count; i += 4) { triangle(i, i + 1, i + 2); triangle(i, i + 2, i + 3); } break;
+    }
+    Commit(count, indexCount);
 }
 }
 
@@ -399,7 +421,7 @@ void ShadowScene(bool begin, const float* focus, float shadowStrength) {
         std::memcpy(viewport, RenderState::Get().viewport, sizeof(viewport));
         strength = shadowStrength;
         fogMode = 0;
-        casters.clear(); batches.clear();
+        castersUsed = indicesUsed = 0; batches.clear();
         matrixRevision = ~0ull;
         scene = true; casting = true;
         return;

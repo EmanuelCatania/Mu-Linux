@@ -187,7 +187,23 @@ CREATE TABLE `MEMB_STAT` (
 	`ConnectTM` DATETIME NULL,
 	`DisConnectTM` DATETIME NULL,
 	`OnlineHours` INT UNSIGNED NULL DEFAULT 0,
+	`HardwareID` VARCHAR(35) NULL,
 	CONSTRAINT PK_MEMB_STAT PRIMARY KEY (`memb___id`)
+);
+
+-- ----------------------------------------------------------------------------
+-- Table AccountMachine: máquinas (HWID) desde las que entró cada cuenta.
+-- El JoinServer la crea solo en las bases anteriores a la 0.97.59.
+-- ----------------------------------------------------------------------------
+CREATE TABLE `AccountMachine` (
+	`memb___id` VARCHAR(10) NOT NULL,
+	`HardwareID` VARCHAR(35) NOT NULL,
+	`FirstSeen` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	`LastSeen` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	`LastIP` VARCHAR(15) NOT NULL DEFAULT '',
+	`Logins` INT UNSIGNED NOT NULL DEFAULT 0,
+	PRIMARY KEY (`memb___id`, `HardwareID`),
+	KEY `IX_AccountMachine_hwid` (`HardwareID`)
 );
 
 -- ----------------------------------------------------------------------------
