@@ -511,6 +511,37 @@ DLL's. Draw distance and depth fog only apply with it: the normal camera sees
 the same as the original. Each map's fog is defined by the server
 (`MapFog.txt`); with the 3D camera and `DepthFog=1` the depth fog replaces it.
 
+### Graphics levels
+
+At the top of the graphics submenu of the game, and first in the launcher's
+"Graphics" tab, there are three buttons: **Low**, **Medium** and **High**. Each one
+sets several options at once. The one that matches all of them is marked; none is,
+if you changed one by hand. The table is in `src/app/config/GraphicsLevels.h`.
+
+| Option | Low | Medium (as installed) | High |
+|---|---|---|---|
+| FPS limit | 30 | 60 | 60 |
+| Dynamic lights, Bloom, Sky, Improved water | off | on | on |
+| Underwater | off | full | full |
+| Texture quality | original | original | mipmaps + bicubic |
+| Antialiasing | off | off | 4x MSAA |
+| Cast shadows | no | no | strong |
+| Draw distance | ×1 | ×1 | ×2 |
+| `[Antilag] DeleteShadows` (flat shadow) | removed | shown | shown |
+| Sharpness | 0 | 0 | 0 |
+
+No level touches the resolution, the renderer, vertical sync, sound, text or the
+HD textures (turning them on downloads them). MSAA and mipmaps apply on restart.
+
+**A slow PC goes to Low by itself, once.** Only with the WebGPU renderer (Vulkan,
+Direct3D, Metal): OpenGL does not draw those effects, so going down gains nothing.
+If in the world, with the window in front, the game draws fewer than 20 frames a
+second for 10 seconds (the first 5 of each map do not count), it sets Low and says
+so in the chat. It does not happen if
+the options are not as installed, if you ever chose a level, changed one of these
+options or the HD textures, or with an FPS limit under 25. It is noted in
+`[Window] GraphicsAuto=0`.
+
 ### HD pack
 
 High-definition versions go **next to the classic file**, in the same folder

@@ -204,7 +204,11 @@ const char* const English[] = {
     "Someone has no room for the other's bet",
     "Duel request sent",
     "Leave",
-    "Duel Arena"
+    "Duel Arena",
+    "Low",
+    "Medium",
+    "High",
+    "Slow PC: graphics set to Low. Change it in Options > Screen > Advanced > Graphics."
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -295,6 +299,12 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::DuelRequestSent, "Reto enviado", "Desafio enviado" },
         { ClientTextId::DuelLeave, "Abandonar", "Abandonar" },
         { ClientTextId::MapDuelArena, "Arena de duelos", "Arena de duelos" },
+        { ClientTextId::GraphicsLow, "Bajo", "Baixo" },
+        { ClientTextId::GraphicsMedium, "Medio", "M\xC3\xA9" "dio" },
+        { ClientTextId::GraphicsHigh, "Alto", "Alto" },
+        { ClientTextId::GraphicsAutoLow,
+          "PC lenta: gr\xC3\xA1" "ficos en Bajo. Se cambia en Opciones > Pantalla > Avanzado > Gr\xC3\xA1" "ficos.",
+          "PC lento: gr\xC3\xA1" "ficos no Baixo. Mude em Op\xC3\xA7\xC3\xB5" "es > Tela > Avan\xC3\xA7" "ado > Gr\xC3\xA1" "ficos." },
         { ClientTextId::LanguageDefault, "Predeterminado", "Padr\xC3\xA3" "o" },
         { ClientTextId::ScreenWindowed, "Ventana", "Janela" },
         { ClientTextId::ScreenFullscreen, "Pantalla completa", "Tela cheia" },

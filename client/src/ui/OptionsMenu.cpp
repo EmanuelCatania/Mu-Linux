@@ -3,6 +3,7 @@
 #include "platform/Text.h"
 #include <climits>
 #include "ui/OptionsMenu.h"
+#include "app/config/GraphicsLevels.h"
 #include "app/config/UserSettings.h"
 #include "app/core/Font.h"
 #include "app/core/Window.h"
@@ -30,6 +31,10 @@ struct OptionsLayout {
 using Layout = OptionsLayout;
 
 const char* const LanguageNames[MAX_USER_LANGUAGE] = { "English", "Espa\xC3\xB1" "ol", "Portugu\xC3\xAA" "s" };
+// Los tres niveles gráficos van en una sola fila, uno al lado del otro.
+constexpr int LevelWidth = Layout::Width / GraphicsLevels::LevelCount;
+const ClientTextId LevelNames[GraphicsLevels::LevelCount] = {
+    ClientTextId::GraphicsLow, ClientTextId::GraphicsMedium, ClientTextId::GraphicsHigh };
 
 int RowY(int row) { return Layout::Y + row * Layout::Step; }
 
@@ -696,6 +701,17 @@ void COptionsMenu::RenderGraphics()
     int row = 0;
     char text[96];
     RenderButton((float)RowY(row++), gClientText.Get(ClientTextId::OptionsGraphics), true);
+    // El elegido es el que coincide con las opciones; ninguno si se cambió una a mano.
+    const int level = gUserSettings.GetGraphicsLevel();
+    for (int i = 0; i < GraphicsLevels::LevelCount; ++i) {
+        const float x = (float)(Layout::X + i * LevelWidth), y = (float)RowY(row);
+        RenderBox(x, y, (float)LevelWidth, (float)Layout::Height, i == level);
+        const DWORD color = m_dwTextColor;
+        if (i == level) m_dwTextColor = 0xFF00FFFF;    // amarillo: el elegido
+        RenderLabel(x, y, (float)LevelWidth, gClientText.Get(LevelNames[i]));
+        m_dwTextColor = color;
+    }
+    ++row;
 #ifdef MU_BACKEND_SELECTOR
     // Backend de render (OpenGL o WebGPU sobre D3D12/D3D11/Vulkan).
     const auto backend = gUserSettings.GetRenderBackend();
@@ -782,6 +798,16 @@ bool COptionsMenu::UpdateGraphics()
 {
     int row = 1;
     bool clicked;
+    for (int i = 0; i < GraphicsLevels::LevelCount; ++i) {
+        const int x = Layout::X + i * LevelWidth;
+        if (!Inside(x, RowY(row), LevelWidth, Layout::Height)) continue;
+        if (Clicked(x, RowY(row), LevelWidth, Layout::Height)) {
+            ConsumeClick();
+            gUserSettings.SetGraphicsLevel(i);
+        }
+        return true;
+    }
+    ++row;
 #ifdef MU_BACKEND_SELECTOR
     const int backend = static_cast<int>(gUserSettings.GetRenderBackend());
     const int backendStep = UpdateSelector(RowY(row++), NextRenderBackend(backend, -1) >= 0, NextRenderBackend(backend, 1) >= 0);

@@ -20,6 +20,7 @@
 #include "UpdateFlow.h"
 #include "WebPanel.h"
 
+#include "app/config/GraphicsLevels.h"
 #include "app/config/Release.h"
 
 #include "platform/RunningLock.h"
@@ -577,6 +578,13 @@ struct OptionsScreen
 	SDL_FRect LeftArrow(std::size_t i) const { const SDL_FRect r = RowRect(i); return { ValueX(), r.y, 20, r.h }; }
 	SDL_FRect RightArrow(std::size_t i) const { const SDL_FRect r = RowRect(i); return { ValueX() + 150, r.y, 20, r.h }; }
 	SDL_FRect TextBox(std::size_t i) const { const SDL_FRect r = RowRect(i); return { ValueX(), r.y + 1, 170, r.h - 2 }; }
+	// Los botones de los niveles, en el lugar del valor y sus flechas.
+	SDL_FRect LevelRect(std::size_t i, std::size_t level) const
+	{
+		const SDL_FRect r = TextBox(i);
+		const float w = std::floor(r.w / 3);
+		return { r.x + static_cast<float>(level) * w, r.y, w - 1, r.h };
+	}
 	float BelowRows(std::size_t rows) const { return P().y + RowY() + static_cast<float>(rows) * kRowH + 10; }
 	bool IsDownloads() const { return editor.Tabs()[tab].name == "Descargas"; }
 	bool IsGeneral() const { return editor.Tabs()[tab].name == "General"; }
@@ -884,6 +892,12 @@ int main(int argc, char** argv)
 							{
 								if (Inside(opts->RowRect(i), x, y) && opts->editor.Editable(opts->tab, i)) textRow = static_cast<int>(i);
 							}
+							else if (rows[i].levels)
+							{
+								for (std::size_t level = 0; level < GraphicsLevels::LevelCount; ++level)
+									if (Inside(opts->LevelRect(i, level), x, y))
+										opts->editor.Select(opts->tab, i, static_cast<int>(level));
+							}
 							else if (Inside(opts->LeftArrow(i), x, y)) opts->editor.Cycle(opts->tab, i, -1);
 							else if (Inside(opts->RowRect(i), x, y) && x >= opts->ValueX()) opts->editor.Cycle(opts->tab, i, +1);
 						}
@@ -1129,6 +1143,18 @@ int main(int argc, char** argv)
 					const int cur = opts->editor.Current(opts->tab, i);
 					const SDL_FRect value{ opts->ValueX() + 20, row.y, 130, row.h };
 					const bool editable = opts->editor.Editable(opts->tab, i);
+					if (rows[i].levels)
+					{
+						for (std::size_t level = 0; level < GraphicsLevels::LevelCount; ++level)
+						{
+							const SDL_FRect box = opts->LevelRect(i, level);
+							const bool on = static_cast<int>(level) == cur;
+							Fill(renderer, box, on ? pal.tabOn : pal.tabOff);
+							DrawBevel(renderer, box, !on);
+							ui.tiny->DrawCentered(Tr(rows[i].choices[level].label), box, on && editable ? pal.text : pal.dim);
+						}
+						continue;
+					}
 					ui.label->DrawCentered(Tr(rows[i].choices[static_cast<std::size_t>(cur)].label), value, editable ? pal.text : pal.dim);
 					if (editable)
 					{

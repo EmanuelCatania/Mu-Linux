@@ -176,6 +176,8 @@ enum class ClientTextId {
     DuelRequestSent,
     DuelLeave,
     MapDuelArena,
+    // Niveles gráficos y el aviso de que el juego bajó solo a Bajo.
+    GraphicsLow, GraphicsMedium, GraphicsHigh, GraphicsAutoLow,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

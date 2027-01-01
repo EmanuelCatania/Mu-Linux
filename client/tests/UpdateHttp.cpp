@@ -8,6 +8,7 @@
 #include "Lang.h"
 #include "LauncherConfig.h"
 #include "OptionsModel.h"
+#include "app/config/GraphicsLevels.h"
 #include "PatchBuilder.h"
 #include "Publish.h"
 #include "SelfUpdate.h"
@@ -663,6 +664,62 @@ void TestOptions(const std::string& dir)
 	Require(ed5.Load(ini, tmpl, toml) && ed5.Text(t, r) == "emanuel" && ed5.Current(st, sr) == 3, "opciones: relee usuario y tamaño");
 }
 
+// Los niveles gráficos: el que se elige, guardado y releído, es el mismo.
+void TestGraphicsLevels(const std::string& dir)
+{
+	const std::string ini = JoinPath(dir, "niveles.ini"), toml = JoinPath(dir, "niveles.toml");
+	const std::string before = "[Window]\nResolution=3\nFpsLimit=25\n";
+	Require(WriteFileAtomic(ini, before.data(), before.size()), "niveles: escribir");
+	std::size_t t = 0, r = 0;
+	auto open = [&](Launcher::OptionsEditor& e) {
+		Require(e.Load(ini, std::string(), toml), "niveles: cargar");
+		for (t = 0; t < e.Tabs().size(); ++t)
+			for (r = 0; r < e.Tabs()[t].rows.size(); ++r)
+				if (e.Tabs()[t].rows[r].levels) return;
+		Require(false, "niveles: la fila");
+	};
+	std::string out;
+
+	Launcher::OptionsEditor first;
+	open(first);
+	Require(first.Current(t, r) == GraphicsLevels::LevelCount, "niveles: un límite de 25 puesto a mano no es ningún nivel");
+	first.Select(t, r, GraphicsLevels::Medium);
+	Require(first.Current(t, r) == GraphicsLevels::Medium && first.Save(nullptr), "niveles: Medio");
+	Require(ReadWholeFile(ini, out) && out == "[Window]\nResolution=3\nFpsLimit=60\nGraphicsAuto=0\n",
+	        "niveles: Medio escribe sólo lo que cambia y la marca");
+
+	for (int level : { GraphicsLevels::Low, GraphicsLevels::High, GraphicsLevels::Medium })
+	{
+		Launcher::OptionsEditor e;
+		open(e);
+		e.Select(t, r, level);
+		Require(e.Save(nullptr), "niveles: guardar");
+		Launcher::OptionsEditor again;
+		open(again);
+		Require(again.Current(t, r) == level, "niveles: escrito y releído es el mismo");
+	}
+	std::string none;
+	Require(!Update::FileExists(toml) && ReadWholeFile(ini, none) && none.find("HDTextures") == std::string::npos,
+	        "niveles: ningún nivel pide la descarga HD");
+
+	// Elegir el que ya está también es del jugador; y una opción cambiada a mano.
+	const std::string untouched = "[Window]\nResolution=3\n";
+	Require(WriteFileAtomic(ini, untouched.data(), untouched.size()), "niveles: escribir");
+	Launcher::OptionsEditor same;
+	open(same);
+	same.Select(t, r, GraphicsLevels::Medium);
+	Require(same.Dirty() && same.Save(nullptr) && ReadWholeFile(ini, out) && out == untouched + "GraphicsAuto=0\n",
+	        "niveles: elegir Medio deja la marca");
+	Require(WriteFileAtomic(ini, untouched.data(), untouched.size()), "niveles: escribir");
+	Launcher::OptionsEditor hand;
+	open(hand);
+	for (std::size_t i = 0; i < hand.Tabs()[t].rows.size(); ++i)
+		if (hand.Tabs()[t].rows[i].key == "Bloom") hand.Cycle(t, i, +1);
+	Require(hand.Current(t, r) == GraphicsLevels::LevelCount, "niveles: cambiado a mano, ninguno elegido");
+	Require(hand.Save(nullptr) && ReadWholeFile(ini, out) && out.find("GraphicsAuto=0") != std::string::npos,
+	        "niveles: un cambio a mano deja la marca");
+}
+
 // Un ejecutable mínimo de la plataforma donde corre la prueba (mu-patch lo
 // reconoce como windows-x64 o linux-x64): el launcher filtra los de otra.
 std::vector<std::uint8_t> FakePe(unsigned seed)
@@ -1157,6 +1214,7 @@ int main()
 	TestLauncherConfig(d);
 	TestIniDocument();
 	TestOptions(d);
+	TestGraphicsLevels(d);
 	TestLanguage();
 	TestSelfUpdateMarks(d);
 	TestSelfUpdateFlow(server, d, root);

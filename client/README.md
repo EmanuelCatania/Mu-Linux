@@ -519,6 +519,38 @@ con ella: la cámara normal ve lo mismo que el original. La niebla de cada mapa
 la define el server (`MapFog.txt`); con la cámara 3D y `DepthFog=1` la
 reemplaza la niebla por profundidad.
 
+### Niveles gráficos
+
+Arriba del submenú de gráficos del juego, y primero en la pestaña «Gráficos» del
+launcher, hay tres botones: **Bajo**, **Medio** y **Alto**. Cada uno pone varias
+opciones de una vez. Queda marcado el que coincide con todas; ninguno, si
+cambiaste alguna a mano. La tabla está en `src/app/config/GraphicsLevels.h`.
+
+| Opción | Bajo | Medio (como viene) | Alto |
+|---|---|---|---|
+| Límite de FPS | 30 | 60 | 60 |
+| Luces dinámicas, Bloom, Cielo, Agua mejorada | apagados | encendidos | encendidos |
+| Bajo el agua | apagado | completo | completo |
+| Calidad de texturas | original | original | mipmaps + bicúbico |
+| Suavizado de bordes | apagado | apagado | MSAA 4x |
+| Sombras proyectadas | no | no | fuertes |
+| Distancia de dibujado | ×1 | ×1 | ×2 |
+| `[Antilag] DeleteShadows` (sombra plana) | apagada | se ve | se ve |
+| Nitidez | 0 | 0 | 0 |
+
+Ningún nivel toca la resolución, el render, la sincronización vertical, el sonido,
+el texto ni las texturas HD (prenderlas las descarga). El MSAA y los mipmaps se
+aplican al reiniciar.
+
+**La PC lenta baja sola a Bajo, una sola vez.** Sólo con el render WebGPU
+(Vulkan, Direct3D, Metal): con OpenGL esos efectos no se dibujan y bajar no gana
+nada. Si en el mundo, con la ventana adelante, el juego dibuja menos de 20
+cuadros por segundo durante 10 segundos (sin contar los 5 primeros de cada
+mapa), pone Bajo y lo dice en el chat. No
+pasa si las opciones no están como vienen, ni si alguna vez elegiste un nivel,
+cambiaste una de estas opciones o las texturas HD, ni con un límite de FPS menor
+que 25. Queda anotado en `[Window] GraphicsAuto=0`.
+
 ### Pack HD
 
 Las versiones de alta definición van **al lado del archivo clásico**, en la

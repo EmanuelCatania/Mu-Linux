@@ -1148,6 +1148,15 @@ target_include_directories(mu_panel_anchor_test PRIVATE src)
 target_compile_features(mu_panel_anchor_test PRIVATE cxx_std_17)
 add_test(NAME panel_anchor COMMAND mu_panel_anchor_test)
 
+# Niveles gráficos (Bajo, Medio, Alto) y la baja sola en una PC lenta.
+add_executable(mu_graphics_levels_test EXCLUDE_FROM_ALL tests/GraphicsLevels.cpp)
+target_include_directories(mu_graphics_levels_test PRIVATE src)
+target_compile_features(mu_graphics_levels_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_graphics_levels_test PRIVATE /utf-8 /EHsc)
+endif()
+add_test(NAME graphics_levels COMMAND mu_graphics_levels_test)
+
 # Fase 5, launcher: núcleo del actualizador y mu-patch (tools/mu-patch).
 set(MU_CLIENT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 add_subdirectory(tools/mu-patch EXCLUDE_FROM_ALL)
