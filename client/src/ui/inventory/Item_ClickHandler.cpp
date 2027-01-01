@@ -436,8 +436,8 @@ extern "C" int __cdecl Item_CompareForTradeHistory(const BYTE* p, const BYTE* n)
     if (AsItem(p)->SpecialNum > AsItem(n)->SpecialNum) return 1;
     int fp = 0, vp = 0, fn = 0, vn = 0;
     for (int i = 0; i < AsItem(n)->SpecialNum; ++i) {
-        if (p[37 + i] >= 0x3C && p[37 + i] <= 0x3F) { fp = 1; vp = p[45 + i]; }
-        if (n[37 + i] >= 0x3C && n[37 + i] <= 0x3F) { fn = 1; vn = n[45 + i]; }
+        if (p[37 + i] >= 0x3C && p[37 + i] <= 0x3F) { fp = 1; vp = AsItem(p)->SpecialValue[i]; }
+        if (n[37 + i] >= 0x3C && n[37 + i] <= 0x3F) { fn = 1; vn = AsItem(n)->SpecialValue[i]; }
     }
     if (AsItem(n)->SpecialNum) {
         if (fp < fn || vp < vn) return -1;

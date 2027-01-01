@@ -142,7 +142,7 @@ short __cdecl FUN_0047d000(short *param_1) {
 
 // PlusSpecial @ 0x0047CEF0 (68 bytes) — port FIEL desde IDA (2026-05-02).
 // Iterates an ITEM's special properties array. For each special with ID
-// matching `Special`, adds its value (at Item[+45+i]) to *Value (only if
+// matching `Special`, adds its value (at Item[+46+i]) to *Value (only if
 // Item[+26] = Option1 byte is set).
 //
 // ITEM layout used:
@@ -150,16 +150,15 @@ short __cdecl FUN_0047d000(short *param_1) {
 //   Item[+26] BYTE  Option1 (0 = no special active)
 //   Item[+36] BYTE  numSpecials (count of properties)
 //   Item[+37+i] BYTE specialID[i]
-//   Item[+45+i] BYTE specialValue[i]
+//   Item[+46+i] BYTE specialValue[i]
 extern "C" void __cdecl PlusSpecial(unsigned short *Value, int Special, const ITEM* Item)
 {
     if (Item->Type == -1) return;
-    const BYTE* data = reinterpret_cast<const BYTE*>(Item);
     int count = Item->SpecialNum;
     for (int i = 0; i < count; ++i) {
-        if (data[i + 37] == (unsigned int)Special) {
+        if (Item->Special[i] == (unsigned int)Special) {
             if (Item->Durability) {
-                *Value += data[i + 45];
+                *Value += Item->SpecialValue[i];
             }
         }
     }
@@ -194,14 +193,13 @@ extern "C" float __cdecl CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level,
 // matches `a2`. Used for percentage-based stat bonuses (defense %, etc).
 const ITEM* __cdecl PlusSpecialPercent(short *a1, int a2, const ITEM* a3, unsigned short a4) {
     const ITEM* result = a3;
-    const BYTE* data = reinterpret_cast<const BYTE*>(a3);
     if (a3->Type == -1) return result;
     int count = a3->SpecialNum;
     for (int i = 0; i < count; ++i) {
-        if (data[i + 37] == (unsigned int)a2) {
+        if (a3->Special[i] == (unsigned int)a2) {
             // El porcentaje es el de la opción (ItemOption.txt del server); `a4`
             // es el fijo del 0.97k y sólo queda si la opción no trae valor.
-            const unsigned short percent = data[i + 45] ? data[i + 45] : a4;
+            const unsigned short percent = a3->SpecialValue[i] ? a3->SpecialValue[i] : a4;
             *(unsigned short*)a1 += (unsigned short)(percent * (unsigned short)*a1 / 100);
         }
     }
