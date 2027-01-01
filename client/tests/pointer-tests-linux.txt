@@ -68,6 +68,7 @@ tests/MixScanPointer.py --generator Ninja
 tests/WeaponGroupPointer.py --generator Ninja
 tests/ModelPositionPointer.py --generator Ninja
 tests/ItemNamePointer.py --generator Ninja
+tests/ItemCrystalPointer.py --generator Ninja
 tests/FontHandlePointer.py --generator Ninja
 tests/QuestDispatchPointer.py --generator Ninja
 tests/QuestRenderDispatchPointer.py --generator Ninja

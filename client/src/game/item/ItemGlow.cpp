@@ -55,6 +55,13 @@ constexpr int kCrystalType = ITEM_MAX_VANILLA + 14 * ITEM_MAX_EX_PER_SECTION + (
 constexpr int kMixCrystalType = kCrystalType + 1;   // (14, 101)
 constexpr int kCrystalLevels = 12;                   // +0..+11 cada uno
 
+// Sin modelo propio un item usa uno prestado: un cristal que el server no
+// tiene responde con el de la manzana.
+bool IsCrystalModel(int model, int type)
+{
+    return gContentCatalog.HasOwnModel(type) && model == ItemModel(type);
+}
+
 } // namespace
 
 bool GetColor(int glow, float rgb[3])
@@ -135,8 +142,8 @@ int CrystalGlow(int itemType, int level)
 int CrystalGlowForModel(int model, int level)
 {
     if (model < 0) return kNone;
-    if (model == ItemModel(kCrystalType))    return CrystalGlow(kCrystalType, level);
-    if (model == ItemModel(kMixCrystalType)) return CrystalGlow(kMixCrystalType, level);
+    if (IsCrystalModel(model, kCrystalType))    return CrystalGlow(kCrystalType, level);
+    if (IsCrystalModel(model, kMixCrystalType)) return CrystalGlow(kMixCrystalType, level);
     return kNone;
 }
 
@@ -159,8 +166,8 @@ const char* CrystalName(int itemType, int level)
 const char* CrystalNameForModel(int model, int level)
 {
     if (model < 0) return nullptr;
-    if (model == ItemModel(kCrystalType))    return CrystalName(kCrystalType, level);
-    if (model == ItemModel(kMixCrystalType)) return CrystalName(kMixCrystalType, level);
+    if (IsCrystalModel(model, kCrystalType))    return CrystalName(kCrystalType, level);
+    if (IsCrystalModel(model, kMixCrystalType)) return CrystalName(kMixCrystalType, level);
     return nullptr;
 }
 
