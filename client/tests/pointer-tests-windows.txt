@@ -71,6 +71,7 @@ tests/MixScanPointer.py --architecture x64
 tests/WeaponGroupPointer.py --architecture x64
 tests/ModelPositionPointer.py --architecture x64
 tests/ItemNamePointer.py --architecture x64
+tests/ItemCrystalPointer.py --architecture x64
 tests/FontHandlePointer.py --architecture x64
 tests/QuestDispatchPointer.py --architecture x64
 tests/QuestRenderDispatchPointer.py --architecture x64
