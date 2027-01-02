@@ -76,12 +76,10 @@ void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state, bool r
         }
         if ((effect & STATE_ELF_SOLDIER_VISUAL) != 0 &&
             (physicalEffects & STATE_ELF_SOLDIER_VISUAL) == 0) {
-            // Mesma apresentacao dos skills 27 (Greater Defense) e 28
-            // (Greater Damage): anel verde persistente + os brilhos 1264
-            // (subtipos 2 e 3) usados no cast.
-            // Sempre garante o anel verde no caminho do Elf Soldier. Se a
-            // Fairy Elf tambem tem Greater Defense, o joint 266/4 e o mesmo;
-            // recriar mantem uma unica aura.
+            // Lo mismo que los skills 27 (Greater Defense) y 28 (Greater Damage):
+            // anillo verde y los brillos 1264 (subtipos 2 y 3) del lanzamiento.
+            // Con Greater Defense el joint 266/4 es el mismo: se recrea para que
+            // quede un solo anillo.
             DeleteJoint(266, (intptr_t)entity, 4);
             for (int i = 0; i < 5; ++i) {
                 Joint_Create(266, (float*)(entity + 16), (float*)(entity + 16),
@@ -102,9 +100,8 @@ void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state, bool r
     }
 
     if ((effect & STATE_ELF_SOLDIER_VISUAL) != 0) {
-        // O efeito 1264 e um burst: nao deixar objeto/joints para tras quando o
-        // buff do NPC termina. Se a Fairy Elf ainda tem o buff equivalente,
-        // a limpeza fica para o 0x04/0x08 dela.
+        // Al terminar no deja efectos ni joints.  Si sigue el buff equivalente de
+        // la elfa, los limpia el 0x04/0x08 de ella.
         const bool elfDefense = (physicalEffects & 0x08) != 0;
         const bool elfDamage = (physicalEffects & 0x04) != 0;
         if (!elfDefense) {

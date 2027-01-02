@@ -490,7 +490,8 @@ const char* const English[] = {
     "Stand next to the other guild master.",
     "Alliance",
     "Hostility",
-    "End hostility"
+    "End hostility",
+    "Welcome traveller! I will help you with your journey to become a true hero!"
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -504,6 +505,8 @@ const char* MenuFallback(ClientTextId id, int language)
 {
     struct Entry { ClientTextId id; const char* spanish; const char* portuguese; };
     static const Entry entries[] = {
+        { ClientTextId::ElfSoldierWelcome, "¡Bienvenido, viajero! Te voy a ayudar en tu camino para convertirte en un verdadero héroe.",
+          "Bem-vindo, viajante! Vou ajudar você em sua jornada para se tornar um verdadeiro herói." },
         { ClientTextId::AccRegister, "Registrar", "Registrar" },
         { ClientTextId::AccLostPassword, "Olvidé la clave", "Esqueci a senha" },
         { ClientTextId::AccChangePassword, "Cambiar clave", "Mudar senha" },

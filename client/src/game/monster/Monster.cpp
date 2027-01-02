@@ -721,7 +721,7 @@ void InitializeMonster242(CHARACTER* character)
     AsCharacter(c)->Object.Position[2] = RequestTerrainHeight(v13, v14) + 140.0f;
 }
 
-// Elf Soldier (228) con el aspecto de las seasons posteriores: una Muse Elf
+// Elf Soldier (228) como lo arma el 5.2 (MakeElfHelper): una Muse Elf
 // con el set Red Spirit, ala nivel 2 y pose de vuelo. El BMD estatico del
 // 0.97 es una copia del modelo de Eo the Craftsman, asi que se dibuja como
 // jugador (MODEL_PLAYER) con el equipo de jugador.
@@ -754,6 +754,8 @@ void InitializeMonsterElfSoldier(CHARACTER* character)
         }
         *(unsigned short *)&AsCharacter(c)->BodyPart[i + 1].Type = (unsigned short)model;
         AsCharacter(c)->BodyPart[i + 1].Level = 13;  // Red Spirit +13 completo
+        // Brillo propio (21 = ámbar), para distinguirlo de un jugador con el mismo set.
+        AsCharacter(c)->BodyPart[i + 1].Glow = 21;
     }
 
     // Ala nivel 2 de elfo: item 12,3 (Wings of Spirits) = MODEL_WING_ELF + 3.

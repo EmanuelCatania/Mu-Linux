@@ -117,7 +117,7 @@ glow = [63, 153, 204]
 # Red Spirit Gloves
 [024]
 model = { folder = "Player/Custom/24/", name = "GloveMale25" }
-glow = [255, 150, 50]
+glow = [204, 63, 63]
 
 # Light Plate Gloves
 [025]

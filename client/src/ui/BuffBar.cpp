@@ -20,8 +20,8 @@ namespace {
 constexpr int CellW = 32, CellH = 36;
 constexpr int IconW = 16, IconH = 18, Gap = 2, BarY = 10, BarX = 110;
 
-// Efeito 3 do Effect.txt (mesmo numero usado pelas seasons novas). Ele nao
-// tem skill associada, entao a barra usa um icone proprio em vez do atlas 298.
+// Efecto 3 de Effect.txt.  No tiene skill asociada: la barra usa un ícono propio en
+// vez del atlas 298.
 constexpr int EffectElfSoldier = 3;
 constexpr int ElfSoldierIconSlot = 1301;
 
@@ -71,8 +71,8 @@ int CBuffBar::TotalBonus(int effect) const
         if (buff.effect == effect) {
             total += buff.value[0];
         } else if (buff.effect == EffectElfSoldier) {
-            // O Elf Soldier Buff carrega ataque em value[0] e defesa em
-            // value[1]; o painel C continua consultando os efeitos 1 e 2.
+            // Trae el ataque en value[0] y la defensa en value[1]; el panel C
+            // sigue consultando los efectos 1 y 2.
             if (effect == 1) total += buff.value[0];
             else if (effect == 2) total += buff.value[1];
         }
@@ -86,20 +86,10 @@ void CBuffBar::Receive(const unsigned char* packet, int size)
     Proto::PMSG_EFFECT_INFO_SEND msg;
     std::memcpy(&msg, packet, sizeof(msg));
 
-    // O 0x07 curto pode nao encontrar o proprio heroi pelo Key em alguns
-    // caminhos (o detalhe estendido chega por DataSend direto). Para o buff do
-    // Elf Soldier, aplica/remove o visual no Hero por este pacote tambem; o
-    // bit em entity+120 evita duplicar quando o caminho curto funcionou.
-    if (msg.effect == 3 && Hero != nullptr) {
-        BYTE* heroBytes = (BYTE*)Hero;
-        if (msg.state) {
-            // Forca o caminho do efeito no proprio heroi mesmo que o 0x07
-            // curto nao tenha encontrado a entidade pelo Key.
-            *(DWORD*)(heroBytes + 120) &= ~STATE_ELF_SOLDIER_VISUAL;
-        }
-        ApplyPersistentSkillEffect97k(heroBytes, STATE_ELF_SOLDIER_VISUAL,
-                                      msg.state ? 1 : 0);
-    }
+    // Si el 0x07 no encontró al héroe por su Key, el efecto se aplica acá; con el
+    // bit ya puesto no se repite.
+    if (msg.effect == EffectElfSoldier && Hero != nullptr)
+        ApplyPersistentSkillEffect97k((BYTE*)Hero, STATE_ELF_SOLDIER_VISUAL, msg.state ? 1 : 0);
 
     int slot = 0;
     while (slot < m_Count && m_Buffs[slot].effect != msg.effect) ++slot;

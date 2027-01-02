@@ -108,11 +108,11 @@ static const char* BuiltInMessage(int index, int lang)
 		{ 127, { "Only characters of level %d or higher can mix at the Chaos Goblin.", "S\xC3\xB3" "lo los personajes de nivel %d o m\xC3\xA1" "s pueden hacer mezclas en el Chaos Goblin.", "S\xC3\xB3" " personagens de n\xC3\xAD" "vel %d ou mais podem fazer combina\xC3\xA7" "\xC3\xB5" "es no Chaos Goblin." } },
 		{ 128, { "You can drop this ring from level %d.", "Este anillo se puede soltar desde el nivel %d.", "Este anel pode ser solto a partir do n\xC3\xAD" "vel %d." } },
 		{ 129, { "Happy Friendship Day!", "\xC2\xA1" "Feliz d\xC3\xAD" "a del amigo!", "Feliz dia do amigo!" } },
-		{ 144, { "You received the Elf Soldier's blessing.", "Has recibido la bendicion del Soldado Elfo.", "Voce recebeu a bencao do Soldado Elfico." } },
-		{ 145, { "The Elf Soldier only helps characters up to level %d.", "El Soldado Elfo solo ayuda a personajes hasta el nivel %d.", "O Soldado Elfico so ajuda personagens ate o level %d." } },
-		{ 146, { "Your Elf Soldier's blessing is still active.", "Tu bendicion del Soldado Elfo sigue activa.", "Sua bencao do Soldado Elfico ainda esta ativa." } },
-		{ 147, { "The Elf Soldier is unavailable.", "El Soldado Elfo no esta disponible.", "O Soldado Elfico nao esta disponivel." } },
-		{ 148, { "The Elf Soldier only helps characters up to %d resets.", "El Soldado Elfo solo ayuda a personajes hasta %d resets.", "O Soldado Elfico so ajuda personagens ate %d resets." } },
+		{ 144, { "You received the Elf Soldier's blessing.", "Has recibido la bendici\xC3\xB3n del Soldado Elfo.", "Voc\xC3\xAA recebeu a b\xC3\xAAn\xC3\xA7\xC3\xA3o do Soldado \xC3\x89lfico." } },
+		{ 145, { "The Elf Soldier only helps characters up to level %d.", "El Soldado Elfo solo ayuda a personajes hasta el nivel %d.", "O Soldado \xC3\x89lfico s\xC3\xB3 ajuda personagens at\xC3\xA9 o level %d." } },
+		{ 146, { "Your Elf Soldier's blessing is still active.", "Tu bendici\xC3\xB3n del Soldado Elfo sigue activa.", "Sua b\xC3\xAAn\xC3\xA7\xC3\xA3o do Soldado \xC3\x89lfico ainda est\xC3\xA1 ativa." } },
+		{ 147, { "The Elf Soldier is unavailable.", "El Soldado Elfo no est\xC3\xA1 disponible.", "O Soldado \xC3\x89lfico n\xC3\xA3o est\xC3\xA1 dispon\xC3\xADvel." } },
+		{ 148, { "The Elf Soldier only helps characters up to %d resets.", "El Soldado Elfo solo ayuda a personajes hasta %d resets.", "O Soldado \xC3\x89lfico s\xC3\xB3 ajuda personagens at\xC3\xA9 %d resets." } },
 		// Protección de la cuenta.  Del 200 en adelante: los números que siguen al
 		// 115 ya los usa la 0.98.
 		{ 200, { "There is a request to remove the protection of this account: it takes effect in %d hours.", "Hay un pedido para quitar la protecci\xC3\xB3" "n de esta cuenta: se cumple en %d horas.", "H\xC3\xA1" " um pedido para remover a prote\xC3\xA7" "\xC3\xA3" "o desta conta: ele se cumpre em %d horas." } },

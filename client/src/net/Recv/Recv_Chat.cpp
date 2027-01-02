@@ -36,9 +36,8 @@ void NetRecv_01(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // CreateChat(nombre, texto, entidad, 0, -1) — igual que el
             // path de NPC hover (RenderMonsterName).
             CreateChat((char*)EntityName::Get(ent), cmsg, AsCharacter(ent), 0, -1);
-            // Elf Soldier: a resposta do clique (buff/rejeicao) deve ficar
-            // visivel antes de a saudacao fixa voltar. Somente o NPC 228
-            // (Kind==4), nunca jogadores Fairy Elf/Muse Elf.
+            // Elf Soldier: la respuesta queda a la vista unos segundos antes de que
+            // vuelva la bienvenida.  Sólo el NPC 228 (Kind == 4), nunca un jugador.
             if (AsCharacter(ent)->Object.Kind == 4 &&
                 AsCharacter(ent)->MonsterClass == 228)
                 ElfSoldierChat_NoteResult();

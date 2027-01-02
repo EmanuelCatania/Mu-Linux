@@ -11,6 +11,7 @@
 #include <string>
 #include "platform/Text.h"
 #include "platform/ITimer.h"
+#include "assets/text/ClientText.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -255,7 +256,7 @@ found_existing:
     }
 }
 
-// Elf Soldier (228): la burbuja fica fixa con la bienvenida mientras el NPC
+// Elf Soldier (228): la burbuja queda fija con la bienvenida mientras el NPC
 // esta visible. Es exclusiva del NPC (Kind==4): jugadores Fairy Elf/Muse Elf
 // usan el mismo MODEL_PLAYER (Type==390), asi que la identidad no puede
 // depender solo del tipo/modelo visual. Cuando el server responde al clic
@@ -265,8 +266,6 @@ found_existing:
 namespace {
 constexpr DWORD kElfSoldierResultMs = 5000;
 DWORD s_ElfSoldierResultUntil = 0;
-const char kElfSoldierWelcome[] =
-    "Welcome traveller! I will help you with your journey to become a true hero!";
 
 bool IsElfSoldierNpc(const CHARACTER* entity)
 {
@@ -297,6 +296,7 @@ void __cdecl ElfSoldierChat_Tick(CHARACTER* entity)
     if (!IsElfSoldierNpc(entity)) return;
     if (AsCharacter(entity)->Object.Visible == 0) return;
 
+    const char* const welcome = gClientText.Get(ClientTextId::ElfSoldierWelcome);
     CHAT* chat = FindChatFor(entity);
     const DWORD now = Platform::GetTimer().MultimediaTicks();
 
@@ -311,7 +311,7 @@ void __cdecl ElfSoldierChat_Tick(CHARACTER* entity)
     }
 
     if (!chat) {
-        CreateChat((char*)EntityName::Get(entity), const_cast<char*>(kElfSoldierWelcome),
+        CreateChat((char*)EntityName::Get(entity), const_cast<char*>(welcome),
                    entity, 0, -1);
         chat = FindChatFor(entity);
         if (!chat) return;
@@ -319,7 +319,7 @@ void __cdecl ElfSoldierChat_Tick(CHARACTER* entity)
 
     // Mismo texto todo frame, sin el shift de lineas del camino "existing" de
     // CreateChat; los timers grandes mantienen la bienvenida fija.
-    Chat_SetEntryText(chat, const_cast<char*>(kElfSoldierWelcome), 0);
+    Chat_SetEntryText(chat, const_cast<char*>(welcome), 0);
     chat->IDLifeTime = 100;
     chat->LifeTime[0] = 100000;
     chat->LifeTime[1] = 100000;

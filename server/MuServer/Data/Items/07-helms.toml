@@ -104,7 +104,7 @@ glow = [153, 102, 204]
 # Red Spirit Helm
 [024]
 model = { folder = "Player/Custom/24/", name = "HelmMale25" }
-glow = [255, 150, 50]
+glow = [204, 63, 63]
 
 # Light Plate Mask
 [025]
