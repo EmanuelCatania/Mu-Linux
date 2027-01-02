@@ -8,6 +8,7 @@
 // una barra de progreso.  Si no lo logra en ReconnectTimeout, se rinde.
 
 #include "platform/PlatformHeaders.h"
+#include "net/NetText.h"
 
 class CReconnect {
 public:
@@ -50,7 +51,7 @@ private:
     char     m_Address[16] = {};
     WORD     m_Port = 0;
     char     m_Account[11] = {};
-    char     m_Password[11] = {};
+    char     m_Password[NetText::PasswordSize + 1] = {};
     char     m_Name[64] = {};   // nombre completo (0.97.40)
 };
 

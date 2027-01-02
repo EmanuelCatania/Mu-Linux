@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Common/PasswordRules.h"
 #include "ProtocolDefines.h"
 
 // Lee PasswordHash/PasswordHashCost y revisa el ancho de memb__pwd. Después
@@ -38,7 +39,7 @@ struct SDHP_CONNECT_ACCOUNT_RECV
 	PBMSG_HEAD header; // C1:01
 	WORD index;
 	char account[11];
-	char password[11];
+	char password[ACCOUNT_PASSWORD_BUFFER];
 	char IpAddress[16];
 	char HardwareId[36]; // sólo si el GameServer es 0.97.59 o posterior (ver el tamaño)
 };

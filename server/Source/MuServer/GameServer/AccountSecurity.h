@@ -20,8 +20,8 @@ struct PMSG_ACCOUNT_SECURITY_RECV
 	BYTE op;            // AccountSecurity::Op, o CLIENT_OP_CONFIRM_APP
 	BYTE mode;          // AccountSecurity::Mode (sólo en el alta)
 	char account[10];
-	char password[10];
-	char newPassword[10];
+	char password[ACCOUNT_PASSWORD_SIZE];
+	char newPassword[ACCOUNT_PASSWORD_SIZE];
 	char secondary[10];
 };
 
@@ -49,7 +49,7 @@ struct PMSG_SECURITY_STATE_SEND
 #pragma pack(pop)
 
 // El cliente tiene el espejo de estos cuatro (client/src/net/Protocol).
-static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 46, "F1:10");
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 170, "F1:10");
 static_assert(sizeof(PMSG_ACCOUNT_SECURITY_SEND) == 39, "F1:10");
 static_assert(sizeof(PMSG_SECURITY_VERIFY_RECV) == 14, "F3:C0");
 static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");
@@ -116,7 +116,7 @@ private:
 		bool pending = false;
 		BYTE pendingTries = 0;
 		char account[11] = {};
-		char password[11] = {};
+		char password[ACCOUNT_PASSWORD_BUFFER] = {};
 		char secret[Totp::SecretChars + 1] = {};
 	};
 

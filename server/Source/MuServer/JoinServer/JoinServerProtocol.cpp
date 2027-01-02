@@ -396,17 +396,13 @@ void GJConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg, int index, int size)
 			return;
 		}
 
-		char password[11] = { 0 };
-
-		gQueryManager.GetAsString("memb__pwd", password, sizeof(password));
-
 		char stored[PasswordHash::HashLength + 4] = { 0 };
 
 		gQueryManager.GetAsString("memb__pwd", stored, sizeof(stored));
 
 		const bool hashed = PasswordHash::IsHash((const BYTE*)stored, sizeof(stored));
 
-		const bool valid = (hashed != false) ? PasswordHash::Check(lpMsg->password, stored) : (strcmp(lpMsg->password, password) == 0);
+		const bool valid = (hashed != false) ? PasswordHash::Check(lpMsg->password, stored) : (strcmp(lpMsg->password, stored) == 0);
 
 		// La contraseña no coincide: puede ser un pase de la web.
 		bool ticket = false;
@@ -827,8 +823,17 @@ bool AccountPasswordEncode(const char* password, char* out, int outSize)
 		return PasswordHash::Make(password, PasswordHashCost, out, outSize);
 	}
 
-	if (MD5Encryption == 0 && (int)strlen(password) < outSize)
+	// En claro va directo a la consulta: sólo ASCII, sin comillas ni barras.
+	if (MD5Encryption == 0 && (int)strlen(password) <= 10)
 	{
+		for (const char* p = password; *p != 0; p++)
+		{
+			if (*p < 0x21 || *p > 0x7E || *p == '\'' || *p == '"' || *p == '\\' || *p == '`' || *p == '%')
+			{
+				return false;
+			}
+		}
+
 		strcpy_s(out, outSize, password);
 
 		return true;
@@ -849,7 +854,7 @@ bool AccountPasswordStore(const char* account, const char* password)
 		return false;
 	}
 
-	// Quien llama ya validó que la contraseña no tiene comillas ni barras.
+	// El hash sólo tiene [./$0-9A-Za-z], y AccountPasswordEncode filtra el texto en claro.
 	const bool done = gQueryManager.ExecUpdateQuery("UPDATE MEMB_INFO SET memb__pwd = '%s' WHERE memb___id = '%s'", stored, account);
 
 	gQueryManager.Close();

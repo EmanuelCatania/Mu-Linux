@@ -639,8 +639,12 @@ function validateAccountId(value) {
   return /^[A-Za-z0-9_]{4,10}$/.test(value);
 }
 
-function validatePassword(value) {
-  return /^(.|\s){4,10}$/.test(value);
+// Mensaje de error de una contraseña de cuenta nueva, o '' si sirve.
+function newPasswordError(password, confirm) {
+  const problem = accountPassword.problem(password);
+  if (problem === 'long') return 'La contraseña es demasiado larga: entran hasta 72 letras, y menos si lleva tildes, eñes o letras de otros alfabetos.';
+  if (problem || password !== confirm) return 'La contrasena debe tener al menos 6 caracteres y coincidir.';
+  return '';
 }
 
 function validateCode(value) {
@@ -1261,8 +1265,9 @@ app.post('/register', authLimiter, async (req, res) => {
     return res.render('register', { error: 'El usuario debe tener 4-10 caracteres alfanumericos.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
-  if (password.length < 6 || password !== confirm) {
-    return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
+  const passwordError = newPasswordError(password, confirm);
+  if (passwordError) {
+    return res.render('register', { error: passwordError, page: 'register', pageTitle: `${res.locals.appName} - ${res.locals.t('Registro')}` });
   }
 
   if (protection === 'password' && !accountSecurity.validSecondary(secondary)) {
@@ -1410,9 +1415,8 @@ app.post('/recover', authLimiter, async (req, res) => {
   const fail = (error) => res.render('recover', { error, page: 'login', pageTitle });
 
   if (!/^[a-zA-Z0-9]{1,10}$/.test(account) || !secondary || !password) return fail('Completa todos los campos.');
-  if (password.length < 6 || password.length > 10 || password !== confirm) {
-    return fail('La contrasena debe tener entre 6 y 10 caracteres y coincidir.');
-  }
+  const passwordError = newPasswordError(password, confirm);
+  if (passwordError) return fail(passwordError);
   if (!(await verifyTurnstile(req.body['cf-turnstile-response'], req.ip))) return fail('Captcha invalido. Intenta nuevamente.');
 
   const [rows] = await pool.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
@@ -1500,9 +1504,8 @@ app.post('/account/password', requireUser, authLimiter, async (req, res) => {
   const fail = (message) => res.redirect(`/account?err=${encodeURIComponent(message)}`);
 
   if (!current || !password || !confirm) return fail('Completa todos los campos.');
-  if (password.length < 6 || password.length > 10 || password !== confirm) {
-    return fail('La contrasena debe tener entre 6 y 10 caracteres y coincidir.');
-  }
+  const passwordError = newPasswordError(password, confirm);
+  if (passwordError) return fail(passwordError);
   if (password === current) return fail('La nueva contrasena debe ser distinta de la actual.');
 
   const turnstileToken = req.body['cf-turnstile-response'];
@@ -4549,9 +4552,8 @@ app.post('/admin/accounts/new', requireAdmin, requireAdminPasswordChange, async 
   if (!validateAccountId(account)) {
     return res.render('admin_account_new', { error: 'El usuario debe tener 4-10 caracteres (letras, numeros o _).', form });
   }
-  if (!validatePassword(password) || password !== confirm) {
-    return res.render('admin_account_new', { error: 'La contrasena debe tener 4-10 caracteres y coincidir.', form });
-  }
+  const passwordError = newPasswordError(password, confirm);
+  if (passwordError) return res.render('admin_account_new', { error: passwordError, form });
   if (!validateName(name)) {
     return res.render('admin_account_new', { error: 'El nombre debe tener 4-10 caracteres (letras, numeros o _).', form });
   }
@@ -4719,9 +4721,8 @@ app.post('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async 
     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Account Level invalido (0-3).')}`);
   }
   if (password) {
-    if (!validatePassword(password) || password !== confirm) {
-      return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Contrasena invalida o no coincide.')}`);
-    }
+    const passwordError = newPasswordError(password, confirm);
+    if (passwordError) return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent(passwordError)}`);
   }
   if (!accountExpire.ok) {
     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Fecha de expiracion invalida.')}`);

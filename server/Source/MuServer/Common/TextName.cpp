@@ -136,6 +136,11 @@ std::string ToDisplay(const char* text, std::size_t size)
 	return ok ? Map(text, length, (utf8proc_option_t)(UTF8PROC_STABLE | UTF8PROC_COMPOSE)) : std::string();
 }
 
+std::string ToNFC(const char* text, std::size_t size)
+{
+	return Map(text, BoundedLength(text, size), (utf8proc_option_t)(UTF8PROC_STABLE | UTF8PROC_COMPOSE));
+}
+
 std::string Key(const char* text, std::size_t size)
 {
 	return Map(text, BoundedLength(text, size), (utf8proc_option_t)(UTF8PROC_STABLE | UTF8PROC_COMPOSE | UTF8PROC_CASEFOLD));

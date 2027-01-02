@@ -24,7 +24,7 @@ BOOL CaseSensitive;
 
 int MD5Encryption;
 
-char GlobalPassword[11];
+char GlobalPassword[ACCOUNT_PASSWORD_BUFFER];
 
 int main()
 {

@@ -16,6 +16,7 @@ void PacketTraceDecisionImpl(int, int, int, const char*, ...) {}
 
 #else
 
+#include "AccountSecurity.h"
 #include "Guild.h"
 #include "Protocol.h"
 #include "User.h"
@@ -157,6 +158,14 @@ namespace
 		if (head == 0xF1 && sub == 0x01)
 		{
 			Blank(buf, size, offsetof(PMSG_CONNECT_ACCOUNT_RECV, password), sizeof(((PMSG_CONNECT_ACCOUNT_RECV*)0)->password));
+		}
+		else if (head == 0xF1 && sub == 0x10)
+		{
+			Blank(buf, size, offsetof(PMSG_ACCOUNT_SECURITY_RECV, password), sizeof(PMSG_ACCOUNT_SECURITY_RECV) - offsetof(PMSG_ACCOUNT_SECURITY_RECV, password));
+		}
+		else if (head == 0xF3 && sub == 0xC0)
+		{
+			Blank(buf, size, offsetof(PMSG_SECURITY_VERIFY_RECV, secondary), sizeof(((PMSG_SECURITY_VERIFY_RECV*)0)->secondary));
 		}
 		else if (head == 0xF3 && sub == 0x02)
 		{

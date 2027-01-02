@@ -1186,8 +1186,8 @@ struct PMSG_ACCOUNT_SECURITY_RECV     // C3:F1:10 al server
     std::uint8_t op;
     std::uint8_t mode;                // 0 ninguna, 1 contraseña, 2 app
     char account[10];                 // los cuatro textos con el XOR del login
-    char password[10];
-    char newPassword[10];
+    char password[kAccountPasswordSize];
+    char newPassword[kAccountPasswordSize];
     char secondary[10];
 };
 struct PMSG_ACCOUNT_SECURITY_SEND     // C1:F1:10
@@ -1254,7 +1254,7 @@ struct PMSG_DUEL_SEND                 // C1:F3:C1
     char name[41];                    // CHARACTER_NAME_BUFFER
 };
 #pragma pack(pop)
-static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 46, "F1:10 al server");
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 170, "F1:10 al server");
 static_assert(sizeof(PMSG_ACCOUNT_SECURITY_SEND) == 39, "F1:10");
 static_assert(sizeof(PMSG_SECURITY_VERIFY_RECV) == 14, "F3:C0 al server");
 static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");

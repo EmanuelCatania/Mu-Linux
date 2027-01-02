@@ -21,10 +21,10 @@
               <input type="email" class="form-control" name="email" placeholder="Email" required>
             </div>
             <div class="mb-3">
-              <input type="password" class="form-control" name="password" placeholder="<%= t("Contrasena") %>" required>
+              <input type="password" class="form-control" name="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="<%= t("Contrasena") %>" required>
             </div>
             <div class="mb-3">
-              <input type="password" class="form-control" name="confirm" placeholder="<%= t("Repetir contrasena") %>" required>
+              <input type="password" class="form-control" name="confirm" minlength="6" maxlength="72" autocomplete="new-password" placeholder="<%= t("Repetir contrasena") %>" required>
             </div>
             <div class="mb-3">
               <label class="form-label" for="protection"><%= t("Protección de la cuenta") %></label>

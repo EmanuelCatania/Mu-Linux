@@ -23,6 +23,7 @@ namespace Proto {
 // bytes de UTF-8.
 constexpr std::size_t kCharacterNameSize = 40;   // 10 grapheme clusters
 constexpr std::size_t kGuildNameSize     = 32;   // 8 grapheme clusters
+constexpr std::size_t kAccountPasswordSize = 72;
 constexpr std::size_t kChatMessageSize   = 200;
 
 // ProtocolDefines.h:18 — C1/C3 con head.
