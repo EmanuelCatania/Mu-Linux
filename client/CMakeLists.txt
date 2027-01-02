@@ -93,6 +93,7 @@ set(MU_SOURCES
     src/net/Net_Process.cpp
     src/app/config/Config_Load.cpp
     src/ui/UIState.cpp
+    src/ui/DialogInput.cpp
     src/assets/text/ClientText.cpp
     src/app/core/Window.cpp
     src/platform/SDL3/SDLWindow.cpp
@@ -454,6 +455,7 @@ set(MU_HEADERS
     src/scenes/WorldObject_Behavior.h
     src/ui/DialogMessage.h
     src/ui/UIState.h
+    src/ui/DialogInput.h
     src/ui/ChatTypes.h
     src/game/entity/EntityView.h
     src/game/entity/EntityName.h

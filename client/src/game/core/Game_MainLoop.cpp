@@ -74,6 +74,7 @@ void ItemNames_TickInput();
 #include "render/Render.h"
 #include "net/Net.h"
 #include "net/MuEmu.h"
+#include "ui/DialogInput.h"
 #include <stdlib.h>
 // (_rand ya está definido como `_rand() rand()` en stdafx.h)
 
@@ -184,7 +185,7 @@ void __cdecl Game_MainLoop(HDC param_1)
         }
 
         Simulation_RestorePickingCamera();
-        UI_InGameMenu();
+        DialogInput::Tick();   // UI_InGameMenu
 
         CHK("ML/pre_tick");
         // IDA: los previews emitían después del mundo. Sus joints de vida 0
