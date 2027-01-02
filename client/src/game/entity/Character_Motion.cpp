@@ -97,8 +97,7 @@ void __cdecl SetPlayerStop(CHARACTER* c) {
     // Elf Soldier (228) se dibuja como MODEL_PLAYER pero es un NPC volador:
     // si el update de NPC llama SetPlayerStop, la safe zone lo devolveria al
     // idle de pie. Mantener la pose PLAYER_STOP_FLY.
-    if (AsCharacter(c)->Object.Type == 390 && AsCharacter(c)->Object.Kind == 4 &&
-        AsCharacter(c)->MonsterClass == 228) {
+    if (AsCharacter(c)->Object.Type == 390 && AsCharacter(c)->MonsterClass == 228) {
         SetAction_local(9);
         return;
     }

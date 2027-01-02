@@ -732,7 +732,7 @@ void InitializeMonster242(CHARACTER* character)
 // botas). El catalogo trae su modelo propio (Player/Custom/24/...), asi que se
 // usa SetEntityPart para que el render use ese modelo, igual que un jugador
 // equipado. Si el catalogo no lo trae, queda el Spirit vanilla (Elf04).
-void InitializeElfSoldier(CHARACTER* character)
+void InitializeMonsterElfSoldier(CHARACTER* character)
 {
     BYTE* c = reinterpret_cast<BYTE*>(character);
     AsCharacter(c)->MonsterClass = 228;
@@ -762,7 +762,7 @@ void InitializeElfSoldier(CHARACTER* character)
     AsCharacter(c)->Wing.Level = 0;
 
     SetCharacterScale(AsCharacter(c));
-    SetPlayerStop(AsCharacter(c));
+    AsCharacter(c)->Run = 0;
 
     // El NPC queda flotando en la pose de vuelo, no sentado en la safe zone.
     // 9 = PLAYER_STOP_FLY en el 0.97 (10 = variante con ballesta).
@@ -863,7 +863,7 @@ constexpr NamedInitializer kInitializers[] = {
     { "Monster232", InitializeMonster232 },
     { "Monster234", InitializeMonster234 },
     { "Monster242", InitializeMonster242 },
-    { "ElfSoldier", InitializeElfSoldier },
+    { "ElfSoldier", InitializeMonsterElfSoldier },
     { "Monster247", InitializeMonster247 },
     { "Monster248", InitializeMonster248 },
     { "Monster250", InitializeMonster250 },
