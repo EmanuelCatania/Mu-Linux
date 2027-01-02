@@ -36,4 +36,6 @@
 // 19 (el 17 y el 18 son de la 0.98 y la 0.99): clase de monstruo en 16 bits en
 //     los viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el
 //     4), donde había un byte y uno de relleno.
-#define MU_PROTOCOL_VERSION 19
+// 26 (del 20 al 25 son de la 0.98 y la 0.99): contraseña de la cuenta de 72 bytes en UTF-8 en el F1:01 y el F1:10 (eran
+//     10 de ASCII).
+#define MU_PROTOCOL_VERSION 26

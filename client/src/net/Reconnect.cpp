@@ -39,7 +39,7 @@ void CReconnect::OnLoginSent(const char* account, const char* password)
     memset(m_Account, 0, sizeof(m_Account));
     memset(m_Password, 0, sizeof(m_Password));
     memcpy(m_Account, account, strnlen(account, 10));
-    memcpy(m_Password, password, strnlen(password, 10));
+    memcpy(m_Password, password, strnlen(password, sizeof(m_Password) - 1));
     // Un login nuevo (manual) vuelve a habilitar la reconexión.
     if (m_Status == STATUS_DISCONNECT) m_Status = STATUS_NONE;
 }

@@ -11,6 +11,8 @@
 // Multiskill Protocol
 #define PROTOCOL_CODE4 0x1D
 
+#include <cstddef>
+#include "../Common/PasswordRules.h"
 #include "ProtocolDefines.h"
 
 //**********************************************//
@@ -75,12 +77,14 @@ struct PMSG_MOVE_RECV
 	BYTE path[8];
 };
 
+// El pack va por fuera: dentro del struct GCC no lo aplica, y el TickCount
+// quedaba alineado a 4.
+#pragma pack(push, 1)
 struct PMSG_CONNECT_ACCOUNT_RECV
 {
-#pragma pack(1)
 	PSBMSG_HEAD header; // C3:F1:01
 	char account[10];
-	char password[10];
+	char password[ACCOUNT_PASSWORD_SIZE]; // UTF-8
 	DWORD TickCount;
 	BYTE ClientVersion[5];
 	BYTE ClientSerial[16];
@@ -88,8 +92,13 @@ struct PMSG_CONNECT_ACCOUNT_RECV
 	// MU-Guard (protocolo 14): sólo los trae el juego abierto por su guardián.
 	BYTE GuardTicket[16];    // id del ticket
 	BYTE GuardMac[32];       // BLAKE2b(clave del ticket, "MuTicket1" + hash del saludo)
-#pragma pack()
 };
+#pragma pack(pop)
+
+// El cliente lo arma a mano en CNetwork::SendLogin.
+static_assert(offsetof(PMSG_CONNECT_ACCOUNT_RECV, TickCount) == 86, "F1:01");
+static_assert(offsetof(PMSG_CONNECT_ACCOUNT_RECV, ProtocolVersion) == 111, "F1:01");
+static_assert(sizeof(PMSG_CONNECT_ACCOUNT_RECV) == 161, "F1:01");
 
 struct PMSG_CLOSE_CLIENT_RECV
 {

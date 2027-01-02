@@ -252,11 +252,11 @@ void CAccountSecurity::CGAccountSecurityRecv(PMSG_ACCOUNT_SECURITY_RECV* lpMsg, 
 		return;
 	}
 
-	char account[11], password[11], newPassword[11], secondary[11];
+	char account[11], password[ACCOUNT_PASSWORD_BUFFER], newPassword[ACCOUNT_PASSWORD_BUFFER], secondary[11];
 
 	Decrypt(account, lpMsg->account);
-	Decrypt(password, lpMsg->password);
-	Decrypt(newPassword, lpMsg->newPassword);
+	PasswordArgumentDecrypt(password, lpMsg->password);
+	PasswordArgumentDecrypt(newPassword, lpMsg->newPassword);
 	Decrypt(secondary, lpMsg->secondary);
 
 	switch (lpMsg->op)

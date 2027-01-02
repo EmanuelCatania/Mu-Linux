@@ -65,7 +65,7 @@
                   <input class="form-control" type="email" name="email" required maxlength="50" autocomplete="email" placeholder="<%= t(verifiedEmail ? "Email nuevo" : "Email") %>">
                 </div>
                 <div class="col-12 <%= securityMode ? 'col-md-6' : '' %>">
-                  <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                  <input class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <% if (securityMode) { %>
                   <div class="col-12 col-md-6">
@@ -80,19 +80,19 @@
 
         <div class="bg-white border p-4 shadow-sm rounded-3 mt-4">
           <h4 class="fw-bold mb-2 text-center"><%= t("Cambiar contraseña") %></h4>
-          <p class="text-muted small text-center"><%= t("Entre 6 y 10 caracteres. El cliente admite hasta 10.") %></p>
+          <p class="text-muted small text-center"><%= t("Desde 6 caracteres. Cuanto más larga, más segura.") %></p>
           <form method="post" action="/account/password">
             <div class="mb-3">
               <label class="form-label" for="current-password"><%= t("Contrasena actual") %></label>
-              <input id="current-password" class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password">
+              <input id="current-password" class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password">
             </div>
             <div class="mb-3">
               <label class="form-label" for="new-password"><%= t("Nueva contraseña") %></label>
-              <input id="new-password" class="form-control" type="password" name="password" required minlength="6" maxlength="10" autocomplete="new-password">
+              <input id="new-password" class="form-control" type="password" name="password" required minlength="6" maxlength="72" autocomplete="new-password">
             </div>
             <div class="mb-3">
               <label class="form-label" for="confirm-password"><%= t("Confirmar nueva contraseña") %></label>
-              <input id="confirm-password" class="form-control" type="password" name="confirm" required minlength="6" maxlength="10" autocomplete="new-password">
+              <input id="confirm-password" class="form-control" type="password" name="confirm" required minlength="6" maxlength="72" autocomplete="new-password">
             </div>
             <% if (securityMode) { %>
               <div class="mb-3">
@@ -116,7 +116,7 @@
             <form method="post" action="/account/warehouse/unlock" onsubmit="return confirm('<%= t("¿Quitar la clave del baúl?") %>');">
               <div class="row g-2">
                 <div class="col-12 <%= securityMode ? 'col-md-6' : '' %>">
-                  <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                  <input class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <% if (securityMode) { %>
                   <div class="col-12 col-md-6">
@@ -215,7 +215,7 @@
                 <input class="form-control" type="password" name="confirm" required minlength="4" maxlength="10" autocomplete="off" placeholder="<%= t("Repetir secundaria") %>">
               </div>
               <div class="col-12 <%= securityMode ? 'col-md-6' : '' %>">
-                <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                <input class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
               </div>
               <% if (securityMode) { %>
                 <div class="col-12 col-md-6">
@@ -235,7 +235,7 @@
             <form method="post" action="/account/security/codes">
               <div class="row g-2">
                 <div class="col-12 col-md-6">
-                  <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                  <input class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <div class="col-12 col-md-6">
                   <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">
@@ -249,7 +249,7 @@
             <form method="post" action="/account/security/remove">
               <div class="row g-2">
                 <div class="col-12 col-md-6">
-                  <input class="form-control" type="password" name="current" required maxlength="32" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
+                  <input class="form-control" type="password" name="current" required maxlength="72" autocomplete="current-password" placeholder="<%= t("Contrasena actual") %>">
                 </div>
                 <div class="col-12 col-md-6">
                   <input class="form-control" type="password" name="existing" required maxlength="12" autocomplete="off" placeholder="<%= t("Protección actual: secundaria o código") %>">

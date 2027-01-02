@@ -25,6 +25,9 @@ bool IsSafeKey(const char* text, std::size_t size);
 // texto en NFC, o vacío si no cumple.
 std::string ToDisplay(const char* text, std::size_t size);
 
+// El texto en NFC, sin filtrar nada. Vacío si no es UTF-8 válido.
+std::string ToNFC(const char* text, std::size_t size);
+
 // Clave de comparación: NFC con case fold. Vacía si el texto no es UTF-8.
 std::string Key(const char* text, std::size_t size);
 

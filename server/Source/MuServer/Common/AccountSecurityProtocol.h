@@ -9,6 +9,7 @@
 // cambiar o recuperar la contraseña principal.  Tres modos: sin secundaria,
 // una contraseña propia o una app autenticadora (TOTP, Common/Totp.h).
 
+#include "PasswordRules.h"
 #include "ProtocolDefines.h"
 #include "Totp.h"
 
@@ -48,8 +49,6 @@ namespace AccountSecurity
 
 	constexpr int MinSecondary = 4;
 	constexpr int MaxSecondary = 10;
-	constexpr int MinPassword = 6;
-	constexpr int MaxPassword = 10;
 	constexpr int MinAccount = 4;
 	constexpr int MaxAccount = 10;
 }
@@ -63,8 +62,8 @@ struct SDHP_ACCOUNT_SECURITY_RECV
 	BYTE op;
 	BYTE mode;
 	char account[11];
-	char password[11];
-	char newPassword[11];
+	char password[ACCOUNT_PASSWORD_BUFFER];
+	char newPassword[ACCOUNT_PASSWORD_BUFFER];
 	char secondary[11];
 	char appSecret[Totp::SecretChars + 1];
 	char IpAddress[16];
@@ -78,5 +77,8 @@ struct SDHP_ACCOUNT_SECURITY_SEND
 	BYTE result;
 	char account[11];
 };
+
+// El tamaño viaja en un byte.
+static_assert(sizeof(SDHP_ACCOUNT_SECURITY_RECV) <= 255, "C1:10");
 
 #pragma pack(pop)

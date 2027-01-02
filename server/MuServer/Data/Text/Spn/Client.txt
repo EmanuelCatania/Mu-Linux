@@ -307,7 +307,7 @@
 //AccErrMismatch
 160	"Las contraseñas no coinciden"
 //AccErrLength
-161	"Cuenta de 4 a 10, contraseña de 6 a 10"
+161	"Cuenta de 4 a 10, contraseña de 6 o más"
 //AccErrSecondaryLength
 162	"La secundaria lleva de 4 a 10 caracteres"
 //SecTitle

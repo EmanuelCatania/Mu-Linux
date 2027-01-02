@@ -266,7 +266,7 @@ namespace
 			return AccountSecurity::ResultBadSyntax;
 		}
 
-		if (IsPlainText(lpMsg->password, AccountSecurity::MinPassword, AccountSecurity::MaxPassword) == false)
+		if (PasswordRules::IsValid(lpMsg->password) == false)
 		{
 			return AccountSecurity::ResultBadSyntax;
 		}
@@ -371,7 +371,7 @@ namespace
 
 	BYTE LostPassword(const SDHP_ACCOUNT_SECURITY_RECV* lpMsg)
 	{
-		if (IsAlnum(lpMsg->account, 1, AccountSecurity::MaxAccount) == false || IsPlainText(lpMsg->newPassword, AccountSecurity::MinPassword, AccountSecurity::MaxPassword) == false)
+		if (IsAlnum(lpMsg->account, 1, AccountSecurity::MaxAccount) == false || PasswordRules::IsValid(lpMsg->newPassword) == false)
 		{
 			return AccountSecurity::ResultBadSyntax;
 		}
@@ -414,7 +414,7 @@ namespace
 
 	BYTE ChangePassword(const SDHP_ACCOUNT_SECURITY_RECV* lpMsg)
 	{
-		if (IsAlnum(lpMsg->account, 1, AccountSecurity::MaxAccount) == false || IsPlainText(lpMsg->newPassword, AccountSecurity::MinPassword, AccountSecurity::MaxPassword) == false)
+		if (IsAlnum(lpMsg->account, 1, AccountSecurity::MaxAccount) == false || PasswordRules::IsValid(lpMsg->newPassword) == false)
 		{
 			return AccountSecurity::ResultBadSyntax;
 		}

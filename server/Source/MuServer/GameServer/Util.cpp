@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "Util.h"
+#include "../Common/PasswordRules.h"
+#include "../Common/TextName.h"
 #include "GameMain.h"
 #include "GameServer.h"
 #include "HackCheck.h"
@@ -146,6 +148,20 @@ void PacketArgumentDecrypt(char* out_buff, char* in_buff, int size)
 	for (int n = 0; n < size; n++)
 	{
 		out_buff[n] = in_buff[n] ^ XorTable[n % 3];
+	}
+}
+
+void PasswordArgumentDecrypt(char* out_buff, char* in_buff)
+{
+	PacketArgumentDecrypt(out_buff, in_buff, ACCOUNT_PASSWORD_SIZE);
+
+	out_buff[ACCOUNT_PASSWORD_SIZE] = 0;
+
+	const std::string text = TextName::ToNFC(out_buff, ACCOUNT_PASSWORD_SIZE);
+
+	if (text.empty() == false && text.size() <= ACCOUNT_PASSWORD_SIZE)
+	{
+		memcpy(out_buff, text.c_str(), text.size() + 1);
 	}
 }
 

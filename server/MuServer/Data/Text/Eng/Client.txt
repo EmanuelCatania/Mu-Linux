@@ -307,7 +307,7 @@
 //AccErrMismatch
 160	"The passwords do not match"
 //AccErrLength
-161	"Account 4-10, password 6-10 characters"
+161	"Account 4-10, password 6 or more characters"
 //AccErrSecondaryLength
 162	"The secondary needs 4 to 10 characters"
 //SecTitle
