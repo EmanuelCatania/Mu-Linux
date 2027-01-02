@@ -441,3 +441,36 @@ FruitAddPointSuccessRate_AL0=-1
 FruitAddPointSuccessRate_AL1=-1
 FruitAddPointSuccessRate_AL2=-1
 FruitAddPointSuccessRate_AL3=-1
+
+;==================================================
+; Elf Soldier / Elf Buffer Settings
+;==================================================
+; Enable the Elf Soldier NPC buff (0 = No / 1 = Yes)
+ElfBufferEnable=1
+
+; Maximum character level per account level (AL0..AL3)
+ElfBufferMaxLevel_AL0=200
+ElfBufferMaxLevel_AL1=300
+ElfBufferMaxLevel_AL2=1000
+ElfBufferMaxLevel_AL3=1000
+
+; Maximum reset count per account level (-1 = no reset limit)
+ElfBufferMaxReset_AL0=3
+ElfBufferMaxReset_AL1=4
+ElfBufferMaxReset_AL2=6
+ElfBufferMaxReset_AL3=8
+
+; Buff duration in seconds
+ElfBufferDuration=1800
+
+; Bonus formulas:
+;   damage  = ConstA + (Level / ConstB)
+;   defense = ConstA + (Level / ConstB)
+; ConstB = 0 disables the per-level part.
+ElfBufferDamageConstA=50
+ElfBufferDamageConstB=5
+ElfBufferDefenseConstA=45
+ElfBufferDefenseConstB=3
+
+; Minimum seconds before the buff can be refreshed (0 = anytime)
+ElfBufferRefreshCooldown=0

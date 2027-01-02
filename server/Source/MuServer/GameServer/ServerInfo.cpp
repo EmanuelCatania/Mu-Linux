@@ -2125,6 +2125,36 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 	this->m_FruitAddPointSuccessRate[2] = GetPrivateProfileInt(section, "FruitAddPointSuccessRate_AL2", 0, path);
 
 	this->m_FruitAddPointSuccessRate[3] = GetPrivateProfileInt(section, "FruitAddPointSuccessRate_AL3", 0, path);
+
+	this->m_ElfBufferEnable = GetPrivateProfileInt(section, "ElfBufferEnable", 1, path);
+
+	this->m_ElfBufferMaxLevel[0] = GetPrivateProfileInt(section, "ElfBufferMaxLevel_AL0", 200, path);
+
+	this->m_ElfBufferMaxLevel[1] = GetPrivateProfileInt(section, "ElfBufferMaxLevel_AL1", 300, path);
+
+	this->m_ElfBufferMaxLevel[2] = GetPrivateProfileInt(section, "ElfBufferMaxLevel_AL2", MAX_CHARACTER_LEVEL, path);
+
+	this->m_ElfBufferMaxLevel[3] = GetPrivateProfileInt(section, "ElfBufferMaxLevel_AL3", MAX_CHARACTER_LEVEL, path);
+
+	this->m_ElfBufferMaxReset[0] = GetPrivateProfileInt(section, "ElfBufferMaxReset_AL0", 3, path);
+
+	this->m_ElfBufferMaxReset[1] = GetPrivateProfileInt(section, "ElfBufferMaxReset_AL1", 4, path);
+
+	this->m_ElfBufferMaxReset[2] = GetPrivateProfileInt(section, "ElfBufferMaxReset_AL2", 6, path);
+
+	this->m_ElfBufferMaxReset[3] = GetPrivateProfileInt(section, "ElfBufferMaxReset_AL3", 8, path);
+
+	this->m_ElfBufferDuration = GetPrivateProfileInt(section, "ElfBufferDuration", 1800, path);
+
+	this->m_ElfBufferDamageConstA = GetPrivateProfileInt(section, "ElfBufferDamageConstA", 50, path);
+
+	this->m_ElfBufferDamageConstB = GetPrivateProfileInt(section, "ElfBufferDamageConstB", 5, path);
+
+	this->m_ElfBufferDefenseConstA = GetPrivateProfileInt(section, "ElfBufferDefenseConstA", 45, path);
+
+	this->m_ElfBufferDefenseConstB = GetPrivateProfileInt(section, "ElfBufferDefenseConstB", 3, path);
+
+	this->m_ElfBufferRefreshCooldown = GetPrivateProfileInt(section, "ElfBufferRefreshCooldown", 0, path);
 }
 
 void CServerInfo::ReadEventInfo(const char* section, const char* path)

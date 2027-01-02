@@ -73,6 +73,8 @@ public:
 
 	void NpcGuard(LPOBJ lpNpc, LPOBJ lpObj);
 
+	void NpcElfSoldier(LPOBJ lpNpc, LPOBJ lpObj);
+
 	void CGNpcTalkRecv(PMSG_NPC_TALK_RECV* lpMsg, int aIndex);
 
 	void CGNpcTalkCloseRecv(int aIndex);

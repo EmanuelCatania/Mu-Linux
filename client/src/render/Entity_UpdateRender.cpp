@@ -177,7 +177,9 @@ bool HasZoneTint(BYTE id)
 static void RenderAttackBuffSparkles(BYTE* entity)
 {
     OBJECT& object = *AsObject(entity);
-    if ((*(DWORD*)(entity + 120) & 4) == 0 || !object.BoneMatrices) return;
+    // STATE_ATTACK (0x04) de la Fairy Elf o el bit propio del Elf Soldier
+    // (0x0400): los dos dibujan el brillo rojo/laranja en las manos.
+    if ((*(DWORD*)(entity + 120) & (4u | 0x0400u)) == 0 || !object.BoneMatrices) return;
     void* model = (void*)(uintptr_t)(Models + object.Type * BMD_STRIDE);
     const int boneCount = AsModel(model)->NumBones;
     const float* bones = (const float*)object.BoneMatrices;

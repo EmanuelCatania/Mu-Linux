@@ -94,6 +94,15 @@ void __cdecl SetPlayerStop(CHARACTER* c) {
         }
     };
 
+    // Elf Soldier (228) se dibuja como MODEL_PLAYER pero es un NPC volador:
+    // si el update de NPC llama SetPlayerStop, la safe zone lo devolveria al
+    // idle de pie. Mantener la pose PLAYER_STOP_FLY.
+    if (AsCharacter(c)->Object.Type == 390 && AsCharacter(c)->Object.Kind == 4 &&
+        AsCharacter(c)->MonsterClass == 228) {
+        SetAction_local(9);
+        return;
+    }
+
     // Helper para leer el byte TwoHand de ItemAttribute[type-399].
     // IDA: `*((_BYTE *)&ItemAttribute[v5 - 399] - 34)` → struct stride 0x40 con
     // un offset peculiar (-34 desde el inicio del elemento). Mu structures.h
@@ -1309,6 +1318,12 @@ void __cdecl MoveCharacter(intptr_t p1)
 #endif
                     || CustomAnim_EndsOnFinish(act)) {   // acciones propias (CustomAnim.bmd) sin loop
                     SetPlayerStop(AsCharacter(c));  // SetPlayerStop
+                }
+                // Texto fijo del Elf Soldier (228). Mantiene la burbuja viva
+                // mientras el NPC esta visible y deja la respuesta del server
+                // (buff/rechazo) visible unos segundos. Solo el NPC (Kind==4).
+                if (AsObject(o)->Kind == 4 && AsCharacter(c)->MonsterClass == 228) {
+                    ElfSoldierChat_Tick(AsCharacter(c));
                 }
                 skipIdleSelect = true;  // jump to L195
             }

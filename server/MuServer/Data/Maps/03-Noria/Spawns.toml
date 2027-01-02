@@ -12,6 +12,9 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 npc = [
+  { monster = 228, at = [168, 118], dir = 2 }, # Elf Soldier
+  { monster = 228, at = [167, 86], dir = 2 }, # Elf Soldier
+  { monster = 228, at = [202, 130], dir = 2 }, # Elf Soldier
   { monster = 237, at = [171, 105], dir = 3 }, # Charon
   { monster = 242, at = [173, 125], dir = 1 }, # Elf Lala
   { monster = 243, at = [195, 124], dir = 2 }, # Eo the Craftsman

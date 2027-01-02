@@ -274,4 +274,9 @@
 257	"%s es el nuevo sub-maestro del guild."
 258	"%s es un nuevo maestro de batalla del guild."
 259	"%s ya no tiene cargo en el guild."
+144	"Has recibido la bendicion del Soldado Elfo."
+145	"El Soldado Elfo solo ayuda a personajes hasta el nivel %d."
+146	"Tu bendicion del Soldado Elfo sigue activa."
+147	"El Soldado Elfo no esta disponible."
+148	"El Soldado Elfo solo ayuda a personajes hasta %d resets."
 end

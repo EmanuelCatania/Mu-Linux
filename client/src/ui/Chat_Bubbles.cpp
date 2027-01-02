@@ -10,6 +10,7 @@
 #include "ui/ChatTypes.h"
 #include <string>
 #include "platform/Text.h"
+#include "platform/ITimer.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -252,6 +253,76 @@ found_existing:
         // Texto vacío (hover de nombre NPC/target): SOLO refrescar el timer.
         AsChat(slot)->IDLifeTime = 10;
     }
+}
+
+// Elf Soldier (228): la burbuja fica fixa con la bienvenida mientras el NPC
+// esta visible. Es exclusiva del NPC (Kind==4): jugadores Fairy Elf/Muse Elf
+// usan el mismo MODEL_PLAYER (Type==390), asi que la identidad no puede
+// depender solo del tipo/modelo visual. Cuando el server responde al clic
+// (buff 144/146 o rechazo 145/147/148), NetRecv_01 llama a
+// ElfSoldierChat_NoteResult() y la respuesta queda unos segundos antes de
+// volver a la bienvenida.
+namespace {
+constexpr DWORD kElfSoldierResultMs = 5000;
+DWORD s_ElfSoldierResultUntil = 0;
+const char kElfSoldierWelcome[] =
+    "Welcome traveller! I will help you with your journey to become a true hero!";
+
+bool IsElfSoldierNpc(const CHARACTER* entity)
+{
+    if (!entity) return false;
+    if (entity->Object.Type != 390 || entity->Object.Kind != 4) return false;
+    if (entity == AsCharacter(Hero)) return false;
+    return entity->MonsterClass == 228;
+}
+
+CHAT* FindChatFor(const CHARACTER* entity)
+{
+    const int slots = (int)(sizeof(DAT_07e016f8) / sizeof(CHAT));
+    for (int i = 0; i < slots; ++i) {
+        CHAT* chat = AsChat(DAT_07e016f8 + i * sizeof(CHAT));
+        if (chat->Owner == entity) return chat;
+    }
+    return nullptr;
+}
+} // namespace
+
+void __cdecl ElfSoldierChat_NoteResult(void)
+{
+    s_ElfSoldierResultUntil = Platform::GetTimer().MultimediaTicks() + kElfSoldierResultMs;
+}
+
+void __cdecl ElfSoldierChat_Tick(CHARACTER* entity)
+{
+    if (!IsElfSoldierNpc(entity)) return;
+    if (AsCharacter(entity)->Object.Visible == 0) return;
+
+    CHAT* chat = FindChatFor(entity);
+    const DWORD now = Platform::GetTimer().MultimediaTicks();
+
+    if (now < s_ElfSoldierResultUntil) {
+        // Mantiene la respuesta del server sin dejar que expire.
+        if (chat) {
+            if (chat->IDLifeTime < 100) chat->IDLifeTime = 100;
+            if (chat->LifeTime[0] < 1000) chat->LifeTime[0] = 1000;
+            if (chat->LifeTime[1] < 1000) chat->LifeTime[1] = 1000;
+        }
+        return;
+    }
+
+    if (!chat) {
+        CreateChat((char*)EntityName::Get(entity), const_cast<char*>(kElfSoldierWelcome),
+                   entity, 0, -1);
+        chat = FindChatFor(entity);
+        if (!chat) return;
+    }
+
+    // Mismo texto todo frame, sin el shift de lineas del camino "existing" de
+    // CreateChat; los timers grandes mantienen la bienvenida fija.
+    Chat_SetEntryText(chat, const_cast<char*>(kElfSoldierWelcome), 0);
+    chat->IDLifeTime = 100;
+    chat->LifeTime[0] = 100000;
+    chat->LifeTime[1] = 100000;
 }
 
 // AssignChat @ 0x00482090 (~78 lines) — finds character by ID, creates chat bubble

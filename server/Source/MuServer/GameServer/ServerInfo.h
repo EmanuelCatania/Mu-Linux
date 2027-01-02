@@ -133,6 +133,15 @@ public:
 
 	int m_ArmorSetExcellentDefenseRate;
 	int m_MonsterHealthBarSwitch;
+	int m_ElfBufferEnable;
+	int m_ElfBufferMaxLevel[MAX_ACCOUNT_LEVEL];
+	int m_ElfBufferMaxReset[MAX_ACCOUNT_LEVEL];
+	int m_ElfBufferDuration;
+	int m_ElfBufferDamageConstA;
+	int m_ElfBufferDamageConstB;
+	int m_ElfBufferDefenseConstA;
+	int m_ElfBufferDefenseConstB;
+	int m_ElfBufferRefreshCooldown;
 	int m_NonPK;
 	int m_PKLimitFree;
 	int m_PKDownTime1;

@@ -1048,6 +1048,12 @@ armor_level = 9
 right = [0, 3]
 left = [6, 4]
 
+[spawn.228]   # Elf Soldier
+model = 390
+load = "none"
+talk = true
+init = "ElfSoldier"
+
 [spawn.229]   # Marlon (0.98): un jugador con el set Dragon +7 y la lanza 3,7 +8 (5.2 CreateMonster)
 model = 390
 load = "none"

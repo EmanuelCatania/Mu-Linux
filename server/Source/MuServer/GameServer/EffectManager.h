@@ -13,6 +13,7 @@ enum eEffectNumber
 {
 	EFFECT_GREATER_DAMAGE = 1,
 	EFFECT_GREATER_DEFENSE = 2,
+	EFFECT_ELF_SOLDIER = 3,
 	EFFECT_MANA_SHIELD = 4,
 #if MU_VERSION >= MU_VERSION_099
 	EFFECT_CRITICAL_DAMAGE = 5,
@@ -43,6 +44,7 @@ enum eEffectState
 	STATE_REDUCE_ATTACKDAMAGE = 0x0080, // Attack reduction (Mage)
 	STATE_REDUCE_MAGICDEFENSE = 0x0100, // Increase defense (Mage)
 	STATE_REDUCE_MAGICPOWER = 0x0200, // Decrease magic ability (monster skill)
+	STATE_ELF_SOLDIER = 0x0400, // Buff del NPC Elf Soldier: recrea los brillos de ataque/defensa
 #if MU_VERSION >= MU_VERSION_099
 	STATE_ADD_CRITICAL_DAMAGE = 0x0800, // Critical Damage del Dark Lord
 #endif
