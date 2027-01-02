@@ -217,6 +217,7 @@ public:
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
     }
     bool IsCreated() const override { return window != nullptr; }
+    bool HasFocus() const override { return window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS); }
     void ChangeMode(const WindowSettings& settings) override {
         if (!window) return;
 #ifdef __EMSCRIPTEN__

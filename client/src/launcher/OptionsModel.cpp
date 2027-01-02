@@ -1,5 +1,6 @@
 #include "OptionsModel.h"
 
+#include "app/config/GraphicsLevels.h"
 #include "app/config/OptionTable.h"
 #include "update/FileUtil.h"
 
@@ -129,6 +130,8 @@ std::vector<OptionTab> BuildOptionTabs()
 	// toques en pantalla funcionan como mouse en cualquier modo.
 	general.rows.push_back(Values("Controles", Opt::kControlMode,
 	                              { { 0, "Automático" }, { 1, "Clásico (mouse y teclado)" }, { 2, "Joystick + mouse y teclado" } }));
+	// Como en el menú del juego, y deja su lugar en Gráficos a los niveles.
+	general.rows.push_back(Toggle("Monturas como pet en zona segura", Opt::kMountAsPet));
 	general.rows.push_back(LauncherRow("Tamaño del launcher", "Scale",
 	                                   { { "Automático", "0" }, { "100%", "100" }, { "125%", "125" }, { "150%", "150" },
 	                                     { "175%", "175" }, { "200%", "200" } }, 0));
@@ -188,19 +191,28 @@ std::vector<OptionTab> BuildOptionTabs()
 	tabs.push_back(screen);
 
 	OptionTab gfx{ "Gráficos", {} };
+	{
+		OptionRow r;
+		r.label = "Nivel gráfico";
+		r.levels = true;
+		// La cuarta es "ninguno": Current() sigue siendo un índice de choices.
+		r.choices = { { "Bajo", "" }, { "Medio", "" }, { "Alto", "" }, { "-", "" } };
+		gfx.rows.push_back(r);
+	}
 	gfx.rows.push_back(Levels("Calidad de texturas", Opt::kTextureQuality, { "Original", "Mipmaps", "Mipmaps + bicúbico" }));
 	gfx.rows.push_back(Toggle("Texturas HD", Opt::kHDTextures));
 	gfx.rows.push_back(Levels("Nitidez", Opt::kSharpness, { "Apagada", "Baja", "Media", "Alta" }));
 	gfx.rows.push_back(Levels("Antialiasing", Opt::kAntialiasing, { "Apagado", "FXAA", "MSAA 4x", "MSAA 4x + FXAA" }));
 	gfx.rows.push_back(Levels("Sombras", Opt::kShadows, { "Apagadas", "Suaves", "Fuertes" }));
-	gfx.rows.push_back(Toggle("Niebla por profundidad", Opt::kDepthFog));
 	gfx.rows.push_back(Levels("Distancia de dibujado", Opt::kDrawDistance, { "Normal", "x1,5", "x2", "x3" }));
 	gfx.rows.push_back(Levels("Luces dinámicas", Opt::kDynamicLights, { "Apagadas", "Conservadoras", "Contrastadas" }));
 	gfx.rows.push_back(Levels("Bloom", Opt::kBloom, { "Apagado", "Suave", "Fuerte" }));
 	gfx.rows.push_back(Toggle("Cielo", Opt::kSky));
 	gfx.rows.push_back(Levels("Bajo el agua", Opt::kUnderwater, { "Apagado", "Sin ondulación", "Completo" }));
 	gfx.rows.push_back(Toggle("Agua mejorada", Opt::kWorldWater));
-	gfx.rows.push_back(Toggle("Monturas como pet en zona segura", Opt::kMountAsPet));
+	// La última fila sale cortada en algunos temas: queda la que menos se usa
+	// (sólo sirve con la cámara 3D).
+	gfx.rows.push_back(Toggle("Niebla por profundidad", Opt::kDepthFog));
 	tabs.push_back(gfx);
 
 	OptionTab perf{ "Rendimiento", {} };
@@ -275,6 +287,7 @@ bool OptionsEditor::Load(const std::string& configIni, const std::string& templa
 
 void OptionsEditor::Revert()
 {
+	m_LevelChosen = false;
 	m_Selected.assign(m_Tabs.size(), {});
 	m_Text.assign(m_Tabs.size(), {});
 	for (std::size_t t = 0; t < m_Tabs.size(); ++t)
@@ -333,10 +346,50 @@ int OptionsEditor::Stored(const OptionRow& r) const
 	return r.defaultIndex;   // fuera de rango o desconocido
 }
 
+int OptionsEditor::StoredInGame(const Opt::IntOption& o) const
+{
+	std::string v;
+	long n = 0;
+	return m_Game.Get(o.section, o.key, v) && ParseInt(v, n) && n >= o.min && n <= o.max ? static_cast<int>(n) : o.def;
+}
+
+int OptionsEditor::GameValue(const Opt::IntOption& o) const
+{
+	for (std::size_t t = 0; t < m_Tabs.size(); ++t)
+		for (std::size_t r = 0; r < m_Tabs[t].rows.size(); ++r)
+		{
+			const OptionRow& row = m_Tabs[t].rows[r];
+			if (m_Selected[t][r] >= 0 && row.section == o.section && row.key == o.key)
+				return std::atoi(row.choices[static_cast<std::size_t>(m_Selected[t][r])].value.c_str());
+		}
+	return StoredInGame(o);
+}
+
+void OptionsEditor::ChooseLevel(int level)
+{
+	m_LevelChosen = true;
+	for (std::size_t t = 0; t < m_Tabs.size(); ++t)
+		for (std::size_t r = 0; r < m_Tabs[t].rows.size(); ++r)
+		{
+			const OptionRow& row = m_Tabs[t].rows[r];
+			const GraphicsLevels::Setting* s = GraphicsLevels::Find(row.section.c_str(), row.key.c_str());
+			if (!s) continue;
+			const std::string value = std::to_string(s->Value(level));
+			for (std::size_t i = 0; i < row.choices.size(); ++i)
+				if (row.choices[i].value == value)
+					m_Selected[t][r] = StoredInGame(s->option) == s->Value(level) ? -1 : static_cast<int>(i);
+		}
+}
+
 int OptionsEditor::Current(std::size_t tab, std::size_t row) const
 {
 	const OptionRow& r = m_Tabs[tab].rows[row];
 	if (r.text) return 0;
+	if (r.levels)
+	{
+		const int level = GraphicsLevels::Match([this](const GraphicsLevels::Setting& s) { return GameValue(s.option); });
+		return level < 0 ? GraphicsLevels::LevelCount : level;
+	}
 	const int sel = m_Selected[tab][row];
 	return sel >= 0 ? sel : Stored(r);
 }
@@ -350,18 +403,25 @@ void OptionsEditor::Select(std::size_t tab, std::size_t row, int index)
 {
 	const OptionRow& r = m_Tabs[tab].rows[row];
 	if (!Editable(tab, row) || r.text || index < 0 || index >= static_cast<int>(r.choices.size())) return;
+	if (r.levels)
+	{
+		if (index < GraphicsLevels::LevelCount) ChooseLevel(index);
+		return;
+	}
 	m_Selected[tab][row] = index == Stored(r) ? -1 : index;
 }
 
 void OptionsEditor::Cycle(std::size_t tab, std::size_t row, int direction)
 {
 	const int n = static_cast<int>(m_Tabs[tab].rows[row].choices.size());
-	if (n == 0) return;
+	if (n == 0 || m_Tabs[tab].rows[row].levels) return;   // los niveles sólo con su botón
 	Select(tab, row, ((Current(tab, row) + direction) % n + n) % n);
 }
 
 bool OptionsEditor::Dirty() const
 {
+	// Elegir el nivel que ya está también se guarda: es del jugador.
+	if (m_LevelChosen && StoredInGame(GraphicsLevels::kAutoLow) != 0) return true;
 	for (const auto& t : m_Selected)
 		for (int s : t)
 			if (s >= 0) return true;
@@ -372,6 +432,8 @@ bool OptionsEditor::Save(bool* downloadsChanged)
 {
 	if (downloadsChanged) *downloadsChanged = false;
 	bool game = false, toml = false;
+	// Un nivel o una opción gráfica elegidos: el juego ya no baja solo a Bajo.
+	bool byHand = m_LevelChosen;
 	for (std::size_t t = 0; t < m_Tabs.size(); ++t)
 		for (std::size_t r = 0; r < m_Tabs[t].rows.size(); ++r)
 		{
@@ -382,6 +444,7 @@ bool OptionsEditor::Save(bool* downloadsChanged)
 			if (row.file == OptionFile::Game)
 			{
 				game |= m_Game.Set(row.section, row.key, value);
+				byHand = byHand || GraphicsLevels::ByHand(row.section.c_str(), row.key.c_str());
 				// Prender las texturas HD también las agrega a la descarga (y sin
 				// HD en launcher.toml, la descarga sigue a esta opción).
 				if (row.key == Opt::kHDTextures.key)
@@ -396,6 +459,7 @@ bool OptionsEditor::Save(bool* downloadsChanged)
 				if (downloadsChanged && row.key != "Scale") *downloadsChanged = true;
 			}
 		}
+	if (byHand) game |= m_Game.Set(GraphicsLevels::kAutoLow.section, GraphicsLevels::kAutoLow.key, "0");
 	bool ok = true;
 	if (game) ok = m_Game.Save(m_GamePath) && ok;
 	if (toml) ok = m_Toml.Save(m_TomlPath) && ok;

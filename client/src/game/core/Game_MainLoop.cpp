@@ -43,6 +43,8 @@
 #include "render/TerrainDraw.h"
 #include "render/Materials.h"
 #include "app/config/UserSettings.h"
+#include "app/core/SlowFrames.h"
+#include "assets/text/ClientText.h"
 #include "render/MaterialVisuals.h"
 static void Game_TickAmbientAudio();
 void Sprite_CaptureStep();
@@ -51,6 +53,7 @@ void HUD_TickGridPresentation();
 void ItemNames_TickInput();
 #include "platform/IFileSystem.h"
 #include "platform/ISocket.h"
+#include "platform/IWindow.h"
 #include "platform/Text.h"
 #include "platform/ITimer.h"
 #include "platform/IInput.h"
@@ -91,6 +94,21 @@ void ItemNames_TickInput();
 #define CHK(tag) ((void)0)
 #endif
 
+// Una PC que no llega baja sola a Bajo y lo dice en el chat (app/core/SlowFrames.h).
+static void Game_CheckSlowPc()
+{
+    static SlowFrames frames;
+    bool counts = SceneFlag == 5 && Platform::GetWindow().HasFocus();
+#if defined(MU_BENCHMARK)
+    // Los personajes de prueba del benchmark no dicen cómo anda la PC.
+    counts = counts && !Benchmark::Active();
+#endif
+    if (frames.Add(DeltaT, counts ? gMapManager.GetCurrentMap() : -1, gUserSettings.GetFpsLimit(),
+                   Gfx::SceneEffectsSupported()) &&
+        gUserSettings.SetLowForSlowPc())
+        UIChatLogWindow_AddText("", gClientText.Get(ClientTextId::GraphicsAutoLow), 1);
+}
+
 void __cdecl Game_MainLoop(HDC param_1)
 {
     char   titleBuf[64];
@@ -127,6 +145,7 @@ void __cdecl Game_MainLoop(HDC param_1)
 
     // ── RECEIVE INCOMING PACKETS ─────────────────────────────────────────────
     Timer_UpdateFrameTiming();
+    Game_CheckSlowPc();
     gWindow.UpdateTitle();
     CHK("ML/post_recv");
 

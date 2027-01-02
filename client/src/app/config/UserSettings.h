@@ -99,6 +99,8 @@ struct UserFontSettings {
 // si el ejecutable no trae WebGPU, o el dispositivo no se crea, queda OpenGL.
 enum class RenderBackendPreference { OpenGL, Auto, D3D12, D3D11, Vulkan, Metal, Count };
 
+namespace GraphicsLevels { enum class Id; }
+
 class CUserSettings {
 public:
     // Lee `iniPath`. Lo que no está queda en -1 (o vacío) y no se aplica.
@@ -227,6 +229,12 @@ public:
     void SetMusicLevel(int level);
     void SetWindow(bool windowMode, bool borderless, int resolution);
     bool SetPresentation(bool decoupled, bool vsync, int fpsLimit);
+    // Niveles gráficos (app/config/GraphicsLevels.h): -1 si ninguno coincide.
+    int GetGraphicsValue(GraphicsLevels::Id id) const;
+    int GetGraphicsLevel() const;
+    void SetGraphicsLevel(int level);
+    // La PC no llega: baja a Bajo, una sola vez.  false si no cambió nada.
+    bool SetLowForSlowPc();
     int  GetMiniMapAlpha() const { return m_MiniMapAlpha; }
     int  GetMiniMapZoom()  const { return m_MiniMapZoom; }
     void SetMiniMap(int alpha, int zoom);
