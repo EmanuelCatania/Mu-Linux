@@ -57,7 +57,7 @@ check("void gObjSetExperienceTable(double exponent)" in GS_USER_CPP and "m_Exper
 check("gObjCalcExperience" in GS_USER_CPP and "gLevelExperience[level]" in GS_USER_CPP,
       "gObjCalcExperience nao usa o teto configurado")
 check("int m_ExperienceAnchorLevel;" in GS_SERVER_INFO_H, "m_ExperienceAnchorLevel ausente em ServerInfo.h")
-check('GetPrivateProfileInt(section, "ExperienceAnchorLevel", 400, path)' in GS_SERVER_INFO_CPP,
+check('GetPrivateProfileInt(section, "ExperienceAnchorLevel", this->m_MaxCharacterLevel, path)' in GS_SERVER_INFO_CPP,
       "ExperienceAnchorLevel ausente no ServerInfo.cpp")
 check("ExperienceAnchorLevel=400" in COMMON_DAT, "ExperienceAnchorLevel ausente no Common.dat")
 check("ExperienceExponent=3" in COMMON_DAT, "ExperienceExponent ausente no Common.dat")

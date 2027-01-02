@@ -1748,7 +1748,8 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_MaxCharacterLevel = ((this->m_MaxCharacterLevel < 1) ? 1 : ((this->m_MaxCharacterLevel > MAX_CHARACTER_LEVEL) ? MAX_CHARACTER_LEVEL : this->m_MaxCharacterLevel));
 
-	this->m_ExperienceAnchorLevel = GetPrivateProfileInt(section, "ExperienceAnchorLevel", 400, path);
+	// Sin la clave (configuración anterior) el ancla es el nivel máximo: la curva de siempre.
+	this->m_ExperienceAnchorLevel = GetPrivateProfileInt(section, "ExperienceAnchorLevel", this->m_MaxCharacterLevel, path);
 
 	this->m_ExperienceAnchorLevel = ((this->m_ExperienceAnchorLevel < 1) ? 1 : ((this->m_ExperienceAnchorLevel > this->m_MaxCharacterLevel) ? this->m_MaxCharacterLevel : this->m_ExperienceAnchorLevel));
 
