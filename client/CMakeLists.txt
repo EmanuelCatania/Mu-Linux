@@ -403,6 +403,7 @@ set(MU_SOURCES
     src/ui/EventTimer.cpp
     src/ui/BuffBar.cpp
     src/ui/ChatHistory.cpp
+    src/ui/ChatRules.cpp
     src/app/core/DataPrefetch.cpp
     src/ui/MiniMap.cpp
     src/render/Camera3D.cpp
@@ -539,6 +540,8 @@ set(MU_HEADERS
     src/ui/EventTimer.h
     src/ui/BuffBar.h
     src/ui/ChatHistory.h
+    src/ui/ChatRules.h
+    src/ui/ChatSend.h
     src/app/core/DataPrefetch.h
     src/ui/MiniMap.h
     src/render/Camera3D.h
@@ -1071,6 +1074,15 @@ if(MSVC)
     target_compile_options(mu_text_core_test PRIVATE /utf-8)
 endif()
 add_test(NAME text_core COMMAND mu_text_core_test)
+
+# Largo de las líneas de chat y freno de las seguidas.
+add_executable(mu_chat_rules_test EXCLUDE_FROM_ALL tests/ChatRules.cpp src/ui/ChatRules.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c)
+target_include_directories(mu_chat_rules_test PRIVATE src)
+target_compile_features(mu_chat_rules_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_chat_rules_test PRIVATE /utf-8)
+endif()
+add_test(NAME chat_rules COMMAND mu_chat_rules_test)
 
 add_executable(mu_transform_workers_test EXCLUDE_FROM_ALL tests/TransformWorkers.cpp)
 target_include_directories(mu_transform_workers_test PRIVATE src)

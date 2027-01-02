@@ -380,6 +380,7 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
     // la entidad anterior del héroe.
     s_IsRebuildingHero = true;
     s_HasPendingHeroGuildMark = false;
+    GuildMark_ForgetHero();
 
     const BYTE PosX      = Msg[4];
     const BYTE PosY      = Msg[5];
@@ -578,6 +579,7 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
         GuildWar_UpdateEntityRelation(reinterpret_cast<uintptr_t>(heroPtr), 0, 0, 0);
     }
     s_IsRebuildingHero = false;
+    GuildMark_HeroUnsettled();
     HeroEquipWatchdog(AsCharacter(heroPtr));
     // IDA copia los 10 bytes de nombre de CharacterAttribute; desde 0.97.40 el
     // nombre completo viene de EntityName::Selected().

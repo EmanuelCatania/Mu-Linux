@@ -26,6 +26,12 @@
 //   +0x00B..+0x10B  message text (257 bytes)
 //   +0x10C..+0x10F  type DWORD
 //
+// DESVIACION: una línea más ancha que la ventana ocupa varios slots; el
+// remitente va sólo en el primero.
+static void ChatLog_PushRow(const char* label, const char* msg, int mode);
+int __cdecl ChatText_SplitLines(LPCSTR text, char* dst, int width, int maxLines,
+                         size_t lineSize, UINT firstIndent, int reverse);
+
 // Called from Trade.cpp (mode=2), Sound_Countdown2 (mode=0), GM messages, etc.
 // IDA: UIChatLogWindow_AddText (0x00480620)
 void __cdecl UIChatLogWindow_AddText(const char* label, const char* msg, int mode) {
@@ -67,6 +73,21 @@ void __cdecl UIChatLogWindow_AddText(const char* label, const char* msg, int mod
         return;
     }
 
+    if (strlen(msg) < 64) { ChatLog_PushRow(label, msg, mode); return; }   // también la vacía, que limpia el ring
+    constexpr int kMaxRows = 4;
+    char rows[kMaxRows][0x100] = {};
+    const HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
+    SIZE used = {0, 0};
+    if (firstID) gFont.MeasureText(gFont.GetTextDC(), label, Platform::TextLength(label), &used);
+    const int room = gWindow.PanelOrigin(Ui::WindowRight) - gWindow.PanelOrigin(Ui::WindowLeft) - 10;
+    ChatText_SplitLines(msg, &rows[0][0], room, kMaxRows, 0x100, (UINT)(used.cx / gWindow.GetScreenRateX()), 0);
+    gFont.SelectFont(gFont.GetTextDC(), font);
+    ChatLog_PushRow(label, rows[0], mode);
+    for (int row = 1; row < kMaxRows && rows[row][0]; ++row) ChatLog_PushRow("", rows[row], mode);
+}
+
+static void ChatLog_PushRow(const char* label, const char* msg, int mode)
+{
     // ── 3. Append to player-chat ring buffer ───────────────────────────────────
     int   count = DAT_07e11da4;
     char* base  = DAT_07df9380;

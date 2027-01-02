@@ -98,6 +98,22 @@ extern "C" void GuildMark_ResetRequests()
     s_GuildInfoAskedCount = 0;
 }
 
+// DESVIACION: ningún paquete dice que el héroe no tiene guild. Es seguro cuando
+// pasó un rato desde que entró o fundó uno y el server no nombró ninguno suyo.
+static bool s_HeroGuildTold = false;   // el server nombró un guild del héroe
+static DWORD s_HeroGuildSince = 0;
+static const DWORD kHeroGuildWaitMs = 10000;
+
+void GuildMark_ForgetHero() { s_HeroGuildTold = false; }
+
+void GuildMark_HeroUnsettled() { s_HeroGuildSince = Platform::GetTimer().Ticks(); }
+
+extern "C" bool GuildMark_HeroHasNone()
+{
+    return Hero && AsCharacter((BYTE*)Hero)->GuildMarkIndex < 0 && !s_HeroGuildTold &&
+           Platform::GetTimer().Ticks() - s_HeroGuildSince >= kHeroGuildWaitMs;
+}
+
 // La fila llegó o se dio de baja: si vuelve a faltar, se pide otra vez.
 static void GuildMark_ForgetAsked(int guildKey)
 {
@@ -321,6 +337,7 @@ void NetRecv_53(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 s_GuildMarkName[row][0] = 0;
             }
             AsCharacter((BYTE*)Hero)->GuildMarkIndex = -1;
+            s_HeroGuildTold = false;
         }
         g_nGuildMemberCount = -1;
         GuildOpened = 0;
@@ -507,6 +524,7 @@ void NetRecv_5C(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (Size < 5 + (int)NetText::GuildNameSize + 32) return;
     const WORD entityKey = (WORD)((Msg[3] << 8) | Msg[4]);
     const int row = GuildMark_UpsertRecord(-1, Msg + 5, Msg + 5 + NetText::GuildNameSize);
+    if (entityKey == g_HeroKey) s_HeroGuildTold = true;
     if (s_IsRebuildingHero && entityKey == g_HeroKey) {
         // Ver Recv_JoinMapServer: no asociar al slot viejo que va
         // a ser borrado; la marca queda pendiente para el héroe nuevo.
@@ -539,6 +557,7 @@ void NetRecv_5D(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     BYTE* base = (BYTE*)(uintptr_t)CharactersClient;
     if (base && entitySlot >= 0 && entitySlot < 400)
         AsCharacter(base + entitySlot * CHARACTER_STRIDE)->GuildMarkIndex = -1;
+    if (entityKey == g_HeroKey) s_HeroGuildTold = false;
     GuildOpened = 0;
     g_nGuildMemberCount = -1;
     NetLog("NET: GuildMark clear entity=%u", (unsigned)entityKey);
@@ -609,6 +628,7 @@ void NetRecv_5B(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         const BYTE* e = Msg + 5 + i * 4;
         WORD entityId = (WORD)((e[0] << 8) | e[1]) & 0x7FFF;
         const int guildKey = (e[2] << 8) | e[3];
+        if (entityId == g_HeroKey) s_HeroGuildTold = true;
         const int entitySlot = FindCharacterIndex(entityId);
         BYTE* slot = (basePtr && entitySlot >= 0 && entitySlot < 400)
             ? basePtr + entitySlot * CHARACTER_STRIDE : nullptr;

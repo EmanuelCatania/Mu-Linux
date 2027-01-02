@@ -81,10 +81,6 @@ void __cdecl FUN_00482350(void) {}
 // Kept as no-op stub.
 void __cdecl FUN_004827a0(void) {}
 
-// FUN_00433830 — NOT a real function entry (falls mid-ReceiveTradeExit @ 0x004337F0)
-// Kept as no-op stub.
-void __cdecl FUN_00433830(void) {}
-
 // RenderText @ 0x0047F650 — same address as UI_RenderText (Chat_DrawEntry).
 // IDA's canonical name for that function IS "RenderText"; our codebase
 // labels it Chat_DrawEntry but it is the universal text-draw used everywhere

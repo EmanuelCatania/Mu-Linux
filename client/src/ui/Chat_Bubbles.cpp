@@ -7,6 +7,7 @@
 #include "game/entity/EntityName.h"
 #include "net/NetText.h"
 #include "ui/ChatTypes.h"
+#include <algorithm>
 #include <string>
 #include "platform/Text.h"
 #include "globals.h"
@@ -36,8 +37,7 @@ int __cdecl Whisper_CanSendTo(int lvl, const char* name) {
             if (!strcmp(name, WhisperRegistID[row]))
                 return 1;
         }
-        UIChatLogWindow_AddText("", GlobalText[479], 1);   // IDA: byte_7E11DD4
-        return 0;
+        return 0;   // IDA avisa acá con GlobalText[479]; ahora avisa Chat_SendChatLine
     }
     return 1;
 }
@@ -105,6 +105,36 @@ void __cdecl Chat_SetEntryText(CHAT* param_1, char* param_2, int param_3) {
     // Short text: direct memcpy to offset 0x2c
     memcpy(param_1->Text[0], param_2, Length + 1);
     param_1->LifeTime[0] = displayEnd;
+}
+
+int __cdecl ChatText_SplitLines(LPCSTR text, char* dst, int width, int maxLines,
+                         size_t lineSize, UINT firstIndent, int reverse);
+
+// DESVIACION: el binario parte el texto largo siempre en dos mitades, que con un
+// mensaje de ChatRules::MaxLetters se salen de la pantalla (y de los 256 px del
+// bitmap de cada renglón). Si alguna no entra, va entero en Text[0], en los
+// renglones que haga falta, y reemplaza al mensaje anterior.
+static void Chat_WrapBubble(CHAT* c, const char* text)
+{
+    if (strlen(text) <= 0x13) return;   // Chat_SetEntryText lo dejó entero en Text[0]
+    const int widest = (std::min)(256, (int)gWindow.GetWidth() * 9 / 20);
+    const HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
+    bool fits = true;
+    for (const char* half : { c->Text[1], c->Text[0] }) {
+        SIZE size = {0, 0};
+        gFont.MeasureText32(gFont.GetTextDC(), half, Platform::TextLength(half), &size);
+        fits = fits && size.cx <= widest;
+    }
+    if (!fits) {
+        char rows[kChatBubbleRows][0x100] = {};
+        ChatText_SplitLines(text, &rows[0][0], (int)(widest / gWindow.GetScreenRateX()) - 4, kChatBubbleRows, 0x100, 0, 0);
+        std::string whole = rows[0];
+        for (int i = 1; i < kChatBubbleRows && rows[i][0]; ++i) whole.append("\n").append(rows[i]);
+        TextEngine::CopyTruncated(c->Text[0], sizeof(c->Text[0]), whole);
+        c->Text[1][0] = 0;
+        c->LifeTime[1] = 0;
+    }
+    gFont.SelectFont(gFont.GetTextDC(), font);
 }
 
 // CreateChat @ 0x00481BA0 (~396 lines) — creates chat bubble above entity
@@ -206,6 +236,7 @@ found_new:
 
     // Assign text using Chat_SetEntryText logic
     Chat_SetEntryText(AsChat(slot), Text, Flag);
+    Chat_WrapBubble(AsChat(slot), Text);
     return;
 
 found_existing:
@@ -241,6 +272,7 @@ found_existing:
         }
         AsChat(slot)->Owner = entity;
         Chat_SetEntryText(AsChat(slot), Text, Flag);
+        Chat_WrapBubble(AsChat(slot), Text);
     } else {
         // Texto vacío (hover de nombre NPC/target): SOLO refrescar el timer.
         AsChat(slot)->IDLifeTime = 10;

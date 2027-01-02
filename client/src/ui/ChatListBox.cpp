@@ -86,6 +86,7 @@
 #include "platform/IInput.h"
 #include "globals.h"
 #include "structs.h"
+#include <algorithm>
 #include <new>
 
 // Definidos más abajo en este mismo archivo; declarados acá porque el slot 22
@@ -142,6 +143,7 @@ DWORD g_ChatListBox_ActiveID  = 0;   // dword_55C9B88 — active widget id (keyb
 
 // Payload del nodo de historial (offsets relativos a node + 8).
 constexpr int kChatNodeName    = 0;     // remitente, 40 bytes + NUL (0.97.40; 11 en el binario)
+constexpr int kChatNodeNext    = 1;     // != 0 con el nombre vacío: sigue la línea de arriba
 constexpr int kChatNodeText    = 41;    // mensaje[256]           (0x0B en el binario)
 constexpr int kChatNodeKind    = 300;   // canal DWORD            (0x10C)
 constexpr int kChatNodeExtra   = 304;   // DWORD extra            (0x110)
@@ -1320,7 +1322,7 @@ static int __fastcall ChatLB_renderLine(DWORD* self, int /*edx*/, int row)
     {
         const char* node = (const char*)ChatLBNode_Data(ChatWidget_Pointers(self).cursor);
         DWORD t = *(const DWORD*)(node + kChatNodeKind);
-        if (t == 1 || t == 2 || (!node[kChatNodeName] && node[kChatNodeText])) return 0;
+        if (t == 1 || t == 2 || (!node[kChatNodeName] && !node[kChatNodeNext] && node[kChatNodeText])) return 0;
     }
     if (!g_bUseChatListBox) {
         int extra = *(int*)(ChatLBNode_Data(ChatWidget_Pointers(self).cursor) + kChatNodeLines);
@@ -1680,11 +1682,13 @@ static void __fastcall ChatLB_AddText(DWORD* self, int /*edx*/,
     // IDA copia 0xB bytes; con nombres de 40 bytes el campo mide 41 (siempre
     // termina en NUL, así el nombre no se lee de corrido con el mensaje).
     TextEngine::CopyTruncated((char*)&byte_55C95F8 + kChatNodeName, kChatNodeText - kChatNodeName, src);
+    if (!*src) g_ChatStagingBuf[kChatNodeNext] = 0;
     dword_55C9708 = extra;
     dword_55C9704 = kind;
     dword_55C970C = 0;
 
     void** vt = ChatWidget_GetVTable(self);
+    int rows = 1;
 
     // Short message — single-node insert.
     if (strlen(msg) + strlen(src) < 0x14) {
@@ -1695,26 +1699,34 @@ static void __fastcall ChatLB_AddText(DWORD* self, int /*edx*/,
         memcpy(ChatLBNode_Data(node), &byte_55C95F8, kChatPayloadSize);
         ++self[24];
     } else {
-        // IDA sub_40C940 L96-150: mensaje largo.  sub_40C2A0 lo parte en hasta
-        // dos lineas de 180 px (buffers de 0x100); la primera va con el
-        // remitente y la segunda con el nombre vacio.
+        // IDA sub_40C940 L96-150: mensaje largo.  sub_40C2A0 lo parte en
+        // lineas de 180 px (buffers de 0x100); la primera va con el
+        // remitente y las demas con el nombre vacio.
+        // DESVIACION: el binario tira lo que pasa de dos lineas; aca entra el
+        // mensaje entero (200 bytes de las letras mas anchas).
+        constexpr int kMaxLines = 12;
         extern int __cdecl ChatText_SplitLines(LPCSTR, char*, int, int, size_t, UINT, int);
-        char lines[2][0x100];
+        char lines[kMaxLines][0x100];
         memset(lines, 0, sizeof(lines));
-        ChatText_SplitLines(msg, &lines[0][0], 180, 2, 0x100, 0, 0);
-        for (int ln = 0; ln < 2; ln++) {
+        const HGDIOBJ font = gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_BOLD));   // la de renderScroll
+        ChatText_SplitLines(msg, &lines[0][0], 180, kMaxLines, 0x100, 0, 0);
+        gFont.SelectFont(gFont.GetTextDC(), font);
+        for (int ln = 0; ln < kMaxLines; ln++) {
             if (!lines[ln][0]) {
                 if (ln == 0) continue;     // IDA: `if (v24[0])` salta solo el alta
                 break;                     // IDA: `if (!v27[0]) goto LABEL_42`
             }
-            if (ln == 1)
+            if (ln >= 1) {
                 *(char*)&byte_55C95F8 = 0;
+                g_ChatStagingBuf[kChatNodeNext] = *src != 0;
+            }
             strncpy((char*)&byte_55C9603, lines[ln], 0x100);
 
             ChatLBNode* node = ChatLBNode_InsertFront(ChatWidget_Pointers(self).list2, kChatPayloadSize);
             if (!node) return;
             memcpy(ChatLBNode_Data(node), &byte_55C95F8, kChatPayloadSize);
             ++self[24];
+            if (ln >= 1) ++rows;
         }
     }
 
@@ -1723,7 +1735,7 @@ static void __fastcall ChatLB_AddText(DWORD* self, int /*edx*/,
 
     // Auto-scroll-to-end.
     if (self[34] && !((int (__stdcall *)(const BYTE*))vt[29])(&byte_55C95F8)) {
-        ++self[34];
+        self[34] += rows;
     }
     if (((FnInt)vt[19])(self) >= (int)self[35]
         && ((FnInt)vt[19])(self) - (int)self[34] < (int)self[35])
@@ -2324,9 +2336,11 @@ int __cdecl ChatText_SplitLines(LPCSTR text, char* dst, int width, int maxLines,
         }
         // Desviacion defensiva: con un ancho medio por caracter < 1 px el
         // binario divide por cero; aca se toma 1.
-        int perChar = textW / Platform::TextLength(cur);
+        const int left = (int)Platform::TextLength(cur);
+        int perChar = textW / left;
         if (perChar <= 0) perChar = 1;
-        int cut = avail / perChar;                 // IDA: v14
+        // DESVIACION: el ancho medio pierde su fracción y el corte podía pasar del final.
+        int cut = (std::min)(avail / perChar, left);                 // IDA: v14
         int step = (int)(((double)cut + 1.0) * 0.5);
         int half = step;
         while (step) {
@@ -2336,7 +2350,7 @@ int __cdecl ChatText_SplitLines(LPCSTR text, char* dst, int width, int maxLines,
             double cutW = (double)sz.cx / gWindow.GetScreenRateX();
             if (cutW <= (double)(avail + 4)) {
                 if (cutW >= (double)(avail - 4)) break;
-                cut += step;
+                cut = (std::min)(cut + step, left);
             } else {
                 cut -= step;
                 if (step == 1) break;
@@ -2345,8 +2359,10 @@ int __cdecl ChatText_SplitLines(LPCSTR text, char* dst, int width, int maxLines,
         int j;
         for (j = 0; j < cut; j += (int)Platform::TextCharacterBytes((const unsigned char*)&cur[j]))
             ;
+        j = (std::min)(j, left);
         const int fit = (int)TextEngine::FitLineBreak(std::string_view(cur), (std::size_t)j);
         if (fit > 0 && fit * 2 >= j) j = fit;
+        else if (const int whole = (int)TextEngine::FitBytes(std::string_view(cur), (std::size_t)j)) j = whole;
         strncpy(line, cur, j);
         fwdOff += lineSize;
         cur += j;

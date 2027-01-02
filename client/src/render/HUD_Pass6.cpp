@@ -100,6 +100,7 @@ extern "C" char   DAT_07eaa0dc;
 extern "C" int    g_bServerDivisionEnable;
 extern "C" const char* Guild_GetMarkName(int row);
 extern "C" int GuildMark_FindRecordByKey(int key);
+void GuildMark_HeroUnsettled();
 // InventoryStartX/Y y TradeInventoryStartX/Y se declaran en globals.h.
 extern "C" int    dword_7EAA0CC, dword_7EAA0C8;
 extern "C" BYTE   Inventory[], OffsetInventoryItems[], OffsetTradeItems[], OffsetMixItems[], OffsetWarehouseItems[];
@@ -702,6 +703,7 @@ extern "C" void GuildCreator_CloseFromResult(void)
     g_iKeyPadEnable = 0;
     if (Hero)
         AsCharacter((BYTE*)Hero)->GuildMarkIndex = -1;
+    GuildMark_HeroUnsettled();
 }
 
 extern "C" void SetGuildNoticeText(const char* text)

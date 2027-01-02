@@ -6,6 +6,7 @@
 
 #include "stdafx.h"
 #include "net/NetText.h"
+#include "ui/ChatRules.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -134,7 +135,8 @@ void __stdcall InitGame(void)
                           // FUN_00482350, que no es una funcion (cae dentro de sub_4824C0).
     clearMatchInfo();       // clearMatchInfo (0x0047EB80; antes se llamaba a
                           // FUN_004827a0, un stub vacio con la direccion mal)
-    FUN_00433830();       // InitPartyList
+    InitPartyList();      // IDA: InitPartyList (0x004E54F0).  Antes llamaba a FUN_00433830,
+                          // un stub vacío: el personaje siguiente heredaba la party.
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -188,22 +190,26 @@ void __cdecl ReceiveChat(BYTE *ReceiveBuffer)
     if (chatType == '~') {
         // Party (canal 4)
         NetText::FromServer(msg, sizeof(msg), ReceiveBuffer + MSG + 1, NetText::ChatMessageSize - 1);
+        ChatRules::OneLine(msg);
         UIChatLogWindow_AddText(sender, msg, 4);
     }
     else if (chatType == '@') {
         // Guild (canal 5)
         NetText::FromServer(msg, sizeof(msg), ReceiveBuffer + MSG + 1, NetText::ChatMessageSize - 1);
+        ChatRules::OneLine(msg);
         UIChatLogWindow_AddText(sender, msg, 5);
     }
     else if (chatType == '#') {
         // Solo burbuja sobre el personaje (sin entrada en el log)
         NetText::FromServer(msg, sizeof(msg), ReceiveBuffer + MSG + 1, NetText::ChatMessageSize - 1);
+        ChatRules::OneLine(msg);
         AssignChat(sender, msg, 1);
     }
     else {
         // Chat normal: burbuja + log en canal 3 (color casi-blanco 0xFFEFDCCD;
         // renderLine lo saltea si byte_559BF1==0, que es el toggle de F2).
         NetText::FromServer(msg, sizeof(msg), ReceiveBuffer + MSG, NetText::ChatMessageSize);
+        ChatRules::OneLine(msg);
         AssignChat(sender, msg, 0);
         UIChatLogWindow_AddText(sender, msg, 3);
     }

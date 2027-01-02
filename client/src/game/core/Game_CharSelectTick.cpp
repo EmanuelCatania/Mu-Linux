@@ -25,6 +25,7 @@
 #include "render/Gfx.h"
 #include "ui/EmoteMenu.h"
 #include "ui/ChatListBox.h"
+#include "ui/ChatRules.h"
 #include "net/NetText.h"
 #include "game/entity/EntityName.h"
 #include "app/config/UserSettings.h"
@@ -67,7 +68,8 @@ void Game_CharSelectTick(void)
         InputTextWidth = 0x100;
         // IDA: InputTextMax[0] = 42, [1] = 10. Desde 0.97.40 son caracteres:
         // el mensaje entra en 199 bytes y el nombre del susurro en 40.
-        Input_SetLimit(0, (int)NetText::ChatMessageSize - 1, 0x2a);
+        // DESVIACION: el mensaje admite ChatRules::MaxLetters.
+        Input_SetLimit(0, ChatRules::MaxBytes, ChatRules::MaxLetters);
         Input_SetLimit(1, (int)NetText::CharacterNameSize, (int)NetText::CharacterNameClusters);
         InputNumber = 2;
 

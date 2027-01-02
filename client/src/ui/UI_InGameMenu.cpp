@@ -14,6 +14,7 @@
 #include "platform/ISocket.h"
 #include "net/Reconnect.h"
 #include "ui/OptionsMenu.h"
+#include "ui/ChatRules.h"
 #include "globals.h"
 #include "functions.h"
 
@@ -440,7 +441,7 @@ void __cdecl UI_InGameMenu(void)
             ErrorMessage = invalidGold ? MESSAGE_OVERFLOW_GOLD : MESSAGE_NOT_ENOUGH_GOLD;
             NextErrorMessage = MESSAGE_NONE;
             ClearInput(0);
-            Input_SetLimit(0, (int)NetText::ChatMessageSize - 1, 42);   // InputTextMax[0]
+            Input_SetLimit(0, ChatRules::MaxBytes, ChatRules::MaxLetters);   // InputTextMax[0]
             InputNumber = 2;           // InputNumber
             GoldInputEnable = 0;           // GoldInputEnable
             InputEnable = 0;           // InputEnable
@@ -479,7 +480,7 @@ void __cdecl UI_InGameMenu(void)
         }
 
         ClearInput(0);
-        Input_SetLimit(0, (int)NetText::ChatMessageSize - 1, 42);
+        Input_SetLimit(0, ChatRules::MaxBytes, ChatRules::MaxLetters);
         InputNumber = 2;
         GoldInputEnable = 0;               // GoldInputEnable = 0
         InputEnable = 0;               // InputEnable = 0

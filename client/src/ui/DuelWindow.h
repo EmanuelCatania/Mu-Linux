@@ -1,4 +1,5 @@
 #pragma once
+#include "ui/ChatSend.h"
 
 // DESVIACION 0.97.55: duelos.
 //
@@ -9,7 +10,7 @@
 namespace DuelWindow {
 
 // "/duel" o "/duel nombre".  true si el texto era el comando.
-bool TryChatCommand(const char* text);
+bool TryChatCommand(const char* text, ChatLine& line);
 // Reta al personaje de esa key (lo mismo que /duel).
 void Request(unsigned key);
 

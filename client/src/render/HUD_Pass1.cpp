@@ -121,6 +121,26 @@ void __cdecl FloatingLabel_MeasureText(CHAT* c, int p2, int p3)
     (void)result;
 }
 
+// Burbuja de más renglones que los dos del binario (Chat_WrapBubble): mide cada uno.
+static void ChatBubble_MeasureRows(CHAT* c)
+{
+    if (!strchr(c->Text[0], '\n') && !strchr(c->Text[1], '\n')) return;
+    SIZE size = {0, 0};
+    gFont.MeasureText32(gFont.GetTextDC(), ChatDisplayName(c), Platform::TextLength(ChatDisplayName(c)), &size);
+    int width = size.cx + 3, rows = 1;
+    gFont.MeasureText32(gFont.GetTextDC(), ChatDisplayGuild(c), Platform::TextLength(ChatDisplayGuild(c)), &size);
+    width += size.cx;
+    const auto measure = [&](const char* row) {
+        gFont.MeasureText32(gFont.GetTextDC(), row, Platform::TextLength(row), &size);
+        if (size.cx > width) width = size.cx;
+        ++rows;
+    };
+    if (c->LifeTime[1] > 0) ChatBubbleEachRow(c->Text[1], measure);
+    if (c->LifeTime[1] > 0 || c->LifeTime[0] > 0) ChatBubbleEachRow(c->Text[0], measure);
+    c->Width = width;
+    c->Height = rows * gFont.GetHeight();
+}
+
 // FUN_00480e00 — RenderBoolean — ahora portada en src/render/HUD_Pass3.cpp.
 
 // =============================================================================
@@ -257,8 +277,12 @@ void RenderBooleans_(void)
                 Projection(c->Position, &sx, &sy);
             }
             FloatingLabel_MeasureText(c, 0, 0);
+            ChatBubble_MeasureRows(c);
             c->x = sx - 640 * c->Width / (int)gWindow.GetWidth() / 2;
             c->y = sy - 36;
+            // Los renglones de más crecen hacia arriba, sin tapar al personaje ni salir de la pantalla.
+            const int extra = 480 * (c->Height - 3 * gFont.GetHeight()) / (int)gWindow.GetHeight();
+            if (extra > 0 && c->y > 0) c->y = c->y > extra ? c->y - extra : 0;
         }
     }
 

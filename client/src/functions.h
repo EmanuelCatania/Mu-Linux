@@ -1153,7 +1153,6 @@ void  Game_DestroyWindow(void);                                          // Full
 void  __cdecl SendRequestEquipmentItem(int iSrcType, int iSrcIndex, ITEM *pItem, int iDstType, int iDstIndex); // 0x0043C250
 int   __stdcall FindHotKey(int Skill);                              // 0x004B1170
 void  __cdecl RenderSkillIcon(int iIndex, float x, float y, float width, float height); // 0x004BB940
-void  __cdecl SendChat(char *Text);                                      // 0x004C1B90
 int   __cdecl ConvertGold64(int Zen, char *Buffer);                 // 0x004C3E10
 struct ITEM;
 void  Item_FormatName(const ITEM* ip, char* name);   // 0.97.20: nombre como en el tooltip (RenderItemInfo.cpp)
@@ -1254,7 +1253,6 @@ void  __cdecl FUN_004827a0(void);                                        // 0x00
 void  __cdecl clearMatchInfo(void); // IDA: clearMatchInfo (0x0047EB80)
 int   __cdecl Character_FindByKey_WithClear(int key);                                     // 0x0045ACC0 FindCharacterIndex + limpia el flag +744 de todas
 void  __cdecl Characters_SetActionAll(int Action);                                  // 0x0045AD10 SetAction sobre todos los jugadores visibles
-void  __cdecl FUN_00433830(void);                                        // 0x00433830 — InitPartyList
 
 // Batch 20 — forward declarations for implemented stubs
 void  __cdecl RenderText(int x, int y, const char *text, int p1, int p2, void *p3); // Text render

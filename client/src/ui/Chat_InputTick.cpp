@@ -27,6 +27,10 @@
 #include "ui/SkinWindow.h"
 #include "ui/ChatListBox.h"
 #include "ui/ChatHistory.h"
+#include "ui/ChatRules.h"
+#include "ui/ChatSend.h"
+#include "net/Reconnect.h"
+#include "platform/ISocket.h"
 #include "render/text/TextCore.h"
 #include "game/party/Party.h"
 #include "game/entity/EntityName.h"
@@ -92,15 +96,19 @@ static char* Chat_FindPlayerInteractionTarget(const char* argument)
 }
 
 static bool Chat_TrySendTargetRequest(const char* text, const char* command, BYTE head,
-                                      bool plainC1)
+                                      bool plainC1, ChatLine& line)
 {
     const size_t commandLen = strlen(command);
     if (!text || Platform::TextCompareIgnoreCaseN(text, command, commandLen) != 0 ||
         (text[commandLen] != '\0' && text[commandLen] != ' '))
         return false;
 
+    line = ChatLine::Kept;
     char* entity = Chat_FindPlayerInteractionTarget(text + commandLen);
-    if (entity) {
+    if (!entity) {
+        Chat_Keep(ClientTextId::ChatNoTarget);
+    } else if (Chat_TakeTurn()) {
+        line = ChatLine::Sent;
         const WORD key = *(WORD*)&((CHARACTER*)(uintptr_t)(entity))->Key;
         BYTE packet[5] = { 0xC1, 0x05, head, (BYTE)(key >> 8), (BYTE)key };
         // El frame lo decide `Data\Hack\HackPacketCheck.txt` (columna Encrypt):
@@ -121,10 +129,11 @@ static bool Chat_TrySendTargetRequest(const char* text, const char* command, BYT
 // local player to lead any existing party, and chooses either the selected
 // player or an adjacent, facing player.  The packet payload remains the
 // viewport key required by MuEmu's PMSG_PARTY_REQUEST_RECV.
-static bool Chat_TrySendPartyRequest(const char* text)
+static bool Chat_TrySendPartyRequest(const char* text, ChatLine& line)
 {
     if (!text || Platform::TextCompareIgnoreCase(text, "/party") != 0)
         return false;
+    line = ChatLine::Kept;
 
     char* const hero = Hero;
     char* const entities = (char*)(uintptr_t)CharactersClient;
@@ -134,7 +143,7 @@ static bool Chat_TrySendPartyRequest(const char* text)
     // IDA: PartyNumber > 0 && strcmp(Party[0].name, Hero->name).
     // Only the first listed member may initiate another invitation.
     if (PartyNumber > 0 && strcmp(Party_GetName(0), EntityName::Get(hero)) != 0) {
-        UIChatLogWindow_AddText(nullptr, GlobalText[257], 1);
+        Chat_Keep(GlobalText[257]);
         return true;
     }
 
@@ -169,8 +178,13 @@ static bool Chat_TrySendPartyRequest(const char* text)
         }
     }
 
-    if (!target)
+    if (!target) {
+        Chat_Keep(ClientTextId::ChatNoTarget);
         return true;
+    }
+    if (!Chat_TakeTurn())
+        return true;
+    line = ChatLine::Sent;
 
     const WORD key = *(WORD*)&((CHARACTER*)(uintptr_t)(target))->Key;
     PartyKey = key;
@@ -186,17 +200,17 @@ static bool Chat_TrySendPartyRequest(const char* text)
     return true;
 }
 
-static bool Chat_TrySendTradeRequest(const char* text)
+static bool Chat_TrySendTradeRequest(const char* text, ChatLine& line)
 {
     // PMSG_TRADE_REQUEST_RECV in MuEmu Trade.h: C1:36 + viewport key.
-    return Chat_TrySendTargetRequest(text, "/trade", 0x36, /*plainC1=*/false);
+    return Chat_TrySendTargetRequest(text, "/trade", 0x36, /*plainC1=*/false, line);
 }
 
-static bool Chat_TrySendGuildRequest(const char* text)
+static bool Chat_TrySendGuildRequest(const char* text, ChatLine& line)
 {
     // PMSG_GUILD_REQUEST_RECV in MuEmu Guild.h: C1:50 + viewport key.
     // The server itself validates that the sender is a guild master.
-    return Chat_TrySendTargetRequest(text, "/guild", 0x50, /*plainC1=*/true);
+    return Chat_TrySendTargetRequest(text, "/guild", 0x50, /*plainC1=*/true, line);
 }
 
 // Public helper: send a chat line typed into InputText[0]
@@ -206,23 +220,27 @@ static bool Chat_TrySendGuildRequest(const char* text)
 //   [0xC1][len][..XOR-encoded text..]
 // `text` must be NUL-terminated, length capped at 0x3c chars (matching
 // the IDA original's truncation).
-extern "C" void Chat_SendChatLine(const char* text)
+extern "C" ChatLine Chat_SendChatLine(const char* text)
 {
-    if (!text || !*text) return;
+    if (!text || !*text) return ChatLine::Handled;
+    if (!Platform::GetSocket().IsOpen(SocketClientSocket) || gReconnect.IsActive())
+        return Chat_Keep(ClientTextId::ChatOffline);
     // DESVIACION (Fase 4): ":D", "<3" y ":fire:" salen como emoji. Los
     // comandos ("/...") se mandan tal cual.
     std::string expanded;
     if (text[0] != '/') {
         expanded = TextEngine::ExpandEmoticons(text);
-        text = expanded.c_str();
+        // Un emoji ocupa más que su código: si así no entra, va como se escribió.
+        if ((int)expanded.size() <= ChatRules::MaxBytes) text = expanded.c_str();
     }
-    if (Chat_TrySendPartyRequest(text)) return;
+    ChatLine line = ChatLine::Handled;
+    if (Chat_TrySendPartyRequest(text, line)) return line;
 
 
-    if (Chat_TrySendTradeRequest(text)) return;
+    if (Chat_TrySendTradeRequest(text, line)) return line;
     // DESVIACION 0.97.55: /duel reta al jugador apuntado o nombrado.
-    if (DuelWindow::TryChatCommand(text)) return;
-    if (Chat_TrySendGuildRequest(text)) return;
+    if (DuelWindow::TryChatCommand(text, line)) return line;
+    if (Chat_TrySendGuildRequest(text, line)) return line;
 
     // General chat is exactly SendChat @ 0x004C1B90.  Keep the whisper
     // builder below as a separate branch: IDA places it inline in this UI
@@ -231,8 +249,7 @@ extern "C" void Chat_SendChatLine(const char* text)
     // nombre, o con los susurros apagados (F3, m_bBlockWhisper = 0x559BF0),
     // la linea sale como chat normal aunque el campo de nombre tenga texto.
     if (((const char*)&DAT_07db8810)[0] == '\0' || !m_bBlockWhisper) {
-        SendChat((char*)text);
-        return;
+        return SendChat((char*)text);
     }
 
     // This is intentionally not a client-side command whitelist.  MuEmu's
@@ -286,7 +303,8 @@ extern "C" void Chat_SendChatLine(const char* text)
         // salta a LABEL_589 sin mandar nada (tampoco como chat normal).  Con
         // nivel < 6 solo se le contesta a quien ya te susurro.
         if (Whisper_CanSendTo(6, whisperTarget) != 1)
-            return;
+            return Chat_Keep(GlobalText[479]);
+        if (!Chat_TakeTurn()) return ChatLine::Kept;
         pkt[2] = 0x02;                        // headcode = whisper
         NetText::ToServer(pkt + 3, NAME, whisperTarget);   // name[40] = DESTINATARIO
         // IDA WndProc (0x41D954, tras el send del susurro): ChatWhisperID =
@@ -313,11 +331,7 @@ extern "C" void Chat_SendChatLine(const char* text)
     // tipo 0 (colores del chat normal).
     if (isWhisper && Hero)
         UIChatLogWindow_AddText(EntityName::Get(Hero), text, 0);
-
-    // Update last-sent-cmp buffer + reset rate-limit (matches IDA).
-    memcpy(&DAT_05826adc[0], text, tlen);
-    DAT_05826adc[tlen] = '\0';
-    ChatTime = 0x46;
+    return ChatLine::Sent;
 }
 
 // Sequence called on every class-tab click.
@@ -611,9 +625,7 @@ void __cdecl Chat_InputTick(void)
             // ── 7. Chat input — 9 channels ───────────────────────────────────
             // Channels 0-8 each have a 0x100-byte input buffer at MacroText+ch*0x100.
             // FUN_00494520 reads a key press into the buffer, returns ch != '\0' if Enter.
-            // Rate-limit: ChatTime starts at 0x46, counts down each frame.
-            //             If > 0x32, reject (too fast). Resets to 0x46 on send.
-            // Duplicate check: compare buffer vs DAT_05826adc (last sent).
+            // La pausa y el bloqueo de repetidos los reemplaza Chat_TakeTurn.
             // Command parsing (prefix '/'):
             //   /whisper → m_bBlockWhisper_1=1, UIChatLogWindow_AddText with DAT_07d3d608
             //   /pvp     → m_bBlockWhisper_1=0, UIChatLogWindow_AddText with DAT_07d3d734
@@ -627,10 +639,12 @@ void __cdecl Chat_InputTick(void)
                 ((unsigned short)Platform::GetInput().KeyState(VK_MENU) >> 8) != 0)
             {
                 {
-                    for (int ch = 0; ch < 9; ++ch)
+                    for (int ch = 0; ch < 10; ++ch)
                     {
-                        // Alt+1 .. Alt+9  ->  macros 0..8  (IDA: v221 + 49)
-                        if (((unsigned short)Platform::GetInput().KeyState('1' + ch) >> 8) == 0)
+                        // Alt+1 .. Alt+9  ->  macros 0..8  (IDA: v221 + 49); Alt+0 -> la 9.
+                        // DESVIACION: la de Alt+0 iba aparte, con el nombre en ceros, y el
+                        // server la descartaba.
+                        if (((unsigned short)Platform::GetInput().KeyState('0' + (ch + 1) % 10) >> 8) == 0)
                             continue;
                         BYTE *chBuf = (BYTE *)&MacroText + ch * 0x100;
                         if (chBuf[0] == '\0') { MacroTime = 100; continue; }
@@ -642,27 +656,6 @@ void __cdecl Chat_InputTick(void)
                              (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333)) ||
                              (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
                             CheckChatText((char *)chBuf);   // IDA: sub_497C70
-
-                        // Rate-limit and duplicate check
-                        if (ChatTime >= 0x33) {
-                            MacroTime = 100;
-                            continue;
-                        }
-
-                        if (ChatTime > 0) {
-                            if (strcmp((char *)chBuf, &DAT_05826adc[0]) == 0)
-                                goto chat_done;
-                        }
-
-                        // NOTA DEL PORT: aca IDA copia el texto a la "ultima
-                        // linea dicha" (byte_5826ADC) y pone ChatTime = 70,
-                        // porque arma y manda el paquete INLINE.  Nuestro port
-                        // delega en SendChat (0x4C1B90), que hace ese mismo
-                        // bookkeeping -- y ademas vuelve a chequear el limite y
-                        // el duplicado.  Haciendolo tambien aca, la macro se
-                        // auto-bloqueaba: SendChat veia ChatTime = 70 y salia
-                        // sin enviar (sintoma: la barra "Macro Time" aparecia
-                        // pero el mensaje no se mandaba).
 
                         // Player name length for name-match check
                         {
@@ -676,7 +669,8 @@ void __cdecl Chat_InputTick(void)
                         // Command parsing
                         if (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->Dead == '\0') {
                             if (chBuf[0] == '/') {
-                                if (Chat_TrySendPartyRequest((const char*)chBuf)) {
+                                ChatLine party;
+                                if (Chat_TrySendPartyRequest((const char*)chBuf, party)) {
                                     goto chat_done;
                                 }
                                 if (strlen(&DAT_07d3d284) > 0 &&
@@ -713,60 +707,6 @@ void __cdecl Chat_InputTick(void)
                             Chat_SendChatLine((const char*)chBuf);
                         chat_done:
                         MacroTime = 100;
-                    }
-                }
-
-                // ── 8. Whisper-target channel (channel 9) ────────────────────
-                // Uses DAT_07e108c8 buffer (offset 0x900 from MacroText).
-                {
-                    // Alt+0 -> macro 10 (IDA: GetAsyncKeyState(48), o sea '0')
-                    DWORD uVar9 = (((unsigned short)Platform::GetInput().KeyState('0') >> 8) == 0)
-                                ? 1u
-                                : (DWORD)(unsigned char)FUN_00494520((BYTE *)&DAT_07e108c8, '\x01');
-                    if ((char)uVar9 == '\0') {
-                        // SendChat@004C1B90 never emits a C1:00 chat shorter
-                        // than 14 bytes (the text terminator is part of it).
-                        // This polling branch can be reached with its whisper
-                        // buffer empty; its 13-byte frame makes MuEmu read the
-                        // fixed PMSG_CHAT_RECV past the received packet.
-                        if (DAT_07e108c8 == '\0')
-                            goto whisper_done;
-                        if (((*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x332) &&
-                             (*(short *)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type != 0x333)) ||
-                             (*(char *)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone != '\0'))
-                            CheckChatText(&DAT_07e108c8);   // IDA: sub_497C70
-
-                        {
-                            if (ChatTime < 0x33) {
-                                bool bDupWhisper = (ChatTime > 0) &&
-                                                   (strcmp(&DAT_07e108c8, &DAT_05826adc[0]) == 0);
-                                if (!bDupWhisper) {
-                                size_t tlen = TextEngine::FitBytes(&DAT_07e108c8, NetText::ChatMessageSize - 1);
-                                memcpy(&DAT_05826adc[0], &DAT_07e108c8, tlen);
-                                DAT_05826adc[tlen] = '\0';
-                                ChatTime = 0x46;
-
-                                // Build and send whisper packet (same XOR+encode pattern)
-                                {
-                                    const int msgOff = 3 + (int)NetText::CharacterNameSize;
-                                    int pktLen = (int)tlen + msgOff;
-                                    if ((DWORD)pktLen < 0x401) {
-                                        BYTE pkt[0x410];
-                                        memset(pkt, 0, sizeof(pkt));
-                                        pkt[0] = 0xC1;
-                                        pkt[1] = (BYTE)pktLen;
-                                        memcpy(pkt + msgOff, &DAT_07e108c8, tlen);
-                                        for (int xi = 3; xi < pktLen; ++xi)
-                                            pkt[xi] ^= CNetwork::XorKey[xi & 0x1f];
-                                        gNetwork.SendRaw((char *)pkt, pktLen);
-                                    }
-                                }
-                            } // end if (!bDupWhisper)
-                        } else {
-                            MacroTime = 100;
-                        }
-                        }
-                        whisper_done:;
                     }
                 }
             }

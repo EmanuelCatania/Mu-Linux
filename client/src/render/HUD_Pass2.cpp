@@ -249,7 +249,6 @@ void Render_ChatBox_(void)
 
     // DESVIACION (Fase 4): 16 px menos, que ocupa el botón de emojis.
     InputTextWidth = 164 * (int)gWindow.GetWidth() / 0x280;
-    if ((int)(164 * gWindow.GetWidth() / 0x280) > 256) InputTextWidth = 256;
     RenderInputText(191, 422, 0);
 
     InputTextWidth = 50 * (int)gWindow.GetWidth() / 0x280;

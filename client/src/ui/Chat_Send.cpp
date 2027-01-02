@@ -8,51 +8,64 @@
 #include "functions.h"
 #include "net/Net.h"
 #include "game/item/Skins.h"
+#include "game/party/Party.h"
+#include "platform/ITimer.h"
+#include "ui/ChatRules.h"
+#include "ui/ChatSend.h"
 
 // SendChat @ 0x004C1B90
 // Sends a chat message packet to server.
 // Flow:
-//   1. Rate-limit: if ChatTime > 0x32, return
-//   2. Duplicate check: compare with last sent text (DAT_05826adc)
-//   3. Set ChatTime = 0x46, copy text to last-sent buffer
+//   1-3. Pausa de 20 pasos y bloqueo del texto repetido: ver Chat_TakeTurn
 //   4. Check if Hero->ID contains "webzen" substring (GM detection)
 //   5. Build C1 packet with XOR encryption using 32-byte key
 //   6. Net_Send the encrypted chat packet
 bool __cdecl Chat_TryFortniteCommand(const char* text);
 
-void __cdecl SendChat(char* Text) {
+extern "C" bool GuildMark_HeroHasNone();   // net/Recv/Recv_Guild.cpp
+
+ChatLine Chat_Keep(const char* why)
+{
+    static std::string s_last;
+    static DWORD s_when = 0;
+    const DWORD now = Platform::GetTimer().Ticks();
+    if (s_last != why || now - s_when >= 1000) {
+        s_last = why;
+        s_when = now;
+        UIChatLogWindow_AddText("", why, 1);
+    }
+    return ChatLine::Kept;
+}
+
+ChatLine Chat_Keep(ClientTextId why) { return Chat_Keep(gClientText.Get(why)); }
+
+// DESVIACION: el binario descartaba en silencio la línea que llegaba antes de
+// 20 pasos de la anterior (ChatTime > 0x32) o que la repetía antes de 70. Ahora
+// se puede conversar de corrido, y lo que pasa el freno se avisa.
+bool Chat_TakeTurn()
+{
+    static ChatRules::Brake s_brake;
+    if (s_brake.Take(Platform::GetTimer().Ticks())) return true;
+    Chat_Keep(ClientTextId::ChatTooFast);
+    return false;
+}
+
+ChatLine __cdecl SendChat(char* Text) {
     // 0x004C1B90 — Sends chat message packet to server (454 lines decompiled).
     // ~60% of original is anti-tamper XOR key init + dead forward/reverse loops.
     // Real logic:
-    //   1. Rate-limit: if ChatTime > 0x32, return
-    //   2. Duplicate check vs last-sent buffer (DAT_05826adc)
-    //   3. Set ChatTime=0x46, copy text to last-sent buffer
+    //   1-3. Pausa y bloqueo del texto repetido: ver Chat_TakeTurn
     //   4. GM name check: if Hero->ID contains "webzen", skip chat (anti-impersonation)
     //   5. Dead check: if Hero->Dead, check if Text starts with GM command (DAT_07d3cdd4)
     //   6. Whisper block commands: "/whisper" → toggle m_bBlockWhisper_1
     //   7. Build C1 packet: [C1][len][01][heroID 10 bytes][text up to 60 bytes]
     //   8. XOR-encrypt payload with 32-byte key, fix header, send via socket
 
-    // Rate limit — `ChatTime` es el GLOBAL 0x05826D08 (= ChatTime), que
-    // `Game_MainLoop` decrementa un tick por frame (IDA 0x5262D9-0x5262EA):
-    //     if ( ChatTime > 0 ) --ChatTime;
-    // Lo leen además WndProc y Chat_InputTick.  No usar un static local: nadie
-    // lo decrementaría y el chat quedaría bloqueado tras el primer mensaje.
-    if ((int)ChatTime > 0x32) return;
-
     // Comando temporal de pruebas de animaciones propias (no va al server).
-    if (Chat_TryFortniteCommand(Text)) return;
+    if (Chat_TryFortniteCommand(Text)) return ChatLine::Handled;
 
     // 0.97.51: /skin <código> canjea un código de skins (no va al chat).
-    if (Skins::TryChatCommand(Text)) return;
-
-    // Duplicate check: compare with last-sent text
-    if ((int)ChatTime > 0 && strcmp(DAT_05826adc, Text) == 0) return;
-
-    // Set cooldown and copy to last-sent buffer
-    ChatTime = 0x46;
-    strncpy(DAT_05826adc, Text, sizeof(DAT_05826adc) - 1);
-    DAT_05826adc[sizeof(DAT_05826adc) - 1] = '\0';
+    if (Skins::TryChatCommand(Text)) return ChatLine::Handled;
 
     // GM name check: if Hero->ID contains "webzen" substring, block
     // Hero is char* (DAT_07abf5d8), ID at offset 0x1C1
@@ -67,7 +80,7 @@ void __cdecl SendChat(char* Text) {
                 for (int i = 0; i <= diff; i++) {
                     if (strncmp(heroId + i, webzenStr, webzenLen) == 0) {
                         // Found "webzen" in hero name — block chat (anti-impersonation)
-                        return;
+                        return ChatLine::Kept;
                     }
                 }
             }
@@ -80,7 +93,7 @@ void __cdecl SendChat(char* Text) {
         // Only allow GM command (DAT_07d3cdd4) when dead
         int cmdLen = (int)strlen(&DAT_07d3cdd4);
         if (cmdLen > 0 && strncmp(Text, &DAT_07d3cdd4, cmdLen) == 0) {
-            return;  // block GM commands from dead players
+            return Chat_Keep(ClientTextId::ChatWhileDead);  // block GM commands from dead players
         }
     }
     else {
@@ -93,17 +106,23 @@ void __cdecl SendChat(char* Text) {
                 // que ya leen Net_Process (F3 toggle) y Chat_InputTick.
                 m_bBlockWhisper_1 = 1;
                 UIChatLogWindow_AddText((const char*)&strID, &DAT_07d3d608, 1);
-                return;
+                return ChatLine::Handled;
             }
             // Check "/whisperblock off" command (DAT_07d3d3b0)
             int len2 = (int)strlen(&DAT_07d3d3b0);
             if (len2 > 0 && strncmp(Text, &DAT_07d3d3b0, len2) == 0) {
                 m_bBlockWhisper_1 = 0;   // mismo global que el "on" (IDA L129/L135)
                 UIChatLogWindow_AddText((const char*)&strID, &DAT_07d3d734, 1);
-                return;
+                return ChatLine::Handled;
             }
         }
     }
+
+    // El server descarta sin avisar el chat de party y de guild del que no tiene. Si
+    // no es seguro que falta el guild, la línea sale y decide el server.
+    if (Text[0] == '~' && PartyNumber <= 0) return Chat_Keep(ClientTextId::ChatNoParty);
+    if (Text[0] == '@' && GuildMark_HeroHasNone()) return Chat_Keep(ClientTextId::ChatNoGuild);
+    if (!Chat_TakeTurn()) return ChatLine::Kept;
 
     // Build chat packet
     BYTE pkt[0x400];
@@ -134,4 +153,5 @@ void __cdecl SendChat(char* Text) {
     // IDA 004C1B90 cifra cada byte contra el ANTERIOR ya transmitido (chain-XOR
     // ascendente desde el byte 3); es el mismo que aplica CNetwork en los C1.
     gNetwork.SendC1(pkt, totalLen);
+    return ChatLine::Sent;
 }

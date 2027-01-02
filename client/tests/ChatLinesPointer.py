@@ -8,17 +8,19 @@ from GatePointer import PREAMBLE
 from SceneObjectPointer import build_and_run, function, read_source
 
 SERVICES=r'''
+#include <algorithm>
+#include <string>
 #include <string_view>
 using LPCSTR=const char*;
 using UINT=unsigned;
 #ifndef _WIN32
 struct SIZE{int cx,cy;};
 #endif
-unsigned unit,scale,step,profile,measures,fits;
-struct Font {void* GetTextDC(){return nullptr;} void MeasureText(void*,const char* text,int count,SIZE* size){Require(text && count>=0 && count<=static_cast<int>(std::strlen(text)));size->cx=count*unit;size->cy=19;++measures;}}gFont;
+unsigned unit,scale,step,profile,measures,fits;double average;
+struct Font {void* GetTextDC(){return nullptr;} void MeasureText(void*,const char* text,int count,SIZE* size){Require(text && count>=0 && count<=static_cast<int>(std::strlen(text)));size->cx=average?static_cast<int>(count*average):count*unit;size->cy=19;++measures;}}gFont;
 struct Window{double GetScreenRateX(){return scale;}}gWindow;
 namespace Platform{int TextLength(const char* p){return static_cast<int>(std::strlen(p));} unsigned TextCharacterBytes(const unsigned char*){return step;}}
-namespace TextEngine{std::size_t FitLineBreak(std::string_view text,std::size_t n){Require(n<=text.size());++fits;return profile==0?0:profile==1?n:profile==2?n/2:n/3;}}
+namespace TextEngine{std::size_t FitBytes(std::string_view,std::size_t n){return n;} std::size_t FitLineBreak(std::string_view text,std::size_t n){Require(n<=text.size());++fits;return profile==0?0:profile==1?n:profile==2?n/2:n/3;}}
 '''
 MAIN=r'''
 int Split(const char* text,char* destination,int width,int count,unsigned indent,int reverse){return ChatText_SplitLines(text,ARG,width,count,128,indent,reverse);}
@@ -42,7 +44,14 @@ std::uint64_t Run(BYTE* input,BYTE* output){
   if(!(actual==result && measures==expectedMeasures && fits==expectedFits && std::memcmp(input,before,256)==0 && std::memcmp(output,expected,544)==0)){std::fprintf(stderr,"caso %u %u %d %d %u %u %u: resultado %d/%d medidas %u/%u cortes %u/%u bytes %d\n",length,w,count,reverse,profile,scale,step,actual,result,measures,expectedMeasures,fits,expectedFits,std::memcmp(output,expected,544));Require(false);}
   for(BYTE value:expected){hash^=value;hash*=1099511628211ull;}hash^=actual;hash*=1099511628211ull;++cases;
  }
- measures=fits=0;Require(Split(nullptr,nullptr,16,4,0,1)==0 && measures==0 && fits==0);
+ // Ancho medio con fracción: 199 letras, con una segunda fila más corta que avail/perChar.
+ scale=1;step=1;profile=0;
+ for(average=1.05;average<3.0;average+=0.05)for(unsigned length=1;length<=199;++length){
+  std::memset(input,0xc3,256);auto* source=reinterpret_cast<char*>(input+16);for(unsigned i=0;i<length;++i)source[i]=static_cast<char>('a'+i%26);source[length]=0;
+  char rows[12][256]={};Require(ChatText_SplitLines(source,ROWS,180,12,256,0,0)>0);
+  std::string whole;for(const auto& row:rows){Require(static_cast<int>(std::strlen(row)*average)<=184);whole+=row;}Require(whole==source);
+ }
+ average=0;measures=fits=0;Require(Split(nullptr,nullptr,16,4,0,1)==0 && measures==0 && fits==0);
  Require(cases==62400);return hash;
 }
 int main(){auto* low=static_cast<BYTE*>(Reserve(0x26000000u));Require(low);const auto expected=Run(low,low+1024);
@@ -52,7 +61,7 @@ int main(){auto* low=static_cast<BYTE*>(Reserve(0x26000000u));Require(low);const
 def harness(revision=None):
  code=function(read_source('src/ui/ChatListBox.cpp',revision),'ChatText_SplitLines')
  arg='destination' if 'char* dst' in code else 'static_cast<int>(reinterpret_cast<uintptr_t>(destination))'
- return PREAMBLE.split('char DAT_00559bb4',1)[0]+SERVICES+code+MAIN.replace('ARG',arg)
+ return PREAMBLE.split('char DAT_00559bb4',1)[0]+SERVICES+code+MAIN.replace('ARG',arg).replace('ROWS',arg.replace('destination','&rows[0][0]'))
 def main():
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--architecture',choices=('Win32','x64'),default='x64');parser.add_argument('--generator');parser.add_argument('--reference-ref');args=parser.parse_args()
  if args.reference_ref and (os.name!='nt' or args.architecture!='Win32'):parser.error('Referencia sólo en Windows x86')

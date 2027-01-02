@@ -380,8 +380,6 @@ DWORD    g_dwLatestMagicTick  = 0;
 DWORD    LogIn  = 0;
 // IDA: g_bGameServerConnected (0x05826CF0)
 DWORD    g_bGameServerConnected  = 0; // IDA: g_bGameServerConnected (0x05826CF0)
-// IDA: ChatTime (0x05826D08)
-DWORD    ChatTime  = 0;
 char     Teleport  = 0; // IDA: Teleport (0x05826D14)
 // IDA: BuyCost (0x05826D18)
 DWORD    BuyCost  = 0;
@@ -1067,7 +1065,6 @@ DWORD    DAT_07eaa148  = 0;
 //   - ChatLB_renderLine: `if (!DAT_00559bf1 && msgType==3) return 0;` → no se dibujaba
 DWORD    DAT_00559bf1  = 1;
 DWORD    DAT_00559ce0  = 0;
-char     DAT_05826adc[0x100] = {};
 
 // Chat ring buffer (UI_RenderChatLogOverlay renderer, UIChatLogWindow_AddText writer).
 // DAT_07df938b, DAT_07df948c y DAT_07df9494 son ALIASES a offsets 0x0B / 0x10C /

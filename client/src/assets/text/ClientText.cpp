@@ -208,7 +208,13 @@ const char* const English[] = {
     "Low",
     "Medium",
     "High",
-    "Slow PC: graphics set to Low. Change it in Options > Screen > Advanced > Graphics."
+    "Slow PC: graphics set to Low. Change it in Options > Screen > Advanced > Graphics.",
+    "You write too fast: wait a second and send it again.",
+    "There is no connection: your message was not sent.",
+    "No player to ask: point at one, or stand face to face.",
+    "You are not in a party: your message was not sent.",
+    "You are not in a guild: your message was not sent.",
+    "You cannot do that while you are dead."
 };
 constexpr size_t Count = (size_t)ClientTextId::Count;
 static_assert(sizeof(English) / sizeof(English[0]) == Count, "Faltan textos en inglés");
@@ -305,6 +311,14 @@ const char* MenuFallback(ClientTextId id, int language)
         { ClientTextId::GraphicsAutoLow,
           "PC lenta: gr\xC3\xA1" "ficos en Bajo. Se cambia en Opciones > Pantalla > Avanzado > Gr\xC3\xA1" "ficos.",
           "PC lento: gr\xC3\xA1" "ficos no Baixo. Mude em Op\xC3\xA7\xC3\xB5" "es > Tela > Avan\xC3\xA7" "ado > Gr\xC3\xA1" "ficos." },
+        { ClientTextId::ChatTooFast, "Escribís muy rápido: esperá un segundo y mandalo de nuevo.",
+          "Você escreve rápido demais: espere um segundo e envie de novo." },
+        { ClientTextId::ChatOffline, "No hay conexión: tu mensaje no salió.", "Sem conexão: sua mensagem não foi enviada." },
+        { ClientTextId::ChatNoTarget, "No hay a quién pedírselo: apuntá a un jugador o parate frente a él.",
+          "Não há a quem pedir: aponte para um jogador ou fique de frente para ele." },
+        { ClientTextId::ChatNoParty, "No estás en una party: tu mensaje no salió.", "Você não está em uma party: sua mensagem não foi enviada." },
+        { ClientTextId::ChatNoGuild, "No estás en un guild: tu mensaje no salió.", "Você não está em uma guild: sua mensagem não foi enviada." },
+        { ClientTextId::ChatWhileDead, "No podés hacer eso mientras estás muerto.", "Você não pode fazer isso enquanto está morto." },
         { ClientTextId::LanguageDefault, "Predeterminado", "Padr\xC3\xA3" "o" },
         { ClientTextId::ScreenWindowed, "Ventana", "Janela" },
         { ClientTextId::ScreenFullscreen, "Pantalla completa", "Tela cheia" },

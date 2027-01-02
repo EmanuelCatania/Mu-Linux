@@ -53,5 +53,20 @@ inline CHAT* AsChat(uintptr_t p) { return reinterpret_cast<CHAT*>(p); }
 // el tamaño del binario (24 y 12 bytes); el texto completo sale del Owner.
 const char* ChatDisplayName(const CHAT* c);
 const char* ChatDisplayGuild(const CHAT* c);
+// Un texto que no entra en los dos renglones del binario lleva sus renglones
+// separados con '\n'. `visit` recibe cada uno.
+constexpr int kChatBubbleRows = 12;
+template <class Visit> void ChatBubbleEachRow(const char* text, Visit visit)
+{
+    char row[sizeof(CHAT::Text[0])];
+    for (int i = 0; i < kChatBubbleRows; ++i) {
+        size_t used = 0;
+        while (text[used] && text[used] != '\n' && used < sizeof(row) - 1) { row[used] = text[used]; ++used; }
+        row[used] = 0;
+        visit(row);
+        if (text[used] != '\n') return;
+        text += used + 1;
+    }
+}
 inline CHAT* AsChat(void* p) { return static_cast<CHAT*>(p); }
 inline const CHAT* AsChat(const void* p) { return static_cast<const CHAT*>(p); }
