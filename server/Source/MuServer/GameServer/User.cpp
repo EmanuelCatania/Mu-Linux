@@ -431,6 +431,8 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->SentMagicSpeed = -1;
 
+	lpObj->SpeedCheckGraceTime = 0;
+
 	lpObj->SentRateHP = -1;
 
 	lpObj->DrinkLastTime = 0;

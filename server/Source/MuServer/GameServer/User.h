@@ -487,6 +487,10 @@ struct OBJECTSTRUCT
 	// todavía no se mandaron.
 	int SentPhysiSpeed;
 	int SentMagicSpeed;
+	// Tick del último recálculo de atributos.  El keepalive 0x0E puede llegar
+	// con la velocidad anterior durante el frame en que el cliente procesa un
+	// cambio de equipamiento; no comparar por unos ms.
+	DWORD SpeedCheckGraceTime;
 	// % de vida que vieron por última vez los demás (F3:E2); -1 = ninguno.
 	int SentRateHP;
 	int Defense;

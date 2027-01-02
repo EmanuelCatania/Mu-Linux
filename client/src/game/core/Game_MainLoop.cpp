@@ -453,7 +453,14 @@ void __cdecl Game_MainLoop(HDC param_1)
             // Fuera del mundo (char-select, carga) CharacterAttribute puede ser
             // todavía el del personaje anterior: van en 0, que el server no
             // compara (sólo corta si el cliente dice MÁS que él).
-            if (!gServerCharacterStats.GetSpeeds(pkt.PhysiSpeed, pkt.MagicSpeed) && CharacterAttribute &&
+            // Con un movimiento de equipamiento (0x24) en vuelo,
+            // gServerCharacterStats todavía tiene la velocidad anterior hasta
+            // procesar el F3:06; reportar 0 en ese keepalive evita que el server
+            // lo confunda con speed hack.
+            if (EquipmentItem != 0) {
+                pkt.PhysiSpeed = 0;
+                pkt.MagicSpeed = 0;
+            } else if (!gServerCharacterStats.GetSpeeds(pkt.PhysiSpeed, pkt.MagicSpeed) && CharacterAttribute &&
                 SceneFlag == 5) {
                 const CharacterAttributeView attributes((void*)(uintptr_t)CharacterAttribute);
                 const WORD physical = attributes.PhysicalSpeed();

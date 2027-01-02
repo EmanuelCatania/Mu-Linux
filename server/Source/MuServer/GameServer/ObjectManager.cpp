@@ -2655,6 +2655,11 @@ void CObjectManager::CharacterCalcAttribute(int aIndex)
 
 	// A los que lo tienen en el viewport, si cambió la velocidad (Fase 5, A5).
 	GCPlayerSpeedSend(lpObj);
+
+	// El cliente reporta la velocidad anterior del keepalive 0x0E hasta
+	// procesar el F3:06/F3:FA; dar una ventana corta antes de que el check de
+	// speed hack compare valores.
+	lpObj->SpeedCheckGraceTime = GetTickCount();
 }
 
 bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
