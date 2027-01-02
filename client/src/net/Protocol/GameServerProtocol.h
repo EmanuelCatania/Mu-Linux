@@ -293,16 +293,16 @@ struct PMSG_REWARD_EXPERIENCE_SEND
     std::uint16_t experience[2];     // [0] = palabra alta, [1] = palabra baja
     std::uint8_t damage[2];
     std::uint32_t ViewDamageHP;         // GAMESERVER_EXTRA
-    std::uint32_t ViewExperience;       // GAMESERVER_EXTRA
-    std::uint32_t ViewNextExperience;   // GAMESERVER_EXTRA
+    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 20)
+    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 20)
 };
-static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 24, "C1:9C");
+static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 20");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, index) == 3, "C1:9C index");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, experience) == 6, "C1:9C experience");   // padding en +5
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, damage) == 10, "C1:9C damage");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewDamageHP) == 12, "C1:9C ViewDamageHP");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewExperience) == 16, "C1:9C ViewExperience");
-static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewNextExperience) == 20, "C1:9C ViewNextExperience");
+static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewNextExperience) == 24, "C1:9C ViewNextExperience");
 
 // ── C1:DD ─ nivel máximo para borrar personaje ── Protocol.h:331 ──────────────
 struct PMSG_CHARACTER_DELETE_LEVEL_SEND
@@ -333,6 +333,49 @@ static_assert(offsetof(PMSG_CHARACTER_MAX_LEVEL_SEND, MaxCharacterLevel) == 4, "
 
 // ── C3:F3:03 ─ datos del personaje al entrar al mapa ── Protocol.h:399 ────────
 // Net_Process.cpp Recv_JoinMapServer.
+struct VIEW_CHARACTER_STATS
+{
+    std::uint32_t Level;
+    std::uint32_t LevelUpPoint;
+    std::uint64_t Experience;
+    std::uint64_t NextExperience;
+    std::uint32_t Strength;
+    std::uint32_t Dexterity;
+    std::uint32_t Vitality;
+    std::uint32_t Energy;
+    std::uint32_t Life;
+    std::uint32_t MaxLife;
+    std::uint32_t Mana;
+    std::uint32_t MaxMana;
+    std::uint32_t BP;
+    std::uint32_t MaxBP;
+    std::uint32_t FruitAddPoint;
+    std::uint32_t MaxFruitAddPoint;
+    std::uint32_t ViewReset;
+    std::uint32_t ViewGrandReset;
+    std::uint32_t ViewCurHP;
+    std::uint32_t ViewMaxHP;
+    std::uint32_t ViewCurMP;
+    std::uint32_t ViewMaxMP;
+    std::uint32_t ViewCurBP;
+    std::uint32_t ViewMaxBP;
+    std::uint32_t ViewPhysiSpeed;
+    std::uint32_t ViewMagicSpeed;
+    std::uint32_t ViewPhysiDamageMin;
+    std::uint32_t ViewPhysiDamageMax;
+    std::uint32_t ViewMagicDamageMin;
+    std::uint32_t ViewMagicDamageMax;
+    std::uint32_t ViewMagicDamageRate;
+    std::uint32_t ViewAttackSuccessRate;
+    std::uint32_t ViewDamageMultiplier;
+    std::uint32_t ViewDefense;
+    std::uint32_t ViewDefenseSuccessRate;
+};
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 20");
+static_assert(offsetof(VIEW_CHARACTER_STATS, Experience) == 8, "VIEW_CHARACTER_STATS Experience");
+static_assert(offsetof(VIEW_CHARACTER_STATS, NextExperience) == 16, "VIEW_CHARACTER_STATS NextExperience");
+static_assert(offsetof(VIEW_CHARACTER_STATS, ViewCurHP) == 80, "VIEW_CHARACTER_STATS ViewCurHP");
+
 struct PMSG_CHARACTER_INFO_SEND
 {
     PSBMSG_HEAD header;     // C3:F3:03
@@ -340,8 +383,8 @@ struct PMSG_CHARACTER_INFO_SEND
     std::uint8_t Y;
     std::uint8_t Map;
     std::uint8_t Dir;
-    std::uint32_t Experience;
-    std::uint32_t NextExperience;
+    std::uint64_t Experience;
+    std::uint64_t NextExperience;
     std::uint16_t LevelUpPoint;
     std::uint16_t Strength;
     std::uint16_t Dexterity;
@@ -358,30 +401,32 @@ struct PMSG_CHARACTER_INFO_SEND
     std::uint8_t CtlCode;
     std::uint16_t FruitAddPoint;
     std::uint16_t MaxFruitAddPoint;
+    VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 52, "F3:03");      // 50 + 2 de padding final
+static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 20");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, X) == 4, "F3:03 X");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Y) == 5, "F3:03 Y");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Map) == 6, "F3:03 Map");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Dir) == 7, "F3:03 Dir");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Experience) == 8, "F3:03 Experience");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, NextExperience) == 12, "F3:03 NextExperience");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, LevelUpPoint) == 16, "F3:03 LevelUpPoint");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Strength) == 18, "F3:03 Strength");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Dexterity) == 20, "F3:03 Dexterity");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Vitality) == 22, "F3:03 Vitality");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Energy) == 24, "F3:03 Energy");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Life) == 26, "F3:03 Life");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxLife) == 28, "F3:03 MaxLife");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Mana) == 30, "F3:03 Mana");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxMana) == 32, "F3:03 MaxMana");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, BP) == 34, "F3:03 BP");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxBP) == 36, "F3:03 MaxBP");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Money) == 40, "F3:03 Money");               // padding en +38
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, PKLevel) == 44, "F3:03 PKLevel");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, CtlCode) == 45, "F3:03 CtlCode");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, FruitAddPoint) == 46, "F3:03 FruitAddPoint");
-static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxFruitAddPoint) == 48, "F3:03 MaxFruitAddPoint");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, NextExperience) == 16, "F3:03 NextExperience");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, LevelUpPoint) == 24, "F3:03 LevelUpPoint");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Strength) == 26, "F3:03 Strength");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Dexterity) == 28, "F3:03 Dexterity");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Vitality) == 30, "F3:03 Vitality");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Energy) == 32, "F3:03 Energy");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Life) == 34, "F3:03 Life");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxLife) == 36, "F3:03 MaxLife");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Mana) == 38, "F3:03 Mana");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxMana) == 40, "F3:03 MaxMana");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, BP) == 42, "F3:03 BP");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxBP) == 44, "F3:03 MaxBP");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Money) == 48, "F3:03 Money");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, PKLevel) == 52, "F3:03 PKLevel");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, CtlCode) == 53, "F3:03 CtlCode");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, FruitAddPoint) == 54, "F3:03 FruitAddPoint");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, MaxFruitAddPoint) == 56, "F3:03 MaxFruitAddPoint");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Stats) == 64, "F3:03 Stats");
 
 // ── C3:F3:04 ─ respawn ── Protocol.h:426 ──────────────────────────────────────
 // Net_Process.cpp Recv_Revival.
@@ -395,13 +440,13 @@ struct PMSG_CHARACTER_REGEN_SEND
     std::uint16_t Life;
     std::uint16_t Mana;
     std::uint16_t BP;
-    std::uint32_t Experience;
+    std::uint64_t Experience;
     std::uint32_t Money;
     std::uint32_t ViewCurHP;        // GAMESERVER_EXTRA
     std::uint32_t ViewCurMP;        // GAMESERVER_EXTRA
     std::uint32_t ViewCurBP;        // GAMESERVER_EXTRA
 };
-static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 36, "F3:04");
+static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 20");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, X) == 4, "F3:04 X");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Y) == 5, "F3:04 Y");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Map) == 6, "F3:04 Map");
@@ -409,9 +454,11 @@ static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Dir) == 7, "F3:04 Dir");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Life) == 8, "F3:04 Life");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Mana) == 10, "F3:04 Mana");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, BP) == 12, "F3:04 BP");
-static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Experience) == 16, "F3:04 Experience");     // padding en +14
-static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Money) == 20, "F3:04 Money");
-static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurHP) == 24, "F3:04 ViewCurHP");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Experience) == 16, "F3:04 Experience");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Money) == 24, "F3:04 Money");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurHP) == 28, "F3:04 ViewCurHP");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurMP) == 32, "F3:04 ViewCurMP");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurBP) == 36, "F3:04 ViewCurBP");
 
 // ── C1:F3:05 ─ subida de nivel ── Protocol.h:445 ──────────────────────────────
 // Net_Process.cpp Recv_LevelUp.
@@ -431,10 +478,11 @@ struct PMSG_LEVEL_UP_SEND
     std::uint32_t ViewMaxHP;            // GAMESERVER_EXTRA
     std::uint32_t ViewMaxMP;            // GAMESERVER_EXTRA
     std::uint32_t ViewMaxBP;            // GAMESERVER_EXTRA
-    std::uint32_t ViewExperience;       // GAMESERVER_EXTRA
-    std::uint32_t ViewNextExperience;   // GAMESERVER_EXTRA
+    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 20)
+    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 20)
+    VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 48, "F3:05");
+static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 20");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, Level) == 4, "F3:05 Level");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, LevelUpPoint) == 6, "F3:05 LevelUpPoint");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, MaxLife) == 8, "F3:05 MaxLife");
@@ -447,7 +495,8 @@ static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewMaxHP) == 28, "F3:05 ViewMaxHP");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewMaxMP) == 32, "F3:05 ViewMaxMP");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewMaxBP) == 36, "F3:05 ViewMaxBP");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewExperience) == 40, "F3:05 ViewExperience");
-static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewNextExperience) == 44, "F3:05 ViewNextExperience");
+static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewNextExperience) == 48, "F3:05 ViewNextExperience");
+static_assert(offsetof(PMSG_LEVEL_UP_SEND, Stats) == 56, "F3:05 Stats");
 
 // ── C1:F3:06 ─ punto de nivel asignado ── Protocol.h:467 ──────────────────────
 // Net_Process.cpp case 0xF3 / 0x06.
@@ -465,8 +514,9 @@ struct PMSG_LEVEL_UP_POINT_SEND
     std::uint32_t ViewDexterity;    // GAMESERVER_EXTRA
     std::uint32_t ViewVitality;     // GAMESERVER_EXTRA
     std::uint32_t ViewEnergy;       // GAMESERVER_EXTRA
+    VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 44, "F3:06");
+static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 20");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, result) == 4, "F3:06 result");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, MaxLifeAndMana) == 6, "F3:06 MaxLifeAndMana");  // padding en +5
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, MaxBP) == 8, "F3:06 MaxBP");
@@ -478,6 +528,7 @@ static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, ViewStrength) == 28, "F3:06 Vie
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, ViewDexterity) == 32, "F3:06 ViewDexterity");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, ViewVitality) == 36, "F3:06 ViewVitality");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, ViewEnergy) == 40, "F3:06 ViewEnergy");
+static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, Stats) == 48, "F3:06 Stats");
 
 // ── C1:F3:E0 ─ stats extendidos (DWORD) ── Protocol.h:543 ─────────────────────
 // Net_Process.cpp Recv_NewCharacterInfo.
@@ -486,8 +537,8 @@ struct PMSG_NEW_CHARACTER_INFO_SEND
     PSBMSG_HEAD header;     // C1:F3:E0
     std::uint32_t Level;
     std::uint32_t LevelUpPoint;
-    std::uint32_t Experience;
-    std::uint32_t NextExperience;
+    std::uint64_t Experience;
+    std::uint64_t NextExperience;
     std::uint32_t Strength;
     std::uint32_t Dexterity;
     std::uint32_t Vitality;
@@ -503,23 +554,25 @@ struct PMSG_NEW_CHARACTER_INFO_SEND
     std::uint32_t ViewReset;
     std::uint32_t ViewGrandReset;
 };
-static_assert(sizeof(PMSG_NEW_CHARACTER_INFO_SEND) == 76, "F3:E0");
+static_assert(sizeof(PMSG_NEW_CHARACTER_INFO_SEND) == 88, "F3:E0 protocolo 20");
 static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Level) == 4, "F3:E0 Level");
 static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, LevelUpPoint) == 8, "F3:E0 LevelUpPoint");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Experience) == 12, "F3:E0 Experience");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, NextExperience) == 16, "F3:E0 NextExperience");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Strength) == 20, "F3:E0 Strength");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Dexterity) == 24, "F3:E0 Dexterity");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Vitality) == 28, "F3:E0 Vitality");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Energy) == 32, "F3:E0 Energy");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Life) == 36, "F3:E0 Life");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxLife) == 40, "F3:E0 MaxLife");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Mana) == 44, "F3:E0 Mana");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxMana) == 48, "F3:E0 MaxMana");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, BP) == 52, "F3:E0 BP");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxBP) == 56, "F3:E0 MaxBP");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, FruitAddPoint) == 60, "F3:E0 FruitAddPoint");
-static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxFruitAddPoint) == 64, "F3:E0 MaxFruitAddPoint");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Experience) == 16, "F3:E0 Experience");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, NextExperience) == 24, "F3:E0 NextExperience");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Strength) == 32, "F3:E0 Strength");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Dexterity) == 36, "F3:E0 Dexterity");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Vitality) == 40, "F3:E0 Vitality");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Energy) == 44, "F3:E0 Energy");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Life) == 48, "F3:E0 Life");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxLife) == 52, "F3:E0 MaxLife");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Mana) == 56, "F3:E0 Mana");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxMana) == 60, "F3:E0 MaxMana");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, BP) == 64, "F3:E0 BP");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxBP) == 68, "F3:E0 MaxBP");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, FruitAddPoint) == 72, "F3:E0 FruitAddPoint");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, MaxFruitAddPoint) == 76, "F3:E0 MaxFruitAddPoint");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, ViewReset) == 80, "F3:E0 ViewReset");
+static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, ViewGrandReset) == 84, "F3:E0 ViewGrandReset");
 
 // ── C1:F3:E1 ─ stats calculados ── Protocol.h:566 ─────────────────────────────
 // Net_Process.cpp Recv_NewCharacterCalc.

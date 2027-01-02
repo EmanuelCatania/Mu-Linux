@@ -27,6 +27,7 @@
 #include "game/item/ItemGlow.h"
 #include "net/Recv/NetRecv.h"
 #include "net/ServerCharacterStats.h"
+#include "game/core/CharacterExperience.h"
 #include "ui/AccountWindow.h"
 #include "ui/DuelWindow.h"
 
@@ -53,8 +54,7 @@ void Recv_NewCharacterInfo(const BYTE* Msg, int Size)
     *(WORD*)(CA + 0x26) = ClampToWord(packet.MaxBP);
     *(WORD*)(CA + 0x2E) = ClampToWord(packet.FruitAddPoint);
     *(WORD*)(CA + 0x30) = ClampToWord(packet.MaxFruitAddPoint);
-    *(DWORD*)(CA + 0x10) = packet.Experience;
-    *(DWORD*)(CA + 0x34) = packet.NextExperience;
+    CharacterExperience::Set(packet.Experience, packet.NextExperience);
     gMoveList.SetResets(packet.ViewReset);
     gHeroVitals.SetCurrent(VITAL_LIFE, packet.Life);
     gHeroVitals.SetMax(VITAL_LIFE, packet.MaxLife);
@@ -113,19 +113,48 @@ void Recv_NewCharacterCalc(const BYTE* Msg, int Size)
     gServerCharacterStats.Apply(CA);
 }
 
-// Bloque de stats (Fase 5, C2, protocolo 8): VIEW_CHARACTER_STATS del server, 35
-// DWORD al final de F3:03, F3:05 y F3:06.  Los primeros 18 son lo que traía el
-// F3:E0 y los 17 siguientes lo del F3:E1: se aplican con los mismos handlers.
-constexpr int kViewStatsSize = 35 * 4;
-constexpr int kViewInfoSize  = 18 * 4;
+// Bloque de stats (protocolo 20): VIEW_CHARACTER_STATS del server al final de
+// F3:03, F3:05 y F3:06. Experience/NextExperience son QWORD; el resto mantiene
+// los mismos campos que antes traian F3:E0 y F3:E1.
+constexpr int kViewStatsSize = (int)sizeof(Proto::VIEW_CHARACTER_STATS);
+
+static std::uint64_t ReadU64(const BYTE* p)
+{
+    std::uint64_t value = 0;
+    memcpy(&value, p, sizeof(value));
+    return value;
+}
 
 static void ApplyViewStats(const BYTE* block)
 {
-    BYTE info[4 + kViewInfoSize] = { 0xC1, (BYTE)sizeof(info), 0xF3, 0xE0 };
-    memcpy(info + 4, block, kViewInfoSize);
-    Recv_NewCharacterInfo(info, (int)sizeof(info));
-    BYTE calc[4 + kViewStatsSize - kViewInfoSize] = { 0xC1, (BYTE)sizeof(calc), 0xF3, 0xE1 };
-    memcpy(calc + 4, block + kViewInfoSize, kViewStatsSize - kViewInfoSize);
+    Proto::VIEW_CHARACTER_STATS stats;
+    memcpy(&stats, block, sizeof(stats));
+    BYTE* CA = (BYTE*)(uintptr_t)CharacterAttribute;
+    if (!CA) return;
+    *(WORD*)(CA + 0x0E) = ClampToWord(stats.Level);
+    *(WORD*)(CA + 0x54) = ClampToWord(stats.LevelUpPoint);
+    *(WORD*)(CA + 0x14) = ClampToWord(stats.Strength);
+    *(WORD*)(CA + 0x16) = ClampToWord(stats.Dexterity);
+    *(WORD*)(CA + 0x18) = ClampToWord(stats.Vitality);
+    *(WORD*)(CA + 0x1A) = ClampToWord(stats.Energy);
+    *(WORD*)(CA + 0x1C) = ClampToWord(stats.Life);
+    *(WORD*)(CA + 0x20) = ClampToWord(stats.MaxLife);
+    *(WORD*)(CA + 0x1E) = ClampToWord(stats.Mana);
+    *(WORD*)(CA + 0x22) = ClampToWord(stats.MaxMana);
+    *(WORD*)(CA + 0x24) = ClampToWord(stats.BP);
+    *(WORD*)(CA + 0x26) = ClampToWord(stats.MaxBP);
+    *(WORD*)(CA + 0x2E) = ClampToWord(stats.FruitAddPoint);
+    *(WORD*)(CA + 0x30) = ClampToWord(stats.MaxFruitAddPoint);
+    CharacterExperience::Set(stats.Experience, stats.NextExperience);
+    gMoveList.SetResets(stats.ViewReset);
+    gHeroVitals.SetCurrent(VITAL_LIFE, stats.Life);
+    gHeroVitals.SetMax(VITAL_LIFE, stats.MaxLife);
+    gHeroVitals.SetCurrent(VITAL_MANA, stats.Mana);
+    gHeroVitals.SetMax(VITAL_MANA, stats.MaxMana);
+    gHeroVitals.SetCurrent(VITAL_AG, stats.BP);
+    gHeroVitals.SetMax(VITAL_AG, stats.MaxBP);
+    BYTE calc[4 + sizeof(Proto::PMSG_NEW_CHARACTER_CALC_SEND) - 4] = { 0xC1, (BYTE)sizeof(calc), 0xF3, 0xE1 };
+    memcpy(calc + 4, block + offsetof(Proto::VIEW_CHARACTER_STATS, ViewCurHP), sizeof(Proto::PMSG_NEW_CHARACTER_CALC_SEND) - 4);
     Recv_NewCharacterCalc(calc, (int)sizeof(calc));
 }
 
@@ -343,18 +372,18 @@ void Recv_DeleteChar(const BYTE* Msg)
 //   Msg[ 7] = Direction (0..7) → Rotation = (Direction-1)*45°
 //   Msg[ 8.. 9] = stat dword (strength offset)
 //   Msg[16..17] = HP / first stat word
-//   Msg[44]     = anti-skill bonus
-//   Msg[45]     = magic bonus
+//   Msg[52]     = PKLevel (protocolo 20; antes +44)
+//   Msg[53]     = CtlCode (protocolo 20; antes +45)
 //   ... (resto: stats, monedas, atributos)
 //
 // Pipeline IDA (líneas 124-386):
 //   1. Hash-table re-key sobre CharacterMachine / CharacterAttribute (anti-tamper, no-op).
-//   2. Volcar palabras stat de Msg+8..+50 a CharacterAttribute+0x10..+0x30.
+//   2. Volcar el bloque de stats y la experiencia QWORD (Msg+8..+58) a CharacterAttribute.
 //   3. World = Msg[6]; OpenWorld(World) — carga mapa, terrain, tiles.
 //   4. HeroIndex = rand() % 400; v50 = CharactersClient + 916*HeroIndex.
 //   5. CreateCharacterPointer(v50, 390, PosX, PosY, (Direction-1)*45);
 //   6. Hero = v50; Hero+0x1DC = HeroKey; Hero+444 = char.class; Hero+445 = 0;
-//      Hero+746 = Msg[44]; Hero+448 = Msg[45]; Hero+132 = 1; SetCharacterClass(Hero).
+//      Hero+746 = Msg[52] (PKLevel); Hero+448 = Msg[53] (CtlCode); Hero+132 = 1; SetCharacterClass(Hero).
 //   7. Copia 11 bytes de CharacterAttribute → Hero+449.
 //   8. Reset 12 quest slots (Hero+540..+540+12*68).
 //   9. Hero+459 = 0; CreateEffect(1265 = teleport-in, &Hero.pos, &Hero.angle, &Hero+232,
@@ -386,27 +415,17 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
     const BYTE world     = Msg[6];
     const BYTE direction = Msg[7];
 
-    // (1-2) Stat parse — populate CharacterAttribute from packet bytes 8..50.
-    // Sin esto el panel C aparece con todo en 0 (stat points, HP cur, mana,
-    // damage, etc.).  Layout per IDA ReceiveJoinMapServer (lines 166-200):
+    // (1-2) Stat parse - populate CharacterAttribute from packet bytes 8..58.
+    // Protocolo 20: Experience/NextExperience son QWORD (+8/+16); el layout base
+    // se desplaza +8 y el bloque VIEW_CHARACTER_STATS queda en +64.
     //
-    //   ReceiveBuffer offset → CharacterAttribute offset
-    //   ----------------------------------------------------
-    //    +8  (dword)  → CA+16  (current experience)
-    //   +12  (dword)  → CA+52  (next-level experience)
-    //   +16  (word)   → CA+84  (zone level)
-    //   +18  (word)   → CA+20  (Strength)
-    //   +20  (word)   → CA+22  (Agility / Dexterity)
-    //   +22  (word)   → CA+24  (Vitality)
-    //   +24  (word)   → CA+26  (Energy)
-    //   +26  (word)   → CA+28  (HP current)
-    //   +28  (word)   → CA+32  (HP max)
-    //   +30  (word)   → CA+30  (MP current)
-    //   +32  (word)   → CA+34  (MP max)
-    //   +34  (word)   → CA+36
-    //   +36  (word)   → CA+38
-    //   +46  (word)   → CA+46  (LevelUpPoint = available stat points)
-    //   +48  (word)   → CA+48  (max LevelUpPoint)
+    //   ReceiveBuffer offset  CharacterAttribute offset
+    //   +8  (qword)   CA+16/CA+52 (via CharacterExperience; low DWORD espejado)
+    //   +24 (word)    CA+84 (LevelUpPoint base)
+    //   +26..+44      CA+20..CA+38 (Strength..BP/MaxBP)
+    //   +54 (word)    CA+46 (available LevelUpPoint)
+    //   +56 (word)    CA+48 (max LevelUpPoint)
+    //   +64 (152 B)   VIEW_CHARACTER_STATS
     //
     //   CA+40, CA+42, CA+44 cleared to 0.
     if (CharacterAttribute) {
@@ -414,25 +433,24 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
         const BYTE* RB = Msg;
 
         // Experience
-        *(DWORD*)(CA + 16) = *(const DWORD*)(RB +  8);   // current
-        *(DWORD*)(CA + 52) = *(const DWORD*)(RB + 12);   // next
+        CharacterExperience::Set(ReadU64(RB + 8), ReadU64(RB + 16));
 
         // Zone level + stats
-        *(WORD*)(CA + 84) = *(const WORD*)(RB + 16);
-        *(WORD*)(CA + 20) = *(const WORD*)(RB + 18);     // Strength
-        *(WORD*)(CA + 22) = *(const WORD*)(RB + 20);     // Agility
-        *(WORD*)(CA + 24) = *(const WORD*)(RB + 22);     // Vitality
-        *(WORD*)(CA + 26) = *(const WORD*)(RB + 24);     // Energy
+        *(WORD*)(CA + 84) = *(const WORD*)(RB + 24);
+        *(WORD*)(CA + 20) = *(const WORD*)(RB + 26);     // Strength
+        *(WORD*)(CA + 22) = *(const WORD*)(RB + 28);     // Agility
+        *(WORD*)(CA + 24) = *(const WORD*)(RB + 30);     // Vitality
+        *(WORD*)(CA + 26) = *(const WORD*)(RB + 32);     // Energy
 
         // HP / MP
-        *(WORD*)(CA + 28) = *(const WORD*)(RB + 26);     // HP cur
-        *(WORD*)(CA + 32) = *(const WORD*)(RB + 28);     // HP max
-        *(WORD*)(CA + 30) = *(const WORD*)(RB + 30);     // MP cur
-        *(WORD*)(CA + 34) = *(const WORD*)(RB + 32);     // MP max
+        *(WORD*)(CA + 28) = *(const WORD*)(RB + 34);     // HP cur
+        *(WORD*)(CA + 32) = *(const WORD*)(RB + 36);     // HP max
+        *(WORD*)(CA + 30) = *(const WORD*)(RB + 38);     // MP cur
+        *(WORD*)(CA + 34) = *(const WORD*)(RB + 40);     // MP max
 
         // Misc stats
-        *(WORD*)(CA + 36) = *(const WORD*)(RB + 34);
-        *(WORD*)(CA + 38) = *(const WORD*)(RB + 36);
+        *(WORD*)(CA + 36) = *(const WORD*)(RB + 42);
+        *(WORD*)(CA + 38) = *(const WORD*)(RB + 44);
 
         // Reset PvP/etc fields
         *(BYTE*)(CA + 40) = 0;
@@ -440,27 +458,27 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
         *(WORD*)(CA + 44) = 0;
 
         // ** LevelUpPoint (stat points to allocate) **
-        *(WORD*)(CA + 46) = *(const WORD*)(RB + 46);     // available
-        *(WORD*)(CA + 48) = *(const WORD*)(RB + 48);     // max
+        *(WORD*)(CA + 46) = *(const WORD*)(RB + 54);     // available
+        *(WORD*)(CA + 48) = *(const WORD*)(RB + 56);     // max
 
-        // PMSG_CHARACTER_INFO_SEND (F3/03) trae Money (DWORD) en offset 40 — la
-        // struct NO es pack(1): tras MaxBP (WORD@36) hay 2 bytes de padding porque
-        // Money (DWORD) se alinea a 4 → offset 40. El zen se muestra desde
+        // PMSG_CHARACTER_INFO_SEND (F3/03) trae Money (DWORD) en offset 48 - la
+        // struct NO es pack(1): tras MaxBP (WORD@44) hay 2 bytes de padding porque
+        // Money (DWORD) se alinea a 4 -> offset 48. El zen se muestra desde
         // CharacterMachine+1352 (= DAT_07cf1ffc+1352).
         if (CharacterMachine != 0) {
-            DWORD money = *(const DWORD*)(RB + 40);
+            DWORD money = *(const DWORD*)(RB + 48);
             *(DWORD*)((BYTE*)(uintptr_t)CharacterMachine + 1352) = money;
             NetLog("NET:    F3/03 Money=%u -> CharacterMachine+1352", money);
         }
 
-        // PMSG_CHARACTER_INFO_SEND trae PKLevel (BYTE) justo después de Money →
-        // offset 44. El render aplica el tinte rojo (1.0,0.1,0.1) cuando
+        // PMSG_CHARACTER_INFO_SEND trae PKLevel (BYTE) en offset 52 (protocolo 20;
+        // antes +44). El render aplica el tinte rojo (1.0,0.1,0.1) cuando
         // entity+0x2EA >= 6 (Entity_UpdateRender.cpp). Entity_Spawn inicializa ese
-        // campo en 3 para los mobs, pero el HÉROE no pasa por ese path, así que se
+        // campo en 3 para los mobs, pero el HEROE no pasa por ese path, asi que se
         // guarda el PKLevel real que manda el server.
         if (Hero) {
-            BYTE pk = RB[44];
-            if (pk > 6) pk = 0;                   // valor fuera de rango → normal
+            BYTE pk = RB[52];
+            if (pk > 6) pk = 0;                   // valor fuera de rango -> normal
             AsCharacter((BYTE*)(uintptr_t)Hero)->PK = pk;
             NetLog("NET:    F3/03 PKLevel=%u -> hero+0x2EA", (unsigned)pk);
         }
@@ -474,11 +492,11 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
                *(WORD*)(CA + 84),
                *(WORD*)(CA + 46), *(WORD*)(CA + 48));
 
-        // Volcado hex de la región del paquete con los stats, para verificación
+        // Volcado hex de la region del paquete con los stats, para verificacion
         char hexBuf[256];
         int hexN = 0;
-        hexN = Platform::TextFormat(hexBuf, "NET:    F3/03 RB[8..50] hex:");
-        for (int i = 8; i <= 50 && hexN < (int)sizeof(hexBuf) - 4; ++i) {
+        hexN = Platform::TextFormat(hexBuf, "NET:    F3/03 RB[8..58] hex:");
+        for (int i = 8; i <= 58 && hexN < (int)sizeof(hexBuf) - 4; ++i) {
             hexN += Platform::TextFormat(hexBuf + hexN, " %02X", RB[i]);
         }
         NetLog("%s", hexBuf);
@@ -564,8 +582,8 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
     AsCharacter(heroPtr)->Object.Light[1] = 0.3f;
     AsCharacter(heroPtr)->Object.Light[2] = 0.3f;
     AsCharacter(heroPtr)->Skin = 0;
-    AsCharacter(heroPtr)->PK = Msg[44];      // skill bonus / curse-of-equipment slot
-    AsCharacter(heroPtr)->CtlCode = Msg[45];   // 0x1C0
+    AsCharacter(heroPtr)->PK = Msg[52];      // PKLevel (protocolo 20; antes +44)
+    AsCharacter(heroPtr)->CtlCode = Msg[53];   // 0x1C0 (protocolo 20; antes +45)
     AsCharacter(heroPtr)->Object.Kind = 1;            // alive flag
     Hero = (char*)heroPtr;   // bind global Hero pointer
 
@@ -652,13 +670,13 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
 //    +8      WORD  Life
 //    +10     WORD  Mana
 //    +12     WORD  BP
-//    +14,15  padding (Experience DWORD se alinea a 4)
-//    +16     DWORD Experience
-//    +20     DWORD Money
-//    +24     DWORD ViewCurHP   (GAMESERVER_EXTRA)
-//    +28     DWORD ViewCurMP
-//    +32     DWORD ViewCurBP
-// Los offsets +8/+10/+12/+16/+20 coinciden exactamente con los que lee IDA
+//    +14,15  padding
+//    +16     QWORD Experience (protocolo 20)
+//    +24     DWORD Money
+//    +28     DWORD ViewCurHP   (GAMESERVER_EXTRA)
+//    +32     DWORD ViewCurMP
+//    +36     DWORD ViewCurBP
+// Los offsets +8/+10/+12 siguen coincidiendo con los que lee IDA
 // (`*((_WORD *)ReceiveBuffer + 4/5/6)`, `*((_DWORD *)ReceiveBuffer + 4/5)`).
 //
 // El ruido de hash-table (STRUCT_DECRYPT/ENCRYPT sobre CharacterMachine, ~60%
@@ -666,8 +684,8 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
 // ---------------------------------------------------------------------------
 void Recv_Revival(const BYTE* Msg, int Size)
 {
-    // El paquete sin los View* mide 24 bytes (header 4 + hasta Money en +20).
-    if (Size < 24) {
+    // El paquete sin los View* mide 28 bytes (header 4 + hasta Money en +24).
+    if (Size < 28) {
         NetLog("NET:    F3/04 Revival paquete corto (Size=%d) - descartado", Size);
         return;
     }
@@ -692,16 +710,16 @@ void Recv_Revival(const BYTE* Msg, int Size)
         *(WORD*)(CA + 28) = *(const WORD*)(Msg +  8);  // Life  → HP actual
         *(WORD*)(CA + 30) = *(const WORD*)(Msg + 10);  // Mana  → MP actual
         *(WORD*)(CA + 36) = *(const WORD*)(Msg + 12);  // BP
-        *(DWORD*)(CA + 16) = *(const DWORD*)(Msg + 16);// Experience
-        if (Size >= 36) {                              // ViewCurHP/MP/BP (EXTRA)
-            gHeroVitals.SetCurrent(VITAL_LIFE, *(const DWORD*)(Msg + 24));
-            gHeroVitals.SetCurrent(VITAL_MANA, *(const DWORD*)(Msg + 28));
-            gHeroVitals.SetCurrent(VITAL_AG, *(const DWORD*)(Msg + 32));
+        CharacterExperience::SetCurrent(ReadU64(Msg + 16)); // Experience (QWORD)
+        if (Size >= 40) {                              // ViewCurHP/MP/BP (EXTRA)
+            gHeroVitals.SetCurrent(VITAL_LIFE, *(const DWORD*)(Msg + 28));
+            gHeroVitals.SetCurrent(VITAL_MANA, *(const DWORD*)(Msg + 32));
+            gHeroVitals.SetCurrent(VITAL_AG, *(const DWORD*)(Msg + 36));
         }
     }
     if (CharacterMachine) {
         // Money → CharacterMachine + 1352 (mismo campo que puebla el F3/03).
-        *(DWORD*)((BYTE*)(uintptr_t)CharacterMachine + 1352) = *(const DWORD*)(Msg + 20);
+        *(DWORD*)((BYTE*)(uintptr_t)CharacterMachine + 1352) = *(const DWORD*)(Msg + 24);
     }
 
     if (!CharactersClient) return;
@@ -812,7 +830,8 @@ void Recv_Revival(const BYTE* Msg, int Size)
 //    +20     WORD MaxFruitSubPoint
 //    +22,23  padding
 //    +24     DWORD ViewPoint / +28 ViewMaxHP / +32 ViewMaxMP / +36 ViewMaxBP
-//    +40     DWORD ViewExperience / +44 DWORD ViewNextExperience
+//    +40     QWORD ViewExperience / +48 QWORD ViewNextExperience
+//    +56     VIEW_CHARACTER_STATS (152 bytes, protocolo 20)
 // Los offsets +4..+16 coinciden con los que lee IDA
 // (`*((_WORD *)ReceiveBuffer + 2..8)`).
 //
@@ -873,9 +892,8 @@ void Recv_LevelUp(const BYTE* Msg, int Size)
     // `ViewExperience`/`ViewNextExperience` directo del paquete, sin tocar la
     // fórmula del 0.97k.  Idem su handler del F3/03 (L871).  O sea la referencia
     // toma la misma decisión, no hay una tercera variante que contemplar.
-    if (Size >= 48) {
-        *(DWORD*)(CA + 16) = *(const DWORD*)(Msg + 40);              // ViewExperience
-        *(DWORD*)(CA + 52) = *(const DWORD*)(Msg + 44);              // ViewNextExperience
+    if (Size >= 56) {
+        CharacterExperience::Set(ReadU64(Msg + 40), ReadU64(Msg + 48)); // ViewExperience/ViewNextExperience (QWORD)
         *(WORD*)(CA + 84) = ClampToWord(*(const DWORD*)(Msg + 24));  // ViewPoint
         *(WORD*)(CA + 32) = ClampToWord(*(const DWORD*)(Msg + 28));  // ViewMaxHP
         *(WORD*)(CA + 34) = ClampToWord(*(const DWORD*)(Msg + 32));  // ViewMaxMP
@@ -891,10 +909,10 @@ void Recv_LevelUp(const BYTE* Msg, int Size)
         CalculateNextExperince(CharacterMachine);
     }
 
-    NetLog("NET:  -> F3/05 LevelUp lvl=%u pts=%u HP=%u MP=%u BP=%u next=%u",
+    NetLog("NET:  -> F3/05 LevelUp lvl=%u pts=%u HP=%u MP=%u BP=%u next=%llu",
            (unsigned)level, (unsigned)levelUpPoint, (unsigned)maxLife,
            (unsigned)maxMana, (unsigned)maxBP,
-           (unsigned)*(DWORD*)(CA + 52));
+           (unsigned long long)CharacterExperience::Next());
 
     // Efecto visual de subida de nivel: 15 joints 1249 + el aura 1264.
     if (Hero) {
@@ -929,8 +947,8 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0x03:
             NetLog("NET:  → F3/03 JoinMapServer world=%d", Msg[6]);
             Recv_JoinMapServer(Msg, (int)bEncrypted);
-            // Protocolo 8: el bloque de stats en +52 (antes el F3:E0 de después).
-            if (Size >= 52 + kViewStatsSize) ApplyViewStats(Msg + 52);
+            // Protocolo 20: el bloque de stats en +64.
+            if (Size >= 64 + kViewStatsSize) ApplyViewStats(Msg + 64);
             break;
         case 0x04:
             // Respawn tras la muerte.  Ver Recv_Revival.
@@ -939,8 +957,8 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         case 0x05:
             // Subida de nivel.  Ver Recv_LevelUp.
             Recv_LevelUp(Msg, Size);
-            // Protocolo 8: el bloque de stats en +48.
-            if (Size >= 48 + kViewStatsSize) ApplyViewStats(Msg + 48);
+            // Protocolo 20: el bloque de stats en +56.
+            if (Size >= 56 + kViewStatsSize) ApplyViewStats(Msg + 56);
             break;
         case 0x06: {
             // ── F3/06 PMSG_LEVEL_UP_POINT_SEND ───────────────────
@@ -960,7 +978,8 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             //    +32    DWORD ViewDexterity
             //    +36    DWORD ViewVitality
             //    +40    DWORD ViewEnergy
-            //    sizeof = 44
+            //    +48    VIEW_CHARACTER_STATS (152 B, protocolo 20)
+            //    sizeof = 200
             // Los campos View* son autoritativos (el server manda el
             // estado COMPLETO), así que no hace falta decrementar
             // LevelUpPoint ni incrementar el stat a mano.
@@ -974,7 +993,7 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // Protocolo 8: result 0xFE = sólo el recálculo (equipo, buffs,
             // comandos): lo que antes eran F3:E0 / F3:E1.
             if (result == 0xFE) {
-                if (Size >= 44 + kViewStatsSize) ApplyViewStats(Msg + 44);
+                if (Size >= 48 + kViewStatsSize) ApplyViewStats(Msg + 48);
                 break;
             }
             if (result == 0) {
@@ -1025,9 +1044,9 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // (CharData_RecalcStats).  Sin esto dano, defensa y
             // velocidad quedaban viejos hasta cambiar el equipo.
             CalculateAll(static_cast<BYTE*>(CharacterMachine), 0, 0);
-            // Protocolo 8: el bloque de stats en +44 (los valores del server
+            // Protocolo 20: el bloque de stats en +48 (los valores del server
             // mandan sobre el recálculo local, como antes con el F3:E1).
-            if (Size >= 44 + kViewStatsSize) ApplyViewStats(Msg + 44);
+            if (Size >= 48 + kViewStatsSize) ApplyViewStats(Msg + 48);
             break;
         }
 

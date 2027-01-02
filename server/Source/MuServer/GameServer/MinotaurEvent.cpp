@@ -1281,7 +1281,7 @@ void CMinotaurEvent::GiveLevels(LPOBJ lpObj)
 {
 	for (int n = 0; n < this->m_RewardLevels && lpObj->Level < gServerInfo.m_MaxCharacterLevel; n++)
 	{
-		DWORD need = (lpObj->NextExperience > lpObj->Experience) ? (lpObj->NextExperience - lpObj->Experience) : 1;
+		QWORD need = (lpObj->NextExperience > lpObj->Experience) ? (lpObj->NextExperience - lpObj->Experience) : 1;
 
 		gObjectManager.CharacterLevelUp(lpObj, need, 1, EXPERIENCE_COMMON);
 	}

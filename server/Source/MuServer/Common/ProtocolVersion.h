@@ -36,4 +36,6 @@
 // 19 (el 17 y el 18 son de la 0.98 y la 0.99): clase de monstruo en 16 bits en
 //     los viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el
 //     4), donde había un byte y uno de relleno.
-#define MU_PROTOCOL_VERSION 19
+// 20: experiencia de 64 bits (Experience/NextExperience QWORD en F3:03/F3:04/F3:05/F3:E0/F3:9C
+//     y VIEW_CHARACTER_STATS).
+#define MU_PROTOCOL_VERSION 20

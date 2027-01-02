@@ -373,8 +373,8 @@ struct OBJECTSTRUCT
 	int LevelUpPoint;
 	WORD FruitAddPoint;
 	WORD FruitSubPoint;
-	DWORD Experience;
-	DWORD NextExperience;
+	QWORD Experience;
+	QWORD NextExperience;
 	DWORD Money;
 	int Strength;
 	int Dexterity;
@@ -664,7 +664,7 @@ extern MESSAGE_STATE_ATTACK_MACHINE_HEADER gSMAttackProcMsg;
 
 extern DWORD gCheckSum[MAX_CHECKSUM_KEY];
 
-extern DWORD gLevelExperience[MAX_CHARACTER_LEVEL + 1];
+extern QWORD gLevelExperience[MAX_CHARACTER_LEVEL + 1];
 
 //**************************************************************************//
 // OBJECT MAIN FUNCTIONS ***************************************************//

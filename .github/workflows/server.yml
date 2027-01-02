@@ -58,6 +58,9 @@ jobs:
       - name: Verificar la clase de monstruo de 16 bits en los viewports
         if: matrix.config == 'release'
         run: python -B tests/viewport_monster_class_layout.py
+      - name: Verificar contrato de experiencia de 64 bits
+        if: matrix.config == 'release'
+        run: python -B tests/exp64_contract.py
       # Contra el layout de 32 bits del cliente original: prueba interna, el
       # server ya no se compila en x86.
       - name: Verificar paquete de mass teleport (layout de 32 bits)

@@ -12,11 +12,11 @@
 # account  nivel de cuenta mínimo; sin la clave, 0
 
 gate = [
-  { index = 46, type = "exit", area = [14, 12, 15, 13], dir = 3, level = [60, 400] },
-  { index = 47, type = "entrance", area = [9, 9, 11, 12], target = 48, level = [60, 400] },
-  { index = 49, type = "destination", area = [14, 11, 27, 23], level = [60, 400] },
-  { index = 53, type = "entrance", area = [14, 225, 15, 230], target = 54, level = [130, 400] },
-  { index = 56, type = "exit", area = [16, 225, 17, 230], dir = 3, level = [0, 400] },
-  { index = 75, type = "destination", area = [225, 53, 228, 50], level = [60, 400] },
-  { index = 76, type = "destination", area = [62, 163, 68, 157], level = [60, 400] },
+  { index = 46, type = "exit", area = [14, 12, 15, 13], dir = 3, level = [60, -1] },
+  { index = 47, type = "entrance", area = [9, 9, 11, 12], target = 48, level = [60, -1] },
+  { index = 49, type = "destination", area = [14, 11, 27, 23], level = [60, -1] },
+  { index = 53, type = "entrance", area = [14, 225, 15, 230], target = 54, level = [130, -1] },
+  { index = 56, type = "exit", area = [16, 225, 17, 230], dir = 3, level = [0, -1] },
+  { index = 75, type = "destination", area = [225, 53, 228, 50], level = [60, -1] },
+  { index = 76, type = "destination", area = [62, 163, 68, 157], level = [60, -1] },
 ]

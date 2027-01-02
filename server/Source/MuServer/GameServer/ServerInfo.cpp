@@ -1748,6 +1748,10 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_MaxCharacterLevel = ((this->m_MaxCharacterLevel < 1) ? 1 : ((this->m_MaxCharacterLevel > MAX_CHARACTER_LEVEL) ? MAX_CHARACTER_LEVEL : this->m_MaxCharacterLevel));
 
+	this->m_ExperienceAnchorLevel = GetPrivateProfileInt(section, "ExperienceAnchorLevel", 400, path);
+
+	this->m_ExperienceAnchorLevel = ((this->m_ExperienceAnchorLevel < 1) ? 1 : ((this->m_ExperienceAnchorLevel > this->m_MaxCharacterLevel) ? this->m_MaxCharacterLevel : this->m_ExperienceAnchorLevel));
+
 	this->m_ExperienceExponent = GetPrivateProfileDouble(section, "ExperienceExponent", 3.0, path);
 
 	this->m_ExperienceExponent = ((this->m_ExperienceExponent < 1.0) ? 1.0 : ((this->m_ExperienceExponent > 3.0) ? 3.0 : this->m_ExperienceExponent));
@@ -1794,7 +1798,7 @@ void CServerInfo::ReadCommonInfo(const char* section, const char* path)
 
 	this->m_CharacterDeleteMaxLevel[3] = GetPrivateProfileInt(section, "CharacterDeleteMaxLevel_AL3", 0, path);
 
-	this->m_PartyLevelDifference = GetPrivateProfileInt(section, "PartyLevelDifference", 0, path);
+	this->m_PartyLevelDifference = GetPrivateProfileInt(section, "PartyLevelDifference", 0, path); // negativo = sin limite
 
 	this->m_PartyReconnectTime = GetPrivateProfileInt(section, "PartyReconnectTime", 0, path);
 

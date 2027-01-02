@@ -55,7 +55,7 @@ struct SDHP_CHARACTER_INFO_RECV
 	BYTE Class;
 	WORD Level;
 	DWORD LevelUpPoint;
-	DWORD Experience;
+	QWORD Experience;
 	DWORD Money;
 	DWORD Strength;
 	DWORD Dexterity;
@@ -202,7 +202,7 @@ struct SDHP_CHARACTER_INFO_SAVE_SEND
 	WORD Level;
 	BYTE Class;
 	DWORD LevelUpPoint;
-	DWORD Experience;
+	QWORD Experience;
 	DWORD Money;
 	DWORD Strength;
 	DWORD Dexterity;

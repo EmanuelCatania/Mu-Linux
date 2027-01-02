@@ -6,8 +6,9 @@
 //
 // Conversiones:
 //   %d  entero (int)
-//   %u  entero sin signo (unsigned int): experiencia, zen y stats al guardar
-//       el personaje
+//   %u  entero sin signo (unsigned int): zen y stats al guardar el personaje
+//   %llu entero sin signo de 64 bits (unsigned long long): experiencia al
+//       guardar el personaje (BIGINT UNSIGNED)
 //   %s  texto (const char*), pasado por `escape`. Tiene que ir entre
 //       comillas simples ('%s'): escapado, el valor no puede cerrar la
 //       comilla y meter SQL propio. Sin comillas la consulta no se arma.

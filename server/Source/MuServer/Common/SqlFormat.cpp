@@ -18,7 +18,17 @@ bool SqlFormat(std::string& out, const char* format, va_list args, const SqlEsca
 			continue;
 		}
 
-		switch (*(++p))
+		const char spec = *(++p);
+
+		if (spec == 'l' && p[1] == 'l' && p[2] == 'u')
+		{
+			p += 2;
+
+			out += std::to_string(va_arg(args, unsigned long long));
+			continue;
+		}
+
+		switch (spec)
 		{
 			case '%':
 				out += '%';
@@ -64,7 +74,7 @@ bool SqlFormat(std::string& out, const char* format, va_list args, const SqlEsca
 			}
 
 			default:
-				error = std::string("conversion no soportada '%") + ((*p != 0) ? std::string(1, *p) : std::string()) + "' (solo %d, %u, %s y %%)";
+				error = std::string("conversion no soportada '%") + ((*p != 0) ? std::string(1, *p) : std::string()) + "' (solo %d, %u, %llu, %s y %%)";
 				return false;
 		}
 	}
