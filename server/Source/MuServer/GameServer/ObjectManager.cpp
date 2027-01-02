@@ -3279,7 +3279,12 @@ void CObjectManager::CharacterLifeCheck(LPOBJ lpObj, LPOBJ lpTarget, int damage,
 
 		// 0.98: si lo mató el golpe que cierra un combo, el cliente recibe el skill
 		// del combo (5.2: m_byDieType AT_SKILL_COMBO) y empuja al muerto.
-		GCUserDieSend(lpTarget, lpTarget->Index, (lpObj->Type == OBJECT_USER && lpObj->ComboActive) ? SKILL_COMBO : skill, lpObj->Index);
+#if MU_VERSION >= MU_VERSION_098
+		const int dieSkill = (lpObj->Type == OBJECT_USER && lpObj->ComboActive) ? SKILL_COMBO : skill;
+#else
+		const int dieSkill = skill;
+#endif
+		GCUserDieSend(lpTarget, lpTarget->Index, dieSkill, lpObj->Index);
 
 		if (lpTarget->Type == OBJECT_MONSTER)
 		{
