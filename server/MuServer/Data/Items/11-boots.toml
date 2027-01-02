@@ -107,34 +107,34 @@ glow = [204, 117, 63]
 # Dark Soul Boots
 [022]
 model = { folder = "Player/Custom/22/", name = "BootMale23" }
-glow = [153, 102, 204]
+glow = [165, 114, 76]
 
 # Hurricane Boots
 [023]
 model = { folder = "Player/Custom/23/", name = "BootMale24" }
-glow = [63, 153, 204]
+glow = [89, 89, 153]
 
 # Red Spirit Boots
 [024]
 model = { folder = "Player/Custom/24/", name = "BootMale25" }
-glow = [204, 63, 63]
+glow = [204, 117, 63]
 
 # Light Plate Boots
 [025]
 model = { folder = "Player/Custom/25/", name = "BootMale26" }
-glow = [204, 204, 153]
+glow = [89, 89, 153]
 
 # Adamantine Boots
 [026]
 model = { folder = "Player/Custom/26/", name = "BootMale27" }
-glow = [102, 178, 204]
+glow = [119, 170, 153]
 
 # Dark Steel Boots
 [027]
 model = { folder = "Player/Custom/27/", name = "BootMale28" }
-glow = [127, 127, 153]
+glow = [191, 165, 127]
 
 # Dark Master Boots
 [028]
 model = { folder = "Player/Custom/28/", name = "BootMale29" }
-glow = [204, 153, 63]
+glow = [51, 76, 153]

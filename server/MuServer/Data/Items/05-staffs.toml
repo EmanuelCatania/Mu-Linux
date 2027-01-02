@@ -62,4 +62,4 @@ glow = [255, 127, 0]
 # Staff of Kundun
 [011]
 model = { name = "Staff12" }
-glow = [191, 165, 127]
+glow = [165, 114, 76]

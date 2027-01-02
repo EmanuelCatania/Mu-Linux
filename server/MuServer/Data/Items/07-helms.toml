@@ -99,29 +99,29 @@ glow = [204, 117, 63]
 # Dark Soul Helm
 [022]
 model = { folder = "Player/Custom/22/", name = "HelmMale23" }
-glow = [153, 102, 204]
+glow = [165, 114, 76]
 
 # Red Spirit Helm
 [024]
 model = { folder = "Player/Custom/24/", name = "HelmMale25" }
-glow = [204, 63, 63]
+glow = [204, 117, 63]
 
 # Light Plate Mask
 [025]
 model = { folder = "Player/Custom/25/", name = "HelmMale26" }
-glow = [204, 204, 153]
+glow = [89, 89, 153]
 
 # Adamantine Mask
 [026]
 model = { folder = "Player/Custom/26/", name = "HelmMale27" }
-glow = [102, 178, 204]
+glow = [119, 170, 153]
 
 # Dark Steel Mask
 [027]
 model = { folder = "Player/Custom/27/", name = "HelmMale28" }
-glow = [127, 127, 153]
+glow = [191, 165, 127]
 
 # Dark Master Mask
 [028]
 model = { folder = "Player/Custom/28/", name = "HelmMale29" }
-glow = [204, 153, 63]
+glow = [51, 76, 153]

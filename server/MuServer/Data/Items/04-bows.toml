@@ -109,10 +109,10 @@ glow = [191, 165, 127]
 [019]
 model = { name = "CrossBow20" }
 bow = "crossbow"
-glow = [191, 165, 127]
+glow = [127, 127, 204]
 
 # Arrow Viper Bow
 [020]
 model = { name = "Bow20" }
 bow = "bow"
-glow = [191, 165, 127]
+glow = [204, 117, 63]
