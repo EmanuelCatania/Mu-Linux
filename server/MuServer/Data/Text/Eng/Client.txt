@@ -390,4 +390,10 @@
 201	"Leave"
 //MapDuelArena
 202	"Duel Arena"
+//GraphicsLow
+203	"Low"
+//GraphicsMedium
+204	"Medium"
+//GraphicsHigh
+205	"High"
 end

@@ -390,4 +390,10 @@
 201	"Abandonar"
 //MapDuelArena
 202	"Arena de duelos"
+//GraphicsLow
+203	"Bajo"
+//GraphicsMedium
+204	"Medio"
+//GraphicsHigh
+205	"Alto"
 end
