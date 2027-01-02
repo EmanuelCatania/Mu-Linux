@@ -18,6 +18,10 @@ bool CheckSpaceCharacter(char* Text);
 BYTE GetPathPacketDirPos(int px, int py);
 
 void PacketArgumentDecrypt(char* out_buff, char* in_buff, int size);
+// Contraseña de la cuenta: `in_buff` mide ACCOUNT_PASSWORD_SIZE y `out_buff`
+// ACCOUNT_PASSWORD_BUFFER.  Sale en NFC, igual que la guarda la web: una "ñ"
+// escrita como letra + tilde es la misma contraseña.
+void PasswordArgumentDecrypt(char* out_buff, char* in_buff);
 
 void ConsoleProtocolLog(int type, int aIndex, BYTE* lpMsg, int size);
 

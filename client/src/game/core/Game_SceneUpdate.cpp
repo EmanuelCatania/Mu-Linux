@@ -33,6 +33,7 @@
 #include "render/Gfx.h"
 #include "platform/ITimer.h"
 #include "platform/ISocket.h"
+#include "net/NetText.h"
 #include "net/Reconnect.h"
 #include "net/PacketFrame.h"
 
@@ -330,7 +331,7 @@ int Game_SceneUpdate(void)
             // slots so password accepts input too; only setting slot 0 used to
             // silently reject every keystroke in the password field.
             ((int*)&InputTextMax)[0] = 10;  // InputTextMax[0] = username max
-            ((int*)&InputTextMax)[1] = 10;  // InputTextMax[1] = password max
+            ((int*)&InputTextMax)[1] = (int)NetText::PasswordSize;  // IDA: 10. InputTextMax[1] = password max
             InputNumber = 2;
             InputTextHide[1] = 1;
             InputLength[0] = (int)vlen;
@@ -584,10 +585,10 @@ int Game_SceneUpdate(void)
                 LogIn = 1;
                 CurrentProtocolState = 0x13;
 
-                // Build login packet [0xC1][0xF1] + user(10) + pass(10) + tick(4) + 5 obf + 16 raw
-                BYTE user[11] = {0}, pass[11] = {0};   // +1: SendLogin y OnLoginSent los leen como texto
+                // Build login packet [0xC1][0xF1] + user(10) + pass(72) + tick(4) + 5 obf + 16 raw
+                BYTE user[11] = {0}, pass[NetText::PasswordSize + 1] = {0};   // +1: SendLogin y OnLoginSent los leen como texto
                 memcpy(user, InputText, (std::min)(ulen - 1, 10));
-                memcpy(pass, DAT_07db8810, (std::min)((int)strlen((char*)DAT_07db8810), 10));
+                memcpy(pass, DAT_07db8810, (std::min)(strlen((char*)DAT_07db8810), NetText::PasswordSize));
                 // NOTE: companion client (Mu-linux-97K/Source/Client/Main/Reconnect.cpp:222-224)
                 // does NOT pre-process account/password — they're fed RAW into
                 // PacketArgumentEncrypt (the 3-byte XOR below).  We used to call
@@ -604,11 +605,10 @@ int Game_SceneUpdate(void)
                 //   pkt[3]=0x01 (subh — plaintext, was wrong before → server saw 0x79),
                 //   pkt[4..13]=account (XOR'd with {0xFC,0xCF,0xAB} via
                 //                       PacketArgumentEncrypt — 3-byte rotating key),
-                //   pkt[14..23]=password (same 3-byte XOR),
-                //   pkt[24..27]=TickCount (plaintext, little-endian DWORD),
-                //   pkt[28..32]=ClientVersion[5] with (v[i] - i - 1) obfuscation,
-                //   pkt[33..48]=ClientSerial[16] raw copy.
-                // Total plaintext = 49 bytes. CSM expands 48 payload bytes → 66 cipher.
+                //   pkt[14..85]=password (same 3-byte XOR),
+                //   pkt[86..89]=TickCount (plaintext, little-endian DWORD),
+                //   pkt[90..94]=ClientVersion[5] with (v[i] - i - 1) obfuscation,
+                //   pkt[95..110]=ClientSerial[16] raw copy.
                 // Previous implementation XOR-chained every byte starting at pkt[3],
                 // which corrupted the subh byte (server saw 0x79 instead of 0x01) and
                 // caused LoginResult code=0x05 (blacklist path: empty HardwareID).
@@ -825,7 +825,7 @@ state_fail_common:
                     InputNumber = 2;
                     InputLength[0] = (int)vlen;
                     InputTextMax = 10;
-                    _DAT_00559c98 = 10;
+                    _DAT_00559c98 = (int)NetText::PasswordSize;   // IDA: 10
                     InputIndex = (vlen != 0) ? 1 : 0;
                 }
                 return 10;

@@ -5,6 +5,7 @@
 #include "ui/GameSkin.h"
 #include "ui/UIState.h"
 #include "assets/text/ClientText.h"
+#include "net/NetText.h"
 #include "net/Network.h"
 #include "net/Protocol/GameServerProtocol.h"
 #include "render/Gfx.h"
@@ -118,9 +119,16 @@ void Rect(float x, float y, float w, float h, float r, float g, float b, float a
 
 const char* Text(ClientTextId id) { return gClientText.Get(id); }
 
+// En bytes.
 int MaxLength(Kind kind)
 {
+    if (kind == Kind::Password) return (int)NetText::PasswordSize;
     return kind == Kind::Code ? 6 : 10;
+}
+
+bool PasswordTooShort(const std::string& password)
+{
+    return TextEngine::CodepointCount(password) < NetText::PasswordMinCharacters;
 }
 
 bool Hidden(Kind kind)
@@ -288,12 +296,13 @@ bool IsAlnum(const std::string& text)
 }
 
 // Los textos van con el mismo XOR que la cuenta y la contraseña del login.
-void PutText(char (&out)[10], const std::string& text)
+template <size_t N>
+void PutText(char (&out)[N], const std::string& text)
 {
     static const BYTE kArgXor[3] = { 0xFC, 0xCF, 0xAB };
-    BYTE raw[10] = {};
+    BYTE raw[N] = {};
     memcpy(raw, text.data(), (std::min)(text.size(), sizeof(raw)));
-    for (int i = 0; i < 10; i++) out[i] = (char)(raw[i] ^ kArgXor[i % 3]);
+    for (size_t i = 0; i < N; i++) out[i] = (char)(raw[i] ^ kArgXor[i % 3]);
 }
 
 void SendAccount(BYTE op, BYTE mode, const std::string& account, const std::string& password,
@@ -352,7 +361,7 @@ void Submit()
     case Mode::Register: {
         const std::string& password = FieldText(ClientTextId::AccPassword);
         const std::string& secondary = FieldText(ClientTextId::AccSecondary);
-        if (account.size() < 4 || password.size() < 6) { SetStatus(ClientTextId::AccErrLength); return; }
+        if (account.size() < 4 || PasswordTooShort(password)) { SetStatus(ClientTextId::AccErrLength); return; }
         if (!IsAlnum(account)) { SetStatus(ClientTextId::AccErrSyntax); return; }
         if (password != FieldText(ClientTextId::AccPasswordAgain)) { SetStatus(ClientTextId::AccErrMismatch); return; }
         if (s_Protection == 1 && secondary.size() < 4) { SetStatus(ClientTextId::AccErrSecondaryLength); return; }
@@ -362,7 +371,7 @@ void Submit()
     }
     case Mode::Lost: {
         const std::string& password = FieldText(ClientTextId::AccNewPassword);
-        if (account.empty() || password.size() < 6) { SetStatus(ClientTextId::AccErrLength); return; }
+        if (account.empty() || PasswordTooShort(password)) { SetStatus(ClientTextId::AccErrLength); return; }
         if (password != FieldText(ClientTextId::AccNewPasswordAgain)) { SetStatus(ClientTextId::AccErrMismatch); return; }
         s_Account = account;
         SendAccount(Proto::ACCOUNT_OP_LOST_PASSWORD, 0, account, "", password, FieldText(ClientTextId::AccSecondaryOrCode));
@@ -370,7 +379,7 @@ void Submit()
     }
     case Mode::Change: {
         const std::string& password = FieldText(ClientTextId::AccNewPassword);
-        if (account.empty() || password.size() < 6) { SetStatus(ClientTextId::AccErrLength); return; }
+        if (account.empty() || PasswordTooShort(password)) { SetStatus(ClientTextId::AccErrLength); return; }
         if (password != FieldText(ClientTextId::AccNewPasswordAgain)) { SetStatus(ClientTextId::AccErrMismatch); return; }
         s_Account = account;
         SendAccount(Proto::ACCOUNT_OP_CHANGE_PASSWORD, 0, account, FieldText(ClientTextId::AccCurrentPassword), password,
@@ -563,7 +572,15 @@ bool OnChar(int character)
     }
     Field& field = s_Fields[(size_t)s_Focus];
     if (character == 8) {                                       // Backspace
-        if (!field.text.empty()) field.text.pop_back();
+        field.text.resize(TextEngine::PreviousCluster(field.text, field.text.size()));
+        return true;
+    }
+    if (field.kind == Kind::Password) {                         // cualquier carácter, en UTF-8
+        if (character < 0x20 || (character >= 0x7F && character < 0xA0) ||
+            (character >= 0xD800 && character <= 0xDFFF) || character > 0x10FFFF) return true;
+        std::string encoded;
+        TextEngine::Append(encoded, (char32_t)character);
+        if ((int)(field.text.size() + encoded.size()) <= MaxLength(field.kind)) field.text += encoded;
         return true;
     }
     if (character < 0x21 || character > 0x7E) return true;
@@ -712,7 +729,17 @@ void Render()
         m_dwTextColor = 0xFFD2E6FFu;
         LeftText(x + FX(), fy, Text(field.label));
         FieldBox(x + FX(), fy + 12, focus);
-        std::string shown = Hidden(field.kind) ? std::string(field.text.size(), '*') : field.text;
+        std::string shown = field.text;
+        if (Hidden(field.kind)) {
+            // Una contraseña larga no se sale del campo.
+            shown.assign(TextEngine::ClusterCount(field.text), '*');
+            SIZE star{};
+            gFont.MeasureText(gFont.GetTextDC(), "**********", 10, &star);
+            if (star.cx > 0) {
+                const size_t fit = (size_t)((FW() - 16) * gWindow.GetScreenRateX() * 10 / star.cx);
+                if (shown.size() > fit) shown.resize(fit);
+            }
+        }
         if (focus && !s_Waiting && ((int)(WorldTime / 500.0) & 1) == 0) shown += "_";
         m_dwTextColor = 0xFFFFFFFFu;
         LeftText(x + FX() + 5, fy + 16, shown.c_str());

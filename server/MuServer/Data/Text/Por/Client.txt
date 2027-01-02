@@ -307,7 +307,7 @@
 //AccErrMismatch
 160	"As senhas não coincidem"
 //AccErrLength
-161	"Conta de 4 a 10, senha de 6 a 10"
+161	"Conta de 4 a 10, senha de 6 ou mais"
 //AccErrSecondaryLength
 162	"A secundária tem de 4 a 10 caracteres"
 //SecTitle
@@ -390,4 +390,10 @@
 201	"Abandonar"
 //MapDuelArena
 202	"Arena de duelos"
+//GraphicsLow
+203	"Baixo"
+//GraphicsMedium
+204	"Médio"
+//GraphicsHigh
+205	"Alto"
 end

@@ -41,3 +41,23 @@ test('contraseña vacía nunca entra', async () => {
 test('sin la columna ancha el MD5 lo calcula MySQL', async () => {
   assert.deepStrictEqual(await accountPassword.make('clave99', false), { sql: 'UNHEX(MD5(?))', value: 'clave99' });
 });
+
+test('reglas de la contraseña nueva: mínimo en caracteres, tope en bytes', () => {
+  const { problem } = accountPassword;
+  assert.strictEqual(problem('abcde'), 'short');
+  assert.strictEqual(problem('abcdef'), '');
+  assert.strictEqual(problem('ñandú1'), '');
+  assert.strictEqual(problem('a'.repeat(72)), '');
+  assert.strictEqual(problem('a'.repeat(73)), 'long');
+  assert.strictEqual(problem('密'.repeat(24)), '');
+  assert.strictEqual(problem('密'.repeat(25)), 'long');
+  assert.strictEqual(problem('una frase "con" \'comillas\' y espacios'), '');
+  assert.strictEqual(problem('abc\u0007def'), 'invalid');
+});
+
+test('la misma ñ escrita de dos formas es la misma contraseña', async () => {
+  const stored = await accountPassword.make('contrasen\u0303a', true);
+  assert.strictEqual((await accountPassword.verify(stored.value, 'contrase\u00f1a')).ok, true);
+  assert.strictEqual((await accountPassword.verify(stored.value, 'contrasen\u0303a')).ok, true);
+  assert.strictEqual((await accountPassword.verify(stored.value, 'contrasena')).ok, false);
+});

@@ -170,12 +170,12 @@ void CNetwork::OnSocketEvent(WORD evt, WORD err)
 // (PacketArgumentEncrypt), TickCount, ClientVersion ofuscada y Serial.
 void CNetwork::SendLogin(const char* account, const char* password)
 {
-    BYTE user[10] = {}, pass[10] = {};
-    // Cuenta y contraseña son ASCII de 10 bytes (no cambian en 0.97.40).
+    // La cuenta es ASCII de 10 bytes; la contraseña, UTF-8 de hasta 72.
+    BYTE user[10] = {}, pass[NetText::PasswordSize] = {};
     NetText::ToServer(user, 10, account);
-    NetText::ToServer(pass, 10, password);
+    NetText::ToServer(pass, sizeof(pass), password);
     static const BYTE kArgXor[3] = { 0xFC, 0xCF, 0xAB };
-    BYTE pkt[128] = {0};
+    BYTE pkt[256] = {0};
     pkt[0] = 0xC1;
     pkt[1] = 0x01;     // placeholder — serial stomp overwrites
     pkt[2] = 0xF1;     // head (plaintext)
@@ -188,11 +188,11 @@ void CNetwork::SendLogin(const char* account, const char* password)
     }
     pos += 10;
 
-    // password[10] — same XOR.
-    for (int i = 0; i < 10; i++) {
+    // password[72] — same XOR.
+    for (int i = 0; i < (int)sizeof(pass); i++) {
         pkt[pos + i] = (BYTE)(pass[i] ^ kArgXor[i % 3]);
     }
-    pos += 10;
+    pos += (int)sizeof(pass);
 
     // TickCount (4 bytes LE) — plaintext.
     DWORD tick = Platform::GetTimer().Ticks();

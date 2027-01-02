@@ -17,6 +17,10 @@ namespace NetText {
 constexpr std::size_t CharacterNameSize = Proto::kCharacterNameSize;
 constexpr std::size_t GuildNameSize     = Proto::kGuildNameSize;
 constexpr std::size_t ChatMessageSize   = Proto::kChatMessageSize;
+// Contraseña de la cuenta (Common/PasswordRules.h del server): el tope es el de
+// bcrypt, en bytes; el mínimo, en caracteres.
+constexpr std::size_t PasswordSize          = Proto::kAccountPasswordSize;
+constexpr std::size_t PasswordMinCharacters = 6;
 constexpr std::size_t CharacterNameClusters = 10;
 constexpr std::size_t GuildNameClusters     = 8;
 

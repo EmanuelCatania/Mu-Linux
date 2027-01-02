@@ -62,7 +62,7 @@ struct SDHP_CONNECT_ACCOUNT_SEND
 	PBMSG_HEAD header; // C1:01
 	WORD index;
 	char account[11];
-	char password[11];
+	char password[ACCOUNT_PASSWORD_BUFFER];
 	char IpAddress[16];
 	char HardwareId[36]; // el del F1:05; vacío si el cliente no lo mandó
 };
