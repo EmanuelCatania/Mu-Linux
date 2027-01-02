@@ -668,27 +668,17 @@ void __cdecl RenderBoolean(int x, int y, intptr_t c)
 
     // IDA: m_dwTextColor = -3613466 (0xFFC8DCE6), y -2134319898 (0x80C8DCE6)
     // cuando al mensaje le quedan menos de 10 ticks de vida (fade-out).
-    int fade2 = AsChat(c)->LifeTime[1];
-    if (fade2 > 0) {
-        m_dwTextColor = (fade2 < 10) ? 0x80C8DCE6u : 0xFFC8DCE6u;
-        ClearFontRows(fontHeight);
-        Font_RenderTextToBitmap(TextSize.cx, fontHeight, AsChat(c)->Text[1], texW, 0, 0, 0, 0, 0);
-        Font_RenderBitmapText(drawX, drawY + fontHeight, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
-
-        int fade1 = AsChat(c)->LifeTime[0];
-        m_dwTextColor = (fade1 < 10) ? 0x80C8DCE6u : 0xFFC8DCE6u;
-        ClearFontRows(fontHeight);
-        Font_RenderTextToBitmap(TextSize.cx, fontHeight, AsChat(c)->Text[0], texW, 0, 0, 0, 0, 0);
-        Font_RenderBitmapText(drawX, drawY + 2 * fontHeight, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
-    } else {
-        int fade1 = AsChat(c)->LifeTime[0];
-        if (fade1 > 0) {
-            m_dwTextColor = (fade1 < 10) ? 0x80C8DCE6u : 0xFFC8DCE6u;
+    int line = 1;
+    const auto drawRows = [&](int slot) {
+        m_dwTextColor = (AsChat(c)->LifeTime[slot] < 10) ? 0x80C8DCE6u : 0xFFC8DCE6u;
+        ChatBubbleEachRow(AsChat(c)->Text[slot], [&](const char* row) {
             ClearFontRows(fontHeight);
-            Font_RenderTextToBitmap(TextSize.cx, fontHeight, AsChat(c)->Text[0], texW, 0, 0, 0, 0, 0);
-            Font_RenderBitmapText(drawX, drawY + fontHeight, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
-        }
-    }
+            Font_RenderTextToBitmap(TextSize.cx, fontHeight, row, texW, 0, 0, 0, 0, 0);
+            Font_RenderBitmapText(drawX, drawY + line++ * fontHeight, *(float*)&TextSize.cx, *(float*)&fontHeight, texW, texH, 0.0f, 640);
+        });
+    };
+    if (AsChat(c)->LifeTime[1] > 0) drawRows(1);
+    if (AsChat(c)->LifeTime[1] > 0 || AsChat(c)->LifeTime[0] > 0) drawRows(0);
 
     const void* owner = (const void*)AsChat(c)->Owner;
     if (owner) {

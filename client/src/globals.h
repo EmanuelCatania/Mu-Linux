@@ -256,12 +256,10 @@ extern char    LogInID[16]; // IDA: DAT_05826CD4 (0x05826CD4)
 extern DWORD   g_bGameServerConnected; // IDA: g_bGameServerConnected (0x05826CF0)
 extern DWORD   g_dwLatestMagicTick; // IDA: g_dwLatestMagicTick (0x05826CF4)
 extern DWORD   LogIn; // IDA: DAT_05826CF8 (0x05826CF8)
-extern DWORD   ChatTime; // IDA: ChatTime (0x05826D08)
 // Teleport es 0x05826D14 (ida_xrefs_to: ReceiveTeleport, Attack, CheckGate,
 // Skills_PacketHandler, sub_482BE0, sub_4D23B0...).
 // DAT_05826d04 es un alias para que Attack escriba el mismo global que leen los
 // demás (si no, el gate del Town Portal no se entera del teleport en curso).
-extern char    DAT_05826adc[0x100]; // last-sent chat message buffer (rate-limit compare); 0.97.40: hasta 200 bytes
 extern char    Teleport; // IDA: Teleport (0x05826D14)
                                // 1=gate/teleport en curso.  La etiqueta vieja
                                // ("NPC script keepalive") era falsa.

@@ -231,7 +231,7 @@ const char* FindTarget(const char* argument)
 
 } // namespace
 
-bool TryChatCommand(const char* text)
+bool TryChatCommand(const char* text, ChatLine& line)
 {
     static const char kCommand[] = "/duel";
     const size_t length = sizeof(kCommand) - 1;
@@ -240,10 +240,13 @@ bool TryChatCommand(const char* text)
         return false;
 
     const char* entity = FindTarget(text + length);
+    line = ChatLine::Kept;
     if (!entity) {
-        Chat(ClientTextId::DuelErrNoTarget);
+        Chat_Keep(ClientTextId::DuelErrNoTarget);
         return true;
     }
+    if (!Chat_TakeTurn()) return true;
+    line = ChatLine::Sent;
     Request(*(const WORD*)&((const CHARACTER*)(uintptr_t)entity)->Key);
     return true;
 }

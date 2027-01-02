@@ -611,6 +611,27 @@ check_quest_overlay:
 // active input (Index == InputIndex), draws a blinking cursor "_" or the
 // current IME composition string after the text.
 // =============================================================================
+// Primera letra que se dibuja para que el final entre en `width` píxeles junto
+// con el cursor. Se recalcula sólo cuando cambia el texto.
+static size_t InputText_FirstShown(const char* text, int width, int index)
+{
+    struct Shown { std::string text; int width = 0; size_t from = 0; };
+    static Shown s_shown[10];
+    Shown& shown = s_shown[index];
+    if (shown.text == text && shown.width == width) return shown.from;
+    const auto measure = [](const char* part) {
+        SIZE size = {0, 0};
+        gFont.MeasureText(gFont.GetTextDC(), part, Platform::TextLength(part), &size);
+        return (int)size.cx;
+    };
+    const int room = width - measure("_");
+    size_t from = 0;
+    while (text[from] && measure(text + from) > room) from = TextEngine::NextCluster(text, from);
+    shown.text = text;
+    shown.width = width;
+    return shown.from = from;
+}
+
 extern "C" void __cdecl RenderInputText(int x, int y, int Index)
 {
     if (Index < 0 || Index >= 10) return;
@@ -646,6 +667,11 @@ extern "C" void __cdecl RenderInputText(int x, int y, int Index)
     }
 
     int v7 = InputTextWidth;
+    // DESVIACION: en el chat se ve siempre el final de lo que se escribe.
+    if (InputEnable && SceneFlag == 5 && hide == 0) {
+        const size_t from = InputText_FirstShown(Text, v7, Index);
+        memmove(Text, Text + from, strlen(Text + from) + 1);
+    }
     UI_DrawText(x, y, Text, InputTextWidth, 1, 0, sizeof(Text));
     int n = Platform::TextLength(Text);
     gFont.MeasureText(gFont.GetTextDC(), Text, n, &TextSize);

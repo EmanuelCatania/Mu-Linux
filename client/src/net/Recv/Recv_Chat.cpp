@@ -7,6 +7,7 @@
 #include "net/Recv/NetRecv.h"
 #include "net/NetText.h"
 #include "game/entity/EntityName.h"
+#include "ui/ChatRules.h"
 
 // ── CHAT ─────────────────────────────────────────────────────────
 // Layout del server MuEmu (Protocol.h). IDA ReceiveChat (0x427630) lee el
@@ -28,6 +29,7 @@ void NetRecv_01(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     int clen = Size - 5;
     if (clen > (int)NetText::ChatMessageSize) clen = (int)NetText::ChatMessageSize;
     NetText::FromServer(cmsg, sizeof(cmsg), Msg + 5, clen);
+    ChatRules::OneLine(cmsg);
     NetLog("NET:  → 0x01 ChatTarget ent=%d msg='%s'", entIdx, cmsg);
     if (entIdx >= 0 && entIdx < 400 && cmsg[0]) {
         BYTE* ent = (BYTE*)(uintptr_t)CharactersClient + (uintptr_t)entIdx * CHARACTER_STRIDE;
@@ -67,6 +69,7 @@ void NetRecv_02(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         int wlen = Size - MSG;
         if (wlen > (int)NetText::ChatMessageSize) wlen = (int)NetText::ChatMessageSize;
         NetText::FromServer(wmsg, sizeof(wmsg), Msg + MSG, wlen);
+        ChatRules::OneLine(wmsg);
         // IDA ProtocolCore case 2: RegistWhisperID(10, strID) — con el
         // heroe de nivel < 10 anota al remitente para que despues se le
         // pueda contestar (ver Whisper_CanSendTo) — y el sonido SOLO con

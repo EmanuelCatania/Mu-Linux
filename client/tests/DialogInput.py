@@ -27,11 +27,12 @@ namespace Platform{struct Input{bool enter;int KeyState(int key){return key==13&
 namespace EmoteMenu{bool Wheel(int){return false;}}namespace SkinWindow{bool OnChar(int){return false;}}namespace AccountWindow{bool OnChar(int){return false;}}
 namespace TextEngine{std::size_t PreviousCluster(std::string_view,std::size_t n){return n-1;}std::size_t Decode(std::string_view,std::size_t,char32_t&){return 1;}}
 namespace NetText{enum{ChatMessageSize=200,CharacterNameSize=40,CharacterNameClusters=10};}
+namespace ChatRules{enum{MaxBytes=199,MaxLetters=120};}
 namespace ChatHistory{void ResetBrowse(){}void Push(const char*){}}
 namespace UIState{bool HasModalDialog(){return ErrorMessage!=0;}}
 unsigned sent;
 void ChatListBox_AddWheel(int){}void Input_SetLimit(int,int,int){}void PlayBuffer(int,int,int){}void CheckChatText(char*){}
-bool Chat_TryAssignMacro(const char*){return false;}void Chat_SendChatLine(const char*){++sent;}
+bool Chat_TryAssignMacro(const char*){return false;}enum class ChatLine{Sent,Handled,Kept};ChatLine answer=ChatLine::Sent;ChatLine Chat_SendChatLine(const char*){++sent;return answer;}
 static bool Input_AppendCharacter(DWORD,std::uint32_t){return true;}
 '''
 MAIN=r'''
@@ -127,6 +128,10 @@ int main(){
 
  Reset("Enter con una línea a medio escribir",MESSAGE_NOT_ENOUGH_GOLD);InputEnable=1;std::strcpy(InputText[0],"hola");InputLength[0]=4;
  Enter();Require(sent==1&&!InputEnable);Step();Enter();Require(!InputEnable);
+
+ Reset("una línea que no sale queda en el campo",0);InputEnable=1;answer=ChatLine::Kept;std::strcpy(InputText[0],"hola");InputLength[0]=4;
+ Enter();Enter();Require(sent==2&&InputEnable&&InputLength[0]==4&&!std::strcmp(InputText[0],"hola"));
+ answer=ChatLine::Sent;InputIndex=1;Enter();Require(sent==3&&!InputEnable&&!InputLength[0]);InputIndex=0;   // también con el cursor en el susurro
 
  Reset("el login no cambia",MESSAGE_LOGIN_WRONG_PASSWORD);SceneFlag=2;MouseX=Side;
  Send(Type::LeftDown);Step();Require(MouseLButton&&MouseLButtonPush);

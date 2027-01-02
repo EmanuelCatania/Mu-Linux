@@ -154,6 +154,9 @@ void __cdecl GuildWar_UpdateEntityRelation(uintptr_t entityAddress, int, int, in
 void GuildWar_RefreshEntityRelations();
 extern "C" void GuildWar_ResetClientState();
 extern "C" void GuildMark_ResetRequests();
+void GuildMark_ForgetHero();      // entra otro personaje
+void GuildMark_HeroUnsettled();   // su guild puede estar por llegar
+extern "C" bool GuildMark_HeroHasNone();
 void ReceiveDeclareWar97k(const BYTE* packet, int size);
 void ReceiveDeclareWarResult97k(const BYTE* packet, int size);
 void ReceiveGuildBeginWar97k(const BYTE* packet, int size);

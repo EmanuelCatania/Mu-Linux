@@ -29,7 +29,6 @@
 //   HeroTile  — world/map type
 //   RainCurrent  — BGM track 1 enable flag
 //   DAT_07abf5d8  — local player entity pointer
-//   ChatTime  — countdown counter A
 //   MacroTime  — countdown counter B
 //   WaterTextureNumber  — frame index mod 32
 
@@ -241,7 +240,6 @@ void __cdecl Game_MainLoop(HDC param_1)
             GrabEnable ^= 1;
 
         // Decrement countdown counters
-        if (ChatTime > 0) ChatTime--;
         EmoteSound_Update();   // sonidos de los emotes propios
         if (MacroTime > 0) MacroTime--;
 

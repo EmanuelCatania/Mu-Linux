@@ -293,7 +293,8 @@ void HUD_BottomBarButtons_HitTest(void)
             PlayBuffer(0x19, 0, 0);
             PlayBuffer(0x1c, 0, 0);
         } else {
-            PartyNumber = 0;
+            // DESVIACION: el binario pone PartyNumber en 0 hasta la respuesta, y en ese
+            // rato el chat de party se creía sin party.
             const BYTE partyListPkt[3] = { 0xC1, 0x03, 0x42 };
             gNetwork.SendC1(partyListPkt, sizeof(partyListPkt));
             PartyOpened = 1;
@@ -548,7 +549,8 @@ static void HUD_HotkeyTick(void)
             PlayBuffer(0x19, 0, 0);
             PlayBuffer(0x1c, 0, 0);
         } else {
-            PartyNumber = 0;
+            // DESVIACION: el binario pone PartyNumber en 0 hasta la respuesta, y en ese
+            // rato el chat de party se creía sin party.
             const BYTE partyListPkt[3] = { 0xC1, 0x03, 0x42 };
             gNetwork.SendC1(partyListPkt, sizeof(partyListPkt));
             PartyOpened = 1;

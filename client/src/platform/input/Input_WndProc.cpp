@@ -15,8 +15,9 @@
 // Helper de src/ui/Chat_InputTick.cpp — envía una línea de chat
 // escrita en InputText[0] (DAT_07db8710 slot 0) por WM_CHAR; la llama el
 // handler de Enter en WndProc cuando InputEnable=1 y el buffer no está vacío.
-extern "C" void Chat_SendChatLine(const char* text);
 #include "ui/ChatHistory.h"
+#include "ui/ChatRules.h"
+#include "ui/ChatSend.h"
 #include "ui/AccountWindow.h"
 #include "ui/DialogInput.h"
 void ChatListBox_AddWheel(int notches);
@@ -274,6 +275,9 @@ void Input_OnEvent(const Platform::InputEvent& event)
             const bool guildDeleteCodeDialog =
                 ErrorMessage == MESSAGE_DELETE_GUILD || ErrorMessage == MESSAGE_LOCK_STORAGE;
             if (SceneFlag == 5 && GuildInputEnable == 0 && !guildDeleteCodeDialog) {
+                // La línea es siempre el campo 0: con el cursor en el del susurro, el
+                // Enter mandaba el nombre como mensaje y la línea no salía.
+                slot = 0;
                 bool empty = (lens[slot] == 0);
                 if (empty) {
                     if (InputEnable) {
@@ -282,9 +286,10 @@ void Input_OnEvent(const Platform::InputEvent& event)
                     } else {
                         // Abre el input de chat — inicializa los campos de texto.
                         // Per IDA Game.cpp:4326-4327: InputTextMax[0]=42, [1]=10.
+                        // DESVIACION: el mensaje admite ChatRules::MaxLetters.
                         // Desde 0.97.40 son caracteres: el mensaje entra en
                         // 199 bytes y el nombre del susurro en 40.
-                        Input_SetLimit(0, (int)NetText::ChatMessageSize - 1, 42);
+                        Input_SetLimit(0, ChatRules::MaxBytes, ChatRules::MaxLetters);
                         Input_SetLimit(1, (int)NetText::CharacterNameSize, (int)NetText::CharacterNameClusters);
                         // IDA: WndProc restablece el modo visible al abrir
                         // chat. El diálogo 126 deja este slot enmascarado
@@ -305,23 +310,25 @@ void Input_OnEvent(const Platform::InputEvent& event)
                     // loop de canales de Chat_InputTick; el envío crudo anda
                     // bien para el caso del chat normal).
                     char* line = (char*)InputText + slot * 0x100;
-                    // DESVIACION (Fase 4): historial del campo del mensaje (flechas).
-                    if (slot == 0) ChatHistory::Push(line);
                     // "/N texto" guarda la macro N en vez de enviarse (desviacion).
                     if (Chat_TryAssignMacro(line)) {
+                        ChatHistory::Push(line);
                         memset(line, 0, 0x100);
                         lens[slot] = 0;
                         InputEnable = 0;
                         break;
                     }
-                    // IDA WndProc L2265-2268: antes del SendChat (no en el
+                    // DESVIACION: lo que no salió queda en el campo, con el chat abierto.
+                    if (Chat_SendChatLine(line) == ChatLine::Kept) break;
+                    // DESVIACION (Fase 4): historial del campo del mensaje (flechas).
+                    ChatHistory::Push(line);
+                    // IDA WndProc L2265-2268: junto con el SendChat (no en el
                     // susurro) revisa los gestos, salvo montado fuera de zona segura.
                     if (((const char*)&DAT_07db8810)[0] == '\0') {
                         WORD helper = *(WORD*)&((CHARACTER*)(uintptr_t)(Hero))->Helper.Type;
                         if ((helper != 818 && helper != 819) || *(char*)&((CHARACTER*)(uintptr_t)(Hero))->SafeZone)
                             CheckChatText(line);
                     }
-                    Chat_SendChatLine(line);
 
                     // Limpia el slot de input y su longitud.
                     memset(line, 0, 0x100);
@@ -375,7 +382,7 @@ void Input_OnEvent(const Platform::InputEvent& event)
 // como code point y se guarda en UTF-8, sin los controles C0/C1 ni surrogates.
 // InputTextMax cuenta bytes, así que una letra que no entra entera no se
 // agrega; InputTextMaxClusters limita además los grapheme clusters
-// (nombres: 10, guild: 8, chat: 42). Con GoldInputEnable sólo pasan dígitos.
+// (nombres: 10, guild: 8, chat: ChatRules::MaxLetters). Con GoldInputEnable sólo pasan dígitos.
 static bool Input_AppendCharacter(DWORD slot, uint32_t c)
 {
     if (GoldInputEnable && (c < '0' || c > '9')) return false;

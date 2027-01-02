@@ -178,6 +178,8 @@ enum class ClientTextId {
     MapDuelArena,
     // Niveles gráficos y el aviso de que el juego bajó solo a Bajo.
     GraphicsLow, GraphicsMedium, GraphicsHigh, GraphicsAutoLow,
+    // Por qué no salió una línea de chat.
+    ChatTooFast, ChatOffline, ChatNoTarget, ChatNoParty, ChatNoGuild, ChatWhileDead,
     Count
 };
 // Los textos salen del server (F3/F0, tabla 4, Data/Text/<idioma>/Client.txt).

@@ -403,6 +403,7 @@ set(MU_SOURCES
     src/ui/EventTimer.cpp
     src/ui/BuffBar.cpp
     src/ui/ChatHistory.cpp
+    src/ui/ChatRules.cpp
     src/app/core/DataPrefetch.cpp
     src/ui/MiniMap.cpp
     src/render/Camera3D.cpp
@@ -539,6 +540,8 @@ set(MU_HEADERS
     src/ui/EventTimer.h
     src/ui/BuffBar.h
     src/ui/ChatHistory.h
+    src/ui/ChatRules.h
+    src/ui/ChatSend.h
     src/app/core/DataPrefetch.h
     src/ui/MiniMap.h
     src/render/Camera3D.h
@@ -807,7 +810,7 @@ target_compile_options(mu97k PRIVATE
 # target_precompile_headers porque ése fuerza un /FI propio; el .vcxproj
 # depende de que cada .cpp haga #include "stdafx.h".
 set(MU_PCH_USERS ${MU_SOURCES})
-list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/update/ContentPack.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/platform/RunningLock.cpp src/game/item/ItemOptionTable.cpp)
+list(REMOVE_ITEM MU_PCH_USERS src/net/SecureChannel.cpp src/net/ContentSyncCore.cpp src/update/ContentPack.cpp src/net/ServerTrustCore.cpp src/net/crypto/monocypher.c src/rhi/GL/FragmentPipeline.cpp src/render/Gfx.cpp src/rhi/GL/GfxDevice.cpp src/rhi/Dispatch.cpp src/render/RenderState.cpp src/render/TerrainDraw.cpp src/rhi/GL/TerrainRenderer.cpp src/render/RenderProfile.cpp src/rhi/GL/ProfileQueries.cpp src/stdafx.cpp src/render/Texture/ImageCodec.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c src/platform/GLFunctions.cpp src/rhi/GL/BufferedDraw.cpp src/render/GlyphAtlas.cpp src/render/BufferedDraw.cpp src/render/Skinning.cpp src/render/MeshTopology.cpp src/rhi/GL/MeshDraw.cpp src/rhi/GL/Skinning.cpp src/render/ResourceTables.cpp src/rhi/GL/ShadowMap.cpp src/render/ShadowLight.cpp src/platform/ContentLayers.cpp src/platform/RunningLock.cpp src/game/item/ItemOptionTable.cpp src/ui/ChatRules.cpp)
 set_source_files_properties(${MU_PCH_USERS} PROPERTIES
     COMPILE_OPTIONS "/Yustdafx.h")
 # La sonda gráfica compila el backend real sin depender del PCH del ejecutable.
@@ -1072,6 +1075,15 @@ if(MSVC)
     target_compile_options(mu_text_core_test PRIVATE /utf-8)
 endif()
 add_test(NAME text_core COMMAND mu_text_core_test)
+
+# Largo de las líneas de chat y freno de las seguidas.
+add_executable(mu_chat_rules_test EXCLUDE_FROM_ALL tests/ChatRules.cpp src/ui/ChatRules.cpp src/render/text/TextCore.cpp src/render/text/Utf8Proc.c src/render/text/UniBreak.c)
+target_include_directories(mu_chat_rules_test PRIVATE src)
+target_compile_features(mu_chat_rules_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_chat_rules_test PRIVATE /utf-8)
+endif()
+add_test(NAME chat_rules COMMAND mu_chat_rules_test)
 
 add_executable(mu_transform_workers_test EXCLUDE_FROM_ALL tests/TransformWorkers.cpp)
 target_include_directories(mu_transform_workers_test PRIVATE src)
