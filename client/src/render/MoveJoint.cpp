@@ -827,7 +827,10 @@ LAB_0047036e:
         return MoveJoint_Finish(param_1, param_2, local_30, true);
     }
     if (iVar16 == 4) {
-        if (((*(unsigned char *)((intptr_t)AsJoint(param_1)->Target + 0x78)) & 8) != 8)
+        // Ademas de STATE_DEFENSE (0x08), el buff del NPC Elf Soldier usa el
+        // bit propio 0x0400; el anillo verde necesita sobrevivir en los dos casos.
+        const DWORD targetEffects = *(DWORD *)((intptr_t)AsJoint(param_1)->Target + 0x78);
+        if ((targetEffects & (8u | 0x0400u)) == 0)
             goto LAB_0047036e;
         *(undefined4 *)&AsJoint(param_1)->LifeTime = 100;
     }

@@ -721,6 +721,61 @@ void InitializeMonster242(CHARACTER* character)
     AsCharacter(c)->Object.Position[2] = RequestTerrainHeight(v13, v14) + 140.0f;
 }
 
+// Elf Soldier (228) como lo arma el 5.2 (MakeElfHelper): una Muse Elf
+// con el set Red Spirit, ala nivel 2 y pose de vuelo. El BMD estatico del
+// 0.97 es una copia del modelo de Eo the Craftsman, asi que se dibuja como
+// jugador (MODEL_PLAYER) con el equipo de jugador.
+//
+// Muse Elf es Class = 10: Class & 7 == 2 conserva la logica de elfo y
+// Class >> 3 == 1 usa el skin 0x132. El set Red Spirit es el item 24 de las
+// secciones 7..11 (248 casco, 280 armadura, 312 pantalon, 344 guantes, 376
+// botas). El catalogo trae su modelo propio (Player/Custom/24/...), asi que se
+// usa SetEntityPart para que el render use ese modelo, igual que un jugador
+// equipado. Si el catalogo no lo trae, queda el Spirit vanilla (Elf04).
+void InitializeMonsterElfSoldier(CHARACTER* character)
+{
+    BYTE* c = reinterpret_cast<BYTE*>(character);
+    AsCharacter(c)->MonsterClass = 228;
+    AsCharacter(c)->MonsterIndex = 228;
+    AsCharacter(c)->Object.Kind = 4;
+    AsCharacter(c)->Class = 10;   // Muse Elf (Fairy Elf evolucionada)
+    AsCharacter(c)->Skin = 0;
+
+    static const int kRedSpirit[5] = { 248, 280, 312, 344, 376 };
+    static const int kFallback[5] = { MODEL_HELM, MODEL_ARMOR, MODEL_PANTS, MODEL_GLOVES, MODEL_BOOTS };
+    for (int i = 0; i < 5; ++i) {
+        const int type = kRedSpirit[i];
+        int model;
+        if (gContentCatalog.HasOwnModel(type)) {
+            model = ItemEntityModel(type);
+            gContentCatalog.SetEntityPart(c, i + 1, type);
+        } else {
+            model = kFallback[i] + 13;   // Elf04 = Spirit vanilla
+        }
+        *(unsigned short *)&AsCharacter(c)->BodyPart[i + 1].Type = (unsigned short)model;
+        AsCharacter(c)->BodyPart[i + 1].Level = 13;  // Red Spirit +13 completo
+        // Brillo propio (21 = ámbar), para distinguirlo de un jugador con el mismo set.
+        AsCharacter(c)->BodyPart[i + 1].Glow = 21;
+    }
+
+    // Ala nivel 2 de elfo: item 12,3 (Wings of Spirits) = MODEL_WING_ELF + 3.
+    // Ojo: MODEL_WING_ELF + 1 es Wings of Heaven (ala de Dark Wizard).
+    *(unsigned short *)&AsCharacter(c)->Wing.Type = (unsigned short)(MODEL_WING_ELF + 3);
+    AsCharacter(c)->Wing.Level = 0;
+
+    SetCharacterScale(AsCharacter(c));
+    AsCharacter(c)->Run = 0;
+
+    // El NPC queda flotando en la pose de vuelo, no sentado en la safe zone.
+    // 9 = PLAYER_STOP_FLY en el 0.97 (10 = variante con ballesta).
+    AsCharacter(c)->Object.PriorAction = 9;
+    AsCharacter(c)->Object.CurrentAction = 9;
+    AsCharacter(c)->Object.PriorAnimationFrame = 0.0f;
+    AsCharacter(c)->Object.AnimationFrame = 0.0f;
+    AsCharacter(c)->Object.BoundingBoxMax[2] += 70.0f;
+    AsCharacter(c)->Object.Scale = 1.0f;
+}
+
 // IDA: CreateMonster (0x0045CCF0), configuración especial del tipo 247.
 void InitializeMonster247(CHARACTER* character)
 {
@@ -810,6 +865,7 @@ constexpr NamedInitializer kInitializers[] = {
     { "Monster232", InitializeMonster232 },
     { "Monster234", InitializeMonster234 },
     { "Monster242", InitializeMonster242 },
+    { "ElfSoldier", InitializeMonsterElfSoldier },
     { "Monster247", InitializeMonster247 },
     { "Monster248", InitializeMonster248 },
     { "Monster250", InitializeMonster250 },

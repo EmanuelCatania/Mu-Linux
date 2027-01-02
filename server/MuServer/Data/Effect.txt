@@ -1,6 +1,7 @@
 //Index	Group	Item	Name						Save	Type	Flag	Count	Value1	Value2	Value3	Value4
 1	1	*	"Greater Damage"				0	0	0	*	*	*	*	*
 2	2	*	"Greater Defense"				0	0	0	*	*	*	*	*
+3	3	*	"Elf Soldier Buff"				0	0	0	*	*	*	*	*
 4	4	*	"Mana Shield"					0	0	0	*	*	*	*	*
 5	5	*	"Critical Damage"				0	0	0	*	*	*	*	*
 6	6	*	"Infinity Arrow"				0	0	0	*	*	*	*	*

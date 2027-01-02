@@ -15,7 +15,7 @@
 #include "assets/model/Model_CustomAnim.h"
 #include "audio/EmoteSound.h"
 
-void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state)
+void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state, bool replayBurst)
 {
     if (!entity || effect == 0) return;
     DWORD& physicalEffects = *(DWORD*)(entity + 120);
@@ -74,12 +74,66 @@ void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state)
                               (intptr_t)entity, 20.0f, -1, 0);
             }
         }
+        if ((effect & STATE_ELF_SOLDIER_VISUAL) != 0 &&
+            (physicalEffects & STATE_ELF_SOLDIER_VISUAL) == 0) {
+            // Lo mismo que los skills 27 (Greater Defense) y 28 (Greater Damage):
+            // anillo verde y los brillos 1264 (subtipos 2 y 3) del lanzamiento.
+            // Con Greater Defense el joint 266/4 es el mismo: se recrea para que
+            // quede un solo anillo.
+            DeleteJoint(266, (intptr_t)entity, 4);
+            for (int i = 0; i < 5; ++i) {
+                Joint_Create(266, (float*)(entity + 16), (float*)(entity + 16),
+                              (float*)(entity + 28), 4,
+                              (intptr_t)entity, 20.0f, -1, 0);
+            }
+            if (replayBurst) {
+                for (int subtype = 2; subtype <= 3; ++subtype) {
+                    CreateEffect(BITMAP_MAGIC + 1, (float*)(entity + 16),
+                                 (float*)(entity + 28), (float*)(entity + 232),
+                                 (float*)(uintptr_t)subtype, (float*)entity,
+                                 (float*)(uintptr_t)-1, nullptr, 0);
+                }
+            }
+        }
         physicalEffects |= effect;
         return;
     }
 
+    if ((effect & STATE_ELF_SOLDIER_VISUAL) != 0) {
+        // Al terminar no deja efectos ni joints.  Si sigue el buff equivalente de
+        // la elfa, los limpia el 0x04/0x08 de ella.
+        const bool elfDefense = (physicalEffects & 0x08) != 0;
+        const bool elfDamage = (physicalEffects & 0x04) != 0;
+        if (!elfDefense) {
+            DeleteJoint(266, (intptr_t)entity, 4);
+            DeleteEffect(BITMAP_MAGIC + 1, (intptr_t)entity, 2);
+        }
+        if (!elfDamage) {
+            DeleteEffect(BITMAP_MAGIC + 1, (intptr_t)entity, 3);
+        }
+        if (!elfDefense && !elfDamage) {
+            DeleteJoint(0x4eb, (intptr_t)entity, -1);
+        }
+    }
+
     switch (effect) {
-    case 0x08:  DeleteJoint(266, (intptr_t)entity, 4); break;
+    case 0x04:
+        if ((physicalEffects & STATE_ELF_SOLDIER_VISUAL) == 0) {
+            DeleteEffect(BITMAP_MAGIC + 1, (intptr_t)entity, 3);
+            if ((physicalEffects & 0x08) == 0) {
+                DeleteJoint(0x4eb, (intptr_t)entity, -1);
+            }
+        }
+        break;
+    case 0x08:
+        if ((physicalEffects & STATE_ELF_SOLDIER_VISUAL) == 0) {
+            DeleteJoint(266, (intptr_t)entity, 4);
+            DeleteEffect(BITMAP_MAGIC + 1, (intptr_t)entity, 2);
+            if ((physicalEffects & 0x04) == 0) {
+                DeleteJoint(0x4eb, (intptr_t)entity, -1);
+            }
+        }
+        break;
     case 0x10:  DeleteEffect(1150, (intptr_t)entity, 1); break;
     case 0x40:  DeleteEffect(1274, (intptr_t)entity, 0); break;
     case 0x80:  DeleteEffect(1274, (intptr_t)entity, 3); break;

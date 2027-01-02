@@ -396,6 +396,17 @@ void CEffectManager::InsertEffect(LPOBJ lpObj, CEffect* lpEffect)
 			break;
 		}
 
+		case EFFECT_ELF_SOLDIER:
+		{
+			lpObj->EffectOption.AddPhysiDamage += lpEffect->m_value[0];
+
+			lpObj->EffectOption.AddMagicDamage += lpEffect->m_value[0];
+
+			lpObj->EffectOption.AddDefense += lpEffect->m_value[1];
+
+			break;
+		}
+
 #if MU_VERSION >= MU_VERSION_099
 		case EFFECT_CRITICAL_DAMAGE:
 		{
@@ -487,6 +498,17 @@ void CEffectManager::RemoveEffect(LPOBJ lpObj, CEffect* lpEffect)
 		case EFFECT_GREATER_DEFENSE:
 		{
 			lpObj->EffectOption.AddDefense -= lpEffect->m_value[0];
+
+			break;
+		}
+
+		case EFFECT_ELF_SOLDIER:
+		{
+			lpObj->EffectOption.AddPhysiDamage -= lpEffect->m_value[0];
+
+			lpObj->EffectOption.AddMagicDamage -= lpEffect->m_value[0];
+
+			lpObj->EffectOption.AddDefense -= lpEffect->m_value[1];
 
 			break;
 		}
@@ -725,6 +747,11 @@ WORD CEffectManager::GetViewSkillState(BYTE effect)
 		case EFFECT_GREATER_DEFENSE:
 		{
 			return STATE_DEFENSE;
+		}
+
+		case EFFECT_ELF_SOLDIER:
+		{
+			return STATE_ELF_SOLDIER;
 		}
 
 		case EFFECT_MANA_SHIELD:

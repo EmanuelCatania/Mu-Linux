@@ -8,6 +8,7 @@
 #include "assets/text/ClientText.h"
 #include "app/core/Window.h"
 #include "ui/PanelAnchor.h"
+#include "net/Recv/NetRecv.h"
 #include <cstring>
 
 CBuffBar gBuffBar;
@@ -19,6 +20,11 @@ namespace {
 constexpr int CellW = 32, CellH = 36;
 constexpr int IconW = 16, IconH = 18, Gap = 2, BarY = 10, BarX = 110;
 
+// Efecto 3 de Effect.txt.  No tiene skill asociada: la barra usa un ícono propio en
+// vez del atlas 298.
+constexpr int EffectElfSoldier = 3;
+constexpr int ElfSoldierIconSlot = 1301;
+
 void DrawSkillIcon(int skill, float x, float y)
 {
     const int index = SkillIconCell(skill);
@@ -26,6 +32,12 @@ void DrawSkillIcon(int skill, float x, float y)
     const float v = (float)((index / 8) * CellH) / SKILL_ICON_ATLAS_HEIGHT;
     GL_DrawTexture(298, x, y, (float)IconW, (float)IconH, u, v,
                    (float)CellW / SKILL_ICON_ATLAS_WIDTH, (float)(CellH - 1) / SKILL_ICON_ATLAS_HEIGHT, 1, 1);
+}
+
+void DrawElfSoldierIcon(float x, float y)
+{
+    GL_DrawTexture(ElfSoldierIconSlot, x, y, (float)IconW, (float)IconH,
+                   0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
 }
 
 void FormatTime(unsigned long seconds, char* out, size_t size)
@@ -55,9 +67,15 @@ int CBuffBar::TotalBonus(int effect) const
     int total = 0;
     for (int i = 0; i < m_Count; ++i) {
         const Buff& buff = m_Buffs[i];
-        if (buff.effect != effect) continue;
         if (buff.seconds != 0 && Remaining(buff) == 0) continue;
-        total += buff.value[0];
+        if (buff.effect == effect) {
+            total += buff.value[0];
+        } else if (buff.effect == EffectElfSoldier) {
+            // Trae el ataque en value[0] y la defensa en value[1]; el panel C
+            // sigue consultando los efectos 1 y 2.
+            if (effect == 1) total += buff.value[0];
+            else if (effect == 2) total += buff.value[1];
+        }
     }
     return total;
 }
@@ -67,6 +85,12 @@ void CBuffBar::Receive(const unsigned char* packet, int size)
     if (size < (int)sizeof(Proto::PMSG_EFFECT_INFO_SEND)) return;
     Proto::PMSG_EFFECT_INFO_SEND msg;
     std::memcpy(&msg, packet, sizeof(msg));
+
+    // Si el 0x07 no encontró al héroe por su Key, el efecto se aplica acá; con el
+    // bit ya puesto no se repite.
+    if (msg.effect == EffectElfSoldier && Hero != nullptr)
+        ApplyPersistentSkillEffect97k((BYTE*)Hero, STATE_ELF_SOLDIER_VISUAL, msg.state ? 1 : 0);
+
     int slot = 0;
     while (slot < m_Count && m_Buffs[slot].effect != msg.effect) ++slot;
     if (!msg.state) {
@@ -120,7 +144,9 @@ void CBuffBar::Render()
         // Los últimos 10 segundos el ícono parpadea, como aviso.
         const bool blink = buff.seconds && left <= 10 && (Platform::GetTimer().Ticks() / 250) % 2;
         Gfx::Color4f(1.0f, 1.0f, 1.0f, blink ? 0.4f : 1.0f);
-        if (buff.skill > 0 && buff.skill < 256)
+        if (buff.effect == EffectElfSoldier)
+            DrawElfSoldierIcon((float)x, (float)BarY);
+        else if (buff.skill > 0 && buff.skill < 256)
             DrawSkillIcon(buff.skill, (float)x, (float)BarY);
         else {
             Gfx::Color4f(0.2f, 0.2f, 0.2f, 0.8f);
@@ -158,10 +184,17 @@ void CBuffBar::RenderTooltip(const Buff& buff, int x, int y) const
     add(1, 1, name);
 
     char text[100];
-    const ClientTextId bonus = BonusText(buff.effect);
-    if (bonus != ClientTextId::Count) {
-        Platform::TextFormatSecure(text, sizeof(text), gClientText.Get(bonus), (int)buff.value[0]);
+    if (buff.effect == EffectElfSoldier) {
+        Platform::TextFormatSecure(text, sizeof(text), gClientText.Get(ClientTextId::BuffDamage), (int)buff.value[0]);
         add(0, 0, text);
+        Platform::TextFormatSecure(text, sizeof(text), gClientText.Get(ClientTextId::BuffDefense), (int)buff.value[1]);
+        add(0, 0, text);
+    } else {
+        const ClientTextId bonus = BonusText(buff.effect);
+        if (bonus != ClientTextId::Count) {
+            Platform::TextFormatSecure(text, sizeof(text), gClientText.Get(bonus), (int)buff.value[0]);
+            add(0, 0, text);
+        }
     }
     if (buff.seconds) {
         char time[16];

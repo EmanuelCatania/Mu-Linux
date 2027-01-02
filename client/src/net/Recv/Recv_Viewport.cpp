@@ -481,7 +481,7 @@ void NetRecv_12(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
                 *(DWORD*)(hero + 120) = 0;       // CreateCharacterPointer
                 ChangeCharacterExt((int)HeroIndex, (BYTE*)e + 5);
                 Hero_ApplyCatalogEquipment(AsCharacter(hero));
-                ApplyPersistentSkillEffect97k(hero, viewSkillState, 1);
+                ApplyPersistentSkillEffect97k(hero, viewSkillState, 1, false);
             }
             NetLog("NET:    0x12 own HeroKey=%u synchronized, no viewport clone",
                    (unsigned)entityId);
@@ -559,7 +559,7 @@ void NetRecv_12(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // bitfield through InsertBuffPhysicalEffect semantics
             // para que Mana Shield y el resto de los buffs persistentes
             // appear without waiting for another 0x07 transition.
-            ApplyPersistentSkillEffect97k(slot, viewSkillState, 1);
+            ApplyPersistentSkillEffect97k(slot, viewSkillState, 1, false);
             GmSign::SetLevel(slot, gmLevel);
             NetLog("NET:    0x12 spawn player slot=%d id=%d name=%s pos=(%d,%d)",
                    spawnSlot, entityId, name, x, y);
@@ -624,7 +624,7 @@ void NetRecv_45(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             NetText::FromServer(name, sizeof(name), e + 8, NAME);
             EntityName::Set(entity, name);
         }
-        ApplyPersistentSkillEffect97k(entity, viewSkillState, 1);
+        ApplyPersistentSkillEffect97k(entity, viewSkillState, 1, false);
 
         if ((e[0] & 0x80) != 0) {
             // Rama CreateFlag: efecto de transformación 233 más su
@@ -708,7 +708,7 @@ void NetRecv_13(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             //   else if (PathFinding2(x, y, tx, ty, c->Path, 0)) c->Movement = 1;
             // CreateMonster -> CreateCharacterPointer ya deja Key, Live, Alpha 1,
             // AlphaTarget 1, JumpTime 0 y MoveSpeed 10.
-            ApplyPersistentSkillEffect97k(slot, viewSkillState, 1);
+            ApplyPersistentSkillEffect97k(slot, viewSkillState, 1, false);
             c->Object.Angle[2] = rot;
             c->PositionX = x;
             c->PositionY = y;
@@ -841,7 +841,7 @@ void NetRecv_1F(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         const std::string label = std::string(owner) + "'s " + oldName;
         EntityName::Set(summon, label.c_str());
         AsCharacter(summon)->Object.Live = 1;
-        ApplyPersistentSkillEffect97k(summon, viewSkillState, 1);
+        ApplyPersistentSkillEffect97k(summon, viewSkillState, 1, false);
 
         if (create) AppearMonster((intptr_t)summon);
         NetLog("NET:    0x1F summon id=%d type=%d owner=%s pos=(%d,%d)",

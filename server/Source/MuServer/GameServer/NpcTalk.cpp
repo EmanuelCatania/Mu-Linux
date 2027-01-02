@@ -60,6 +60,13 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 
 	switch (lpNpc->Class)
 	{
+		case 228:
+		{
+			this->NpcElfSoldier(lpNpc, lpObj);
+
+			break;
+		}
+
 		case 232:
 		{
 			this->NpcAngelKing(lpNpc, lpObj);
@@ -286,6 +293,104 @@ void CNpcTalk::NpcGuildMaster(LPOBJ lpNpc, LPOBJ lpObj)
 void CNpcTalk::NpcGuard(LPOBJ lpNpc, LPOBJ lpObj)
 {
 	GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(27, lpObj->Lang));
+}
+
+void CNpcTalk::NpcElfSoldier(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	if (lpNpc == 0 || lpObj == 0 || lpNpc == lpObj || lpNpc->Type != OBJECT_NPC || lpNpc->Class != 228 || lpObj->Type != OBJECT_USER)
+	{
+		return;
+	}
+
+	if (gServerInfo.m_ElfBufferEnable == 0)
+	{
+		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(147, lpObj->Lang));
+
+		return;
+	}
+
+	if (lpObj->Live == 0)
+	{
+		return;
+	}
+
+	int accountLevel = lpObj->AccountLevel;
+
+	if (accountLevel < 0 || accountLevel >= MAX_ACCOUNT_LEVEL)
+	{
+		accountLevel = 0;
+	}
+
+	const int maxLevel = gServerInfo.m_ElfBufferMaxLevel[accountLevel];
+
+	const int maxReset = gServerInfo.m_ElfBufferMaxReset[accountLevel];
+
+	if (lpObj->Level > maxLevel)
+	{
+		char text[128] = { 0 };
+
+		wsprintf(text, gMessage.GetTextMessage(145, lpObj->Lang), maxLevel);
+
+		GCChatTargetSend(lpObj, lpNpc->Index, text);
+
+		return;
+	}
+
+	if (maxReset >= 0 && lpObj->Reset > maxReset)
+	{
+		char text[128] = { 0 };
+
+		wsprintf(text, gMessage.GetTextMessage(148, lpObj->Lang), maxReset);
+
+		GCChatTargetSend(lpObj, lpNpc->Index, text);
+
+		return;
+	}
+
+	if (gServerInfo.m_ElfBufferRefreshCooldown > 0)
+	{
+		CEffect* lpEffect = gEffectManager.GetEffect(lpObj, EFFECT_ELF_SOLDIER);
+
+		if (lpEffect != 0)
+		{
+			int refreshAt = gServerInfo.m_ElfBufferDuration - gServerInfo.m_ElfBufferRefreshCooldown;
+
+			if (refreshAt < 0)
+			{
+				refreshAt = 0;
+			}
+
+			if (lpEffect->m_count > (DWORD)refreshAt)
+			{
+				GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(146, lpObj->Lang));
+
+				return;
+			}
+		}
+	}
+
+	int damage = gServerInfo.m_ElfBufferDamageConstA;
+
+	if (gServerInfo.m_ElfBufferDamageConstB > 0)
+	{
+		damage += lpObj->Level / gServerInfo.m_ElfBufferDamageConstB;
+	}
+
+	int defense = gServerInfo.m_ElfBufferDefenseConstA;
+
+	if (gServerInfo.m_ElfBufferDefenseConstB > 0)
+	{
+		defense += lpObj->Level / gServerInfo.m_ElfBufferDefenseConstB;
+	}
+
+	if (gEffectManager.AddEffect(lpObj, 0, EFFECT_ELF_SOLDIER, gServerInfo.m_ElfBufferDuration, (WORD)damage, (WORD)defense, 0, 0) == false)
+	{
+		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(147, lpObj->Lang));
+
+		return;
+	}
+
+	GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(144, lpObj->Lang));
 }
 
 void CNpcTalk::CGNpcTalkRecv(PMSG_NPC_TALK_RECV* lpMsg, int aIndex)

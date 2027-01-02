@@ -54,7 +54,7 @@ char* __cdecl CreateMonster(unsigned int type,int x,int y,int key,int){
 void __cdecl AppearMonster(std::intptr_t c){Require(c==reinterpret_cast<std::intptr_t>(pool+created-1),"AppearMonster con otro slot");++appeared;}
 unsigned int __cdecl Path_FindRoute(int sx,int sy,int tx,int ty,unsigned char* path,float r){
     Require(r==0.0f,"radio de ruta");lastRoute[0]=sx;lastRoute[1]=sy;lastRoute[2]=tx;lastRoute[3]=ty;lastPath=path;++routed;return routeOk;}
-void ApplyPersistentSkillEffect97k(BYTE*,WORD s,int enable){Require(enable==1,"buff");lastBuff=s;++buffed;}
+void ApplyPersistentSkillEffect97k(BYTE*,WORD s,int enable,bool){Require(enable==1,"buff");lastBuff=s;++buffed;}
 // Llegada de un Teleport (0.97.57): fuera de lo que prueba este test.
 bool TakeTeleportingMonster(WORD){return false;}
 OBJECT* AsObject(void* p){return static_cast<OBJECT*>(p);}

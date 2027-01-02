@@ -12,6 +12,8 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 npc = [
+  { monster = 228, at = [219, 75], dir = 3 }, # Elf Soldier
+  { monster = 228, at = [172, 44], dir = 1 }, # Elf Soldier
   { monster = 236, at = [226, 66], dir = 1 }, # Golden Archer
   { monster = 233, at = [209, 30], dir = 1 }, # Messenger of Archangel
   { monster = 233, at = [219, 9], dir = 3 }, # Messenger of Archangel

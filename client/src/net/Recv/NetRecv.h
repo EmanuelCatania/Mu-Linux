@@ -121,7 +121,9 @@ void Recv_LevelUp(const BYTE* Msg, int Size);
 int Net_LevelConvert(BYTE Level);
 void Recv_ChangePlayer(const BYTE* Msg, int Size);
 // Recv_Combat.cpp
-void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state);
+constexpr WORD STATE_ELF_SOLDIER_VISUAL = 0x0400;
+
+void ApplyPersistentSkillEffect97k(BYTE* entity, WORD effect, BYTE state, bool replayBurst = true);
 void CreateMagicShiny97k(BYTE* entity, int hand);
 // Recv_Item.cpp
 void ShopInsertItem(int slot, const BYTE* Item);

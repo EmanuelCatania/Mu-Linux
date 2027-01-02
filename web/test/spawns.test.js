@@ -56,9 +56,9 @@ test('spawns: el .txt del repo pasa a TOML y vuelve igual', () => {
   const legacy = spawns.parseLegacy(legacyText);
   // 2985 de la 0.97 (102 del Laberinto del Minotauro) + 9 puntos de la
   // invasión del White Wizard y 594 de los seis Chaos Castle (0.98) + el
-  // entrenador de mascotas de Lorencia y los 372 de los seis mapas de
-  // Kalima (0.99).
-  assert.equal(legacy.length, 3961);
+  // entrenador de mascotas de Lorencia, los 372 de los seis mapas de
+  // Kalima (0.99) y los 9 del NPC Elf Soldier (0.99).
+  assert.equal(legacy.length, 3970);
 
   const files = spawns.buildToml(legacy, { mapName: (id) => `Map${id}` });
   assert.ok(files[spawns.INVASIONS_FILE], 'las invasiones van a su propio archivo');

@@ -12,6 +12,10 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 npc = [
+  { monster = 228, at = [96, 129], dir = 1 }, # Elf Soldier
+  { monster = 228, at = [132, 165], dir = 3 }, # Elf Soldier
+  { monster = 228, at = [132, 90], dir = 3 }, # Elf Soldier
+  { monster = 228, at = [171, 129], dir = 1 }, # Elf Soldier
   { monster = 230, at = [62, 130], dir = 3 }, # Wandering Merchant Alex
   { monster = 253, at = [127, 86], dir = 2 }, # Potion Girl Amy
   { monster = 251, at = [116, 141], dir = 3 }, # Hanzo the Blacksmith

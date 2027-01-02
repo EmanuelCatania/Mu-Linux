@@ -88,7 +88,10 @@ struct Catalog {
         monster.Scale = mode == 1 ? 1.25f : 0.75f; monster.Kind = BYTE(type & 1);
         std::strcpy(monster.Name, "custom"); return &monster;
     }
+    bool HasOwnModel(int) const { return false; }
+    void SetEntityPart(const void*, int, int) {}
 } gContentCatalog;
+inline int ItemEntityModel(int type) { return type + 400; }
 const char* getMonsterName(int type) { return type % 3 ? "vanilla" : ""; }
 // `sounds` de spawn.toml (0.97.57): un modelo propio toma los sonidos de un
 // modelo de models.toml.  Sin modelos cargados no hay nada que prestar.

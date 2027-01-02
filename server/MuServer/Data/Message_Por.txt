@@ -274,4 +274,9 @@
 257	"%s é o novo submestre da guild."
 258	"%s é um novo mestre de batalha da guild."
 259	"%s não tem mais cargo na guild."
+144	"Você recebeu a bênção do Soldado Élfico."
+145	"O Soldado Élfico só ajuda personagens até o level %d."
+146	"Sua bênção do Soldado Élfico ainda está ativa."
+147	"O Soldado Élfico não está disponível."
+148	"O Soldado Élfico só ajuda personagens até %d resets."
 end

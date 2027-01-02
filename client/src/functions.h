@@ -415,6 +415,10 @@ struct CHAT;
 void  __cdecl FloatingLabel_MeasureText(CHAT*, int, int);
 void  __cdecl RenderBoolean(int x, int y, intptr_t c);   // IDA: RenderBoolean (0x00480E00)
 void  __cdecl CreateChat(char* ID, char* Text, CHARACTER* entity, int Flag, int SetColor); // CreateChat
+// Elf Soldier (228): burbuja fija de bienvenida y pausa para la respuesta del
+// server cuando el jugador le habla.
+void  __cdecl ElfSoldierChat_NoteResult(void);
+void  __cdecl ElfSoldierChat_Tick(CHARACTER* entity);
 // FUN_004821A0 @ 0x004821A0
 void  __cdecl UI_TickHoverBubbles(void);
 int   __cdecl Item_FindQuickSlotByCategory(int category);  // GetItemSlot — returns inventory slot index or -1

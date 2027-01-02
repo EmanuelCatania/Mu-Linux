@@ -127,6 +127,7 @@
 
 [images]   # al arrancar, después de los modelos (IDA OpenImages 0x0050EB80): inventario, tienda y botones
 298 = ["Interface/Skill.jpg", "nearest", "clamp"]
+1301 = ["Interface/ElfSoldierBuff.jpg", "nearest", "clamp"]
 260 = ["Interface/Item_Back01.jpg", "nearest", "clamp"]
 261 = ["Interface/Item_Back02.jpg", "nearest", "clamp"]
 263 = ["Interface/Item_Cap.jpg", "nearest", "clamp"]

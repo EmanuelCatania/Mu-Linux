@@ -274,4 +274,9 @@
 257	"%s is the new sub-master of the guild."
 258	"%s is a new battle master of the guild."
 259	"%s no longer holds a rank in the guild."
+144	"You received the Elf Soldier's blessing."
+145	"The Elf Soldier only helps characters up to level %d."
+146	"Your Elf Soldier's blessing is still active."
+147	"The Elf Soldier is unavailable."
+148	"The Elf Soldier only helps characters up to %d resets."
 end
