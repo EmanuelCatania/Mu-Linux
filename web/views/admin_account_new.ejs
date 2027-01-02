@@ -22,10 +22,10 @@
     <input type="text" name="account" value="<%= form.account %>" required maxlength="10" />
 
     <label><%= t("Contraseña") %></label>
-    <input type="password" name="password" required maxlength="10" />
+    <input type="password" name="password" required minlength="6" maxlength="72" />
 
     <label><%= t("Confirmar contraseña") %></label>
-    <input type="password" name="confirm" required maxlength="10" />
+    <input type="password" name="confirm" required minlength="6" maxlength="72" />
 
     <label><%= t("Nombre") %></label>
     <input type="text" name="name" value="<%= form.name %>" required maxlength="10" />

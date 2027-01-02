@@ -18,6 +18,7 @@
 extern "C" void Chat_SendChatLine(const char* text);
 #include "ui/ChatHistory.h"
 #include "ui/AccountWindow.h"
+#include "ui/DialogInput.h"
 void ChatListBox_AddWheel(int notches);
 
 // Chat_TryAssignMacro -- "/1 texto" guarda una macro en la tecla 1.
@@ -84,6 +85,7 @@ void Input_EndSimStep()
 
 void Input_OnEvent(const Platform::InputEvent& event)
 {
+    if (DialogInput::Take(event)) return;
     switch (event.type)
     {
     case Platform::InputEventType::MouseMove:     // 0x200

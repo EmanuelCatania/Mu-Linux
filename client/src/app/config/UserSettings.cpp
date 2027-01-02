@@ -4,6 +4,7 @@
 #include "platform/Text.h"
 #include "platform/IFileSystem.h"
 #include "app/config/UserSettings.h"
+#include "app/config/GraphicsLevels.h"
 #include "app/config/OptionTable.h"
 #include "game/core/FrameLimiter.h"
 #include "platform/IGLContext.h"
@@ -71,6 +72,26 @@ int ReadFlag(const char* section, const char* key, const char* iniPath)
 }
 
 const char* AntilagKey(int option) { return Opt::kAntilagKeys[option]; }
+
+// Cambia una opción de los niveles como desde su menú.
+void SetGraphicsValue(CUserSettings& settings, GraphicsLevels::Id id, int value)
+{
+    using Id = GraphicsLevels::Id;
+    switch (id) {
+    case Id::FpsLimit:             settings.SetPresentation(settings.GetRenderDecoupled(), settings.GetVSync(), value); break;
+    case Id::TextureQuality:       settings.SetTextureQuality(value); break;
+    case Id::Sharpness:            settings.SetSharpness(value); break;
+    case Id::Antialiasing:         settings.SetAntialiasingLevel(value); break;
+    case Id::Shadows:              settings.SetShadows(value); break;
+    case Id::DrawDistance:         settings.SetDrawDistance(value); break;
+    case Id::DynamicLights:        settings.SetDynamicLights(value); break;
+    case Id::Bloom:                settings.SetBloom(value); break;
+    case Id::Sky:                  settings.SetSky(value != 0); break;
+    case Id::Underwater:           settings.SetUnderwater(value); break;
+    case Id::WorldWater:           settings.SetWorldWater(value != 0); break;
+    case Id::DeleteShadows:        settings.SetAntilag(ANTILAG_SHADOWS, value != 0); break;
+    }
+}
 
 } // namespace
 
@@ -194,9 +215,55 @@ const char* CUserSettings::GetLanguageSuffix(int language)
 void CUserSettings::SaveInt(const char* section, const char* key, int value) const
 {
     if (!m_IniPath[0]) return;
+    // Una opción gráfica cambiada a mano: el juego ya no baja solo a Bajo.
+    if (const auto* o = GraphicsLevels::ByHand(section, key); o && ReadOption(*o, m_IniPath) != value)
+        SaveInt(GraphicsLevels::kAutoLow.section, GraphicsLevels::kAutoLow.key, 0);
     char text[16];
     Platform::TextFormat(text, "%d", value);
     Platform::GetFileSystem().WriteIniString(section, key, text, m_IniPath);
+}
+
+int CUserSettings::GetGraphicsValue(GraphicsLevels::Id id) const
+{
+    using Id = GraphicsLevels::Id;
+    switch (id) {
+    case Id::FpsLimit:             return GetFpsLimit();
+    case Id::TextureQuality:       return GetTextureQuality();
+    case Id::Sharpness:            return GetSharpness();
+    case Id::Antialiasing:         return GetAntialiasingLevel();
+    case Id::Shadows:              return GetShadows();
+    case Id::DrawDistance:         return GetDrawDistance();
+    case Id::DynamicLights:        return GetDynamicLights();
+    case Id::Bloom:                return GetBloom();
+    case Id::Sky:                  return GetSky();
+    case Id::Underwater:           return GetUnderwater();
+    case Id::WorldWater:           return GetWorldWater();
+    case Id::DeleteShadows:        return GetAntilag(ANTILAG_SHADOWS);
+    }
+    return 0;
+}
+
+int CUserSettings::GetGraphicsLevel() const
+{
+    return GraphicsLevels::Match([this](const GraphicsLevels::Setting& s) { return GetGraphicsValue(s.id); });
+}
+
+void CUserSettings::SetGraphicsLevel(int level)
+{
+    if (level < GraphicsLevels::Low || level >= GraphicsLevels::LevelCount) return;
+    // Elegir un nivel cuenta como cambio a mano aunque no cambie nada.
+    SaveInt(GraphicsLevels::kAutoLow.section, GraphicsLevels::kAutoLow.key, 0);
+    for (const auto& s : GraphicsLevels::kSettings)
+        if (GetGraphicsValue(s.id) != s.Value(level)) SetGraphicsValue(*this, s.id, s.Value(level));
+}
+
+bool CUserSettings::SetLowForSlowPc()
+{
+    // Sólo con las opciones como vienen: un Config.ini ya cambiado es del jugador.
+    if (!m_IniPath[0] || GetGraphicsLevel() != GraphicsLevels::Medium || !ReadOption(GraphicsLevels::kAutoLow, m_IniPath))
+        return false;
+    SetGraphicsLevel(GraphicsLevels::Low);
+    return true;
 }
 
 void CUserSettings::SetLanguage(int language)

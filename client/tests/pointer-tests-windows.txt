@@ -5,6 +5,8 @@ tests/BuxPointer.py --architecture x64
 tests/GatePointer.py --architecture x64
 tests/DialogPaginationClick.py --architecture Win32
 tests/DialogPaginationClick.py --architecture x64
+tests/DialogInput.py --architecture Win32
+tests/DialogInput.py --architecture x64
 tests/EntityPoolPointer.py --architecture x64
 tests/TargetPointer.py --architecture x64
 tests/ActionPointer.py --architecture x64
@@ -69,6 +71,7 @@ tests/MixScanPointer.py --architecture x64
 tests/WeaponGroupPointer.py --architecture x64
 tests/ModelPositionPointer.py --architecture x64
 tests/ItemNamePointer.py --architecture x64
+tests/ItemCrystalPointer.py --architecture x64
 tests/FontHandlePointer.py --architecture x64
 tests/QuestDispatchPointer.py --architecture x64
 tests/QuestRenderDispatchPointer.py --architecture x64

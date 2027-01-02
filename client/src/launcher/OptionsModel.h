@@ -10,6 +10,7 @@
 // que el jugador lo cambie.
 
 #include "IniDocument.h"
+#include "app/config/OptionTable.h"
 
 #include <string>
 #include <vector>
@@ -37,6 +38,9 @@ struct OptionRow
 	// caracteres de los que acepta AllowedTextChar.
 	bool text = false;
 	std::size_t maxLength = 0;
+	// La fila de los niveles gráficos: un botón por choice, sin clave propia.
+	// Elegir uno cambia las filas de app/config/GraphicsLevels.h.
+	bool levels = false;
 };
 
 // Caracteres aceptados en una fila de texto (letras y números ASCII, como las
@@ -89,12 +93,17 @@ public:
 
 private:
 	int Stored(const OptionRow& r) const;
+	// El valor de Config.ini como lo lee el juego, y el que tendrá al guardar.
+	int StoredInGame(const UserOptionTable::IntOption& o) const;
+	int GameValue(const UserOptionTable::IntOption& o) const;
+	void ChooseLevel(int level);
 	std::string StoredText(const OptionRow& r) const;
 
 	std::vector<OptionTab> m_Tabs;
 	std::vector<std::vector<int>> m_Selected;   // -1: sin cambios (en las de texto, 1: editada)
 	std::vector<std::vector<std::string>> m_Text;
 	bool m_GameLocked = false;
+	bool m_LevelChosen = false;
 	IniDocument m_Game;
 	IniDocument m_Toml;
 	std::string m_GamePath;

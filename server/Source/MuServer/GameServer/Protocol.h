@@ -11,6 +11,8 @@
 // Multiskill Protocol
 #define PROTOCOL_CODE4 0x1D
 
+#include <cstddef>
+#include "../Common/PasswordRules.h"
 #include "ProtocolDefines.h"
 
 //**********************************************//
@@ -75,12 +77,14 @@ struct PMSG_MOVE_RECV
 	BYTE path[8];
 };
 
+// El pack va por fuera: dentro del struct GCC no lo aplica, y el TickCount
+// quedaba alineado a 4.
+#pragma pack(push, 1)
 struct PMSG_CONNECT_ACCOUNT_RECV
 {
-#pragma pack(1)
 	PSBMSG_HEAD header; // C3:F1:01
 	char account[10];
-	char password[10];
+	char password[ACCOUNT_PASSWORD_SIZE]; // UTF-8
 	DWORD TickCount;
 	BYTE ClientVersion[5];
 	BYTE ClientSerial[16];
@@ -88,8 +92,13 @@ struct PMSG_CONNECT_ACCOUNT_RECV
 	// MU-Guard (protocolo 14): sólo los trae el juego abierto por su guardián.
 	BYTE GuardTicket[16];    // id del ticket
 	BYTE GuardMac[32];       // BLAKE2b(clave del ticket, "MuTicket1" + hash del saludo)
-#pragma pack()
 };
+#pragma pack(pop)
+
+// El cliente lo arma a mano en CNetwork::SendLogin.
+static_assert(offsetof(PMSG_CONNECT_ACCOUNT_RECV, TickCount) == 86, "F1:01");
+static_assert(offsetof(PMSG_CONNECT_ACCOUNT_RECV, ProtocolVersion) == 111, "F1:01");
+static_assert(sizeof(PMSG_CONNECT_ACCOUNT_RECV) == 161, "F1:01");
 
 struct PMSG_CLOSE_CLIENT_RECV
 {
@@ -327,7 +336,7 @@ struct PMSG_REWARD_EXPERIENCE_SEND
 #if(GAMESERVER_EXTRA==1)
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewExperience) == 16, "C1:9C ViewExperience");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewNextExperience) == 24, "C1:9C ViewNextExperience");
-static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 20");
+static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 27");
 #endif
 
 struct PMSG_MOVE_SEND
@@ -476,7 +485,7 @@ struct VIEW_CHARACTER_STATS
 	DWORD ViewDefenseSuccessRate;
 };
 
-static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 20");
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 27");
 
 struct PMSG_CHARACTER_INFO_SEND
 {
@@ -513,7 +522,7 @@ static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Experience) == 8, "F3:03 Experi
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, NextExperience) == 16, "F3:03 NextExperience");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, PKLevel) == 52, "F3:03 PKLevel");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Stats) == 64, "F3:03 Stats");
-static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 20");
+static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 27");
 #endif
 
 struct PMSG_CHARACTER_REGEN_SEND
@@ -539,7 +548,7 @@ struct PMSG_CHARACTER_REGEN_SEND
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Experience) == 16, "F3:04 Experience");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Money) == 24, "F3:04 Money");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurHP) == 28, "F3:04 ViewCurHP");
-static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 20");
+static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 27");
 #endif
 
 struct PMSG_LEVEL_UP_SEND
@@ -569,7 +578,7 @@ struct PMSG_LEVEL_UP_SEND
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewExperience) == 40, "F3:05 ViewExperience");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewNextExperience) == 48, "F3:05 ViewNextExperience");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, Stats) == 56, "F3:05 Stats");
-static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 20");
+static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 27");
 #endif
 
 struct PMSG_LEVEL_UP_POINT_SEND
@@ -593,7 +602,7 @@ struct PMSG_LEVEL_UP_POINT_SEND
 
 #if(GAMESERVER_EXTRA==1)
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, Stats) == 48, "F3:06 Stats");
-static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 20");
+static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 27");
 #endif
 
 struct PMSG_MONSTER_DAMAGE_SEND

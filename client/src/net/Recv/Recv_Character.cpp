@@ -113,7 +113,7 @@ void Recv_NewCharacterCalc(const BYTE* Msg, int Size)
     gServerCharacterStats.Apply(CA);
 }
 
-// Bloque de stats (protocolo 20): VIEW_CHARACTER_STATS del server al final de
+// Bloque de stats (protocolo 27): VIEW_CHARACTER_STATS del server al final de
 // F3:03, F3:05 y F3:06. Experience/NextExperience son QWORD; el resto mantiene
 // los mismos campos que antes traian F3:E0 y F3:E1.
 constexpr int kViewStatsSize = (int)sizeof(Proto::VIEW_CHARACTER_STATS);
@@ -372,8 +372,8 @@ void Recv_DeleteChar(const BYTE* Msg)
 //   Msg[ 7] = Direction (0..7) → Rotation = (Direction-1)*45°
 //   Msg[ 8.. 9] = stat dword (strength offset)
 //   Msg[16..17] = HP / first stat word
-//   Msg[52]     = PKLevel (protocolo 20; antes +44)
-//   Msg[53]     = CtlCode (protocolo 20; antes +45)
+//   Msg[52]     = PKLevel (protocolo 27; antes +44)
+//   Msg[53]     = CtlCode (protocolo 27; antes +45)
 //   ... (resto: stats, monedas, atributos)
 //
 // Pipeline IDA (líneas 124-386):
@@ -471,7 +471,7 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
             NetLog("NET:    F3/03 Money=%u -> CharacterMachine+1352", money);
         }
 
-        // PMSG_CHARACTER_INFO_SEND trae PKLevel (BYTE) en offset 52 (protocolo 20;
+        // PMSG_CHARACTER_INFO_SEND trae PKLevel (BYTE) en offset 52 (protocolo 27;
         // antes +44). El render aplica el tinte rojo (1.0,0.1,0.1) cuando
         // entity+0x2EA >= 6 (Entity_UpdateRender.cpp). Entity_Spawn inicializa ese
         // campo en 3 para los mobs, pero el HEROE no pasa por ese path, asi que se
@@ -582,8 +582,8 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
     AsCharacter(heroPtr)->Object.Light[1] = 0.3f;
     AsCharacter(heroPtr)->Object.Light[2] = 0.3f;
     AsCharacter(heroPtr)->Skin = 0;
-    AsCharacter(heroPtr)->PK = Msg[52];      // PKLevel (protocolo 20; antes +44)
-    AsCharacter(heroPtr)->CtlCode = Msg[53];   // 0x1C0 (protocolo 20; antes +45)
+    AsCharacter(heroPtr)->PK = Msg[52];      // PKLevel (protocolo 27; antes +44)
+    AsCharacter(heroPtr)->CtlCode = Msg[53];   // 0x1C0 (protocolo 27; antes +45)
     AsCharacter(heroPtr)->Object.Kind = 1;            // alive flag
     Hero = (char*)heroPtr;   // bind global Hero pointer
 
@@ -671,7 +671,7 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
 //    +10     WORD  Mana
 //    +12     WORD  BP
 //    +14,15  padding
-//    +16     QWORD Experience (protocolo 20)
+//    +16     QWORD Experience (protocolo 27)
 //    +24     DWORD Money
 //    +28     DWORD ViewCurHP   (GAMESERVER_EXTRA)
 //    +32     DWORD ViewCurMP
@@ -831,7 +831,7 @@ void Recv_Revival(const BYTE* Msg, int Size)
 //    +22,23  padding
 //    +24     DWORD ViewPoint / +28 ViewMaxHP / +32 ViewMaxMP / +36 ViewMaxBP
 //    +40     QWORD ViewExperience / +48 QWORD ViewNextExperience
-//    +56     VIEW_CHARACTER_STATS (152 bytes, protocolo 20)
+//    +56     VIEW_CHARACTER_STATS (152 bytes, protocolo 27)
 // Los offsets +4..+16 coinciden con los que lee IDA
 // (`*((_WORD *)ReceiveBuffer + 2..8)`).
 //
@@ -978,7 +978,7 @@ void NetRecv_F3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             //    +32    DWORD ViewDexterity
             //    +36    DWORD ViewVitality
             //    +40    DWORD ViewEnergy
-            //    +48    VIEW_CHARACTER_STATS (152 B, protocolo 20)
+            //    +48    VIEW_CHARACTER_STATS (152 B, protocolo 27)
             //    sizeof = 200
             // Los campos View* son autoritativos (el server manda el
             // estado COMPLETO), así que no hace falta decrementar

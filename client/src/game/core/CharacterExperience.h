@@ -1,7 +1,7 @@
 #pragma once
 // CharacterExperience.h - experiencia del personaje local en 64 bits.
 //
-// El protocolo 20 manda Experience/NextExperience como QWORD. El layout legado
+// El protocolo 27 manda Experience/NextExperience como QWORD. El layout legado
 // de CharacterAttribute sigue con DWORD en +0x10 (actual) y +0x34 (proximo):
 // mantenemos el low DWORD espejado en esos offsets para codigo antiguo y
 // guardamos el valor completo aqui. Todo consumidor nuevo (HUD, panel C, recv)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prueba PlusSpecial y defensa reales con ITEM y destino sobre 4 GiB.
 
-Extrae ITEM completo. Conserva lectura legacy en +45 y alias del destino;
+Extrae ITEM completo. Conserva valores en +46 (SpecialValue) y alias del destino;
 no certifica cálculo completo de atributos ni interfaz de inventario.
 """
 import argparse
@@ -18,7 +18,18 @@ void CallPlus(unsigned short* value, int special, ITEM* item) { CALL_PLUS; }
 void ExpectedPlus(BYTE* item, unsigned short* value, int special) {
     short type; std::memcpy(&type, item, 2); if(type == -1) return;
     const int count = item[36];
-    for(int i = 0; i < count; ++i) if(int(item[i + 37]) == special && item[26]) *value = static_cast<unsigned short>(*value + item[i + 45]);
+    for(int i = 0; i < count; ++i) if(int(item[i + 37]) == special && item[26]) *value = static_cast<unsigned short>(*value + item[i + 46]);
+}
+TRADE_COMPARE
+// Historial del trade: -1 si el ofrecido es mejor que el recordado, 1 si es peor.
+void CheckTradeCompare() {
+    ITEM option{}; option.Type = 500; option.Durability = 50; option.SpecialNum = 1; option.Special[0] = 63; option.SpecialValue[0] = 4;
+    ITEM luck = option; luck.Special[0] = 64; luck.SpecialValue[0] = 5;
+    ITEM higher = option; higher.SpecialValue[0] = 8;
+    auto compare = [](const ITEM& kept, const ITEM& offered) { return Item_CompareForTradeHistory(reinterpret_cast<const BYTE*>(&kept), reinterpret_cast<const BYTE*>(&offered)); };
+    Require(compare(option, option) == 0);
+    Require(compare(option, luck) == 1);
+    Require(compare(option, higher) == -1);
 }
 std::uint64_t RunSpecial(BYTE* itemStorage, BYTE* valueStorage) {
     std::uint64_t digest = 14695981039346656037ull;
@@ -28,7 +39,7 @@ std::uint64_t RunSpecial(BYTE* itemStorage, BYTE* valueStorage) {
         item->Type = trial % 3 == 0 ? -1 : 500; item->Durability = trial % 5 == 0 ? 0 : BYTE(255);
         item->SpecialNum = BYTE(trial % 10);
         for(int i = 0; i < 9; ++i) data[37 + i] = BYTE(trial + 17*i);
-        for(int i = 0; i < 9; ++i) data[45 + i] = BYTE(trial / 256 + 31*i);
+        for(int i = 0; i < 9; ++i) data[46 + i] = BYTE(trial / 256 + 31*i);
         const int offsets[] = {0, 0, 18, 26, 46}; const int alias = trial % 5;
         auto* value = reinterpret_cast<unsigned short*>(alias ? data + offsets[alias] : valueStorage + 16);
         *value = static_cast<unsigned short>(trial);
@@ -52,6 +63,7 @@ std::uint64_t RunSpecial(BYTE* itemStorage, BYTE* valueStorage) {
     return digest;
 }
 int main() {
+    CheckTradeCompare();
     auto* item = static_cast<BYTE*>(Reserve(0x76000000u)); auto* value = static_cast<BYTE*>(Reserve(0x75000000u)); Require(item && value);
     const auto expected = RunSpecial(item, value);
     if(sizeof(void*) > 4) {
@@ -82,8 +94,9 @@ def harness(revision=None):
     plus = function(read_source("src/app/core/Runtime_Small.cpp", revision), "PlusSpecial")
     # El extractor reconoce int; se conserva el unsigned del retorno de producción.
     defense = "unsigned " + function(read_source("src/game/item/Item_SpecialOption.cpp", revision), "Item_GetDefenseWithSpecial")
+    compare = function(read_source("src/ui/inventory/Item_ClickHandler.cpp", revision), "Item_CompareForTradeHistory")
     arg = "item" if "const ITEM* Item" in plus else "static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(item))"
-    return prefix + plus + defense + MAIN.replace("CALL_PLUS", f"PlusSpecial(value, special, {arg})")
+    return prefix + plus + defense + MAIN.replace("CALL_PLUS", f"PlusSpecial(value, special, {arg})").replace("TRADE_COMPARE\n", compare)
 
 
 def main():

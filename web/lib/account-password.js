@@ -16,6 +16,27 @@ const bcrypt = require('bcryptjs');
 const HASH_LENGTH = 60;
 const COST = 10;
 
+// Mismas reglas que Common/PasswordRules.h del server. bcrypt sólo usa los
+// primeros 72 bytes: se cuenta en bytes de UTF-8 (una ñ ocupa 2, un carácter
+// chino 3) para no guardar una contraseña cortada, que en el juego no entraría.
+const MAX_BYTES = 72;
+const MIN_CHARACTERS = 6;
+
+// En NFC, como la compara el GameServer: la misma ñ se puede escribir de dos
+// formas según el sistema.
+function normalize(password) {
+  return String(password ?? '').normalize('NFC');
+}
+
+// '' si sirve como contraseña nueva; si no, por qué: 'short', 'long', 'invalid'.
+function problem(password, minCharacters = MIN_CHARACTERS) {
+  const text = normalize(password);
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(text) || /\p{Cs}/u.test(text)) return 'invalid';
+  if ([...text].length < minCharacters) return 'short';
+  if (Buffer.byteLength(text, 'utf8') > MAX_BYTES) return 'long';
+  return '';
+}
+
 // Expresión SQL que compara memb__pwd contra el MD5 de un parámetro.
 const MD5_MATCH_SQL = 'memb__pwd = UNHEX(MD5(?))';
 
@@ -41,7 +62,10 @@ async function verify(stored, password, md5Match = false) {
   if (!plain.length) return { ok: false, legacy: false };
 
   if (isHash(value)) {
-    return { ok: await bcrypt.compare(plain.toString('utf8'), value.toString('latin1')), legacy: false };
+    const hash = value.toString('latin1');
+    const typed = plain.toString('utf8');
+    const text = normalize(typed);
+    return { ok: (await bcrypt.compare(text, hash)) || (text !== typed && (await bcrypt.compare(typed, hash))), legacy: false };
   }
 
   if (Number(md5Match) === 1 || md5Match === true || equalBuffers(value, plain)) return { ok: true, legacy: true };
@@ -52,9 +76,9 @@ async function verify(stored, password, md5Match = false) {
 // parámetro. Sin la columna de 60 bytes se sigue guardando MD5, como antes:
 // un hash cortado dejaría la cuenta sin poder entrar.
 async function make(password, wideColumn) {
-  const plain = String(password ?? '');
+  const plain = normalize(password);
   if (!wideColumn) return { sql: 'UNHEX(MD5(?))', value: plain };
   return { sql: '?', value: Buffer.from(await bcrypt.hash(plain, COST), 'latin1') };
 }
 
-module.exports = { HASH_LENGTH, COST, MD5_MATCH_SQL, isHash, verify, make };
+module.exports = { HASH_LENGTH, COST, MAX_BYTES, MIN_CHARACTERS, problem, MD5_MATCH_SQL, isHash, verify, make };

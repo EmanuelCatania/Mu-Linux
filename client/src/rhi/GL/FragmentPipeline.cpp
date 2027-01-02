@@ -1,5 +1,6 @@
 // Sin PCH: GL y traducción del estado permanecen en el backend.
 #include "platform/GL/glad.h"
+#include "rhi/GL/WebGL2.h"
 #include "rhi/GL/FragmentPipeline.h"
 #include "render/RenderState.h"
 #include <string>
@@ -74,7 +75,7 @@ void main(){
         if(!pass)discard;
     }
     if(uFog!=0){
-        float d=vFogDistance,f=1;
+        float d=vFogDistance,f=1.0;
         if(uFog==1)f=uFogValues.y==uFogValues.x?(d<=uFogValues.y?1.0:0.0):(uFogValues.y-d)/(uFogValues.y-uFogValues.x);
         if(uFog==2)f=exp(-uFogValues.z*d);
         if(uFog==3){float v=uFogValues.z*d;f=exp(-v*v);}

@@ -112,6 +112,15 @@ void __cdecl UI_RenderInputField(int x, undefined4 y, int index)
         const size_t stars = TextEngine::ClusterCount(value.substr(shown));
         for (size_t n = 0; n < stars && i + 1 < sizeof(text); ++n) text[i++] = '*';
         text[i] = 0;
+        // Una contraseña larga no se sale del campo: el cursor queda a la vista.
+        if (hide == 1 && i > 0 && (int)InputTextWidth > 0) {
+            SIZE star = {0, 0};
+            gFont.MeasureText(gFont.GetTextDC(), "**********", 10, &star);
+            if (star.cx > 0) {
+                const size_t fit = (size_t)((double)InputTextWidth * gWindow.GetScreenRateX() * 10 / star.cx);
+                if (fit > 1 && i > fit - 1) text[fit - 1] = 0;
+            }
+        }
     } else {
         strcpy(text, input);
     }
@@ -119,8 +128,11 @@ void __cdecl UI_RenderInputField(int x, undefined4 y, int index)
     const int width = (int)InputTextWidth;
     UI_DrawText(x, y, text, width, 1, 0, sizeof(text));
     gFont.MeasureText(gFont.GetTextDC(), text, Platform::TextLength(text), &g_TextExtent07E113D0);
-    if (width > 0 && g_TextExtent07E113D0.cx > width)
-        g_TextExtent07E113D0.cx = width;
+    // El ancho medido está en píxeles y el del campo en coordenadas de 640: sin
+    // convertirlo, arriba de 640x480 el cursor quedaba en el medio de un texto largo.
+    const LONG widthPixels = (LONG)(width * gWindow.GetScreenRateX());
+    if (width > 0 && g_TextExtent07E113D0.cx > widthPixels)
+        g_TextExtent07E113D0.cx = widthPixels;
     ScaleGlobalTextSize();
 
     if (index == InputIndex) {

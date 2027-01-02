@@ -1525,8 +1525,7 @@ void CGConnectAccountRecv(PMSG_CONNECT_ACCOUNT_RECV* lpMsg, int aIndex, int size
 
 	// Negociación de versión (Fase 5, C1): un cliente sin el campo es anterior a
 	// la negociación y cuenta como versión 0.  Se mide contra el offset del campo
-	// y no contra sizeof: con GCC el struct queda rellenado a 52 y el paquete
-	// trae 51.
+	// y no contra sizeof, que incluye el ticket de MU-Guard.
 	int protocol = 0;
 
 	if (size >= (int)(offsetof(PMSG_CONNECT_ACCOUNT_RECV, ProtocolVersion) + sizeof(lpMsg->ProtocolVersion)))
@@ -1610,9 +1609,9 @@ void CGConnectAccountRecv(PMSG_CONNECT_ACCOUNT_RECV* lpMsg, int aIndex, int size
 
 		PacketArgumentDecrypt(account, lpMsg->account, (sizeof(account) - 1));
 
-		char password[11] = { 0 };
+		char password[ACCOUNT_PASSWORD_BUFFER] = { 0 };
 
-		PacketArgumentDecrypt(password, lpMsg->password, (sizeof(password) - 1));
+		PasswordArgumentDecrypt(password, lpMsg->password);
 
 		GJConnectAccountSend(aIndex, account, password, lpObj->IpAddr);
 	}

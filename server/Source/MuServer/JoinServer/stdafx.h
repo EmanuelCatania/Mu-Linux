@@ -5,6 +5,7 @@
 #define _WIN32_WINNT _WIN32_WINNT_VISTA
 #endif
 
+#include "../Common/PasswordRules.h"
 #include "../Common/Platform.h"
 #include "../Common/TextField.h"
 
@@ -33,4 +34,4 @@
 
 extern BOOL CaseSensitive;
 extern int MD5Encryption;
-extern char GlobalPassword[11];
+extern char GlobalPassword[ACCOUNT_PASSWORD_BUFFER];

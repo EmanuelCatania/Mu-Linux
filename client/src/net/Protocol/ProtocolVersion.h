@@ -32,6 +32,8 @@
 // 19 (el 17 y el 18 son de la 0.98 y la 0.99): clase de monstruo en 16 bits en
 //     los viewports (C2:13 y C2:1F en el offset 2 de la entrada, C2:45 en el
 //     4), donde había un byte y uno de relleno.
-// 20: experiencia de 64 bits (Experience/NextExperience QWORD en los paquetes
+// 26 (del 20 al 25 son de la 0.98 y la 0.99): contraseña de la cuenta de 72 bytes en UTF-8 en el F1:01 y el F1:10 (eran
+//     10 de ASCII).
+// 27: experiencia de 64 bits (Experience/NextExperience QWORD en los paquetes
 //     de personaje/experiencia y en VIEW_CHARACTER_STATS).
-constexpr unsigned short MU_PROTOCOL_VERSION = 20;
+constexpr unsigned short MU_PROTOCOL_VERSION = 27;

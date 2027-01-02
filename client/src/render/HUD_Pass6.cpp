@@ -858,7 +858,7 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
 
     // ── Experience (cur / max) ──────────────────────────────────────────────
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
-    // Experiencia de 64 bits (protocolo 20): imprime los valores completos.
+    // Experiencia de 64 bits (protocolo 27): imprime los valores completos.
     {
         char format[128];
         Platform::TextCopy(format, GlobalText[201] ? GlobalText[201] : "", (int)sizeof(format));

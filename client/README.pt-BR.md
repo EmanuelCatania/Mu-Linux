@@ -34,7 +34,7 @@ baú, trade, chat, party, guild, combate, skills, efeitos, eventos, som e músic
 |---|---|---|
 | Windows x64 | OpenGL 3.3 e WebGPU (DirectX 12, DirectX 11, Vulkan) | Completo; é o build publicado |
 | Linux x64 | OpenGL 3.3 e WebGPU (Vulkan) | Completo; é o build publicado |
-| Navegador | WebGPU | Em beta (`/jugar` do site) |
+| Navegador | WebGPU, ou WebGL 2 se o navegador não tiver | Em beta (`/jugar` do site) |
 
 ### Novidades da 0.97.54
 
@@ -509,6 +509,38 @@ injeção. A distância de desenho e a névoa por profundidade só valem com ela
 câmera normal vê o mesmo que o original. A névoa de cada mapa é definida pelo
 servidor (`MapFog.txt`); com a câmera 3D e `DepthFog=1`, a névoa por
 profundidade a substitui.
+
+### Níveis gráficos
+
+No topo do submenu de gráficos do jogo, e primeiro na aba "Gráficos" do launcher,
+há três botões: **Baixo**, **Médio** e **Alto**. Cada um ajusta várias opções de
+uma vez. Fica marcado o que coincide com todas; nenhum, se você mudou alguma à
+mão. A tabela está em `src/app/config/GraphicsLevels.h`.
+
+| Opção | Baixo | Médio (como vem) | Alto |
+|---|---|---|---|
+| Limite de FPS | 30 | 60 | 60 |
+| Luzes dinâmicas, Bloom, Céu, Água melhorada | desligados | ligados | ligados |
+| Debaixo d'água | desligado | completo | completo |
+| Qualidade das texturas | original | original | mipmaps + bicúbico |
+| Suavização de bordas | desligada | desligada | MSAA 4x |
+| Sombras projetadas | não | não | fortes |
+| Distância de desenho | ×1 | ×1 | ×2 |
+| `[Antilag] DeleteShadows` (sombra plana) | removida | aparece | aparece |
+| Nitidez | 0 | 0 | 0 |
+
+Nenhum nível mexe na resolução, no render, na sincronização vertical, no som, no
+texto nem nas texturas HD (ligá-las faz o download). O MSAA e os mipmaps são
+aplicados ao reiniciar.
+
+**Um PC lento passa para Baixo sozinho, uma única vez.** Só com o render WebGPU
+(Vulkan, Direct3D, Metal): com OpenGL esses efeitos não são desenhados e baixar
+não ganha nada. Se no mundo, com a janela na frente, o jogo desenha menos de 20
+quadros por segundo durante 10 segundos (sem contar os 5 primeiros de cada mapa),
+ele aplica o Baixo e avisa no chat. Não
+acontece se as opções não estão como vêm, se você alguma vez escolheu um nível,
+mudou uma dessas opções ou as texturas HD, nem com um limite de FPS menor que 25.
+Fica anotado em `[Window] GraphicsAuto=0`.
 
 ### Pacote HD
 

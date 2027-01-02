@@ -93,6 +93,7 @@ set(MU_SOURCES
     src/net/Net_Process.cpp
     src/app/config/Config_Load.cpp
     src/ui/UIState.cpp
+    src/ui/DialogInput.cpp
     src/assets/text/ClientText.cpp
     src/app/core/Window.cpp
     src/platform/SDL3/SDLWindow.cpp
@@ -454,6 +455,7 @@ set(MU_HEADERS
     src/scenes/WorldObject_Behavior.h
     src/ui/DialogMessage.h
     src/ui/UIState.h
+    src/ui/DialogInput.h
     src/ui/ChatTypes.h
     src/game/entity/EntityView.h
     src/game/entity/EntityName.h
@@ -875,7 +877,8 @@ target_link_options(mu97k PRIVATE
 endif()
 
 elseif(EMSCRIPTEN)
-    target_sources(mu97k PRIVATE src/platform/Web/WebPage.cpp src/platform/Web/WebPage.h)
+    target_sources(mu97k PRIVATE src/platform/Web/WebPage.cpp src/platform/Web/WebPage.h
+        src/rhi/GL/WebGL2.cpp src/rhi/GL/WebGL2.h)
     # Navegador.  El bucle del juego y las cargas bloquean: el cliente cede el
     # control al navegador una vez por cuadro (WebPage::WaitFrame) y espera las
     # descargas (WebFiles).  Para eso hay dos mecanismos:
@@ -1147,6 +1150,15 @@ add_executable(mu_panel_anchor_test EXCLUDE_FROM_ALL tests/PanelAnchor.cpp)
 target_include_directories(mu_panel_anchor_test PRIVATE src)
 target_compile_features(mu_panel_anchor_test PRIVATE cxx_std_17)
 add_test(NAME panel_anchor COMMAND mu_panel_anchor_test)
+
+# Niveles gráficos (Bajo, Medio, Alto) y la baja sola en una PC lenta.
+add_executable(mu_graphics_levels_test EXCLUDE_FROM_ALL tests/GraphicsLevels.cpp)
+target_include_directories(mu_graphics_levels_test PRIVATE src)
+target_compile_features(mu_graphics_levels_test PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(mu_graphics_levels_test PRIVATE /utf-8 /EHsc)
+endif()
+add_test(NAME graphics_levels COMMAND mu_graphics_levels_test)
 
 # Fase 5, launcher: núcleo del actualizador y mu-patch (tools/mu-patch).
 set(MU_CLIENT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")

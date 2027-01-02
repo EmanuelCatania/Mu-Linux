@@ -6,7 +6,7 @@
 -- misma base que usa el DataServer.
 --
 -- El protocolo GameServer <-> DataServer y el protocolo GameServer <-> cliente
--- (20) tambien pasan Experience/NextExperience a QWORD; ambos lados deben
+-- (27) tambien pasan Experience/NextExperience a QWORD; ambos lados deben
 -- actualizarse juntos.
 
 USE MuOnline97;

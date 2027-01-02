@@ -732,7 +732,7 @@ void RenderExperience_(void)
     double my = (double)MouseY;
     if (mx >= 219.0 && mx < 421.0 && my >= 439.0 && my < 445.0) {
         CHAR Buffer[100];
-        // Experiencia de 64 bits (protocolo 20): imprime los valores completos.
+        // Experiencia de 64 bits (protocolo 27): imprime los valores completos.
         char format[100];
         Platform::TextCopy(format, GlobalText[357] ? GlobalText[357] : "", (int)sizeof(format));
         char format64[160];

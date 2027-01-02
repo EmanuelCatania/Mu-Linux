@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrato estatico de la experiencia 64 bits (protocolo 20).
+"""Contrato estatico de la experiencia 64 bits (protocolo 27).
 
 Confere o contrato cliente <-> servidor <-> DataServer, a migracao do banco,
 a ancora da curva no Common.dat, o gap de party sem limite e os limites de
@@ -45,8 +45,8 @@ def check(condition, message):
         sys.exit(1)
 
 
-check("#define MU_PROTOCOL_VERSION 20" in SERVER_VER, "servidor nao esta no protocolo 20")
-check("constexpr unsigned short MU_PROTOCOL_VERSION = 20;" in CLIENT_VER, "cliente nao esta no protocolo 20")
+check("#define MU_PROTOCOL_VERSION 27" in SERVER_VER, "servidor nao esta no protocolo 27")
+check("constexpr unsigned short MU_PROTOCOL_VERSION = 27;" in CLIENT_VER, "cliente nao esta no protocolo 27")
 
 check("QWORD Experience;" in GS_USER_H and "QWORD NextExperience;" in GS_USER_H,
       "OBJ.Experience/NextExperience nao sao QWORD")
@@ -148,4 +148,4 @@ check("CharacterExperience" in (CLIENT / "render" / "HUD_Pass6.cpp").read_text(e
 check("src/game/core/CharacterExperience.h" in (REPO / "client" / "CMakeLists.txt").read_text(encoding="latin-1"),
       "CharacterExperience.h fora do CMakeLists.txt")
 
-print("PASS: contrato experiencia 64 bits (protocolo 20, servidor, cliente, banco, gates e gap)")
+print("PASS: contrato experiencia 64 bits (protocolo 27, servidor, cliente, banco, gates e gap)")

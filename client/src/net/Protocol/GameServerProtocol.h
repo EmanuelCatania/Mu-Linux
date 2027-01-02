@@ -293,10 +293,10 @@ struct PMSG_REWARD_EXPERIENCE_SEND
     std::uint16_t experience[2];     // [0] = palabra alta, [1] = palabra baja
     std::uint8_t damage[2];
     std::uint32_t ViewDamageHP;         // GAMESERVER_EXTRA
-    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 20)
-    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 20)
+    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 27)
+    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 27)
 };
-static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 20");
+static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 27");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, index) == 3, "C1:9C index");
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, experience) == 6, "C1:9C experience");   // padding en +5
 static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, damage) == 10, "C1:9C damage");
@@ -371,7 +371,7 @@ struct VIEW_CHARACTER_STATS
     std::uint32_t ViewDefense;
     std::uint32_t ViewDefenseSuccessRate;
 };
-static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 20");
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 27");
 static_assert(offsetof(VIEW_CHARACTER_STATS, Experience) == 8, "VIEW_CHARACTER_STATS Experience");
 static_assert(offsetof(VIEW_CHARACTER_STATS, NextExperience) == 16, "VIEW_CHARACTER_STATS NextExperience");
 static_assert(offsetof(VIEW_CHARACTER_STATS, ViewCurHP) == 80, "VIEW_CHARACTER_STATS ViewCurHP");
@@ -403,7 +403,7 @@ struct PMSG_CHARACTER_INFO_SEND
     std::uint16_t MaxFruitAddPoint;
     VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 20");
+static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 27");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, X) == 4, "F3:03 X");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Y) == 5, "F3:03 Y");
 static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Map) == 6, "F3:03 Map");
@@ -446,7 +446,7 @@ struct PMSG_CHARACTER_REGEN_SEND
     std::uint32_t ViewCurMP;        // GAMESERVER_EXTRA
     std::uint32_t ViewCurBP;        // GAMESERVER_EXTRA
 };
-static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 20");
+static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 27");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, X) == 4, "F3:04 X");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Y) == 5, "F3:04 Y");
 static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Map) == 6, "F3:04 Map");
@@ -478,11 +478,11 @@ struct PMSG_LEVEL_UP_SEND
     std::uint32_t ViewMaxHP;            // GAMESERVER_EXTRA
     std::uint32_t ViewMaxMP;            // GAMESERVER_EXTRA
     std::uint32_t ViewMaxBP;            // GAMESERVER_EXTRA
-    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 20)
-    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 20)
+    std::uint64_t ViewExperience;       // GAMESERVER_EXTRA (protocolo 27)
+    std::uint64_t ViewNextExperience;   // GAMESERVER_EXTRA (protocolo 27)
     VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 20");
+static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 27");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, Level) == 4, "F3:05 Level");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, LevelUpPoint) == 6, "F3:05 LevelUpPoint");
 static_assert(offsetof(PMSG_LEVEL_UP_SEND, MaxLife) == 8, "F3:05 MaxLife");
@@ -516,7 +516,7 @@ struct PMSG_LEVEL_UP_POINT_SEND
     std::uint32_t ViewEnergy;       // GAMESERVER_EXTRA
     VIEW_CHARACTER_STATS Stats;
 };
-static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 20");
+static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 27");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, result) == 4, "F3:06 result");
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, MaxLifeAndMana) == 6, "F3:06 MaxLifeAndMana");  // padding en +5
 static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, MaxBP) == 8, "F3:06 MaxBP");
@@ -554,7 +554,7 @@ struct PMSG_NEW_CHARACTER_INFO_SEND
     std::uint32_t ViewReset;
     std::uint32_t ViewGrandReset;
 };
-static_assert(sizeof(PMSG_NEW_CHARACTER_INFO_SEND) == 88, "F3:E0 protocolo 20");
+static_assert(sizeof(PMSG_NEW_CHARACTER_INFO_SEND) == 88, "F3:E0 protocolo 27");
 static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Level) == 4, "F3:E0 Level");
 static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, LevelUpPoint) == 8, "F3:E0 LevelUpPoint");
 static_assert(offsetof(PMSG_NEW_CHARACTER_INFO_SEND, Experience) == 16, "F3:E0 Experience");
@@ -1239,8 +1239,8 @@ struct PMSG_ACCOUNT_SECURITY_RECV     // C3:F1:10 al server
     std::uint8_t op;
     std::uint8_t mode;                // 0 ninguna, 1 contraseña, 2 app
     char account[10];                 // los cuatro textos con el XOR del login
-    char password[10];
-    char newPassword[10];
+    char password[kAccountPasswordSize];
+    char newPassword[kAccountPasswordSize];
     char secondary[10];
 };
 struct PMSG_ACCOUNT_SECURITY_SEND     // C1:F1:10
@@ -1307,7 +1307,7 @@ struct PMSG_DUEL_SEND                 // C1:F3:C1
     char name[41];                    // CHARACTER_NAME_BUFFER
 };
 #pragma pack(pop)
-static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 46, "F1:10 al server");
+static_assert(sizeof(PMSG_ACCOUNT_SECURITY_RECV) == 170, "F1:10 al server");
 static_assert(sizeof(PMSG_ACCOUNT_SECURITY_SEND) == 39, "F1:10");
 static_assert(sizeof(PMSG_SECURITY_VERIFY_RECV) == 14, "F3:C0 al server");
 static_assert(sizeof(PMSG_SECURITY_STATE_SEND) == 6, "F3:C0");
