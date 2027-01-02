@@ -29,6 +29,7 @@
 #include "globals.h"
 #include "structs.h"
 #include "functions.h"
+#include "game/core/CharacterExperience.h"
 
 extern "C" BYTE OffsetInventoryItems[];     // src/render/HUD_Pass3.cpp
 extern "C" void __cdecl SeedQuickPotionTypesFromInventory(void);
@@ -374,9 +375,9 @@ void RenderMainFrameWindow_(void)
     // buffer por separado, así que el efecto es inobservable; lo salteamos.
     if (CharacterAttribute) {
         CHAR Buffer[100];
-        Platform::TextFormat(Buffer, "%d/%d",
-                  *(int*)((BYTE*)CharacterAttribute + 16),
-                  *(int*)((BYTE*)CharacterAttribute + 52));
+        Platform::TextFormatSecure(Buffer, "%llu/%llu",
+                  (unsigned long long)CharacterExperience::Current(),
+                  (unsigned long long)CharacterExperience::Next());
         (void)Buffer;
     }
 

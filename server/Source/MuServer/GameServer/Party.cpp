@@ -336,11 +336,18 @@ void CParty::CGPartyRequestRecv(PMSG_PARTY_REQUEST_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (((lpObj->Level > lpTarget->Level) ? (lpObj->Level - lpTarget->Level) : (lpTarget->Level - lpObj->Level)) > gServerInfo.m_PartyLevelDifference)
+	// Un valor negativo desactiva el limite (necesario por encima del viejo
+	// tope de 400). La diferencia se calcula en int y soporta hasta 1000.
+	if (gServerInfo.m_PartyLevelDifference >= 0)
 	{
-		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(24, lpObj->Lang), gServerInfo.m_PartyLevelDifference);
+		int levelGap = (lpObj->Level > lpTarget->Level) ? (lpObj->Level - lpTarget->Level) : (lpTarget->Level - lpObj->Level);
 
-		return;
+		if (levelGap > gServerInfo.m_PartyLevelDifference)
+		{
+			gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(24, lpObj->Lang), gServerInfo.m_PartyLevelDifference);
+
+			return;
+		}
 	}
 
 	if (OBJECT_RANGE(lpObj->PartyTargetUser) != 0 || OBJECT_RANGE(lpTarget->PartyTargetUser) != 0)

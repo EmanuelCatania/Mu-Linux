@@ -167,6 +167,7 @@ public:
 	int m_WarehouseTaxRate;
 	int m_WarehouseLockTax;
 	int m_MaxCharacterLevel;
+	int m_ExperienceAnchorLevel;
 	double m_ExperienceExponent;
 	int m_MaxLevelUp;
 	int m_MaxLevelUpEvent;

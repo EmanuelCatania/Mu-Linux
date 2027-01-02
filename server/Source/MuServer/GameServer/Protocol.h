@@ -328,10 +328,16 @@ struct PMSG_REWARD_EXPERIENCE_SEND
 	BYTE damage[2];
 #if(GAMESERVER_EXTRA==1)
 	DWORD ViewDamageHP;
-	DWORD ViewExperience;
-	DWORD ViewNextExperience;
+	QWORD ViewExperience;
+	QWORD ViewNextExperience;
 #endif
 };
+
+#if(GAMESERVER_EXTRA==1)
+static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewExperience) == 16, "C1:9C ViewExperience");
+static_assert(offsetof(PMSG_REWARD_EXPERIENCE_SEND, ViewNextExperience) == 24, "C1:9C ViewNextExperience");
+static_assert(sizeof(PMSG_REWARD_EXPERIENCE_SEND) == 32, "C1:9C protocolo 27");
+#endif
 
 struct PMSG_MOVE_SEND
 {
@@ -443,8 +449,8 @@ struct VIEW_CHARACTER_STATS
 	// Antes F3:E0
 	DWORD Level;
 	DWORD LevelUpPoint;
-	DWORD Experience;
-	DWORD NextExperience;
+	QWORD Experience;
+	QWORD NextExperience;
 	DWORD Strength;
 	DWORD Dexterity;
 	DWORD Vitality;
@@ -479,7 +485,7 @@ struct VIEW_CHARACTER_STATS
 	DWORD ViewDefenseSuccessRate;
 };
 
-static_assert(sizeof(VIEW_CHARACTER_STATS) == 140, "VIEW_CHARACTER_STATS");
+static_assert(sizeof(VIEW_CHARACTER_STATS) == 152, "VIEW_CHARACTER_STATS protocolo 27");
 
 struct PMSG_CHARACTER_INFO_SEND
 {
@@ -488,8 +494,8 @@ struct PMSG_CHARACTER_INFO_SEND
 	BYTE Y;
 	BYTE Map;
 	BYTE Dir;
-	DWORD Experience;
-	DWORD NextExperience;
+	QWORD Experience;
+	QWORD NextExperience;
 	WORD LevelUpPoint;
 	WORD Strength;
 	WORD Dexterity;
@@ -511,6 +517,14 @@ struct PMSG_CHARACTER_INFO_SEND
 #endif
 };
 
+#if(GAMESERVER_EXTRA==1)
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Experience) == 8, "F3:03 Experience");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, NextExperience) == 16, "F3:03 NextExperience");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, PKLevel) == 52, "F3:03 PKLevel");
+static_assert(offsetof(PMSG_CHARACTER_INFO_SEND, Stats) == 64, "F3:03 Stats");
+static_assert(sizeof(PMSG_CHARACTER_INFO_SEND) == 216, "F3:03 protocolo 27");
+#endif
+
 struct PMSG_CHARACTER_REGEN_SEND
 {
 	PSBMSG_HEAD header; // C3:F3:04
@@ -521,7 +535,7 @@ struct PMSG_CHARACTER_REGEN_SEND
 	WORD Life;
 	WORD Mana;
 	WORD BP;
-	DWORD Experience;
+	QWORD Experience;
 	DWORD Money;
 #if(GAMESERVER_EXTRA==1)
 	DWORD ViewCurHP;
@@ -529,6 +543,13 @@ struct PMSG_CHARACTER_REGEN_SEND
 	DWORD ViewCurBP;
 #endif
 };
+
+#if(GAMESERVER_EXTRA==1)
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Experience) == 16, "F3:04 Experience");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, Money) == 24, "F3:04 Money");
+static_assert(offsetof(PMSG_CHARACTER_REGEN_SEND, ViewCurHP) == 28, "F3:04 ViewCurHP");
+static_assert(sizeof(PMSG_CHARACTER_REGEN_SEND) == 40, "F3:04 protocolo 27");
+#endif
 
 struct PMSG_LEVEL_UP_SEND
 {
@@ -547,11 +568,18 @@ struct PMSG_LEVEL_UP_SEND
 	DWORD ViewMaxHP;
 	DWORD ViewMaxMP;
 	DWORD ViewMaxBP;
-	DWORD ViewExperience;
-	DWORD ViewNextExperience;
+	QWORD ViewExperience;
+	QWORD ViewNextExperience;
 	VIEW_CHARACTER_STATS Stats;
 #endif
 };
+
+#if(GAMESERVER_EXTRA==1)
+static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewExperience) == 40, "F3:05 ViewExperience");
+static_assert(offsetof(PMSG_LEVEL_UP_SEND, ViewNextExperience) == 48, "F3:05 ViewNextExperience");
+static_assert(offsetof(PMSG_LEVEL_UP_SEND, Stats) == 56, "F3:05 Stats");
+static_assert(sizeof(PMSG_LEVEL_UP_SEND) == 208, "F3:05 protocolo 27");
+#endif
 
 struct PMSG_LEVEL_UP_POINT_SEND
 {
@@ -571,6 +599,11 @@ struct PMSG_LEVEL_UP_POINT_SEND
 	VIEW_CHARACTER_STATS Stats;
 #endif
 };
+
+#if(GAMESERVER_EXTRA==1)
+static_assert(offsetof(PMSG_LEVEL_UP_POINT_SEND, Stats) == 48, "F3:06 Stats");
+static_assert(sizeof(PMSG_LEVEL_UP_POINT_SEND) == 200, "F3:06 protocolo 27");
+#endif
 
 struct PMSG_MONSTER_DAMAGE_SEND
 {
@@ -758,9 +791,9 @@ void GCMapAttrSend(int aIndex, BYTE type, BYTE attr, BYTE flag, BYTE count, PMSG
 
 void GCGuildMasterQuestionSend(int aIndex);
 
-void GCMonsterDieSend(int aIndex, int bIndex, int experience, int damage, BYTE flag);
+void GCMonsterDieSend(int aIndex, int bIndex, QWORD experience, int damage, BYTE flag);
 
-void GCRewardExperienceSend(int aIndex, int experience);
+void GCRewardExperienceSend(int aIndex, QWORD experience);
 
 void GCCharacterDeleteLevelSend(int aIndex, WORD Level);
 

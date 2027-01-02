@@ -558,6 +558,7 @@ set(MU_HEADERS
     src/render/InventoryPoseTable.h
     src/game/core/MapInfoTable.h
     src/game/core/HeroVitals.h
+    src/game/core/CharacterExperience.h
     src/net/Network.h
     src/net/NetChannel.h
     src/net/ContentSync.h

@@ -8,6 +8,7 @@
 #include "game/entity/EntityView.h"
 #include "ui/HealthBar.h"
 #include "game/core/HeroVitals.h"
+#include "game/core/CharacterExperience.h"
 #include "net/Recv/NetRecv.h"
 #include "assets/model/Model_CustomAnim.h"
 #include "audio/EmoteSound.h"
@@ -716,8 +717,7 @@ void NetRecv_16(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             AsCharacter(c)->Movement = 0;
         }
 
-        if (CharacterAttribute)
-            *(DWORD*)((BYTE*)(uintptr_t)CharacterAttribute + 16) += exp;
+        CharacterExperience::AddCurrent(exp);
 
         if ((int)exp > 0) {
             char Buffer[100];
@@ -881,8 +881,12 @@ void NetRecv_9C(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             AsCharacter(c)->Movement = 0;
         }
 
-        if (CharacterAttribute)
-            *(DWORD*)((BYTE*)(uintptr_t)CharacterAttribute + 16) += exp;
+        if (Size >= 32) {
+            CharacterExperience::Set(CharacterExperience::LoadU64(Msg + 16),
+                                     CharacterExperience::LoadU64(Msg + 24));
+        } else {
+            CharacterExperience::AddCurrent(exp);
+        }
 
         if ((int)exp > 0) {
             char Buffer[100];

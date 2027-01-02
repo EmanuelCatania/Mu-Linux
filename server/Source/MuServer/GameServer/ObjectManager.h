@@ -50,7 +50,7 @@ public:
 
 	void CharacterCalcExperienceParty(LPOBJ lpObj, LPOBJ lpMonster, int damage, int flag);
 
-	bool CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxLevelUp, int ExperienceType);
+	bool CharacterLevelUp(LPOBJ lpObj, QWORD AddExperience, int MaxLevelUp, int ExperienceType);
 
 	bool CharacterLevelUpPointAdd(LPOBJ lpObj, int type, int amount);
 

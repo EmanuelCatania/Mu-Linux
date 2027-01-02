@@ -12,5 +12,5 @@
 # account  nivel de cuenta mínimo; sin la clave, 0
 
 gate = [
-  { index = 69, type = "destination", area = [12, 5, 14, 10], level = [0, 400] },
+  { index = 69, type = "destination", area = [12, 5, 14, 10], level = [0, -1] },
 ]

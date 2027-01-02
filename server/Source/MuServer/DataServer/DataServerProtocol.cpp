@@ -827,7 +827,7 @@ void GDCharacterInfoRecv(SDHP_CHARACTER_INFO_RECV* lpMsg, int index)
 
 		pMsg.LevelUpPoint = gQueryManager.GetAsInteger("LevelUpPoint");
 
-		pMsg.Experience = gQueryManager.GetAsInteger("Experience");
+		pMsg.Experience = (QWORD)gQueryManager.GetAsInteger64("Experience");
 
 		pMsg.Strength = gQueryManager.GetAsInteger("Strength");
 
@@ -941,14 +941,14 @@ void GDCharacterInfoSaveRecv(SDHP_CHARACTER_INFO_SAVE_RECV* lpMsg)
 
 	gQueryManager.BindParameterAsBinary(4, lpMsg->Effect[0], sizeof(lpMsg->Effect));
 
-	gQueryManager.ExecQuery("UPDATE Character SET cLevel=%d,Class=%d,LevelUpPoint=%d,Experience=%d,Strength=%d,Dexterity=%d,Vitality=%d,Energy=%d,Inventory=?,MagicList=?,Money=%d,Life=%d,MaxLife=%d,Mana=%d,MaxMana=%d,BP=%d,MaxBP=%d,MapNumber=%d,MapPosX=%d,MapPosY=%d,MapDir=%d,PkCount=%d,PkLevel=%d,PkTime=%d,Quest=?,EffectList=?,FruitAddPoint=%d,FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'", lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name);
+	gQueryManager.ExecQuery("UPDATE Character SET cLevel=%d,Class=%d,LevelUpPoint=%d,Experience=%llu,Strength=%d,Dexterity=%d,Vitality=%d,Energy=%d,Inventory=?,MagicList=?,Money=%d,Life=%d,MaxLife=%d,Mana=%d,MaxMana=%d,BP=%d,MaxBP=%d,MapNumber=%d,MapPosX=%d,MapPosY=%d,MapDir=%d,PkCount=%d,PkLevel=%d,PkTime=%d,Quest=?,EffectList=?,FruitAddPoint=%d,FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'", lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, (unsigned long long)lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name);
 
 #else
 
 	gQueryManager.PrepareQuery
 	(
-		"UPDATE `Character` SET cLevel=%u, Class=%d, LevelUpPoint=%u, Experience=%u, Strength=%u, Dexterity=%u, Vitality=%u, Energy=%u, Inventory=?, MagicList=?, Money=%u, Life=%u, MaxLife=%u, Mana=%u, MaxMana=%u, BP=%u, MaxBP=%u, MapNumber=%d, MapPosX=%d, MapPosY=%d, MapDir=%d, PkCount=%u, PkLevel=%d, PkTime=%u, Quest=?, EffectList=?, FruitAddPoint=%d, FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'",
-		lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name
+		"UPDATE `Character` SET cLevel=%u, Class=%d, LevelUpPoint=%u, Experience=%llu, Strength=%u, Dexterity=%u, Vitality=%u, Energy=%u, Inventory=?, MagicList=?, Money=%u, Life=%u, MaxLife=%u, Mana=%u, MaxMana=%u, BP=%u, MaxBP=%u, MapNumber=%d, MapPosX=%d, MapPosY=%d, MapDir=%d, PkCount=%u, PkLevel=%d, PkTime=%u, Quest=?, EffectList=?, FruitAddPoint=%d, FruitSubPoint=%d WHERE AccountID='%s' AND Name='%s'",
+		lpMsg->Level, lpMsg->Class, lpMsg->LevelUpPoint, (unsigned long long)lpMsg->Experience, lpMsg->Strength, lpMsg->Dexterity, lpMsg->Vitality, lpMsg->Energy, lpMsg->Money, lpMsg->Life, lpMsg->MaxLife, lpMsg->Mana, lpMsg->MaxMana, lpMsg->BP, lpMsg->MaxBP, lpMsg->Map, lpMsg->X, lpMsg->Y, lpMsg->Dir, lpMsg->PKCount, lpMsg->PKLevel, lpMsg->PKTime, lpMsg->FruitAddPoint, lpMsg->FruitSubPoint, lpMsg->account, lpMsg->name
 	);
 
 	gQueryManager.SetAsBinary(1, lpMsg->Inventory[0], sizeof(lpMsg->Inventory));

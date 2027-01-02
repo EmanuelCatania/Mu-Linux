@@ -896,9 +896,9 @@ void CObjectManager::CharacterCalcExperienceAlone(LPOBJ lpObj, LPOBJ lpMonster, 
 
 	experience = (((lpObj->Experience + experience) < lpObj->NextExperience) ? experience : (lpObj->NextExperience - lpObj->Experience));
 
-	if (this->CharacterLevelUp(lpObj, (DWORD)experience, gServerInfo.m_MaxLevelUp, EXPERIENCE_COMMON) == 0)
+	if (this->CharacterLevelUp(lpObj, experience, gServerInfo.m_MaxLevelUp, EXPERIENCE_COMMON) == 0)
 	{
-		GCMonsterDieSend(lpObj->Index, lpMonster->Index, (DWORD)experience, ((type == 0) ? AttackDamage : 0), flag);
+		GCMonsterDieSend(lpObj->Index, lpMonster->Index, experience, ((type == 0) ? AttackDamage : 0), flag);
 	}
 	else
 	{
@@ -1002,7 +1002,7 @@ void CObjectManager::CharacterCalcExperienceParty(LPOBJ lpObj, LPOBJ lpMonster, 
 
 		QWORD experience = 0;
 
-		experience = ((((TotalExperience * ExperienceRate) * lpTarget->Level) / TotalLevel) / 100) * gServerInfo.m_AddExperienceRate[lpTarget->AccountLevel];
+		experience = (((((QWORD)TotalExperience * ExperienceRate) * lpTarget->Level) / TotalLevel) / 100) * gServerInfo.m_AddExperienceRate[lpTarget->AccountLevel];
 
 		experience = (experience * lpTarget->ExperienceRate) / 100;
 
@@ -1016,9 +1016,9 @@ void CObjectManager::CharacterCalcExperienceParty(LPOBJ lpObj, LPOBJ lpMonster, 
 
 		experience = (((lpTarget->Experience + experience) < lpTarget->NextExperience) ? experience : (lpTarget->NextExperience - lpTarget->Experience));
 
-		if (this->CharacterLevelUp(lpTarget, (DWORD)experience, gServerInfo.m_MaxLevelUp, EXPERIENCE_PARTY) == 0)
+		if (this->CharacterLevelUp(lpTarget, experience, gServerInfo.m_MaxLevelUp, EXPERIENCE_PARTY) == 0)
 		{
-			GCMonsterDieSend(lpTarget->Index, lpMonster->Index, (DWORD)experience, damage, flag);
+			GCMonsterDieSend(lpTarget->Index, lpMonster->Index, experience, damage, flag);
 		}
 		else
 		{
@@ -1027,7 +1027,7 @@ void CObjectManager::CharacterCalcExperienceParty(LPOBJ lpObj, LPOBJ lpMonster, 
 	}
 }
 
-bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxLevelUp, int ExperienceType)
+bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, QWORD AddExperience, int MaxLevelUp, int ExperienceType)
 {
 	if (lpObj->Level >= gServerInfo.m_MaxCharacterLevel)
 	{
@@ -1053,7 +1053,7 @@ bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxL
 
 		AddExperience -= (((--MaxLevelUp) == 0) ? AddExperience : (lpObj->NextExperience - lpObj->Experience));
 
-		gNotice.GCNoticeSend(lpObj->Index, 3, "%d", (lpObj->NextExperience - lpObj->Experience));
+		gNotice.GCNoticeSend(lpObj->Index, 3, "%llu", (unsigned long long)(lpObj->NextExperience - lpObj->Experience));
 
 		lpObj->Experience = lpObj->NextExperience;
 
@@ -1072,7 +1072,7 @@ bool CObjectManager::CharacterLevelUp(LPOBJ lpObj, DWORD AddExperience, int MaxL
 
 			if (AddExperience)
 			{
-				gNotice.GCNoticeSend(lpObj->Index, 3, "%d", AddExperience);
+				gNotice.GCNoticeSend(lpObj->Index, 3, "%llu", (unsigned long long)AddExperience);
 			}
 
 			break;

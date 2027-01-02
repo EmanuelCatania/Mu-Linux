@@ -27,6 +27,7 @@ extern "C" const char* Guild_GetMarkName(int row);
 int GuildMark_FindRecordByName(const char* name);
 #include "render/Gfx.h"
 #include "platform/Text.h"
+#include "game/core/CharacterExperience.h"
 #include "platform/GuardedOperation.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/item/ItemDefines.h"
@@ -663,15 +664,15 @@ void Render_CharNameTags(void)
 double HUD_ExperienceProgress()
 {
     static unsigned s_Level = 0;
-    static unsigned s_Next = 0;
-    static unsigned s_Start = 0;      // comienzo exacto del nivel s_Level (0 = sin dato)
+    static unsigned long long s_Next = 0;
+    static unsigned long long s_Start = 0;      // comienzo exacto del nivel s_Level (0 = sin dato)
     static double s_Exponent = 3.0;
 
     const BYTE* attr = (const BYTE*)CharacterAttribute;
     if (!attr) return 0.0;
     const unsigned level = *(const unsigned short*)(attr + 0xE);
-    const unsigned next = *(const unsigned*)(attr + 52);
-    const unsigned exp = *(const unsigned*)(attr + 16);
+    const unsigned long long next = CharacterExperience::Next();
+    const unsigned long long exp = CharacterExperience::Current();
     if (level == 0 || next == 0) return 0.0;
 
     if (level != s_Level) {
@@ -687,7 +688,7 @@ double HUD_ExperienceProgress()
     }
     s_Next = next;
 
-    double start = s_Start;
+    double start = (double)s_Start;
     if (s_Start == 0 && level > 1)
         start = (double)next * pow((double)(level - 1) / (double)level, s_Exponent);
     if (start > (double)exp) start = (double)exp;
@@ -731,14 +732,24 @@ void RenderExperience_(void)
     double my = (double)MouseY;
     if (mx >= 219.0 && mx < 421.0 && my >= 439.0 && my < 445.0) {
         CHAR Buffer[100];
-        // La experiencia es un DWORD: pasado INT_MAX (nivel ~800 con el
-        // tope en 1000) el %d del texto la mostraba negativa.
+        // Experiencia de 64 bits (protocolo 27): imprime los valores completos.
         char format[100];
         Platform::TextCopy(format, GlobalText[357] ? GlobalText[357] : "", (int)sizeof(format));
-        for (char* f = format; (f = strstr(f, "%d")) != nullptr; ++f) f[1] = 'u';
-        Platform::TextFormat(Buffer, format,
-                  *(unsigned*)((BYTE*)v3 + 16),
-                  *(unsigned*)((BYTE*)v3 + 52));
+        char format64[160];
+        int out = 0;
+        for (const char* f = format; *f && out < (int)sizeof(format64) - 5; ) {
+            if (f[0] == '%' && (f[1] == 'u' || f[1] == 'd')) {
+                memcpy(format64 + out, "%llu", 4);
+                out += 4;
+                f += 2;
+            } else {
+                format64[out++] = *f++;
+            }
+        }
+        format64[out] = 0;
+        Platform::TextFormatSecure(Buffer, format64,
+                  (unsigned long long)CharacterExperience::Current(),
+                  (unsigned long long)CharacterExperience::Next());
         RenderTipText(223, 424, Buffer);
     }
 

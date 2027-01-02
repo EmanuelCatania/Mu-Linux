@@ -51,7 +51,7 @@ test('map-folders: guarda sólo el archivo del mapa y devuelve qué recargar', a
   try {
     const { content } = await f.editor.read('02-Devias', 'gates');
     const otherBefore = fs.readFileSync(f.abs('Data/Maps/00-Lorencia/Gates.toml'), 'utf8');
-    const edited = content.replace('dir = 7, level = [15, 400]', 'dir = 6, level = [15, 400]');
+    const edited = content.replace('dir = 7, level = [15, -1]', 'dir = 6, level = [15, -1]');
     assert.notEqual(edited, content);
     const saved = await f.editor.save('02-Devias', 'gates', edited);
     assert.equal(saved.reload, 'move');

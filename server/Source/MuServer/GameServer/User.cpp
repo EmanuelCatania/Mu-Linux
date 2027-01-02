@@ -73,7 +73,7 @@ MESSAGE_STATE_ATTACK_MACHINE_HEADER gSMAttackProcMsg;
 
 DWORD gCheckSum[MAX_CHECKSUM_KEY];
 
-DWORD gLevelExperience[MAX_CHARACTER_LEVEL + 1];
+QWORD gLevelExperience[MAX_CHARACTER_LEVEL + 1];
 
 //**************************************************************************//
 // OBJECT MAIN FUNCTIONS ***************************************************//
@@ -276,15 +276,35 @@ void gObjSetExperienceTable(double exponent)
 {
 	memset(gLevelExperience, 0, sizeof(gLevelExperience));
 
-	// Parámetros ajustables
-	double maxExperience = DWORD_MAX * 0.95; // Aproximar al máximo seguro
+	// La curva de 64 bits conserva los valores historicos 1..400: la escala se
+	// fija en el nivel ancla (0.95 * DWORD_MAX), no en el techo. Arriba del
+	// ancla la misma curva sigue creciendo sin el recorte de 32 bits.
+	double maxExperience = (double)0xFFFFFFFFULL * 0.95;
 
-	// Ajustar el multiplicador dinámicamente
-	double scaleFactor = maxExperience / pow(gServerInfo.m_MaxCharacterLevel, exponent);
+	int anchor = gServerInfo.m_ExperienceAnchorLevel;
+
+	if (anchor < 1)
+	{
+		anchor = 1;
+	}
+
+	if (anchor > gServerInfo.m_MaxCharacterLevel)
+	{
+		anchor = gServerInfo.m_MaxCharacterLevel;
+	}
+
+	double scaleFactor = maxExperience / pow((double)anchor, exponent);
 
 	for (int level = 1; level <= gServerInfo.m_MaxCharacterLevel; level++)
 	{
-		gLevelExperience[level] = (DWORD)(scaleFactor * pow(level, exponent));
+		double value = scaleFactor * pow((double)level, exponent);
+
+		if (value < 0.0)
+		{
+			value = 0.0;
+		}
+
+		gLevelExperience[level] = (QWORD)value;
 	}
 }
 
@@ -776,9 +796,33 @@ void gObjClearSpecialOption(LPOBJ lpObj)
 
 void gObjCalcExperience(LPOBJ lpObj)
 {
-	lpObj->Experience = ((lpObj->Experience < gLevelExperience[(lpObj->Level - 1)]) ? gLevelExperience[(lpObj->Level - 1)] : lpObj->Experience);
+	int maxLevel = gServerInfo.m_MaxCharacterLevel;
 
-	lpObj->NextExperience = gLevelExperience[((lpObj->Level >= MAX_CHARACTER_LEVEL) ? MAX_CHARACTER_LEVEL : lpObj->Level)];
+	if (maxLevel < 1)
+	{
+		maxLevel = 1;
+	}
+
+	if (maxLevel > MAX_CHARACTER_LEVEL)
+	{
+		maxLevel = MAX_CHARACTER_LEVEL;
+	}
+
+	int level = lpObj->Level;
+
+	if (level < 1)
+	{
+		level = 1;
+	}
+
+	if (level > maxLevel)
+	{
+		level = maxLevel;
+	}
+
+	lpObj->Experience = ((lpObj->Experience < gLevelExperience[(level - 1)]) ? gLevelExperience[(level - 1)] : lpObj->Experience);
+
+	lpObj->NextExperience = gLevelExperience[level];
 }
 
 bool gObjGetRandomFreeLocation(int map, int* ox, int* oy, int tx, int ty, int count)

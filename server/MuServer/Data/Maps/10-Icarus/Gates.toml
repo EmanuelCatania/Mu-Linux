@@ -12,6 +12,6 @@
 # account  nivel de cuenta mínimo; sin la clave, 0
 
 gate = [
-  { index = 63, type = "exit", area = [14, 13, 16, 13], dir = 5, level = [160, 400] },
-  { index = 64, type = "entrance", area = [14, 12, 16, 12], target = 65, level = [50, 400] },
+  { index = 63, type = "exit", area = [14, 13, 16, 13], dir = 5, level = [160, -1] },
+  { index = 64, type = "entrance", area = [14, 12, 16, 12], target = 65, level = [50, -1] },
 ]

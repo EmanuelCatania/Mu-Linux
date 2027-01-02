@@ -34,4 +34,6 @@
 //     4), donde había un byte y uno de relleno.
 // 26 (del 20 al 25 son de la 0.98 y la 0.99): contraseña de la cuenta de 72 bytes en UTF-8 en el F1:01 y el F1:10 (eran
 //     10 de ASCII).
-constexpr unsigned short MU_PROTOCOL_VERSION = 26;
+// 27: experiencia de 64 bits (Experience/NextExperience QWORD en los paquetes
+//     de personaje/experiencia y en VIEW_CHARACTER_STATS).
+constexpr unsigned short MU_PROTOCOL_VERSION = 27;

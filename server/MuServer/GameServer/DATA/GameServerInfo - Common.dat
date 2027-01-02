@@ -254,12 +254,16 @@ WarehouseLockTax=2
 MaxCharacterLevel=400
 
 ; Experience table curve exponent (range: 1.0 - 3.0, decimals allowed)
-;   exp(level) = ((DWORD_MAX * 0.95) / MaxCharacterLevel^N) * level^N
-; N=3 is the original curve. The curve is pinned at MaxCharacterLevel, so a
-; lower N does NOT make leveling easier: it makes the first levels much slower
-; (N=1.5 needs ~700 times more experience at level 5). Raise the experience
-; rates if you lower it.
+;   exp(level) = ((DWORD_MAX * 0.95) / ExperienceAnchorLevel^N) * level^N
+; N=3 is the original curve. The curve is anchored at ExperienceAnchorLevel
+; (default 400), preserving the historical 1..400 values when MaxCharacterLevel
+; is raised (up to 1000). The table uses 64-bit values above the anchor.
 ExperienceExponent=3
+
+; Level where exp(level) = 0.95 * DWORD_MAX (the legacy 400 cap). Clamped to
+; 1..MaxCharacterLevel. Keep 400 to preserve the old curve below the anchor.
+; Without this key the anchor is MaxCharacterLevel (the curve used before).
+ExperienceAnchorLevel=400
 
 ; Maximum simultaneous levels increase per experience gained
 MaxLevelUp=1
@@ -309,7 +313,7 @@ CharacterDeleteMaxLevel_AL3=220
 ;==================================================
 ; Party Settings
 ;==================================================
-; Maximum Level difference to make a party
+; Maximum Level difference to make a party (-1 = no limit; needed above the old 400 cap)
 PartyLevelDifference=130
 
 ; Time to leave the party after disconnect (In Seconds)

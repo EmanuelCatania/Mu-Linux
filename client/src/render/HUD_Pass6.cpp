@@ -44,6 +44,7 @@ void HUD_BeginGridPass(int pass);
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
 #include "game/core/HeroVitals.h"
+#include "game/core/CharacterExperience.h"
 #include "game/item/ChaosMixRates.h"
 #include "assets/text/ClientText.h"
 #include "ui/BuffBar.h"
@@ -857,13 +858,25 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
 
     // ── Experience (cur / max) ──────────────────────────────────────────────
     gFont.SelectFont(gFont.GetTextDC(), gFont.GetFont(FONT_NORMAL));
-    // La experiencia es un DWORD: con el tope en 1000 pasa INT_MAX cerca del
-    // nivel 800, y el %d del texto la mostraba negativa.
+    // Experiencia de 64 bits (protocolo 27): imprime los valores completos.
     {
         char format[128];
         Platform::TextCopy(format, GlobalText[201] ? GlobalText[201] : "", (int)sizeof(format));
-        for (char* f = format; (f = strstr(f, "%d")) != nullptr; ++f) f[1] = 'u';
-        sprintf(Buffer, format, *(unsigned*)(CA + 16), *(unsigned*)(CA + 52));
+        char format64[200];
+        int out = 0;
+        for (const char* f = format; *f && out < (int)sizeof(format64) - 5; ) {
+            if (f[0] == '%' && (f[1] == 'u' || f[1] == 'd')) {
+                memcpy(format64 + out, "%llu", 4);
+                out += 4;
+                f += 2;
+            } else {
+                format64[out++] = *f++;
+            }
+        }
+        format64[out] = 0;
+        Platform::TextFormatSecure(Buffer, format64,
+                  (unsigned long long)CharacterExperience::Current(),
+                  (unsigned long long)CharacterExperience::Next());
     }
     m_dwBackColor = 0x80000000u;
     m_dwTextColor = 0xFFFFFFFFu;

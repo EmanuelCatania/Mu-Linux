@@ -2243,7 +2243,7 @@ void GCGuildMasterQuestionSend(int aIndex)
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.size);
 }
 
-void GCMonsterDieSend(int aIndex, int bIndex, int experience, int damage, BYTE flag)
+void GCMonsterDieSend(int aIndex, int bIndex, QWORD experience, int damage, BYTE flag)
 {
 	PMSG_REWARD_EXPERIENCE_SEND pMsg;
 
@@ -2253,9 +2253,11 @@ void GCMonsterDieSend(int aIndex, int bIndex, int experience, int damage, BYTE f
 
 	pMsg.index[1] = SET_NUMBERLB(bIndex);
 
-	pMsg.experience[0] = SET_NUMBERHW(experience);
+	DWORD legacyExperience = (experience > 0xFFFFFFFFULL) ? 0xFFFFFFFFu : (DWORD)experience;
 
-	pMsg.experience[1] = SET_NUMBERLW(experience);
+	pMsg.experience[0] = SET_NUMBERHW(legacyExperience);
+
+	pMsg.experience[1] = SET_NUMBERLW(legacyExperience);
 
 	pMsg.damage[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(damage));
 
@@ -2274,7 +2276,7 @@ void GCMonsterDieSend(int aIndex, int bIndex, int experience, int damage, BYTE f
 	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
 }
 
-void GCRewardExperienceSend(int aIndex, int experience)
+void GCRewardExperienceSend(int aIndex, QWORD experience)
 {
 	PMSG_REWARD_EXPERIENCE_SEND pMsg;
 
@@ -2284,9 +2286,11 @@ void GCRewardExperienceSend(int aIndex, int experience)
 
 	pMsg.index[1] = 0xFF;
 
-	pMsg.experience[0] = SET_NUMBERHW(experience);
+	DWORD legacyExperience = (experience > 0xFFFFFFFFULL) ? 0xFFFFFFFFu : (DWORD)experience;
 
-	pMsg.experience[1] = SET_NUMBERLW(experience);
+	pMsg.experience[0] = SET_NUMBERHW(legacyExperience);
+
+	pMsg.experience[1] = SET_NUMBERLW(legacyExperience);
 
 	pMsg.damage[0] = 0;
 
